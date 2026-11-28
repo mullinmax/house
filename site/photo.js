@@ -77,6 +77,8 @@ export function createPhoto({ renderer, scene, camera, sun, sky = () => null, dr
   let texInfo = { layers: 0, empty: 0, cpu: false }, forceCpuTex = false, lost = false, inflight = [], timings = [], timer = undefined, batch = 1, gpuMs = 0, timed = false, speed = { t: 0, s: 0, sps: 0 }, minTiles = 2, resumes = 0, resumeAfterLoss = false;
   // Gentle: this browser has lost the GPU during a photo before (remembered). Smaller pieces of work per draw, fewer
   // bounces and no compiling in the background.
+  let guideA = null, guideN = null, den = [null, null], denOut = null, denoiseOn = true;
+  try { denoiseOn = localStorage.getItem('photoDenoise') !== '0'; } catch (err) { /* private window */ }
   let gentle = false;      // set below, once the GPU's name is known
   let redos = 0, dirty = false, snap = null, shown = false, W = 0, H = 0, warming = null, bvhWorker = null, size = 'screen', envTex = null, envFrom = null, aim = 0, clampU = { value: 1e9 }, clamped = false, panes = [], skyMean = new THREE.Color(0.5, 0.6, 0.75), portals = 0, inside = false;
 
@@ -101,12 +103,13 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   const panel = document.createElement('div'); panel.id = 'photoPanel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Photo');
   panel.innerHTML = `<div class="ptop"><b>Photo</b><span class="pstat"></span></div>
 <label>Brightness <input type="range" min="-2" max="2" step="0.1" value="0" aria-label="Brightness"></label>
+<label><input type="checkbox" data-p="den"> Denoise</label>
 <label>Size <select aria-label="Picture size"><option value="screen">Screen</option><option value="720p">720p (1280 x 720)</option><option value="1080p">1080p (1920 x 1080)</option><option value="1440p">1440p (2560 x 1440)</option>${touch ? '' : '<option value="4k">4K (3840 x 2160)</option>'}</select></label>
 <div class="pgpu"></div><div class="pgpu pspeed"></div>
 <div class="row"><button data-p="go" title="Start the picture at the size above">Render</button></div>
 <div class="row"><button data-p="save" title="Save the picture as it is now. More samples make it cleaner">Save PNG</button><button data-p="close" title="Back to the walkthrough (Esc)">Close</button></div>`;
   document.body.append(shield, panel);
-  const stat = panel.querySelector('.pstat'), slider = panel.querySelector('input'), sizeSel = panel.querySelector('select');
+  const stat = panel.querySelector('.pstat'), slider = panel.querySelector('input[type=range]'), sizeSel = panel.querySelector('select');
   try { const v = localStorage.getItem('photoSize'); if (v && v in SIZES && [...sizeSel.options].some((o) => o.value === v)) size = v; } catch (err) { /* private window */ }
   sizeSel.value = size;
   // Nothing renders until Render is pressed, so the menu is never fighting the path tracer for the page (Maxwell,
@@ -121,6 +124,8 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   };
   sizeSel.addEventListener('focus', () => { picking = true; });
   sizeSel.addEventListener('blur', () => { picking = false; lastT = 0; });
+  const denBox = panel.querySelector('[data-p="den"]'); denBox.checked = denoiseOn;
+  denBox.onchange = () => { denoiseOn = denBox.checked; try { localStorage.setItem('photoDenoise', denoiseOn ? '1' : '0'); } catch (err) { /* private window */ } dirty = true; showPass(); };
   goBtn.onclick = () => { resumes = 0; start(); };
   slider.oninput = () => { stops = parseFloat(slider.value); applyExposure(); };
   panel.querySelector('[data-p="save"]').onclick = () => save();
@@ -680,6 +685,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   }
   function begin() {
     sizeUp(true); done = false; lastShown = -1; expAt = 0; clampU.value = 1e9; clamped = false; frameMs = 0; lastT = 0;
+    try { renderGuides(); } catch (err) { console.warn('photo: no denoiser guides', err); guideA = null; }
     pt.reset(); say('Starting');
   }
   // The GPU was reset (a draw ran too long, or the driver gave up). Everything the path tracer drew into its own
@@ -753,6 +759,101 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   // mixes the new tiles with stale ones: squares that look wrong until enough passes have gone by (Maxwell, 11/28/2026).
   // So only whole passes are shown: when a pass completes its picture is copied aside, and the canvas is drawn from that
   // copy, once per pass or when Brightness moves (a canvas nobody draws on keeps its picture, so idle frames cost nothing).
+
+  // ---- Denoiser. A path traced picture at a few dozen samples is the right picture plus grain, and most of the grain
+  // is in the light, not in the surfaces: a wall's colour is known exactly, only how much light reaches each pixel is
+  // still noisy. So the picture is divided by the surfaces' own colour (albedo, from an ordinary render of the same
+  // view), the light that is left is smoothed with an edge aware filter (an a-trous wavelet: five passes at growing
+  // spacing), and multiplied back. The filter stops at edges it can see in the guides: a change of surface direction,
+  // a jump in distance, a change of colour, and a jump in brightness that the noise level cannot explain. So corners,
+  // texture and shadow edges stay, the grain goes. The guides are drawn once per picture; the filter runs once per pass.
+  const guideMats = new Map();
+  function guideMat(m, kind) {
+    const key = m.uuid + kind; let g = guideMats.get(key);
+    if (g) return g;
+    if (kind === 'a') {
+      g = new THREE.MeshBasicMaterial({ color: m.color || 0xffffff, map: m.map || null, alphaMap: m.alphaMap || null, vertexColors: !!m.vertexColors,
+        side: m.side, alphaTest: m.alphaTest || (m.alphaMap ? 0.5 : 0), clippingPlanes: m.clippingPlanes, toneMapped: false });
+    } else {
+      g = new THREE.MeshNormalMaterial({ side: m.side, clippingPlanes: m.clippingPlanes });
+      g.onBeforeCompile = (sh) => {        // view space normal in rgb, distance from the camera in alpha
+        sh.vertexShader = 'varying float vPhotoDepth;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvPhotoDepth = - mvPosition.z;');
+        sh.fragmentShader = 'varying float vPhotoDepth;\n' + sh.fragmentShader.replace('gl_FragColor = vec4( normalize( normal ) * 0.5 + 0.5, diffuseColor.a );', 'gl_FragColor = vec4( normalize( normal ), vPhotoDepth );')
+          .replace(/#ifdef OPAQUE\s*gl_FragColor\.a = 1\.0;\s*#endif/, '');
+      };
+      g.customProgramCacheKey = () => 'photoGuideN';
+    }
+    guideMats.set(key, g);
+    return g;
+  }
+  const denTarget = (w, h) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  function renderGuides() {
+    if (!guideA || guideA.width !== W || guideA.height !== H) {
+      for (const t of [guideA, guideN, den[0], den[1], denOut]) if (t) t.dispose();
+      const mk = () => new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+      guideA = mk(); guideN = mk(); den = [denTarget(W, H), denTarget(W, H)]; denOut = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    }
+    // what the path tracer sees: the meshes it was given, less glass (the filter should see what is behind a window)
+    const keep = new Set(); drawn((o, m) => { if (!isGlass(m)) keep.add(o); });
+    const hidden = []; scene.traverse((o) => { if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.visible && !keep.has(o)) { o.visible = false; hidden.push(o); } });
+    const mats = new Map(); for (const o of keep) mats.set(o, o.material);
+    const bg = scene.background, fog = scene.fog, tm = renderer.toneMapping, was = renderer.getRenderTarget(), cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(), sm = renderer.shadowMap.autoUpdate;
+    scene.background = null; scene.fog = null; renderer.toneMapping = THREE.NoToneMapping; renderer.setClearColor(0x000000, 0); renderer.shadowMap.autoUpdate = false;
+    try {
+      for (const [kind, rt] of [['a', guideA], ['n', guideN]]) {
+        for (const o of keep) { const m = mats.get(o); o.material = Array.isArray(m) ? m.map((x) => guideMat(x, kind)) : guideMat(m, kind); }
+        renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, pcam);
+      }
+    } finally {
+      for (const [o, m] of mats) o.material = m;
+      for (const o of hidden) o.visible = true;
+      scene.background = bg; scene.fog = fog; renderer.toneMapping = tm; renderer.setClearColor(cc, ca); renderer.shadowMap.autoUpdate = sm; renderer.setRenderTarget(was);
+    }
+  }
+  const denMat = new THREE.ShaderMaterial({
+    uniforms: { tColor: { value: null }, tRaw: { value: null }, tAlb: { value: null }, tNor: { value: null }, texel: { value: new THREE.Vector2() }, stepW: { value: 1 }, sigL: { value: 1 }, mode: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
+    fragmentShader: `
+      uniform sampler2D tColor, tRaw, tAlb, tNor; uniform vec2 texel; uniform float stepW, sigL, mode; varying vec2 vUv;
+      float lum( vec3 c ) { return log( 1.0 + max( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.0 ) ); }
+      void main() {
+        vec4 a = texture2D( tAlb, vUv ); vec4 c = texture2D( tColor, vUv );
+        vec3 alb = max( a.rgb, vec3( 0.03 ) );
+        if ( mode < 0.5 ) { gl_FragColor = a.a < 0.5 ? c : vec4( c.rgb / alb, 1.0 ); return; }          // light only
+        if ( mode > 1.5 ) { gl_FragColor = a.a < 0.5 ? texture2D( tRaw, vUv ) : vec4( c.rgb * alb, 1.0 ); return; }   // colour back on
+        if ( a.a < 0.5 ) { gl_FragColor = c; return; }
+        vec4 nz = texture2D( tNor, vUv ); float l = lum( c.rgb );
+        vec3 sum = vec3( 0.0 ); float ws = 0.0;
+        for ( int dy = -2; dy <= 2; dy ++ ) for ( int dx = -2; dx <= 2; dx ++ ) {
+          vec2 uv = vUv + vec2( float( dx ), float( dy ) ) * stepW * texel;
+          if ( uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 ) continue;
+          vec4 aq = texture2D( tAlb, uv ); if ( aq.a < 0.5 ) continue;
+          vec4 nq = texture2D( tNor, uv ); vec3 cq = texture2D( tColor, uv ).rgb;
+          float kx = dx == 0 ? 0.375 : ( abs( dx ) == 1 ? 0.25 : 0.0625 ), ky = dy == 0 ? 0.375 : ( abs( dy ) == 1 ? 0.25 : 0.0625 );
+          float w = kx * ky;
+          w *= pow( max( dot( nz.xyz, nq.xyz ), 0.0 ), 32.0 );                                   // same surface direction
+          w *= exp( - abs( nz.w - nq.w ) / ( 0.02 * nz.w * stepW + 0.01 ) );                      // no jump in distance
+          vec3 da = a.rgb - aq.rgb; w *= exp( - dot( da, da ) / 0.05 );                          // same surface colour
+          w *= exp( - abs( l - lum( cq ) ) / sigL );                                              // brightness change bigger than the noise
+          sum += cq * w; ws += w;
+        }
+        gl_FragColor = vec4( ws > 0.0 ? sum / ws : c.rgb, 1.0 );
+      }`,
+    depthTest: false, depthWrite: false, toneMapped: false,
+  });
+  const denQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), denMat), denCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  denQuad.frustumCulled = false;
+  function denoise() {
+    const was = renderer.getRenderTarget(), u = denMat.uniforms, spp = Math.max(1, Math.floor(pt.samples));
+    u.tAlb.value = guideA.texture; u.tNor.value = guideN.texture; u.tRaw.value = snap.texture; u.texel.value.set(1 / W, 1 / H);
+    const pass = (mode, src, dst, step) => { u.mode.value = mode; u.tColor.value = src; u.stepW.value = step; renderer.setRenderTarget(dst); renderer.render(denQuad, denCam); };
+    pass(0, snap.texture, den[0], 1);
+    let a = 0;
+    for (let i = 0; i < 5; i++) { u.sigL.value = Math.max(0.12, 2.5 / Math.sqrt(spp)) / (1 + i * 0.5); pass(1, den[a].texture, den[1 - a], 1 << i); a = 1 - a; }
+    pass(2, den[a].texture, denOut, 1);
+    renderer.setRenderTarget(was);
+    return denOut.texture;
+  }
   function keepPass() {
     const q = pt._quad, was = renderer.getRenderTarget(), tw = pt.target.width, th = pt.target.height;
     if (!snap || snap.width !== tw || snap.height !== th) { if (snap) snap.dispose(); snap = new THREE.WebGLRenderTarget(tw, th, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); }
@@ -765,7 +866,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     const q = pt._quad, ac = renderer.autoClear, pr = renderer.getPixelRatio(), gl = renderer.getContext();
     const cw = gl.drawingBufferWidth, ch = gl.drawingBufferHeight, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
     let vw = cw, vh = Math.round(cw * H / W); if (vh > ch) { vh = ch; vw = Math.round(ch * W / H); }      // the whole picture, as large as fits
-    q.material.map = snap.texture; q.material.opacity = 1; q.material.blending = THREE.NoBlending;
+    q.material.map = denoiseOn && guideA && guideA.width === W && guideA.height === H ? denoise() : snap.texture; q.material.opacity = 1; q.material.blending = THREE.NoBlending;
     renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.clear();
     renderer.setViewport((cw - vw) / 2 / pr, (ch - vh) / 2 / pr, vw / pr, vh / pr);
     renderer.autoClear = false; q.render(renderer); renderer.autoClear = ac;
@@ -879,6 +980,6 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   }
 
   return { open, close, frame, save, warm, start, get size() { return [W, H]; }, redraw() { dirty = true; showPass(); }, get active() { return active; }, get ready() { return ready; }, get started() { return go; },
-    get samples() { return pt && ready ? pt.samples : 0; }, get info() { return { builds, tris, skipped, meshes: pscene ? pscene.children.length : 0, panes: panes.length, portals, inside, exposure: renderer.toneMappingExposure, tiles: pt ? pt.tiles.x : 0, size: [W, H], textures: texInfo, gentle, gpu: gpuName, batch, gpuMs: Math.round(gpuMs * 10) / 10, timed, sps: speed.sps, inflight: inflight.length }; }, set cpuTextures(v) { forceCpuTex = !!v; },
+    get samples() { return pt && ready ? pt.samples : 0; }, get info() { return { builds, tris, skipped, meshes: pscene ? pscene.children.length : 0, panes: panes.length, portals, inside, exposure: renderer.toneMappingExposure, tiles: pt ? pt.tiles.x : 0, size: [W, H], textures: texInfo, gentle, gpu: gpuName, batch, gpuMs: Math.round(gpuMs * 10) / 10, timed, sps: speed.sps, inflight: inflight.length }; }, set cpuTextures(v) { forceCpuTex = !!v; }, set denoise(v) { denBox.checked = !!v; denBox.onchange(); },
     get tracer() { return pt; } };
 }
