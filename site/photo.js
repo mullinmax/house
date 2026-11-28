@@ -64,16 +64,17 @@ const BVH_WORKER_URL = new URL('./vendor/three-mesh-bvh/generateMeshBVH.worker.j
 
 // Fixed picture sizes (Maxwell, 11/28/2026): the picture keeps its size when the window changes, and Save gives it at
 // exactly that size. Screen is the window's own size when the photo starts (capped as below).
-const SIZES = { screen: null, '1080p': [1920, 1080], '1440p': [2560, 1440], '4k': [3840, 2160] };
+const SIZES = { screen: null, '720p': [1280, 720], '1080p': [1920, 1080], '1440p': [2560, 1440], '4k': [3840, 2160] };
 
 export function createPhoto({ renderer, scene, camera, sun, sky = () => null, draw = null, touch = false, toast = () => {}, onOpen = () => {}, onClose = () => {} }) {
   // Limits. A float target of 2 megapixels is about 100 MB with its two blend partners; phones get half of everything.
+  const MAX_TILES = 16;
   const MAX_PIXELS = touch ? 0.6e6 : 2.1e6, MAX_TRIS = touch ? 1.2e6 : 4e6, MAX_SAMPLES = touch ? 200 : 1000;
   const pcam = new THREE.PerspectiveCamera();      // the photo's own camera: the view's, at the picture's shape
   let PT = null, pt = null, pscene = null, psun = null, plights = [], sunDir = new THREE.Vector3();
   let active = false, ready = false, go = false, picking = false, sig = 0, builds = 0, saved = null, skipped = 0, tris = 0;
   let autoExp = 1, stops = 0, expAt = 0, lastShown = -1, lastW = 0, lastH = 0, frameMs = 0, lastT = 0, done = false, token = 0;
-  let texInfo = { layers: 0, empty: 0, cpu: false }, forceCpuTex = false, lost = false;
+  let texInfo = { layers: 0, empty: 0, cpu: false }, forceCpuTex = false, lost = false, fence = null, fenceT = 0, gpuMs = 0, minTiles = 2, resumes = 0, resumeAfterLoss = false;
   // Gentle: this browser has lost the GPU during a photo before (remembered). Smaller pieces of work per draw, fewer
   // bounces and no compiling in the background.
   let gentle = false; try { gentle = localStorage.getItem('photoGentle') === '1'; } catch (err) { /* private window */ }
@@ -99,7 +100,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   const panel = document.createElement('div'); panel.id = 'photoPanel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Photo');
   panel.innerHTML = `<div class="ptop"><b>Photo</b><span class="pstat"></span></div>
 <label>Brightness <input type="range" min="-2" max="2" step="0.1" value="0" aria-label="Brightness"></label>
-<label>Size <select aria-label="Picture size"><option value="screen">Screen</option><option value="1080p">1080p (1920 x 1080)</option><option value="1440p">1440p (2560 x 1440)</option>${touch ? '' : '<option value="4k">4K (3840 x 2160)</option>'}</select></label>
+<label>Size <select aria-label="Picture size"><option value="screen">Screen</option><option value="720p">720p (1280 x 720)</option><option value="1080p">1080p (1920 x 1080)</option><option value="1440p">1440p (2560 x 1440)</option>${touch ? '' : '<option value="4k">4K (3840 x 2160)</option>'}</select></label>
 <div class="row"><button data-p="go" title="Start the picture at the size above">Render</button></div>
 <div class="row"><button data-p="save" title="Save the picture as it is now. More samples make it cleaner">Save PNG</button><button data-p="close" title="Back to the walkthrough (Esc)">Close</button></div>`;
   document.body.append(shield, panel);
@@ -118,7 +119,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   };
   sizeSel.addEventListener('focus', () => { picking = true; });
   sizeSel.addEventListener('blur', () => { picking = false; lastT = 0; });
-  goBtn.onclick = () => start();
+  goBtn.onclick = () => { resumes = 0; start(); };
   slider.oninput = () => { stops = parseFloat(slider.value); applyExposure(); };
   panel.querySelector('[data-p="save"]').onclick = () => save();
   panel.querySelector('[data-p="close"]').onclick = () => close();
@@ -665,12 +666,21 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   // photo. three.js restores the walkthrough itself.
   renderer.domElement.addEventListener('webglcontextlost', () => {
     lost = true; gentle = true; try { localStorage.setItem('photoGentle', '1'); } catch (err) { /* private window */ }
-    const was = active;
-    pt = null; pscene = null; sig = 0; snap = null; envTex = null; envFrom = null; warming = null; glassOf.clear();
-    if (was) { close(); toast('The graphics chip stopped responding, so the photo was closed. It will go easier on it next time'); }
+    const was = active && go;
+    fence = null; pt = null; pscene = null; sig = 0; snap = null; envTex = null; envFrom = null; warming = null; glassOf.clear();
+    if (active) close();
+    // A photo that was rendering starts again by itself once, gently; a second reset in a row leaves it closed, since
+    // Chrome blocks WebGL for a page that keeps resetting the GPU.
+    resumeAfterLoss = was && resumes < 1;
+    if (resumeAfterLoss) toast('The graphics chip stopped responding. The photo will start again, more gently');
+    else if (was) toast('The graphics chip stopped responding again, so the photo was closed. Try a smaller Size');
     console.warn('photo: WebGL context lost', was ? 'during a photo' : '');
   });
-  renderer.domElement.addEventListener('webglcontextrestored', () => { lost = false; });
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    if (resumeAfterLoss) { resumeAfterLoss = false; resumes++; setTimeout(() => { if (!active) { open().then(() => { if (active) start(); }); } }, 1500); }
+  });
+  function dropFence() { if (fence) { try { renderer.getContext().deleteSync(fence); } catch (err) { /* lost context */ } fence = null; } }
   // Picture size: a fixed size from the menu, or the canvas as it is when the photo starts, scaled down if it is more
   // pixels than the cap. Either way it is set here and nowhere else: resizing the window only changes how the picture
   // sits on the canvas (letterboxed), never the picture. Tiles split each sample over several frames so the page stays
@@ -685,7 +695,8 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     // Windows resets a GPU that spends about 2 s on one draw, and Chrome blocks WebGL for a page that causes that
     // twice (Erin's laptop, 11/28/2026: textures came back black after the first reset, then the site would not load).
     // So the first pass starts in small pieces, and frame() joins them while frames come back quickly.
-    const per = touch ? 70e3 : gentle ? 30e3 : 60e3, n = Math.min(8, Math.max(2, Math.ceil(Math.sqrt(W * H / per)))); pt.tiles.set(n, n);
+    const per = touch ? 70e3 : gentle ? 20e3 : 60e3, n = Math.min(MAX_TILES, Math.max(2, Math.ceil(Math.sqrt(W * H / per)))); pt.tiles.set(n, n);
+    minTiles = n; gpuMs = 0; dropFence();
     redos = 0; shown = false;
     pt.setCamera(pcam);
   }
@@ -741,6 +752,14 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     if (gl.drawingBufferWidth !== lastW || gl.drawingBufferHeight !== lastH) { lastW = gl.drawingBufferWidth; lastH = gl.drawingBufferHeight; dirty = true; }      // the window was resized: the same picture, placed again
     if (!go || picking) { showPass(); return; }      // waiting for Render, or the size menu is open: no samples
     const now = performance.now(); if (lastT) frameMs += ((now - lastT) - frameMs) * 0.2; lastT = now;
+    // One tile on the GPU at a time. The browser would happily queue several, and the page cannot tell how long
+    // the GPU really takes from frame times alone (the draw returns at once; the GPU works later). A fence after each
+    // tile says when the GPU has finished it: until then nothing new is sent, and the time it took sizes the tiles.
+    if (fence) {
+      const st = gl.getSyncParameter(fence, gl.SYNC_STATUS);
+      if (st !== gl.SIGNALED) { showPass(); return; }
+      const ms = now - fenceT; gpuMs = gpuMs ? gpuMs + (ms - gpuMs) * 0.3 : ms; dropFence();
+    }
     renderer.setRenderTarget(null);
     pt.pausePathTracing = done;
     const atPassStart = Math.abs(pt.samples - Math.round(pt.samples)) < 1e-6;
@@ -749,13 +768,15 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
       if (k === 0) aimSun(0, 0); else aimSun(halton(k, 2), halton(k, 3));       // the first pass (the one shown first) has the sun's centre
       try { pt._pathTracer.material.lights.updateFrom(plights, []); } catch (err) { /* a library change: hard shadows */ }
     }
+    const s0 = pt.samples;
     pt.renderSample();
+    if (pt.samples !== s0) { fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); fenceT = performance.now(); }
     const n = Math.floor(pt.samples);
     if (n !== lastShown) {
       lastShown = n;
       if (n >= 1) keepPass();
       if (n >= 1 && n <= 2 && redos < 2 && failedTile()) {
-        redos++; pt.tiles.set(Math.min(8, pt.tiles.x + 1), Math.min(8, pt.tiles.x + 1)); pt.reset(); lastShown = -1; clamped = false; clampU.value = 1e9;
+        redos++; pt.tiles.set(Math.min(MAX_TILES, pt.tiles.x + 1), Math.min(MAX_TILES, pt.tiles.x + 1)); minTiles = pt.tiles.x; pt.reset(); lastShown = -1; clamped = false; clampU.value = 1e9;
         console.warn('photo: a tile came back empty, pass redone with', pt.tiles.x, 'x', pt.tiles.y, 'tiles'); return;
       }
       // one pass in: enough to meter, so the speck clamp can be set, and the picture starts again with it on. The canvas
@@ -768,9 +789,12 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
       // Tile size follows the frame time, between whole passes only (so no tile is left half done): slow frames cut a
       // pass into more tiles so the page keeps answering, quick ones join them up, since every tile costs a full
       // screen redraw and a frame's worth of waiting on top of its own work.
+      // Never larger than the first pass's tiles: a GPU that coped with those is not asked for more at once (joining
+      // them up on quick frames is what crashed Erin's laptop a few passes in, 11/28/2026).
       if (!done && n >= 1) {
-        if (frameMs > 160 && pt.tiles.x < 8) { pt.tiles.set(pt.tiles.x + 1, pt.tiles.x + 1); frameMs = 80; }
-        else if (frameMs > 0 && frameMs < 45 && pt.tiles.x > 1) { pt.tiles.set(pt.tiles.x - 1, pt.tiles.x - 1); frameMs = 80; }
+        const t = gpuMs || frameMs;
+        if (t > 120 && pt.tiles.x < MAX_TILES) { pt.tiles.set(pt.tiles.x + 1, pt.tiles.x + 1); gpuMs = 0; frameMs = 0; }
+        else if (t > 0 && t < 30 && pt.tiles.x > minTiles) { pt.tiles.set(pt.tiles.x - 1, pt.tiles.x - 1); gpuMs = 0; frameMs = 0; }
       }
       const note = skipped ? ' · far trees left out' : '';
       say(pt.isCompiling ? 'Compiling the renderer' : n < 1 || !clamped ? 'Starting' : done ? `Done, ${n} samples${note}` : `${n} of ${MAX_SAMPLES} samples${note}`);
@@ -794,7 +818,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   }
   function close() {
     if (!active) return;
-    active = false; ready = false; token++;
+    active = false; ready = false; token++; dropFence();
     if (saved) { renderer.toneMapping = saved.tm; renderer.toneMappingExposure = saved.exp; renderer.outputColorSpace = saved.cs; renderer.autoClear = saved.ac; saved = null; }
     renderer.setRenderTarget(null);
     document.body.classList.remove('photo'); shield.hidden = true; panel.hidden = true;
