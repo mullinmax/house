@@ -92,6 +92,7 @@ export function createPhoto({ renderer, scene, camera, sun, sky = () => null, dr
 #photoPanel label { font-size: .8rem; color: var(--muted); }
 #photoPanel select { margin-left: 6px; }
 #photoPanel .row button { flex: 1; }
+#photoPanel .pgpu { color: var(--muted); font-size: .72rem; overflow-wrap: anywhere; }
 #photoPanel [data-p="go"] { font-weight: 600; }
 body.photo #panel, body.photo #bar, body.photo #info, body.photo #cross, body.photo #prompt, body.photo #stick, body.photo #hint,
 body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold { display: none !important; }`;
@@ -101,6 +102,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   panel.innerHTML = `<div class="ptop"><b>Photo</b><span class="pstat"></span></div>
 <label>Brightness <input type="range" min="-2" max="2" step="0.1" value="0" aria-label="Brightness"></label>
 <label>Size <select aria-label="Picture size"><option value="screen">Screen</option><option value="720p">720p (1280 x 720)</option><option value="1080p">1080p (1920 x 1080)</option><option value="1440p">1440p (2560 x 1440)</option>${touch ? '' : '<option value="4k">4K (3840 x 2160)</option>'}</select></label>
+<div class="pgpu"></div>
 <div class="row"><button data-p="go" title="Start the picture at the size above">Render</button></div>
 <div class="row"><button data-p="save" title="Save the picture as it is now. More samples make it cleaner">Save PNG</button><button data-p="close" title="Back to the walkthrough (Esc)">Close</button></div>`;
   document.body.append(shield, panel);
@@ -124,6 +126,17 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   panel.querySelector('[data-p="save"]').onclick = () => save();
   panel.querySelector('[data-p="close"]').onclick = () => close();
   for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'contextmenu', 'click']) shield.addEventListener(ev, (e) => { e.stopPropagation(); if (ev !== 'click') e.preventDefault(); }, { passive: false });
+  // Which GPU the browser gave the page. A laptop with two (Intel and NVIDIA) may hand a web page the slow one
+  // whatever the page asks for (Chrome on Windows follows Windows' own per app setting), so the panel says which.
+  const gpuName = (() => {
+    try {
+      const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const raw = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      return String(raw).replace(/^ANGLE \((.*)\)$/, '$1').replace(/ Direct3D.*$/, '').replace(/\s*\(0x[0-9A-Fa-f]+\)/g, '');
+    } catch (err) { return 'unknown'; }
+  })();
+  panel.querySelector('.pgpu').textContent = `GPU: ${gpuName}`;
+  console.info('photo: GPU in use:', gpuName);
   const say = (t) => { if (stat.textContent !== t) stat.textContent = t; };
   // Tone mapping happens when the float picture is put on the canvas, so brightness changes at once and costs no samples.
   const applyExposure = () => { renderer.toneMappingExposure = autoExp * 2 ** stops; dirty = true; };
@@ -832,6 +845,6 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   }
 
   return { open, close, frame, save, warm, start, get size() { return [W, H]; }, redraw() { dirty = true; showPass(); }, get active() { return active; }, get ready() { return ready; }, get started() { return go; },
-    get samples() { return pt && ready ? pt.samples : 0; }, get info() { return { builds, tris, skipped, meshes: pscene ? pscene.children.length : 0, panes: panes.length, portals, inside, exposure: renderer.toneMappingExposure, tiles: pt ? pt.tiles.x : 0, size: [W, H], textures: texInfo, gentle }; }, set cpuTextures(v) { forceCpuTex = !!v; },
+    get samples() { return pt && ready ? pt.samples : 0; }, get info() { return { builds, tris, skipped, meshes: pscene ? pscene.children.length : 0, panes: panes.length, portals, inside, exposure: renderer.toneMappingExposure, tiles: pt ? pt.tiles.x : 0, size: [W, H], textures: texInfo, gentle, gpu: gpuName }; }, set cpuTextures(v) { forceCpuTex = !!v; },
     get tracer() { return pt; } };
 }
