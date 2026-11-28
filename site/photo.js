@@ -68,13 +68,13 @@ const SIZES = { screen: null, '720p': [1280, 720], '1080p': [1920, 1080], '1440p
 
 export function createPhoto({ renderer, scene, camera, sun, sky = () => null, draw = null, touch = false, toast = () => {}, onOpen = () => {}, onClose = () => {} }) {
   // Limits. A float target of 2 megapixels is about 100 MB with its two blend partners; phones get half of everything.
-  const MAX_TILES = 16;
+  const MAX_TILES = 16, TILE_MS = 60, BATCH_MS = 50, MAX_BATCH = 64;
   const MAX_PIXELS = touch ? 0.6e6 : 2.1e6, MAX_TRIS = touch ? 1.2e6 : 4e6, MAX_SAMPLES = touch ? 200 : 1000;
   const pcam = new THREE.PerspectiveCamera();      // the photo's own camera: the view's, at the picture's shape
   let PT = null, pt = null, pscene = null, psun = null, plights = [], sunDir = new THREE.Vector3();
   let active = false, ready = false, go = false, picking = false, sig = 0, builds = 0, saved = null, skipped = 0, tris = 0;
   let autoExp = 1, stops = 0, expAt = 0, lastShown = -1, lastW = 0, lastH = 0, frameMs = 0, lastT = 0, done = false, token = 0;
-  let texInfo = { layers: 0, empty: 0, cpu: false }, forceCpuTex = false, lost = false, fence = null, fenceT = 0, gpuMs = 0, minTiles = 2, resumes = 0, resumeAfterLoss = false;
+  let texInfo = { layers: 0, empty: 0, cpu: false }, forceCpuTex = false, lost = false, fence = null, fenceT = 0, fenceN = 0, fenceFrames = 0, batch = 1, gpuMs = 0, minTiles = 2, resumes = 0, resumeAfterLoss = false;
   // Gentle: this browser has lost the GPU during a photo before (remembered). Smaller pieces of work per draw, fewer
   // bounces and no compiling in the background.
   let gentle = false; try { gentle = localStorage.getItem('photoGentle') === '1'; } catch (err) { /* private window */ }
@@ -709,7 +709,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     // twice (Erin's laptop, 11/28/2026: textures came back black after the first reset, then the site would not load).
     // So the first pass starts in small pieces, and frame() joins them while frames come back quickly.
     const per = touch ? 70e3 : gentle ? 20e3 : 60e3, n = Math.min(MAX_TILES, Math.max(2, Math.ceil(Math.sqrt(W * H / per)))); pt.tiles.set(n, n);
-    minTiles = n; gpuMs = 0; dropFence();
+    minTiles = n; gpuMs = 0; batch = 1; dropFence();
     redos = 0; shown = false;
     pt.setCamera(pcam);
   }
@@ -759,6 +759,34 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     renderer.setViewport(0, 0, cw / pr, ch / pr); renderer.setClearColor(cc, ca);
     dirty = false;
   }
+  // Bookkeeping when a whole pass is done (n passes so far). True when the picture was started again.
+  function passDone(n) {
+    lastShown = n;
+    if (n >= 1) keepPass();
+    if (n >= 1 && n <= 2 && redos < 2 && failedTile()) {
+      redos++; pt.tiles.set(Math.min(MAX_TILES, pt.tiles.x + 1), Math.min(MAX_TILES, pt.tiles.x + 1)); minTiles = pt.tiles.x; pt.reset(); lastShown = -1; clamped = false; clampU.value = 1e9;
+      console.warn('photo: a tile came back empty, pass redone with', pt.tiles.x, 'x', pt.tiles.y, 'tiles'); return true;
+    }
+    // one pass in: enough to meter, so the speck clamp can be set, and the picture starts again with it on. The canvas
+    // keeps showing that first pass until the clamped one is whole (no preview this time, so no flash of blur).
+    if (n >= 1 && !clamped) {
+      meter(); clamped = true; clampU.value = CLAMP / autoExp; pt.reset(); lastShown = -1; return true;
+    }
+    if ([2, 8, 24, 64, 160, 400].some((k) => n >= k && expAt < k)) { expAt = n; meter(); }      // meter early, then again as the noise settles (specks read as brightness at first)
+    if (n >= MAX_SAMPLES) done = true;
+    // Tile size from the GPU's own time per tile (the fences above), never from frame times: joining tiles on quick
+    // frames is what crashed Erin's laptop a few passes in (11/28/2026), since a draw returns before the GPU works.
+    // A tile is joined up only while the bigger one would still take well under TILE_MS; Windows resets at about
+    // 2000 ms, so that is a wide margin. A browser that has lost the GPU before (gentle) never goes past its first size.
+    if (!done && n >= 1 && gpuMs > 0) {
+      const x = pt.tiles.x, grow = x > 1 ? (x / (x - 1)) ** 2 : 1;
+      if (gpuMs > TILE_MS * 2 && x < MAX_TILES) { pt.tiles.set(x + 1, x + 1); gpuMs = 0; batch = Math.max(1, Math.floor(batch * 1.4)); }
+      else if (x > (gentle ? minTiles : 1) && gpuMs * grow < TILE_MS) { pt.tiles.set(x - 1, x - 1); gpuMs = 0; batch = Math.max(1, Math.floor(batch / grow)); }
+    }
+    const note = skipped ? ' · far trees left out' : '';
+    say(pt.isCompiling ? 'Compiling the renderer' : n < 1 || !clamped ? 'Starting' : done ? `Done, ${n} samples${note}` : `${n} of ${MAX_SAMPLES} samples${note}`);
+    return false;
+  }
   function frame() {
     if (!active || !ready) return;
     const gl = renderer.getContext();
@@ -768,50 +796,41 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     // One tile on the GPU at a time. The browser would happily queue several, and the page cannot tell how long
     // the GPU really takes from frame times alone (the draw returns at once; the GPU works later). A fence after each
     // tile says when the GPU has finished it: until then nothing new is sent, and the time it took sizes the tiles.
+    // A batch of tiles per frame, and one batch in flight. A fast GPU finishes one tile long before the next frame,
+    // and then sits idle (Maxwell's NVIDIA laptop ran at 5%, 11/28/2026), so the batch grows while its fence has
+    // already signalled by the next frame and shrinks when it takes several frames. Each tile stays a short draw, so a
+    // GPU that resets on long draws is never asked for one.
     if (fence) {
+      fenceFrames++;
       const st = gl.getSyncParameter(fence, gl.SYNC_STATUS);
       if (st !== gl.SIGNALED) { showPass(); return; }
-      const ms = now - fenceT; gpuMs = gpuMs ? gpuMs + (ms - gpuMs) * 0.3 : ms; dropFence();
+      const ms = (now - fenceT) / fenceN; gpuMs = gpuMs ? gpuMs + (ms - gpuMs) * 0.3 : ms;
+      if (fenceFrames <= 1) batch = Math.min(MAX_BATCH, Math.max(batch + 1, Math.ceil(batch * 1.25), Math.floor(BATCH_MS / Math.max(1, gpuMs))));
+      else if (fenceFrames >= 3) batch = Math.max(1, Math.floor(batch * 0.7));
+      batch = Math.max(1, Math.min(batch, Math.floor(BATCH_MS * 2 / Math.max(1, gpuMs))));      // at most about 100 ms of GPU work per batch
+      dropFence();
     }
     renderer.setRenderTarget(null);
     pt.pausePathTracing = done;
-    const atPassStart = Math.abs(pt.samples - Math.round(pt.samples)) < 1e-6;
-    if (!done && psun && atPassStart) {
-      const k = Math.round(pt.samples);
-      if (k === 0) aimSun(0, 0); else aimSun(halton(k, 2), halton(k, 3));       // the first pass (the one shown first) has the sun's centre
-      try { pt._pathTracer.material.lights.updateFrom(plights, []); } catch (err) { /* a library change: hard shadows */ }
+    let issued = 0, stopped = false;
+    for (let i = 0; i < (done ? 1 : batch); i++) {
+      const atPassStart = Math.abs(pt.samples - Math.round(pt.samples)) < 1e-6;
+      if (!done && psun && atPassStart) {
+        const k = Math.round(pt.samples);
+        if (k === 0) aimSun(0, 0); else aimSun(halton(k, 2), halton(k, 3));       // the first pass (the one shown first) has the sun's centre
+        try { pt._pathTracer.material.lights.updateFrom(plights, []); } catch (err) { /* a library change: hard shadows */ }
+      }
+      const before = pt.samples;
+      pt.renderSample();
+      if (pt.samples === before) break;
+      issued++;
+      // a whole pass done: its bookkeeping now, so a batch can hold several passes when one tile is the whole picture
+      if (Math.floor(pt.samples) !== Math.floor(before) && Math.floor(pt.samples) !== lastShown) { if (passDone(Math.floor(pt.samples))) { stopped = true; break; } if (done) break; }
     }
-    const s0 = pt.samples;
-    pt.renderSample();
-    if (pt.samples !== s0) { fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); fenceT = performance.now(); }
+    if (issued) { fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); fenceT = performance.now(); fenceN = issued; fenceFrames = 0; }
     const n = Math.floor(pt.samples);
-    if (n !== lastShown) {
-      lastShown = n;
-      if (n >= 1) keepPass();
-      if (n >= 1 && n <= 2 && redos < 2 && failedTile()) {
-        redos++; pt.tiles.set(Math.min(MAX_TILES, pt.tiles.x + 1), Math.min(MAX_TILES, pt.tiles.x + 1)); minTiles = pt.tiles.x; pt.reset(); lastShown = -1; clamped = false; clampU.value = 1e9;
-        console.warn('photo: a tile came back empty, pass redone with', pt.tiles.x, 'x', pt.tiles.y, 'tiles'); return;
-      }
-      // one pass in: enough to meter, so the speck clamp can be set, and the picture starts again with it on. The canvas
-      // keeps showing that first pass until the clamped one is whole (no preview this time, so no flash of blur).
-      if (n >= 1 && !clamped) {
-        meter(); clamped = true; clampU.value = CLAMP / autoExp; pt.reset(); lastShown = -1; return;
-      }
-      if ([2, 8, 24, 64, 160, 400].some((k) => n >= k && expAt < k)) { expAt = n; meter(); }      // meter early, then again as the noise settles (specks read as brightness at first)
-      if (n >= MAX_SAMPLES) done = true;
-      // Tile size follows the frame time, between whole passes only (so no tile is left half done): slow frames cut a
-      // pass into more tiles so the page keeps answering, quick ones join them up, since every tile costs a full
-      // screen redraw and a frame's worth of waiting on top of its own work.
-      // Never larger than the first pass's tiles: a GPU that coped with those is not asked for more at once (joining
-      // them up on quick frames is what crashed Erin's laptop a few passes in, 11/28/2026).
-      if (!done && n >= 1) {
-        const t = gpuMs || frameMs;
-        if (t > 120 && pt.tiles.x < MAX_TILES) { pt.tiles.set(pt.tiles.x + 1, pt.tiles.x + 1); gpuMs = 0; frameMs = 0; }
-        else if (t > 0 && t < 30 && pt.tiles.x > minTiles) { pt.tiles.set(pt.tiles.x - 1, pt.tiles.x - 1); gpuMs = 0; frameMs = 0; }
-      }
-      const note = skipped ? ' · far trees left out' : '';
-      say(pt.isCompiling ? 'Compiling the renderer' : n < 1 || !clamped ? 'Starting' : done ? `Done, ${n} samples${note}` : `${n} of ${MAX_SAMPLES} samples${note}`);
-    } else if (n < 1) say(pt.isCompiling ? 'Compiling the renderer' : 'Starting');
+    if (!stopped && n !== lastShown) passDone(n);
+    else if (n < 1) say(pt.isCompiling ? 'Compiling the renderer' : 'Starting');
     showPass();
   }
   // The canvas keeps no copy of a frame once the browser has shown it, so the picture is drawn again and read in the same breath.
@@ -845,6 +864,6 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   }
 
   return { open, close, frame, save, warm, start, get size() { return [W, H]; }, redraw() { dirty = true; showPass(); }, get active() { return active; }, get ready() { return ready; }, get started() { return go; },
-    get samples() { return pt && ready ? pt.samples : 0; }, get info() { return { builds, tris, skipped, meshes: pscene ? pscene.children.length : 0, panes: panes.length, portals, inside, exposure: renderer.toneMappingExposure, tiles: pt ? pt.tiles.x : 0, size: [W, H], textures: texInfo, gentle, gpu: gpuName }; }, set cpuTextures(v) { forceCpuTex = !!v; },
+    get samples() { return pt && ready ? pt.samples : 0; }, get info() { return { builds, tris, skipped, meshes: pscene ? pscene.children.length : 0, panes: panes.length, portals, inside, exposure: renderer.toneMappingExposure, tiles: pt ? pt.tiles.x : 0, size: [W, H], textures: texInfo, gentle, gpu: gpuName, batch, gpuMs: Math.round(gpuMs * 10) / 10 }; }, set cpuTextures(v) { forceCpuTex = !!v; },
     get tracer() { return pt; } };
 }
