@@ -68,16 +68,16 @@ const SIZES = { screen: null, '720p': [1280, 720], '1080p': [1920, 1080], '1440p
 
 export function createPhoto({ renderer, scene, camera, sun, sky = () => null, draw = null, touch = false, toast = () => {}, onOpen = () => {}, onClose = () => {} }) {
   // Limits. A float target of 2 megapixels is about 100 MB with its two blend partners; phones get half of everything.
-  const MAX_TILES = 16, TILE_MS = 60, BATCH_MS = 50, MAX_BATCH = 64;
+  const MAX_TILES = 16, TILE_MS = 60, FRAME_GPU_MS = 25, MAX_BATCH = 256, MAX_INFLIGHT = 4;
   const MAX_PIXELS = touch ? 0.6e6 : 2.1e6, MAX_TRIS = touch ? 1.2e6 : 4e6, MAX_SAMPLES = touch ? 200 : 1000;
   const pcam = new THREE.PerspectiveCamera();      // the photo's own camera: the view's, at the picture's shape
   let PT = null, pt = null, pscene = null, psun = null, plights = [], sunDir = new THREE.Vector3();
   let active = false, ready = false, go = false, picking = false, sig = 0, builds = 0, saved = null, skipped = 0, tris = 0;
   let autoExp = 1, stops = 0, expAt = 0, lastShown = -1, lastW = 0, lastH = 0, frameMs = 0, lastT = 0, done = false, token = 0;
-  let texInfo = { layers: 0, empty: 0, cpu: false }, forceCpuTex = false, lost = false, fence = null, fenceT = 0, fenceN = 0, fenceFrames = 0, batch = 1, gpuMs = 0, minTiles = 2, resumes = 0, resumeAfterLoss = false;
+  let texInfo = { layers: 0, empty: 0, cpu: false }, forceCpuTex = false, lost = false, inflight = [], timings = [], timer = undefined, batch = 1, gpuMs = 0, timed = false, speed = { t: 0, s: 0, sps: 0 }, minTiles = 2, resumes = 0, resumeAfterLoss = false;
   // Gentle: this browser has lost the GPU during a photo before (remembered). Smaller pieces of work per draw, fewer
   // bounces and no compiling in the background.
-  let gentle = false; try { gentle = localStorage.getItem('photoGentle') === '1'; } catch (err) { /* private window */ }
+  let gentle = false;      // set below, once the GPU's name is known
   let redos = 0, dirty = false, snap = null, shown = false, W = 0, H = 0, warming = null, bvhWorker = null, size = 'screen', envTex = null, envFrom = null, aim = 0, clampU = { value: 1e9 }, clamped = false, panes = [], skyMean = new THREE.Color(0.5, 0.6, 0.75), portals = 0, inside = false;
 
   // ---- the small panel, and a sheet over the page that swallows clicks and touches while the photo runs
@@ -102,7 +102,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   panel.innerHTML = `<div class="ptop"><b>Photo</b><span class="pstat"></span></div>
 <label>Brightness <input type="range" min="-2" max="2" step="0.1" value="0" aria-label="Brightness"></label>
 <label>Size <select aria-label="Picture size"><option value="screen">Screen</option><option value="720p">720p (1280 x 720)</option><option value="1080p">1080p (1920 x 1080)</option><option value="1440p">1440p (2560 x 1440)</option>${touch ? '' : '<option value="4k">4K (3840 x 2160)</option>'}</select></label>
-<div class="pgpu"></div>
+<div class="pgpu"></div><div class="pgpu pspeed"></div>
 <div class="row"><button data-p="go" title="Start the picture at the size above">Render</button></div>
 <div class="row"><button data-p="save" title="Save the picture as it is now. More samples make it cleaner">Save PNG</button><button data-p="close" title="Back to the walkthrough (Esc)">Close</button></div>`;
   document.body.append(shield, panel);
@@ -137,6 +137,15 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   })();
   panel.querySelector('.pgpu').textContent = `GPU: ${gpuName}`;
   console.info('photo: GPU in use:', gpuName);
+  // Gentle is remembered per GPU: a reset on a laptop's Intel chip says nothing about its NVIDIA one (Maxwell,
+  // 11/28/2026: the flag set on Intel kept the NVIDIA GPU on tiny tiles and 4 bounces).
+  try { gentle = localStorage.getItem('photoGentle') === gpuName; } catch (err) { /* private window */ }
+  const speedEl = panel.querySelector('.pspeed');
+  function showSpeed() {
+    if (!pt) { speedEl.textContent = ''; return; }
+    const x = pt.tiles.x;
+    speedEl.textContent = `${speed.sps >= 10 ? Math.round(speed.sps) : speed.sps.toFixed(1)} samples/s · ${x * x} tile${x > 1 ? 's' : ''} · ${batch} per frame · ${timed ? gpuMs.toFixed(1) + ' ms each' : 'no GPU timer'}${gentle ? ' · gentle' : ''}`;
+  }
   const say = (t) => { if (stat.textContent !== t) stat.textContent = t; };
   // Tone mapping happens when the float picture is put on the canvas, so brightness changes at once and costs no samples.
   const applyExposure = () => { renderer.toneMappingExposure = autoExp * 2 ** stops; dirty = true; };
@@ -678,9 +687,9 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   // closes, the tracer is dropped to be made again from scratch, and this browser is remembered as needing a gentler
   // photo. three.js restores the walkthrough itself.
   renderer.domElement.addEventListener('webglcontextlost', () => {
-    lost = true; gentle = true; try { localStorage.setItem('photoGentle', '1'); } catch (err) { /* private window */ }
+    lost = true; gentle = true; try { localStorage.setItem('photoGentle', gpuName); } catch (err) { /* private window */ }
     const was = active && go;
-    fence = null; pt = null; pscene = null; sig = 0; snap = null; envTex = null; envFrom = null; warming = null; glassOf.clear();
+    inflight = []; timings = []; timer = undefined; pt = null; pscene = null; sig = 0; snap = null; envTex = null; envFrom = null; warming = null; glassOf.clear();
     if (active) close();
     // A photo that was rendering starts again by itself once, gently; a second reset in a row leaves it closed, since
     // Chrome blocks WebGL for a page that keeps resetting the GPU.
@@ -693,7 +702,11 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     lost = false;
     if (resumeAfterLoss) { resumeAfterLoss = false; resumes++; setTimeout(() => { if (!active) { open().then(() => { if (active) start(); }); } }, 1500); }
   });
-  function dropFence() { if (fence) { try { renderer.getContext().deleteSync(fence); } catch (err) { /* lost context */ } fence = null; } }
+  function dropFence() {
+    const gl = renderer.getContext();
+    try { for (const e of inflight) gl.deleteSync(e.fence); for (const e of timings) gl.deleteQuery(e.q); } catch (err) { /* lost context */ }
+    inflight = []; timings = [];
+  }
   // Picture size: a fixed size from the menu, or the canvas as it is when the photo starts, scaled down if it is more
   // pixels than the cap. Either way it is set here and nowhere else: resizing the window only changes how the picture
   // sits on the canvas (letterboxed), never the picture. Tiles split each sample over several frames so the page stays
@@ -709,7 +722,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     // twice (Erin's laptop, 11/28/2026: textures came back black after the first reset, then the site would not load).
     // So the first pass starts in small pieces, and frame() joins them while frames come back quickly.
     const per = touch ? 70e3 : gentle ? 20e3 : 60e3, n = Math.min(MAX_TILES, Math.max(2, Math.ceil(Math.sqrt(W * H / per)))); pt.tiles.set(n, n);
-    minTiles = n; gpuMs = 0; batch = 1; dropFence();
+    minTiles = n; gpuMs = 0; timed = false; batch = 1; dropFence(); speed = { t: 0, s: 0, sps: 0 };
     redos = 0; shown = false;
     pt.setCamera(pcam);
   }
@@ -778,10 +791,10 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     // frames is what crashed Erin's laptop a few passes in (11/28/2026), since a draw returns before the GPU works.
     // A tile is joined up only while the bigger one would still take well under TILE_MS; Windows resets at about
     // 2000 ms, so that is a wide margin. A browser that has lost the GPU before (gentle) never goes past its first size.
-    if (!done && n >= 1 && gpuMs > 0) {
+    if (!done && n >= 1 && timed) {
       const x = pt.tiles.x, grow = x > 1 ? (x / (x - 1)) ** 2 : 1;
-      if (gpuMs > TILE_MS * 2 && x < MAX_TILES) { pt.tiles.set(x + 1, x + 1); gpuMs = 0; batch = Math.max(1, Math.floor(batch * 1.4)); }
-      else if (x > (gentle ? minTiles : 1) && gpuMs * grow < TILE_MS) { pt.tiles.set(x - 1, x - 1); gpuMs = 0; batch = Math.max(1, Math.floor(batch / grow)); }
+      if (gpuMs > TILE_MS * 2 && x < MAX_TILES) { pt.tiles.set(x + 1, x + 1); gpuMs *= 1 / grow; }
+      else if (x > (gentle ? minTiles : 1) && gpuMs * grow < TILE_MS) { pt.tiles.set(x - 1, x - 1); gpuMs *= grow; }
     }
     const note = skipped ? ' · far trees left out' : '';
     say(pt.isCompiling ? 'Compiling the renderer' : n < 1 || !clamped ? 'Starting' : done ? `Done, ${n} samples${note}` : `${n} of ${MAX_SAMPLES} samples${note}`);
@@ -793,26 +806,26 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     if (gl.drawingBufferWidth !== lastW || gl.drawingBufferHeight !== lastH) { lastW = gl.drawingBufferWidth; lastH = gl.drawingBufferHeight; dirty = true; }      // the window was resized: the same picture, placed again
     if (!go || picking) { showPass(); return; }      // waiting for Render, or the size menu is open: no samples
     const now = performance.now(); if (lastT) frameMs += ((now - lastT) - frameMs) * 0.2; lastT = now;
-    // One tile on the GPU at a time. The browser would happily queue several, and the page cannot tell how long
-    // the GPU really takes from frame times alone (the draw returns at once; the GPU works later). A fence after each
-    // tile says when the GPU has finished it: until then nothing new is sent, and the time it took sizes the tiles.
-    // A batch of tiles per frame, and one batch in flight. A fast GPU finishes one tile long before the next frame,
-    // and then sits idle (Maxwell's NVIDIA laptop ran at 5%, 11/28/2026), so the batch grows while its fence has
-    // already signalled by the next frame and shrinks when it takes several frames. Each tile stays a short draw, so a
-    // GPU that resets on long draws is never asked for one.
-    if (fence) {
-      fenceFrames++;
-      const st = gl.getSyncParameter(fence, gl.SYNC_STATUS);
-      if (st !== gl.SIGNALED) { showPass(); return; }
-      const ms = (now - fenceT) / fenceN; gpuMs = gpuMs ? gpuMs + (ms - gpuMs) * 0.3 : ms;
-      if (fenceFrames <= 1) batch = Math.min(MAX_BATCH, Math.max(batch + 1, Math.ceil(batch * 1.25), Math.floor(BATCH_MS / Math.max(1, gpuMs))));
-      else if (fenceFrames >= 3) batch = Math.max(1, Math.floor(batch * 0.7));
-      batch = Math.max(1, Math.min(batch, Math.floor(BATCH_MS * 2 / Math.max(1, gpuMs))));      // at most about 100 ms of GPU work per batch
-      dropFence();
+    // Feeding the GPU. Tiles go out in batches, a few batches may be in flight, and how much goes out depends on
+    // how long the GPU really takes per tile. That time comes from a GPU timer query where the browser has one
+    // (EXT_disjoint_timer_query_webgl2); a fence only says a batch is done, and Chrome reports that a few frames
+    // late whatever the GPU did, so timing by fences alone kept a fast NVIDIA GPU at one tile per three frames and
+    // 2% busy (Maxwell, 11/28/2026). Without a timer the tiles keep their first size (safe on any GPU) and the batch
+    // follows the fences: it grows while fewer than MAX_INFLIGHT batches are waiting and shrinks when they pile up.
+    if (timer === undefined) timer = gl.getExtension('EXT_disjoint_timer_query_webgl2') || null;
+    while (inflight.length && gl.getSyncParameter(inflight[0].fence, gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(inflight.shift().fence);
+    while (timings.length && gl.getQueryParameter(timings[0].q, gl.QUERY_RESULT_AVAILABLE)) {
+      const e = timings.shift(), ns = gl.getQueryParameter(e.q, gl.QUERY_RESULT); gl.deleteQuery(e.q);
+      if (!gl.getParameter(timer.GPU_DISJOINT_EXT) && ns > 0) { const ms = ns / 1e6 / e.n; gpuMs = timed ? gpuMs + (ms - gpuMs) * 0.3 : ms; timed = true; }
     }
+    if (inflight.length >= MAX_INFLIGHT) { if (!timed) batch = Math.max(1, Math.floor(batch * 0.8)); showPass(); return; }
+    if (timed) batch = Math.max(1, Math.min(MAX_BATCH, Math.floor(FRAME_GPU_MS / Math.max(0.05, gpuMs))));
+    else if (inflight.length < MAX_INFLIGHT - 1) batch = Math.min(MAX_BATCH, Math.max(batch + 1, Math.ceil(batch * 1.25)));
     renderer.setRenderTarget(null);
     pt.pausePathTracing = done;
     let issued = 0, stopped = false;
+    const q = timer && !done ? gl.createQuery() : null;
+    if (q) gl.beginQuery(timer.TIME_ELAPSED_EXT, q);
     for (let i = 0; i < (done ? 1 : batch); i++) {
       const atPassStart = Math.abs(pt.samples - Math.round(pt.samples)) < 1e-6;
       if (!done && psun && atPassStart) {
@@ -827,7 +840,9 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
       // a whole pass done: its bookkeeping now, so a batch can hold several passes when one tile is the whole picture
       if (Math.floor(pt.samples) !== Math.floor(before) && Math.floor(pt.samples) !== lastShown) { if (passDone(Math.floor(pt.samples))) { stopped = true; break; } if (done) break; }
     }
-    if (issued) { fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); fenceT = performance.now(); fenceN = issued; fenceFrames = 0; }
+    if (q) { gl.endQuery(timer.TIME_ELAPSED_EXT); if (issued) timings.push({ q, n: issued }); else gl.deleteQuery(q); }
+    if (issued) { inflight.push({ fence: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) }); gl.flush(); }
+    if (now - speed.t > 1000) { if (speed.t) speed.sps = (pt.samples - speed.s) * 1000 / (now - speed.t); speed.t = now; speed.s = pt.samples; showSpeed(); }
     const n = Math.floor(pt.samples);
     if (!stopped && n !== lastShown) passDone(n);
     else if (n < 1) say(pt.isCompiling ? 'Compiling the renderer' : 'Starting');
@@ -864,6 +879,6 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   }
 
   return { open, close, frame, save, warm, start, get size() { return [W, H]; }, redraw() { dirty = true; showPass(); }, get active() { return active; }, get ready() { return ready; }, get started() { return go; },
-    get samples() { return pt && ready ? pt.samples : 0; }, get info() { return { builds, tris, skipped, meshes: pscene ? pscene.children.length : 0, panes: panes.length, portals, inside, exposure: renderer.toneMappingExposure, tiles: pt ? pt.tiles.x : 0, size: [W, H], textures: texInfo, gentle, gpu: gpuName, batch, gpuMs: Math.round(gpuMs * 10) / 10 }; }, set cpuTextures(v) { forceCpuTex = !!v; },
+    get samples() { return pt && ready ? pt.samples : 0; }, get info() { return { builds, tris, skipped, meshes: pscene ? pscene.children.length : 0, panes: panes.length, portals, inside, exposure: renderer.toneMappingExposure, tiles: pt ? pt.tiles.x : 0, size: [W, H], textures: texInfo, gentle, gpu: gpuName, batch, gpuMs: Math.round(gpuMs * 10) / 10, timed, sps: speed.sps, inflight: inflight.length }; }, set cpuTextures(v) { forceCpuTex = !!v; },
     get tracer() { return pt; } };
 }
