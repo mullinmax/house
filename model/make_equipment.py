@@ -1680,10 +1680,12 @@ for _id, _rm, _x, _y, _z, _f, _note in (
           glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.5, 2)]], lm=400, price="Bulbs $48.99 for 2 (Hue); fixture style to pick", links=[HUE_A19])
 
 # front door lantern, south of the entry door on the east wall
-light("porch_lantern", "Front door wall light", "Porch", "porch_lantern", [7, 11, 7], [43.161, 42.05, 5.6], 90,
-      "Philips Hue Lucca outdoor wall light, black (Zigbee, RGB plus white)", [["Light", "810 lm, RGB scenes plus white"], ["CRI", "80+"], ["Rating", "IP44"]],
-      ["RGB at the front door (Maxwell 11/29/2026), with the porch ceiling wafer."], glow=[[43.7, 42.05, 6.0]], lm=500, price="$114.99 (Philips Hue, 11/29/2026)",
-      links=[["Hue Lucca outdoor wall light", "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-lucca-outdoor-wall-light/046677609603"]])
+# matched pair either side of the front door (Maxwell 11/29/2026: two of the same kind or one, never two kinds)
+for _id, _y, _side in (("porch_lantern", 42.05, "south"), ("porch_lantern_n", 36.85, "north")):
+    light(_id, f"Front door wall light, {_side}", "Porch", "porch_lantern", [7, 11, 7], [43.161, _y, 5.6], 90,
+          "Philips Hue Lucca outdoor wall light, black (Zigbee, RGB plus white)", [["Light", "810 lm, RGB scenes plus white"], ["CRI", "80+"], ["Rating", "IP44"]],
+          ["RGB at the front door (Maxwell 11/29/2026). One of a matched pair flanking the door, both on the porch switch."], glow=[[43.7, _y, 6.0]], lm=500, price="$114.99 (Philips Hue, 11/29/2026)",
+          links=[["Hue Lucca outdoor wall light", "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-lucca-outdoor-wall-light/046677609603"]])
 
 # motorized Zigbee roller shades, hardwired 24 V from the attic (Maxwell 11/29/2026)
 _CLR = CFG["clerestory"]

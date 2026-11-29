@@ -406,6 +406,15 @@
     ],
     "lm": 500,
     "room": "Porch"
+   },
+   {
+    "at": [
+     43.7,
+     36.85,
+     6.0
+    ],
+    "lm": 500,
+    "room": "Porch"
    }
   ]
  },
@@ -5581,7 +5590,7 @@
   },
   {
    "id": "porch_lantern",
-   "name": "Front door wall light",
+   "name": "Front door wall light, south",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Porch",
@@ -5622,10 +5631,59 @@
      ]
     ],
     "notes": [
-     "RGB at the front door (Maxwell 11/29/2026), with the porch ceiling wafer.",
+     "RGB at the front door (Maxwell 11/29/2026). One of a matched pair flanking the door, both on the porch switch.",
      "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
     ],
     "placement": "Porch, x 43.2 ft, y 42.0 ft."
+   }
+  },
+  {
+   "id": "porch_lantern_n",
+   "name": "Front door wall light, north",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Porch",
+   "layer": "lighting",
+   "builder": "porch_lantern",
+   "size": [
+    7,
+    11,
+    7
+   ],
+   "at": [
+    43.161,
+    36.85,
+    5.6
+   ],
+   "facing": 90,
+   "info": {
+    "model": "Philips Hue Lucca outdoor wall light, black (Zigbee, RGB plus white)",
+    "price": "$114.99 (Philips Hue, 11/29/2026)",
+    "links": [
+     [
+      "Hue Lucca outdoor wall light",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-lucca-outdoor-wall-light/046677609603"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "810 lm, RGB scenes plus white"
+     ],
+     [
+      "CRI",
+      "80+"
+     ],
+     [
+      "Rating",
+      "IP44"
+     ]
+    ],
+    "notes": [
+     "RGB at the front door (Maxwell 11/29/2026). One of a matched pair flanking the door, both on the porch switch.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Porch, x 43.2 ft, y 36.9 ft."
    }
   },
   {

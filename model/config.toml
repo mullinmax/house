@@ -725,7 +725,7 @@ shades = []                       # none for now (Maxwell 11/13); v2 list in git
 curtains = []
 # exterior: wall lights (Poly Haven industrial_wall_lamp), outlets and hose bibs. wall = N/S/E/W, u along the wall, z height
 exterior_fixtures = [
-  { type = "light", wall = "E", u = 36.9, z = 7.0 },
+  # E wall light by the front door (u 36.9) is now one of the matched Hue Lucca pair in the Lighting layer (Maxwell 11/29/2026)
   { type = "light", wall = "W", u = 42.0, z = 7.0 },
   { type = "light", wall = "S", u = 16.9, z = 8.6 },
   { type = "light", wall = "S", u = 30.7, z = 8.6 },
