@@ -4344,14 +4344,6 @@ def web_vanity_carla(it):
         vb("Black Metal", fu - 0.45 * I, fu + 0.45 * I, fv, fv + 5.5 * I, ZT + 10.6 * I, ZT + 11.5 * I)
         vb("Black Metal", fu - 0.45 * I, fu + 0.45 * I, fv + 4.6 * I, fv + 5.5 * I, ZT + 9.6 * I, ZT + 10.6 * I)
         vb("Black Metal", fu + 0.6 * I, fu + 3.0 * I, fv - 0.25 * I, fv + 0.25 * I, ZT + 8.0 * I, ZT + 8.5 * I)
-    # filler strips (Maxwell 11/29/2026): white oak scribed to each alcove wall, flush with the fronts, floor to the
-    # counter top, closing the 1 in at each end. Under the counter they reach the base side; beside it they stop at the top's end.
-    if it.get("fillers") and gap > 0.001:
-        for e in (0, 1):
-            ua0, ua1 = (-gap, W0) if e == 0 else (WT - W0, WT + gap)
-            ub0, ub1 = (-gap, 0) if e == 0 else (WT, WT + gap)
-            vb(oak, ua0, ua1, VD - 0.75 * I, VD, 0, ZC)
-            vb(oak, ub0, ub1, VD - 0.75 * I, VD, ZC, ZT)
     # black framed mirror(s): one over each sink, or one wide one when centre_in is set (not included: ASSUMED)
     mr = it.get("mirror")
     if mr:
@@ -4602,7 +4594,6 @@ def vanity_info(it):
                            ["Fronts", "flat slab, White Oak, on a recessed toe kick plinth 120 mm high"],
                            ["Sinks", "two rectangular acrylic bowls about 28 3/4 in apart, centre to centre (from the listing photo; bowl size ASSUMED)"],
                            ["Pulls", "matte black bars, 10 1/16 in and 6 1/4 in hole spacing"],
-                           ["Fillers", "white oak strips at both ends, about 1 1/4 in under the counter and 1 in beside it, floor to counter top (Maxwell 11/29/2026)"],
                            ["Not included", "faucets, drains, mirrors (black single hole faucets and mirrors shown, ASSUMED)"]],
                     notes=list(it.get("notes", [])))
     secs, wid = it["sections"], it["widths_in"]
