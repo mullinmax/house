@@ -263,4 +263,23 @@ def export(path):
     print(f'wrote {path}: {len(m)} gaussians, {os.path.getsize(path) / 1e6:.1f} MB')
 
 
+def previews():
+    """Held out views side by side (bake on the left, splat on the right): daylight, then every lamp group on."""
+    from PIL import Image
+    tmo = lambda x: (x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14)).clamp(0, 1) ** (1 / 2.2)
+    rows = []
+    with torch.no_grad():
+        for fr in test[:6]:
+            rc = render(fr)[0]; pred = rc[..., :3 * K].reshape(H, W, K, 3).permute(2, 0, 1, 3)
+            gt = fr['img'].to(dev).float() * fr['mask'].to(dev)[None, ..., None]
+            row = []
+            for sel in ([G.index('day')] if 'day' in G else [0], [k for k, g in enumerate(G) if g != 'day']):
+                if not sel: continue
+                e = 1.0 / float(sum(sk[k] for k in sel)) * 0.6
+                for img in (gt, pred): row.append((tmo(sum(img[k] for k in sel) * e) * 255).byte().cpu().numpy())
+            rows.append(np.concatenate(row, 1))
+    if rows: Image.fromarray(np.concatenate(rows, 0)).save(os.path.join(a.out, 'preview.png')); print('wrote preview.png')
+
+
+previews()
 export(os.path.join(a.out, f'{a.name}.hspl'))
