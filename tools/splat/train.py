@@ -1,0 +1,266 @@
+"""Train a room's gaussian splat from bake.mjs views (gsplat, CUDA).
+
+    python train.py <views_dir> <out_dir> [--steps 30000] [--init ckpt.pt] [--colors-only] [--scale 1] [--cpu]
+
+Every gaussian has one linear RGB colour per light group (daylight, ceiling cans, pendants, ...). A view renders all of
+them at once as 3*K channels; channel group k is compared with the bake's picture of light group k alone. Because light
+adds up, the viewer can then show any mix of groups by weighting those colours.
+
+Two stages, as planned with Maxwell:
+  1. shape: many quick raster views (bake.mjs default) teach positions, sizes, rotations, opacities and first colours,
+     helped by the bake's depth pictures and by an alpha target (1 where the pixel sees something inside the room's
+     bounds, 0 for sky and for anything outside, so the viewer can draw the normal scene there).
+  2. colours: --init <stage 1 checkpoint> --colors-only on fewer path traced views (bake.mjs --photo SPP) moves only
+     the colours, so bounced light and soft shadows land on the shape learned in stage 1.
+
+Writes ckpt.pt (resume / stage 2) and <name>.hspl (the viewer's format, see export()).
+"""
+import argparse, json, math, os, struct, time
+import numpy as np
+import torch
+import torch.nn.functional as Fn
+
+FT = 0.3048
+p = argparse.ArgumentParser()
+p.add_argument('views'); p.add_argument('out')
+p.add_argument('--steps', type=int, default=30000)
+p.add_argument('--init'); p.add_argument('--colors-only', action='store_true')
+p.add_argument('--scale', type=float, default=1.0, help='downscale the views (2 = half size), for quick tests')
+p.add_argument('--cpu', action='store_true', help="gsplat's pure torch rasteriser, no densification: a smoke test only")
+p.add_argument('--stride', type=int, default=3, help='every Nth pixel of every view seeds a gaussian')
+p.add_argument('--voxel', type=float, default=0.012, help='metres; seeds closer than this are merged')
+p.add_argument('--max-init', type=int, default=600000)
+p.add_argument('--depth-w', type=float, default=0.2); p.add_argument('--alpha-w', type=float, default=0.3)
+p.add_argument('--log-every', type=int, default=200); p.add_argument('--save-every', type=int, default=5000)
+p.add_argument('--name', default='room')
+a = p.parse_args()
+dev = torch.device('cpu' if a.cpu else 'cuda')
+os.makedirs(a.out, exist_ok=True)
+torch.manual_seed(0); np.random.seed(0)
+
+# ------------------------------------------------------------------ views
+cam = json.load(open(os.path.join(a.views, 'cameras.json')))
+G = [g['id'] for g in cam['groups']]; K = len(G)
+W0, H0 = cam['w'], cam['h']
+W, H = int(round(W0 / a.scale)), int(round(H0 / a.scale))
+fx, fy, cx, cy = cam['fl_x'] / a.scale, cam['fl_y'] / a.scale, cam['cx'] / a.scale, cam['cy'] / a.scale
+b = cam['bounds_ft']; bmin = torch.tensor([b['x'][0], b['z'][0], b['y'][0]]) * FT; bmax = torch.tensor([b['x'][1], b['z'][1], b['y'][1]]) * FT  # three.js axes
+GL2CV = torch.diag(torch.tensor([1., -1., -1., 1.]))
+
+
+def load(name, ch):
+    x = np.fromfile(os.path.join(a.views, f'{name}.f16'), dtype=np.float16).reshape(H0, W0, ch)
+    t = torch.from_numpy(x.astype(np.float32)).permute(2, 0, 1)[None]
+    if a.scale != 1: t = Fn.interpolate(t, size=(H, W), mode='area')
+    return t[0].permute(1, 2, 0)
+
+
+frames = []
+for f in cam['frames']:
+    try:
+        imgs = torch.stack([load(f"{f['name']}_{g}", 3) for g in G], 0)          # K,H,W,3
+        dep = load(f"{f['name']}_depth", 1)[..., 0]
+    except FileNotFoundError:
+        continue
+    c2w = torch.tensor(f['c2w'], dtype=torch.float32).reshape(4, 4).T @ GL2CV     # three.js stores column major
+    frames.append(dict(name=f['name'], img=imgs.half(), depth=dep, c2w=c2w))
+print(f'{len(frames)} views, {K} groups {G}, {W}x{H}')
+Kmat = torch.tensor([[fx, 0, cx], [0, fy, cy], [0, 0, 1.]])
+ys, xs = torch.meshgrid(torch.arange(H) + 0.5, torch.arange(W) + 0.5, indexing='ij')
+rays = torch.stack([(xs - cx) / fx, (ys - cy) / fy, torch.ones_like(xs)], -1)       # camera space, z = 1
+
+
+def world_points(fr):
+    d = fr['depth']; pc = rays * d[..., None]
+    pw = pc @ fr['c2w'][:3, :3].T + fr['c2w'][:3, 3]
+    inside = (d > 0) & (pw >= bmin).all(-1) & (pw <= bmax).all(-1)
+    return pw, inside
+
+
+for fr in frames:
+    pw, inside = world_points(fr); fr['mask'] = inside.float()
+
+# each group's brightness scale: losses compare log(1 + x/s) so a dim group counts as much as a bright one
+scale_k = torch.stack([torch.stack([fr['img'][k].float()[fr['mask'] > 0].flatten().quantile(0.9) if fr['mask'].sum() > 100 else torch.tensor(0.) for fr in frames]).median() for k in range(K)]).clamp(min=1e-3)
+print('group scales', dict(zip(G, [round(float(s), 4) for s in scale_k])))
+
+# ------------------------------------------------------------------ gaussians
+def seed():
+    pts, cols = [], []
+    for fr in frames:
+        pw, inside = world_points(fr)
+        sel = inside[::a.stride, ::a.stride]
+        pts.append(pw[::a.stride, ::a.stride][sel]); cols.append(fr['img'][:, ::a.stride, ::a.stride][:, sel].float().permute(1, 0, 2))
+    P = torch.cat(pts); C = torch.cat(cols)                                        # N,3 and N,K,3
+    key = torch.floor((P - bmin) / a.voxel).long(); key = (key[:, 0] * 100003 + key[:, 1]) * 100019 + key[:, 2]
+    uk, inv = torch.unique(key, return_inverse=True)
+    n = len(uk); Ps = torch.zeros(n, 3).index_add_(0, inv, P); Cs = torch.zeros(n, K, 3).index_add_(0, inv, C)
+    cnt = torch.zeros(n).index_add_(0, inv, torch.ones(len(P)))[:, None]
+    Ps /= cnt; Cs /= cnt[..., None]
+    if n > a.max_init:
+        idx = torch.randperm(n)[:a.max_init]; Ps, Cs = Ps[idx], Cs[idx]
+    print(f'seeded {len(Ps)} gaussians from {len(P)} depth samples')
+    return Ps, Cs
+
+
+def knn_scale(P):
+    # mean distance to the 3 nearest neighbours, on a coarse grid (no extra libraries)
+    out = torch.full((len(P),), a.voxel * 2)
+    try:
+        from scipy.spatial import cKDTree
+        d, _ = cKDTree(P.numpy()).query(P.numpy(), k=4); out = torch.from_numpy(d[:, 1:].mean(1)).float()
+    except ImportError:
+        pass
+    return out.clamp(1e-3, 0.1)
+
+
+if a.init:
+    ck = torch.load(a.init, map_location='cpu'); params0 = ck['params']; scale_k = ck.get('scale_k', scale_k)
+    print('init from', a.init, len(params0['means']), 'gaussians')
+else:
+    P, C = seed()
+    params0 = dict(means=P, scales=torch.log(knn_scale(P))[:, None].repeat(1, 3), quats=torch.tensor([[1., 0, 0, 0]]).repeat(len(P), 1),
+                   opacities=torch.logit(torch.full((len(P),), 0.5)), colors=torch.log(C.clamp(min=1e-4)))   # colours kept as log
+params = torch.nn.ParameterDict({k: torch.nn.Parameter(v.to(dev).float()) for k, v in params0.items()})
+scene_scale = float((bmax - bmin).norm()) / 2
+LR = dict(means=1.6e-4 * scene_scale, scales=5e-3, quats=1e-3, opacities=5e-2, colors=1e-2)
+if a.colors_only:
+    for k in params: params[k].requires_grad_(k == 'colors')
+optim = {k: torch.optim.Adam([params[k]], lr=LR[k], eps=1e-15) for k in params if params[k].requires_grad}
+strategy = None
+if not a.cpu and not a.colors_only:
+    from gsplat.strategy import DefaultStrategy
+    strategy = DefaultStrategy(refine_stop_iter=int(a.steps * 0.6), reset_every=3000, absgrad=True, grow_grad2d=0.0008, verbose=True)
+    strategy.check_sanity(params, optim); sstate = strategy.initialize_state(scene_scale=scene_scale)
+
+if a.cpu:
+    def raster(means, quats, scales, opacities, colors, viewmats, Ks, width, height, render_mode, near_plane, **kw):
+        """Dense pure torch splatting (every gaussian against every pixel): only for smoke tests with a few thousand."""
+        R = viewmats[0, :3, :3]; t = viewmats[0, :3, 3]; pc = means @ R.T + t; z = pc[:, 2]
+        ok = z > near_plane
+        qn = Fn.normalize(quats, dim=-1); w_, x_, y_, z_ = qn.unbind(-1)
+        Rq = torch.stack([1 - 2 * (y_ * y_ + z_ * z_), 2 * (x_ * y_ - w_ * z_), 2 * (x_ * z_ + w_ * y_), 2 * (x_ * y_ + w_ * z_), 1 - 2 * (x_ * x_ + z_ * z_),
+                          2 * (y_ * z_ - w_ * x_), 2 * (x_ * z_ - w_ * y_), 2 * (y_ * z_ + w_ * x_), 1 - 2 * (x_ * x_ + y_ * y_)], -1).reshape(-1, 3, 3)
+        M = Rq * scales[:, None, :]; S3 = R @ (M @ M.transpose(1, 2)) @ R.T
+        k = Ks[0]; zc = z.clamp(min=near_plane)
+        J = torch.zeros(len(z), 2, 3); J[:, 0, 0] = k[0, 0] / zc; J[:, 0, 2] = -k[0, 0] * pc[:, 0] / zc ** 2; J[:, 1, 1] = k[1, 1] / zc; J[:, 1, 2] = -k[1, 1] * pc[:, 1] / zc ** 2
+        S2 = J @ S3 @ J.transpose(1, 2) + 0.3 * torch.eye(2)
+        mu = torch.stack([k[0, 0] * pc[:, 0] / zc + k[0, 2], k[1, 1] * pc[:, 1] / zc + k[1, 2]], -1)
+        inv = torch.linalg.inv(S2)
+        order = torch.argsort(z); 
+        ys_, xs_ = torch.meshgrid(torch.arange(height) + 0.5, torch.arange(width) + 0.5, indexing='ij')
+        px = torch.stack([xs_, ys_], -1).reshape(-1, 2)
+        d = px[None] - mu[order][:, None]                                           # N,P,2
+        e = (d[..., 0] ** 2 * inv[order][:, None, 0, 0] + 2 * d[..., 0] * d[..., 1] * inv[order][:, None, 0, 1] + d[..., 1] ** 2 * inv[order][:, None, 1, 1])
+        al = (opacities[order][:, None] * torch.exp(-0.5 * e)).clamp(max=0.99) * ok[order][:, None]
+        T_ = torch.cumprod(torch.cat([torch.ones(1, al.shape[1]), 1 - al[:-1]], 0), 0); wgt = al * T_
+        feat = torch.cat([colors[order], z[order][:, None]], -1)
+        img = (wgt[..., None] * feat[:, None]).sum(0).reshape(height, width, -1)
+        return img[None], wgt.sum(0).reshape(1, height, width, 1), {}
+else:
+    from gsplat import rasterization as raster
+
+
+def render(fr):
+    vm = torch.linalg.inv(fr['c2w']).to(dev)[None]
+    cols = torch.exp(params['colors']).reshape(len(params['means']), 3 * K)
+    kw = dict(means=params['means'], quats=params['quats'], scales=torch.exp(params['scales']), opacities=torch.sigmoid(params['opacities']),
+              colors=cols, viewmats=vm, Ks=Kmat.to(dev)[None], width=W, height=H, render_mode='RGB+ED', near_plane=0.05)
+    if not a.cpu: kw.update(packed=False, absgrad=True)
+    rc, ra, info = raster(**kw)
+    return rc[0], ra[0, ..., 0], info
+
+
+# ssim on 3 channel pictures, B,3,H,W
+_win = None
+def ssim(x, y):
+    global _win
+    if _win is None:
+        g = torch.exp(-((torch.arange(11) - 5.) ** 2) / (2 * 1.5 ** 2)); g = (g / g.sum()); _win = (g[:, None] @ g[None, :]).expand(3, 1, 11, 11).contiguous().to(dev)
+    mu = lambda t: Fn.conv2d(t, _win, padding=5, groups=3)
+    mx, my = mu(x), mu(y); sx = mu(x * x) - mx ** 2; sy = mu(y * y) - my ** 2; sxy = mu(x * y) - mx * my
+    return (((2 * mx * my + 1e-4) * (2 * sxy + 9e-4)) / ((mx ** 2 + my ** 2 + 1e-4) * (sx + sy + 9e-4))).mean()
+
+
+sk = scale_k.to(dev)
+tl = lambda x, k: torch.log1p(x.clamp(min=0) / sk[k])
+
+
+def step_loss(fr, rc, alpha):
+    gt = fr['img'].to(dev).float(); m = fr['mask'].to(dev); d = fr['depth'].to(dev)
+    pred = rc[..., :3 * K].reshape(H, W, K, 3).permute(2, 0, 1, 3)                  # K,H,W,3 (premultiplied by alpha)
+    gtm = gt * m[None, ..., None]
+    l1 = sum((tl(pred[k], k) - tl(gtm[k], k)).abs().mean() for k in range(K)) / K
+    # what the viewer shows with every group on, as a picture: SSIM on it keeps edges and texture crisp
+    comp_p = sum(pred[k] / sk[k] for k in range(K)); comp_g = sum(gtm[k] / sk[k] for k in range(K))
+    tm = lambda x: (x / (1 + x)).permute(2, 0, 1)[None]
+    ls = 1 - ssim(tm(comp_p), tm(comp_g))
+    loss = 0.8 * l1 + 0.2 * ls
+    if not a.colors_only:
+        ed = rc[..., 3 * K] / alpha.clamp(min=1e-3)
+        dm = (m > 0) & (alpha > 0.5)
+        if dm.any(): loss = loss + a.depth_w * ((ed[dm] - d[dm]).abs() / d[dm]).mean()
+        loss = loss + a.alpha_w * (alpha - m).abs().mean()
+    return loss, l1, ls
+
+
+def psnr_all_on(fr, rc):
+    gt = fr['img'].to(dev).float() * fr['mask'].to(dev)[None, ..., None]
+    pred = rc[..., :3 * K].reshape(H, W, K, 3).permute(2, 0, 1, 3)
+    t = lambda x: (x.sum(0) / (1 + x.sum(0)))
+    return float(-10 * torch.log10(((t(pred / sk[:, None, None, None]) - t(gt / sk[:, None, None, None])) ** 2).mean()))
+
+
+# hold out every 20th view to report honest quality
+test = frames[::20]; train = [f for i, f in enumerate(frames) if i % 20]
+if not train: train = frames
+t0 = time.time()
+for it in range(a.steps):
+    fr = train[np.random.randint(len(train))]
+    rc, alpha, info = render(fr)
+    if strategy: strategy.step_pre_backward(params, optim, sstate, it, info)
+    loss, l1, ls = step_loss(fr, rc, alpha)
+    loss.backward()
+    for o in optim.values(): o.step(); o.zero_grad(set_to_none=True)
+    if strategy: strategy.step_post_backward(params, optim, sstate, it, info, packed=False)
+    if it % 1000 == 0 and it and 'means' in optim:        # position learning rate decays to 1/100
+        for g in optim['means'].param_groups: g['lr'] = LR['means'] * 0.01 ** (it / a.steps)
+    if it % a.log_every == 0 or it == a.steps - 1:
+        with torch.no_grad():
+            ps = np.mean([psnr_all_on(f, render(f)[0]) for f in test]) if test else float('nan')
+        print(f'it {it} loss {loss.item():.4f} l1 {l1.item():.4f} ssim {1 - ls.item():.3f} test psnr {ps:.2f} n {len(params["means"])} {time.time() - t0:.0f}s', flush=True)
+    if (it + 1) % a.save_every == 0 or it == a.steps - 1:
+        torch.save(dict(params={k: v.detach().cpu() for k, v in params.items()}, scale_k=scale_k.cpu(), groups=G), os.path.join(a.out, 'ckpt.pt'))
+
+
+# ------------------------------------------------------------------ export
+def export(path):
+    """HSPL v1, little endian. 'HSPL', u32 header bytes, JSON header, then per gaussian arrays (each padded to 4 bytes):
+    pos u16x3 (quantised in header bbox, three.js metres), scale u8x3 (log, header scale_log range), rot u8x4 (x y z w,
+    q * 127.5 + 127.5), opacity u8, colour u8 x 3K (group k channel c: s_k * (exp(v / 255 * ln(1 + M)) - 1), M = header
+    color_max). Sorted by opacity, most opaque first."""
+    with torch.no_grad():
+        m = params['means'].detach().cpu(); s = params['scales'].detach().cpu(); q = Fn.normalize(params['quats'].detach().cpu(), dim=-1)
+        o = torch.sigmoid(params['opacities'].detach().cpu()); c = torch.exp(params['colors'].detach().cpu())   # N,K,3
+        keep = (o > 0.02) & (m >= bmin - 0.5).all(-1) & (m <= bmax + 0.5).all(-1)
+        m, s, q, o, c = m[keep], s[keep], q[keep], o[keep], c[keep]
+        order = torch.argsort(o, descending=True); m, s, q, o, c = m[order], s[order], q[order], o[order], c[order]
+        lo, hi = m.min(0).values, m.max(0).values
+        pos = ((m - lo) / (hi - lo).clamp(min=1e-6) * 65535).round().clamp(0, 65535).to(torch.int32).numpy().astype('<u2')
+        smin, smax = -9.0, 0.5
+        sc = ((s.clamp(smin, smax) - smin) / (smax - smin) * 255).round().numpy().astype('u1')
+        rot = (torch.stack([q[:, 1], q[:, 2], q[:, 3], q[:, 0]], -1) * 127.5 + 127.5).round().clamp(0, 255).numpy().astype('u1')
+        op = (o * 255).round().clamp(0, 255).numpy().astype('u1')
+        M = 255.0
+        col = (torch.log1p((c / scale_k.cpu()[None, :, None]).clamp(0, M)) / math.log1p(M) * 255).round().clamp(0, 255).reshape(len(m), -1).numpy().astype('u1')
+    hdr = dict(version=1, count=int(len(m)), groups=[dict(id=g['id'], label=g.get('label', g['id']), scale=float(scale_k[i])) for i, g in enumerate(cam['groups'])],
+               bbox=[lo.tolist(), hi.tolist()], scale_log=[smin, smax], color_max=M, bounds=[bmin.tolist(), bmax.tolist()])
+    hb = json.dumps(hdr).encode(); hb += b' ' * (-len(hb) % 4)
+    with open(path, 'wb') as f:
+        f.write(b'HSPL'); f.write(struct.pack('<I', len(hb))); f.write(hb)
+        for arr in (pos, sc, rot, op, col):
+            bts = arr.tobytes(); f.write(bts); f.write(b'\0' * (-len(bts) % 4))
+    print(f'wrote {path}: {len(m)} gaussians, {os.path.getsize(path) / 1e6:.1f} MB')
+
+
+export(os.path.join(a.out, f'{a.name}.hspl'))
