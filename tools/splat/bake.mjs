@@ -77,6 +77,23 @@ await page.evaluate(async (cfg) => {
   S.rt = rt; S.drt = drt;
   S.depthMat = new T.ShaderMaterial({ vertexShader: 'varying float vz; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vz = -mv.z; gl_Position = projectionMatrix * mv; }',
     fragmentShader: 'varying float vz; void main(){ gl_FragColor = vec4(vz, 0.0, 0.0, 1.0); }', side: T.DoubleSide });
+  // Photo mode's path tracer for one picture: open, render until it has spp samples, read its linear float result
+  window.__bakePhoto = async (spp) => {
+    const P = window.__photo, r = Wk.renderer;
+    await P.open(); P.start();
+    const t0 = performance.now();
+    while (P.samples < spp) {
+      P.frame(); await new Promise((res) => setTimeout(res, 0));
+      if (performance.now() - t0 > 30 * 60e3) throw new Error('photo timed out at ' + P.samples + ' samples');
+    }
+    const rt = P.tracer.target, w = rt.width, h = rt.height, a = new Float32Array(w * h * 4);
+    r.readRenderTargetPixels(rt, 0, 0, w, h, a);
+    P.close();
+    const o = new Uint16Array(w * h * 3);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) o[(y * w + x) * 3 + c] = T.DataUtils.toHalfFloat(a[((h - 1 - y) * w + x) * 4 + c]);
+    if (w !== cfg.size[0] || h !== cfg.size[1]) throw new Error(`photo came out ${w}x${h}, not the bake size`);
+    return o;
+  };
   // a camera spot is usable if the floor (not the island or a counter) is under it and nothing is within 0.35 m
   const ray = new T.Raycaster(); ray.firstHitOnly = true;
   const objs = Wk.colliders.length ? Wk.colliders : [Wk.scene];
