@@ -461,10 +461,65 @@ const BUILD = {
     }
     return g;
   },
-  switch_plate(s, it = {}) {       // decora rockers, one per gang, 1.81 in apart
+  switch_plate(s, it = {}) {       // decora rockers, one per gang, 1.81 in apart; a smart paddle (Inovelli Blue) shows its thin LED bar on the left edge
     const [w, h, d] = s, g = new THREE.Group(), n = it.gangs || 1;
     box(g, w, h, d, whitePlastic(), 0, h / 2, d / 2);
-    for (let i = 0; i < n; i++) box(g, 1.3, 2.6, 0.3, mat('rocker', 0xf1f0ec, 0.45, 0), (i - (n - 1) / 2) * 1.81, h / 2, d + 0.15);
+    const bar = it.smart ? mat('switch led bar', 0x9fc6ff, 0.4, 0, { emissive: 0x5b8fd6, emissiveIntensity: 0.5 }) : null;
+    for (let i = 0; i < n; i++) {
+      const cx = (i - (n - 1) / 2) * 1.81;
+      box(g, 1.3, 2.6, 0.3, mat('rocker', 0xf1f0ec, 0.45, 0), cx, h / 2, d + 0.15);
+      if (bar) box(g, 0.08, 2.1, 0.04, bar, cx - 0.5, h / 2, d + 0.32);                 // LED bar just proud of the paddle face
+    }
+    return g;
+  },
+  // ---- lighting plan (Maxwell, 11/29/2026)
+  soft_panel(s) {                  // built in camera soft light: oak frame, deep opal diffuser glowing white (strip rows behind it)
+    const [w, h, d] = s, g = new THREE.Group(), oak = mat('panel oak frame', 0xc9a77c, 0.6, 0);
+    const opal = mat('panel diffuser', 0xfbfaf6, 0.35, 0, { emissive: 0xfff8ee, emissiveIntensity: 0.55 });
+    box(g, w - 0.3, h - 0.3, d - 0.25, darkPlastic(), 0, h / 2, (d - 0.25) / 2);                  // aluminium box on the wall, inside the oak
+    for (const sx of [-1, 1]) box(g, 0.75, h, d, oak, sx * (w / 2 - 0.375), h / 2, d / 2);           // oak sides
+    for (const sy of [0, 1]) box(g, w - 1.5, 0.75, d, oak, 0, sy ? h - 0.375 : 0.375, d / 2);        // oak top and bottom
+    box(g, w - 1.5, h - 1.5, 0.12, opal, 0, h / 2, d - 0.2);                                       // diffuser, set back from the frame face
+    return g;
+  },
+  cove(s, it = {}) {               // indirect light: a white trough on the wall, open on top, the LED strip glowing inside it
+    const [L, h, d] = s, g = new THREE.Group(), wht = mat('cove white', 0xf2efe8, 0.7, 0);
+    const led = mat('cove led', 0xfff6e6, 0.4, 0, { emissive: 0xffe9c4, emissiveIntensity: 0.9 });
+    box(g, L, h, 0.75, wht, 0, h / 2, d - 0.375);                                                  // front fascia
+    box(g, L, 0.75, d - 0.75, wht, 0, 0.375, (d - 0.75) / 2);                                      // bottom
+    box(g, L - 1, 0.25, 0.5, led, 0, 1.0, d * 0.45);                                               // strip on its bracket, aimed up and out
+    return g;
+  },
+  strip_light(s) {                 // under cabinet LED channel: aluminium with an opal lens on its underside
+    const [L, h, d] = s, g = new THREE.Group();
+    box(g, L, h, d, mat('channel aluminium', 0xc4c7ca, 0.4, 0.7), 0, h / 2, d / 2);
+    box(g, L - 0.4, 0.06, d - 0.2, mat('strip lens', 0xfbf8f1, 0.35, 0, { emissive: 0xfff3dc, emissiveIntensity: 0.6 }), 0, -0.02, d / 2);
+    return g;
+  },
+  sconce(s, it = {}) {             // wall sconce: small black back plate, short arm, linen drum shade over an E26 smart bulb
+    const [w, h, d] = s, g = new THREE.Group(), blk = mat('sconce black', 0x1d1f21, 0.5, 0.4);
+    const shade = mat('sconce shade linen', 0xf1eadc, 0.8, 0, { emissive: 0xffe6c0, emissiveIntensity: 0.3 });
+    box(g, 4.5, 4.5, 0.6, blk, 0, h * 0.35, 0.3);                                                  // back plate over the box
+    box(g, 0.6, 0.6, d - w / 2, blk, 0, h * 0.35, (d - w / 2) / 2 + 0.6);                          // arm out from the wall
+    cyl(g, w / 2, h * 0.62, shade, 0, h * 0.55, d - w / 2 + 0.6, 'y', 32, w / 2 * 0.92);           // drum shade
+    return g;
+  },
+  porch_lantern(s) {               // outdoor wall lantern (Hue Lucca class): black box, frosted glass, top cap
+    const [w, h, d] = s, g = new THREE.Group(), blk = mat('lantern black', 0x1a1b1d, 0.5, 0.4);
+    const frost = mat('lantern glass', 0xf3efe6, 0.3, 0, { emissive: 0xffe6c0, emissiveIntensity: 0.35, transparent: true, opacity: 0.92 });
+    box(g, w * 0.55, h * 0.45, 0.6, blk, 0, h * 0.5, 0.3);                                         // wall plate
+    box(g, w, h * 0.66, d - 1.25, frost, 0, h * 0.45, 0.65 + (d - 1.25) / 2);                         // glass body
+    box(g, w + 0.6, 0.8, d - 0.85, blk, 0, h * 0.82, 0.65 + (d - 0.85) / 2);                          // top cap
+    box(g, w + 0.3, 0.5, d - 1.05, blk, 0, h * 0.06, 0.65 + (d - 1.05) / 2);                          // bottom rim
+    return g;
+  },
+  roller_shade(s, it = {}) {       // motorized roller shade, outside mount: aluminium cassette at the head, fabric partly down, a hem bar
+    const [w, h, d] = s, g = new THREE.Group(), drop = it.drop_in || 6;
+    const cas = mat('shade cassette', 0xe6e4df, 0.5, 0.3);
+    const fab = mat(it.blackout ? 'shade fabric blackout' : 'shade fabric', it.blackout ? 0xd9d4ca : 0xe9e4d8, 0.9, 0);
+    box(g, w, h, d, cas, 0, h / 2, d / 2);
+    box(g, w - 1.5, drop, 0.06, fab, 0, -drop / 2, d * 0.55);
+    box(g, w - 1.2, 0.6, 0.35, cas, 0, -drop - 0.3, d * 0.55);
     return g;
   },
   boost_timer(s) {                 // ERV boost push button (Broan VBATHW class): white plate, one wide button, three small time lights above it
@@ -1501,7 +1556,7 @@ function buildTrusses(t) {
 // Returns one group per layer plus byId, the semantic record behind every clickable thing.
 export function buildEquipment(data) {
   const root = new THREE.Group(); root.name = 'Equipment';
-  const layers = { appliances: new THREE.Group(), vehicles: new THREE.Group(), storage: new THREE.Group(), mechanical: new THREE.Group(), ducts: new THREE.Group(), fans: new THREE.Group(), electrical: new THREE.Group(), lowvolt: new THREE.Group(), plantings: new THREE.Group(), site: new THREE.Group(), trusses: buildTrusses(data.trusses) };
+  const layers = { appliances: new THREE.Group(), vehicles: new THREE.Group(), storage: new THREE.Group(), mechanical: new THREE.Group(), ducts: new THREE.Group(), fans: new THREE.Group(), lighting: new THREE.Group(), electrical: new THREE.Group(), lowvolt: new THREE.Group(), plantings: new THREE.Group(), site: new THREE.Group(), trusses: buildTrusses(data.trusses) };
   for (const [k, g] of Object.entries(layers)) { g.name = g.name || k; root.add(g); }
   const byId = {};
   for (const it of data.items || []) {
@@ -1518,7 +1573,7 @@ export function buildEquipment(data) {
       Object.assign(l.userData, { operable: 'swing', axis: 'x', open_angle: lid.userData.angle }); obj.children[0].add(l);
     }
     obj.name = it.id;
-    obj.traverse((o) => { o.userData.equipId = it.id; if (['fans', 'electrical', 'lowvolt', 'plantings'].includes(it.layer) || it.builder === 'drive') o.userData.pass = true; });
+    obj.traverse((o) => { o.userData.equipId = it.id; if (['fans', 'lighting', 'electrical', 'lowvolt', 'plantings'].includes(it.layer) || it.builder === 'drive') o.userData.pass = true; });
     (layers[it.layer] || layers.mechanical).add(obj);
     byId[it.id] = { ...it, obj };
   }

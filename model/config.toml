@@ -685,7 +685,7 @@ items = [
   # the return runs west from its south end. Desk height ASSUMED 29" (seated).
   { id = "desk", type = "l_desk", web = true, corner = [31.12, 1.0], main = [59.6, 30.0], ret = [30.0, 27.5], top_in = 1.0, height_in = 29.0, side = "right", facing = 0, cull_old = [24.3, 0.6, 29.8, 3.3, 3.2] },
   { id = "desk_chair", type = "office_chair", web = true, x = 27.45, y = 4.75, facing = 0 },
-  { id = "desk_lamp", type = "desk_lamp", web = true, x = 30.7, y = 1.5, on = "desk" },
+  { id = "desk_lamp", type = "desk_lamp", web = true, x = 30.7, y = 1.5, on = "desk", removed = true },   # the camera soft panels on the east wall replace it; it stood in front of the key panel (lighting plan, 11/29/2026)
   { id = "art_study", type = "model", model = "hanging_picture_frame_03", x = 23.1, y = 5.5, z = 4.6, facing = 90, len = 2.2, wall = true },
   # ---- laundry
   # one GE Profile UltraFast Combo washer dryer replaces the pair (Maxwell 11/17/2026); it is modeled in model/make_equipment.py,
@@ -726,7 +726,7 @@ shades = []                       # none for now (Maxwell 11/13); v2 list in git
 curtains = []
 # exterior: wall lights (Poly Haven industrial_wall_lamp), outlets and hose bibs. wall = N/S/E/W, u along the wall, z height
 exterior_fixtures = [
-  { type = "light", wall = "E", u = 36.9, z = 7.0 },
+  # E wall light by the front door (u 36.9) is now one of the matched Hue Lucca pair in the Lighting layer (Maxwell 11/29/2026)
   { type = "light", wall = "W", u = 42.0, z = 7.0 },
   { type = "light", wall = "S", u = 16.9, z = 8.6 },
   { type = "light", wall = "S", u = 30.7, z = 8.6 },
