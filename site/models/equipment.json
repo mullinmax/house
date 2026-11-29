@@ -279,7 +279,153 @@
     34.501,
     9.4
    ]
-  }
+  },
+  "lights_added": [
+   {
+    "at": [
+     30.5,
+     1.6,
+     5.0
+    ],
+    "lm": 900,
+    "room": "Bedroom 4 / study"
+   },
+   {
+    "at": [
+     30.5,
+     5.4,
+     5.0
+    ],
+    "lm": 500,
+    "room": "Bedroom 4 / study"
+   },
+   {
+    "at": [
+     20.5,
+     23.3,
+     15.4
+    ],
+    "lm": 1000,
+    "room": "Living"
+   },
+   {
+    "at": [
+     27.3,
+     23.3,
+     15.4
+    ],
+    "lm": 1000,
+    "room": "Living"
+   },
+   {
+    "at": [
+     20.5,
+     34.1,
+     15.6
+    ],
+    "lm": 1000,
+    "room": "Living"
+   },
+   {
+    "at": [
+     27.3,
+     34.1,
+     15.6
+    ],
+    "lm": 1000,
+    "room": "Living"
+   },
+   {
+    "at": [
+     9.2,
+     36.3,
+     4.3
+    ],
+    "lm": 500,
+    "room": "Kitchen"
+   },
+   {
+    "at": [
+     24.2,
+     23.37,
+     5.75
+    ],
+    "lm": 400,
+    "room": "Living"
+   },
+   {
+    "at": [
+     28.6,
+     23.37,
+     5.75
+    ],
+    "lm": 400,
+    "room": "Living"
+   },
+   {
+    "at": [
+     19.6,
+     35.66,
+     6.1
+    ],
+    "lm": 400,
+    "room": "Dining"
+   },
+   {
+    "at": [
+     28.2,
+     35.66,
+     6.1
+    ],
+    "lm": 400,
+    "room": "Dining"
+   },
+   {
+    "at": [
+     42.04,
+     2.55,
+     4.5
+    ],
+    "lm": 400,
+    "room": "Bedroom 1"
+   },
+   {
+    "at": [
+     42.04,
+     9.45,
+     4.5
+    ],
+    "lm": 400,
+    "room": "Bedroom 1"
+   },
+   {
+    "at": [
+     15.4,
+     6.6,
+     4.5
+    ],
+    "lm": 400,
+    "room": "Bedroom 2"
+   },
+   {
+    "at": [
+     11.28,
+     16.38,
+     4.5
+    ],
+    "lm": 400,
+    "room": "Bedroom 3"
+   },
+   {
+    "at": [
+     43.7,
+     42.05,
+     6.0
+    ],
+    "lm": 500,
+    "room": "Porch"
+   }
+  ]
  },
  "levels": [
   {
@@ -2916,7 +3062,7 @@
      ],
      [
       "Light",
-      "Dimmable LED light kit, about 1,600 lumens, the room's ceiling light"
+      "Light kit with E26 sockets and Hue White Ambiance bulbs (tunable white, CRI 80+, about 1,600 lumens in all), the room's ceiling light, bound to the wall switch"
      ],
      [
       "Mount",
@@ -2973,7 +3119,7 @@
      ],
      [
       "Light",
-      "Dimmable LED light kit, about 1,600 lumens, the room's ceiling light"
+      "Light kit with E26 sockets and Hue White Ambiance bulbs (tunable white, CRI 80+, about 1,600 lumens in all), the room's ceiling light, bound to the wall switch"
      ],
      [
       "Mount",
@@ -3030,7 +3176,7 @@
      ],
      [
       "Light",
-      "Dimmable LED light kit, about 1,600 lumens, the room's ceiling light"
+      "Light kit with E26 sockets and Hue White Ambiance bulbs (tunable white, CRI 80+, about 1,600 lumens in all), the room's ceiling light, bound to the wall switch"
      ]
     ],
     "notes": [
@@ -3082,7 +3228,7 @@
      ],
      [
       "Light",
-      "Dimmable LED light kit, about 1,600 lumens, the room's ceiling light"
+      "Light kit with E26 sockets and Hue White Ambiance bulbs (tunable white, CRI 80+, about 1,600 lumens in all), the room's ceiling light, bound to the wall switch"
      ],
      [
       "Mount",
@@ -3207,14 +3353,14 @@
   },
   {
    "id": "can_light_01",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Kitchen",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -3225,15 +3371,30 @@
    "facing": 0,
    "slope": 0.1667,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 800 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3241,21 +3402,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Kitchen, x 4.0 ft, y 46.0 ft."
    }
   },
   {
    "id": "can_light_02",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Kitchen",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -3266,15 +3429,30 @@
    "facing": 0,
    "slope": 0.1667,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 800 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3282,21 +3460,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Kitchen, x 10.0 ft, y 49.0 ft."
    }
   },
   {
    "id": "can_light_03",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Kitchen",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -3307,15 +3487,30 @@
    "facing": 0,
    "slope": 0.1667,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 800 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3323,21 +3518,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Kitchen, x 10.0 ft, y 39.5 ft."
    }
   },
   {
    "id": "can_light_04",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Dining",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -3348,15 +3545,30 @@
    "facing": 0,
    "slope": 0.1667,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 800 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3364,21 +3576,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Dining, x 23.9 ft, y 39.0 ft."
    }
   },
   {
    "id": "can_light_05",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Great room",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -3389,15 +3603,30 @@
    "facing": 0,
    "slope": 0.1667,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 800 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3405,21 +3634,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Great room, x 16.5 ft, y 47.0 ft."
    }
   },
   {
    "id": "can_light_06",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Great room",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -3430,15 +3661,30 @@
    "facing": 0,
    "slope": 0.1667,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 800 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3446,21 +3692,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Great room, x 31.0 ft, y 47.0 ft."
    }
   },
   {
    "id": "can_light_07",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Entry",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -3471,37 +3719,58 @@
    "facing": 0,
    "slope": 0.1667,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 800 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
       "13.07 ft, sloped 2.00:12"
+     ],
+     [
+      "Color here",
+      "RGB scenes plus tunable white (entry and front door)"
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Entry, x 39.5 ft, y 39.5 ft."
    }
   },
   {
    "id": "can_light_08",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Family",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -3512,15 +3781,30 @@
    "facing": 0,
    "slope": 0.1667,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 800 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3528,21 +3812,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Family, x 37.0 ft, y 46.5 ft."
    }
   },
   {
    "id": "can_light_09",
-   "name": "Recessed light, 8 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Living",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    7.9,
+    6.69,
     0.5
    ],
    "at": [
@@ -3553,15 +3839,30 @@
    "facing": 0,
    "slope": -0.3183,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "8 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 1,600 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3569,21 +3870,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Living, x 21.0 ft, y 28.5 ft."
    }
   },
   {
    "id": "can_light_10",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Living",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -3594,15 +3897,30 @@
    "facing": 0,
    "slope": -0.3183,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 800 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3610,21 +3928,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Living, x 28.0 ft, y 25.0 ft."
    }
   },
   {
    "id": "can_light_11",
-   "name": "Recessed light, 8 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Bath 1",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    7.9,
+    6.69,
     0.5
    ],
    "at": [
@@ -3635,15 +3955,30 @@
    "facing": 0,
    "slope": 0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "8 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 1,200 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3651,18 +3986,20 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Bath 1, x 34.5 ft, y 26.0 ft."
    }
   },
   {
    "id": "can_light_12",
-   "name": "Recessed light, 6 in",
+   "name": "Wet rated LED wafer, 6 in (shower)",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Bath 1 shower",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
     6.7,
@@ -3676,15 +4013,30 @@
    "facing": 0,
    "slope": 0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Juno WF6 90 CRI wafer, wet location listed (plain)",
+    "price": "about $18 (11/29/2026)",
+    "links": [
+     [
+      "Juno wafers (Bees Lighting)",
+      "https://www.beeslighting.com/collections/canless-recessed-lighting"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "About 1,000 lm, fixed color temperature"
      ],
      [
-      "Light",
-      "About 600 lumens, warm white, dimmable"
+      "CRI",
+      "90"
+     ],
+     [
+      "Rating",
+      "Wet location, for over the shower"
+     ],
+     [
+      "Control",
+      "Its own paddle, Inovelli normal mode"
      ],
      [
       "Ceiling",
@@ -3692,21 +4044,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The Hue Slim is IP44 (damp), not wet rated, so the light directly over the shower is a plain wet rated wafer.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Bath 1 shower, x 40.4 ft, y 31.2 ft."
    }
   },
   {
    "id": "can_light_13",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Bath 1 toilet",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -3717,15 +4071,30 @@
    "facing": 0,
    "slope": 0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 600 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3733,21 +4102,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Bath 1 toilet, x 34.8 ft, y 31.1 ft."
    }
   },
   {
    "id": "can_light_14",
-   "name": "Recessed light, 8 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Bath 2",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    7.9,
+    6.69,
     0.5
    ],
    "at": [
@@ -3758,15 +4129,30 @@
    "facing": 0,
    "slope": -0.3183,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "8 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 1,200 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3774,21 +4160,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Bath 2, x 19.4 ft, y 6.0 ft."
    }
   },
   {
    "id": "can_light_15",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Powder",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -3799,15 +4187,30 @@
    "facing": 0,
    "slope": 0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 800 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -3815,18 +4218,20 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Powder, x 9.0 ft, y 31.6 ft."
    }
   },
   {
    "id": "can_light_16",
-   "name": "Recessed light, 6 in",
+   "name": "Plain LED wafer, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Pantry",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
     6.7,
@@ -3840,15 +4245,26 @@
    "facing": 0,
    "slope": 0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Juno WF6 5CCT 90 CRI wafer (plain, not smart)",
+    "price": "$17.97 (Bees Lighting sale, 11/29/2026)",
+    "links": [
+     [
+      "Juno wafers (Bees Lighting)",
+      "https://www.beeslighting.com/collections/canless-recessed-lighting"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "About 1,000 lm, color temperature set by a switch on the driver"
      ],
      [
-      "Light",
-      "About 800 lumens, warm white, dimmable"
+      "CRI",
+      "90"
+     ],
+     [
+      "Control",
+      "Inovelli Blue in normal mode, cuts real power"
      ],
      [
       "Ceiling",
@@ -3856,21 +4272,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "A pantry, closet or utility light needs no color tuning, and a switch that cuts power is the most reliable there is.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Pantry, x 3.0 ft, y 31.8 ft."
    }
   },
   {
    "id": "can_light_17",
-   "name": "Recessed light, 8 in",
+   "name": "Plain LED wafer, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Utility",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    7.9,
+    6.7,
     0.5
    ],
    "at": [
@@ -3881,15 +4299,26 @@
    "facing": 0,
    "slope": 0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Juno WF6 5CCT 90 CRI wafer (plain, not smart)",
+    "price": "$17.97 (Bees Lighting sale, 11/29/2026)",
+    "links": [
+     [
+      "Juno wafers (Bees Lighting)",
+      "https://www.beeslighting.com/collections/canless-recessed-lighting"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "8 in"
+      "Light",
+      "About 1,000 lm, color temperature set by a switch on the driver"
      ],
      [
-      "Light",
-      "About 1,200 lumens, warm white, dimmable"
+      "CRI",
+      "90"
+     ],
+     [
+      "Control",
+      "Inovelli Blue in normal mode, cuts real power"
      ],
      [
       "Ceiling",
@@ -3897,21 +4326,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "A pantry, closet or utility light needs no color tuning, and a switch that cuts power is the most reliable there is.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Utility, x 6.3 ft, y 25.9 ft."
    }
   },
   {
    "id": "can_light_18",
-   "name": "Recessed light, 8 in",
+   "name": "Plain LED wafer, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Laundry",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    7.9,
+    6.7,
     0.5
    ],
    "at": [
@@ -3922,15 +4353,26 @@
    "facing": 0,
    "slope": 0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Juno WF6 5CCT 90 CRI wafer (plain, not smart)",
+    "price": "$17.97 (Bees Lighting sale, 11/29/2026)",
+    "links": [
+     [
+      "Juno wafers (Bees Lighting)",
+      "https://www.beeslighting.com/collections/canless-recessed-lighting"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "8 in"
+      "Light",
+      "About 1,000 lm, color temperature set by a switch on the driver"
      ],
      [
-      "Light",
-      "About 1,600 lumens, warm white, dimmable"
+      "CRI",
+      "90"
+     ],
+     [
+      "Control",
+      "Inovelli Blue in normal mode, cuts real power"
      ],
      [
       "Ceiling",
@@ -3938,21 +4380,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "A pantry, closet or utility light needs no color tuning, and a switch that cuts power is the most reliable there is.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Laundry, x 24.0 ft, y 18.9 ft."
    }
   },
   {
    "id": "can_light_19",
-   "name": "Recessed light, 8 in",
+   "name": "Plain LED wafer, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Closet 1",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    7.9,
+    6.7,
     0.5
    ],
    "at": [
@@ -3963,15 +4407,26 @@
    "facing": 0,
    "slope": 0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Juno WF6 5CCT 90 CRI wafer (plain, not smart)",
+    "price": "$17.97 (Bees Lighting sale, 11/29/2026)",
+    "links": [
+     [
+      "Juno wafers (Bees Lighting)",
+      "https://www.beeslighting.com/collections/canless-recessed-lighting"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "8 in"
+      "Light",
+      "About 1,000 lm, color temperature set by a switch on the driver"
      ],
      [
-      "Light",
-      "About 1,200 lumens, warm white, dimmable"
+      "CRI",
+      "90"
+     ],
+     [
+      "Control",
+      "Inovelli Blue in normal mode, cuts real power"
      ],
      [
       "Ceiling",
@@ -3979,21 +4434,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "A pantry, closet or utility light needs no color tuning, and a switch that cuts power is the most reliable there is.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Closet 1, x 34.1 ft, y 18.9 ft."
    }
   },
   {
    "id": "can_light_20",
-   "name": "Recessed light, 8 in",
+   "name": "Plain LED wafer, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Closet 1",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    7.9,
+    6.7,
     0.5
    ],
    "at": [
@@ -4004,15 +4461,26 @@
    "facing": 0,
    "slope": 0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Juno WF6 5CCT 90 CRI wafer (plain, not smart)",
+    "price": "$17.97 (Bees Lighting sale, 11/29/2026)",
+    "links": [
+     [
+      "Juno wafers (Bees Lighting)",
+      "https://www.beeslighting.com/collections/canless-recessed-lighting"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "8 in"
+      "Light",
+      "About 1,000 lm, color temperature set by a switch on the driver"
      ],
      [
-      "Light",
-      "About 1,200 lumens, warm white, dimmable"
+      "CRI",
+      "90"
+     ],
+     [
+      "Control",
+      "Inovelli Blue in normal mode, cuts real power"
      ],
      [
       "Ceiling",
@@ -4020,21 +4488,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "A pantry, closet or utility light needs no color tuning, and a switch that cuts power is the most reliable there is.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Closet 1, x 40.0 ft, y 18.9 ft."
    }
   },
   {
    "id": "can_light_21",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Hall 2",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -4045,15 +4515,30 @@
    "facing": 0,
    "slope": 0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 1,000 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -4061,21 +4546,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Hall 2, x 14.4 ft, y 13.0 ft."
    }
   },
   {
    "id": "can_light_22",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Hall 2",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -4086,15 +4573,30 @@
    "facing": 0,
    "slope": 0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 1,000 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -4102,21 +4604,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Hall 2, x 19.0 ft, y 13.0 ft."
    }
   },
   {
    "id": "can_light_23",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Hall 2",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -4127,15 +4631,30 @@
    "facing": 0,
    "slope": 0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 1,000 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -4143,21 +4662,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Hall 2, x 27.0 ft, y 13.0 ft."
    }
   },
   {
    "id": "can_light_24",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Hall",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -4168,15 +4689,30 @@
    "facing": 0,
    "slope": -0.3183,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 800 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -4184,21 +4720,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Hall, x 14.2 ft, y 30.5 ft."
    }
   },
   {
    "id": "can_light_25",
-   "name": "Recessed light, 8 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Loft",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    7.9,
+    6.69,
     0.5
    ],
    "at": [
@@ -4209,15 +4747,30 @@
    "facing": 0,
    "slope": -0.3183,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "8 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 1,200 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
@@ -4225,18 +4778,20 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Loft, x 36.8 ft, y 28.8 ft."
    }
   },
   {
    "id": "can_light_26",
-   "name": "Recessed light, 8 in",
+   "name": "LED shop light",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Garage",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
     7.9,
@@ -4250,15 +4805,17 @@
    "facing": 0,
    "slope": 0.0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Plain LED shop or wafer fixture, 4000 K, about 2,500 lm (ASSUMED)",
+    "price": "about $30 (estimate)",
+    "links": [],
     "specs": [
      [
-      "Size",
-      "8 in"
+      "Light",
+      "About 2,500 lm, 4000 K"
      ],
      [
-      "Light",
-      "About 2,500 lumens, warm white, dimmable"
+      "Control",
+      "Inovelli Blue on/off, normal mode"
      ],
      [
       "Ceiling",
@@ -4266,18 +4823,20 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "Hung flat under the pole barn truss bottom chords.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Garage, x 71.0 ft, y 24.0 ft."
    }
   },
   {
    "id": "can_light_27",
-   "name": "Recessed light, 8 in",
+   "name": "LED shop light",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Garage",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
     7.9,
@@ -4291,15 +4850,17 @@
    "facing": 0,
    "slope": 0.0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Plain LED shop or wafer fixture, 4000 K, about 2,500 lm (ASSUMED)",
+    "price": "about $30 (estimate)",
+    "links": [],
     "specs": [
      [
-      "Size",
-      "8 in"
+      "Light",
+      "About 2,500 lm, 4000 K"
      ],
      [
-      "Light",
-      "About 2,500 lumens, warm white, dimmable"
+      "Control",
+      "Inovelli Blue on/off, normal mode"
      ],
      [
       "Ceiling",
@@ -4307,18 +4868,20 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "Hung flat under the pole barn truss bottom chords.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Garage, x 87.0 ft, y 24.0 ft."
    }
   },
   {
    "id": "can_light_28",
-   "name": "Recessed light, 8 in",
+   "name": "LED shop light",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Garage",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
     7.9,
@@ -4332,15 +4895,17 @@
    "facing": 0,
    "slope": 0.0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Plain LED shop or wafer fixture, 4000 K, about 2,500 lm (ASSUMED)",
+    "price": "about $30 (estimate)",
+    "links": [],
     "specs": [
      [
-      "Size",
-      "8 in"
+      "Light",
+      "About 2,500 lm, 4000 K"
      ],
      [
-      "Light",
-      "About 2,500 lumens, warm white, dimmable"
+      "Control",
+      "Inovelli Blue on/off, normal mode"
      ],
      [
       "Ceiling",
@@ -4348,18 +4913,20 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "Hung flat under the pole barn truss bottom chords.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Garage, x 71.0 ft, y 34.0 ft."
    }
   },
   {
    "id": "can_light_29",
-   "name": "Recessed light, 8 in",
+   "name": "LED shop light",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Garage",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
     7.9,
@@ -4373,15 +4940,17 @@
    "facing": 0,
    "slope": 0.0,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Plain LED shop or wafer fixture, 4000 K, about 2,500 lm (ASSUMED)",
+    "price": "about $30 (estimate)",
+    "links": [],
     "specs": [
      [
-      "Size",
-      "8 in"
+      "Light",
+      "About 2,500 lm, 4000 K"
      ],
      [
-      "Light",
-      "About 2,500 lumens, warm white, dimmable"
+      "Control",
+      "Inovelli Blue on/off, normal mode"
      ],
      [
       "Ceiling",
@@ -4389,21 +4958,23 @@
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "Hung flat under the pole barn truss bottom chords.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Garage, x 87.0 ft, y 34.0 ft."
    }
   },
   {
    "id": "can_light_30",
-   "name": "Recessed light, 6 in",
+   "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
    "room": "Porch",
-   "layer": "electrical",
+   "layer": "lighting",
    "builder": "can_light",
    "size": [
-    6.7,
+    6.69,
     0.5
    ],
    "at": [
@@ -4414,25 +4985,1281 @@
    "facing": 0,
    "slope": 0.1667,
    "info": {
-    "model": "Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)",
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
     "specs": [
      [
-      "Size",
-      "6 in"
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
      ],
      [
-      "Light",
-      "About 1,000 lumens, warm white, dimmable"
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
      ],
      [
       "Ceiling",
       "9.70 ft, sloped 2.00:12"
+     ],
+     [
+      "Color here",
+      "RGB scenes plus tunable white (entry and front door)"
      ]
     ],
     "notes": [
-     "Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
     "placement": "Ceiling of Porch, x 53.0 ft, y 34.5 ft."
+   }
+  },
+  {
+   "id": "study_panel_key",
+   "name": "Camera soft panel, key",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bedroom 4 / study",
+   "layer": "lighting",
+   "builder": "soft_panel",
+   "size": [
+    12,
+    40,
+    2.5
+   ],
+   "at": [
+    31.07,
+    1.6,
+    3.33
+   ],
+   "facing": 270,
+   "info": {
+    "model": "Built in soft panel: about 2.5 m of CRI 95 strip in rows behind a deep opal diffuser, oak frame",
+    "price": "Strip $193.68 per 5 m reel (about half a reel each), driver $26.99, diffuser and frame built",
+    "links": [
+     [
+      "Yuji CRI MAX 5 in 1 RGBWW strip",
+      "https://store.yujiintl.com/products/cri-max-cri-95-5-in-1-rgbww-full-gamut-led-flexible-strip"
+     ],
+     [
+      "BTF-Lighting LM052 (camera flicker test)",
+      "https://www.thesmarthomehookup.com/a-zero-flicker-local-control-analog-led-strip-controller/"
+     ]
+    ],
+    "specs": [
+     [
+      "Role",
+      "Key light, window side, about twice the fill"
+     ],
+     [
+      "Size",
+      "12 in wide, 40 in tall, centre 5 ft up for sitting or standing"
+     ],
+     [
+      "Light",
+      "About 2,800 lm of white, 2700 to 6500 K"
+     ],
+     [
+      "CRI",
+      "95+, R9 90, TLCI 97 (Yuji datasheet)"
+     ],
+     [
+      "Driver",
+      "BTF-Lighting LM052 Zigbee, $26.99, no camera banding in testing"
+     ]
+    ],
+    "notes": [
+     "You face east at the desk; the camera looks west. Each panel sits about 2 ft to the side of your face line at about 3 ft, roughly 35 degrees off camera, which is where a face key belongs. The 10.8 ft sloped ceiling is too steep for that.",
+     "Bound to the study switch; a double tap runs the On camera scene in HA. About 4500 to 5000 K for calls, 3500 K or warmer in the evening.",
+     "The LM052 was the only Zigbee controller in The Smart Home Hookup's 15 controller camera test with no banding at any dim level (its PWM was too fast for their meter). It always powers on to on, which suits smart bulb mode.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bedroom 4 / study, x 31.1 ft, y 1.6 ft."
+   }
+  },
+  {
+   "id": "study_panel_fill",
+   "name": "Camera soft panel, fill",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bedroom 4 / study",
+   "layer": "lighting",
+   "builder": "soft_panel",
+   "size": [
+    12,
+    40,
+    2.5
+   ],
+   "at": [
+    31.07,
+    5.4,
+    3.33
+   ],
+   "facing": 270,
+   "info": {
+    "model": "Built in soft panel: about 2.5 m of CRI 95 strip in rows behind a deep opal diffuser, oak frame",
+    "price": "Strip $193.68 per 5 m reel (about half a reel each), driver $26.99, diffuser and frame built",
+    "links": [
+     [
+      "Yuji CRI MAX 5 in 1 RGBWW strip",
+      "https://store.yujiintl.com/products/cri-max-cri-95-5-in-1-rgbww-full-gamut-led-flexible-strip"
+     ],
+     [
+      "BTF-Lighting LM052 (camera flicker test)",
+      "https://www.thesmarthomehookup.com/a-zero-flicker-local-control-analog-led-strip-controller/"
+     ]
+    ],
+    "specs": [
+     [
+      "Role",
+      "Fill light, south side, about half the key"
+     ],
+     [
+      "Size",
+      "12 in wide, 40 in tall, centre 5 ft up for sitting or standing"
+     ],
+     [
+      "Light",
+      "About 2,800 lm of white, 2700 to 6500 K"
+     ],
+     [
+      "CRI",
+      "95+, R9 90, TLCI 97 (Yuji datasheet)"
+     ],
+     [
+      "Driver",
+      "BTF-Lighting LM052 Zigbee, $26.99, no camera banding in testing"
+     ]
+    ],
+    "notes": [
+     "You face east at the desk; the camera looks west. Each panel sits about 2 ft to the side of your face line at about 3 ft, roughly 35 degrees off camera, which is where a face key belongs. The 10.8 ft sloped ceiling is too steep for that.",
+     "Bound to the study switch; a double tap runs the On camera scene in HA. About 4500 to 5000 K for calls, 3500 K or warmer in the evening.",
+     "The LM052 was the only Zigbee controller in The Smart Home Hookup's 15 controller camera test with no banding at any dim level (its PWM was too fast for their meter). It always powers on to on, which suits smart bulb mode.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bedroom 4 / study, x 31.1 ft, y 5.4 ft."
+   }
+  },
+  {
+   "id": "cove_living_north",
+   "name": "Ceiling cove, living room north wall",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Living",
+   "layer": "lighting",
+   "builder": "cove",
+   "size": [
+    161,
+    6,
+    6
+   ],
+   "at": [
+    23.9,
+    22.866,
+    14.5
+   ],
+   "facing": 180,
+   "info": {
+    "model": "Painted wood valance, open on top, CRI 95 LED strip inside aimed up the slope",
+    "price": null,
+    "links": [
+     [
+      "Yuji CRI MAX 5 in 1 RGBWW strip",
+      "https://store.yujiintl.com/products/cri-max-cri-95-5-in-1-rgbww-full-gamut-led-flexible-strip"
+     ],
+     [
+      "BTF-Lighting LM052 (camera flicker test)",
+      "https://www.thesmarthomehookup.com/a-zero-flicker-local-control-analog-led-strip-controller/"
+     ]
+    ],
+    "specs": [
+     [
+      "Strip",
+      "Yuji CRI 95 strip, white channels, 2700 to 6500 K"
+     ],
+     [
+      "Driver",
+      "BTF-Lighting LM052 Zigbee, one per run"
+     ],
+     [
+      "Length",
+      "About 13 ft 5 in"
+     ],
+     [
+      "Height",
+      "Top at 15 ft, about 15 in under the ceiling (16.3 ft here)"
+     ]
+    ],
+    "notes": [
+     "Lights the sloped ceiling from its low side, so the whole ceiling becomes one big soft source. Needs the same tall ladder as the wafers.",
+     "Faces the clerestory ledge run, so the slope glows evenly from both ends.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Living, x 23.9 ft, y 22.9 ft."
+   }
+  },
+  {
+   "id": "cove_living_clerestory",
+   "name": "Ceiling cove, living room clerestory wall",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Living",
+   "layer": "lighting",
+   "builder": "cove",
+   "size": [
+    161,
+    4,
+    6
+   ],
+   "at": [
+    23.9,
+    34.616,
+    15.0
+   ],
+   "facing": 0,
+   "info": {
+    "model": "Painted wood ledge just under the clerestory sills, CRI 95 LED strip on it aimed up and north",
+    "price": null,
+    "links": [
+     [
+      "Yuji CRI MAX 5 in 1 RGBWW strip",
+      "https://store.yujiintl.com/products/cri-max-cri-95-5-in-1-rgbww-full-gamut-led-flexible-strip"
+     ],
+     [
+      "BTF-Lighting LM052 (camera flicker test)",
+      "https://www.thesmarthomehookup.com/a-zero-flicker-local-control-analog-led-strip-controller/"
+     ]
+    ],
+    "specs": [
+     [
+      "Strip",
+      "Yuji CRI 95 strip, white channels, 2700 to 6500 K"
+     ],
+     [
+      "Driver",
+      "BTF-Lighting LM052 Zigbee, one per run"
+     ],
+     [
+      "Length",
+      "About 13 ft 5 in"
+     ],
+     [
+      "Height",
+      "Top at 15 ft 4 in, 8 in under the 16 ft window sills"
+     ]
+    ],
+    "notes": [
+     "Washes the high side of the slope back toward the north wall run.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Living, x 23.9 ft, y 34.6 ft."
+   }
+  },
+  {
+   "id": "kitchen_undercab",
+   "name": "Under cabinet light, fridge wall",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Kitchen",
+   "layer": "lighting",
+   "builder": "strip_light",
+   "size": [
+    54.4,
+    0.5,
+    0.7
+   ],
+   "at": [
+    9.225,
+    35.96,
+    4.56
+   ],
+   "facing": 180,
+   "info": {
+    "model": "CRI 95 tunable LED strip in an aluminium channel with an opal lens, under the upper cabinets",
+    "price": null,
+    "links": [
+     [
+      "Yuji CRI MAX 5 in 1 RGBWW strip",
+      "https://store.yujiintl.com/products/cri-max-cri-95-5-in-1-rgbww-full-gamut-led-flexible-strip"
+     ],
+     [
+      "BTF-Lighting LM052 (camera flicker test)",
+      "https://www.thesmarthomehookup.com/a-zero-flicker-local-control-analog-led-strip-controller/"
+     ]
+    ],
+    "specs": [
+     [
+      "Strip",
+      "Yuji CRI 95 strip, 2700 to 6500 K"
+     ],
+     [
+      "Driver",
+      "BTF-Lighting LM052 Zigbee"
+     ],
+     [
+      "Length",
+      "About 4 ft 6 in, under both uppers"
+     ]
+    ],
+    "notes": [
+     "High CRI where food color matters. On the kitchen switch's config button, or its own paddle.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Kitchen, x 9.2 ft, y 36.0 ft."
+   }
+  },
+  {
+   "id": "sconce_living_w",
+   "name": "Wall sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Living",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    6,
+    10,
+    7
+   ],
+   "at": [
+    24.2,
+    22.866,
+    5.25
+   ],
+   "facing": 180,
+   "info": {
+    "model": "Wall sconce, black arm and linen drum shade, E26 socket (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Control",
+      "Bound to the room switch with the wafers"
+     ]
+    ],
+    "notes": [
+     "Over the couch, west of the picture.",
+     "Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Living, x 24.2 ft, y 22.9 ft."
+   }
+  },
+  {
+   "id": "sconce_living_e",
+   "name": "Wall sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Living",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    6,
+    10,
+    7
+   ],
+   "at": [
+    28.6,
+    22.866,
+    5.25
+   ],
+   "facing": 180,
+   "info": {
+    "model": "Wall sconce, black arm and linen drum shade, E26 socket (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Control",
+      "Bound to the room switch with the wafers"
+     ]
+    ],
+    "notes": [
+     "Over the couch, east of the picture.",
+     "Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Living, x 28.6 ft, y 22.9 ft."
+   }
+  },
+  {
+   "id": "sconce_dining_w",
+   "name": "Wall sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Dining",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    6,
+    10,
+    7
+   ],
+   "at": [
+    19.6,
+    35.158,
+    5.6
+   ],
+   "facing": 180,
+   "info": {
+    "model": "Wall sconce, black arm and linen drum shade, E26 socket (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Control",
+      "Bound to the room switch with the wafers"
+     ]
+    ],
+    "notes": [
+     "Clerestory wall, west of the living room opening.",
+     "Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Dining, x 19.6 ft, y 35.2 ft."
+   }
+  },
+  {
+   "id": "sconce_dining_e",
+   "name": "Wall sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Dining",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    6,
+    10,
+    7
+   ],
+   "at": [
+    28.2,
+    35.158,
+    5.6
+   ],
+   "facing": 180,
+   "info": {
+    "model": "Wall sconce, black arm and linen drum shade, E26 socket (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Control",
+      "Bound to the room switch with the wafers"
+     ]
+    ],
+    "notes": [
+     "Clerestory wall, east of the living room opening.",
+     "Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Dining, x 28.2 ft, y 35.2 ft."
+   }
+  },
+  {
+   "id": "sconce_bed1_n",
+   "name": "Wall sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bedroom 1",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    6,
+    10,
+    7
+   ],
+   "at": [
+    42.542,
+    2.55,
+    4.0
+   ],
+   "facing": 270,
+   "info": {
+    "model": "Wall sconce, black arm and linen drum shade, E26 socket (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Control",
+      "Bound to the room switch with the wafers"
+     ]
+    ],
+    "notes": [
+     "Bedside, over the north nightstand, reading height.",
+     "Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bedroom 1, x 42.5 ft, y 2.5 ft."
+   }
+  },
+  {
+   "id": "sconce_bed1_s",
+   "name": "Wall sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bedroom 1",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    6,
+    10,
+    7
+   ],
+   "at": [
+    42.542,
+    9.45,
+    4.0
+   ],
+   "facing": 270,
+   "info": {
+    "model": "Wall sconce, black arm and linen drum shade, E26 socket (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Control",
+      "Bound to the room switch with the wafers"
+     ]
+    ],
+    "notes": [
+     "Bedside, over the south nightstand, reading height.",
+     "Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bedroom 1, x 42.5 ft, y 9.4 ft."
+   }
+  },
+  {
+   "id": "sconce_bed2",
+   "name": "Wall sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bedroom 2",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    6,
+    10,
+    7
+   ],
+   "at": [
+    15.904,
+    6.6,
+    4.0
+   ],
+   "facing": 270,
+   "info": {
+    "model": "Wall sconce, black arm and linen drum shade, E26 socket (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Control",
+      "Bound to the room switch with the wafers"
+     ]
+    ],
+    "notes": [
+     "Bedside, over the nightstand.",
+     "Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bedroom 2, x 15.9 ft, y 6.6 ft."
+   }
+  },
+  {
+   "id": "sconce_bed3",
+   "name": "Wall sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bedroom 3",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    6,
+    10,
+    7
+   ],
+   "at": [
+    11.779,
+    16.38,
+    4.0
+   ],
+   "facing": 270,
+   "info": {
+    "model": "Wall sconce, black arm and linen drum shade, E26 socket (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Control",
+      "Bound to the room switch with the wafers"
+     ]
+    ],
+    "notes": [
+     "Bedside, over the nightstand.",
+     "Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bedroom 3, x 11.8 ft, y 16.4 ft."
+   }
+  },
+  {
+   "id": "porch_lantern",
+   "name": "Front door wall light",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Porch",
+   "layer": "lighting",
+   "builder": "porch_lantern",
+   "size": [
+    7,
+    11,
+    7
+   ],
+   "at": [
+    43.161,
+    42.05,
+    5.6
+   ],
+   "facing": 90,
+   "info": {
+    "model": "Philips Hue Lucca outdoor wall light, black (Zigbee, RGB plus white)",
+    "price": "$114.99 (Philips Hue, 11/29/2026)",
+    "links": [
+     [
+      "Hue Lucca outdoor wall light",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-lucca-outdoor-wall-light/046677609603"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "810 lm, RGB scenes plus white"
+     ],
+     [
+      "CRI",
+      "80+"
+     ],
+     [
+      "Rating",
+      "IP44"
+     ]
+    ],
+    "notes": [
+     "RGB at the front door (Maxwell 11/29/2026), with the porch ceiling wafer.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Porch, x 43.2 ft, y 42.0 ft."
+   }
+  },
+  {
+   "id": "shade_clerestory_1",
+   "name": "Clerestory shade 1",
+   "category": "Window shade",
+   "system": "electrical.shades",
+   "room": "Attic",
+   "layer": "lighting",
+   "builder": "roller_shade",
+   "size": [
+    39.0,
+    3.5,
+    3.75
+   ],
+   "at": [
+    4.5,
+    34.616,
+    19.32
+   ],
+   "facing": 0,
+   "drop_in": 8,
+   "info": {
+    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
+    "links": [
+     [
+      "SmartWings motorized roller shade",
+      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+     ]
+    ],
+    "specs": [
+     [
+      "Window",
+      "W30-30 awning, sill 16 ft, head 19 ft"
+     ],
+     [
+      "Fabric",
+      "Light filtering or 5% solar screen (south facing)"
+     ],
+     [
+      "Group",
+      "All 8 move together on a sun and temperature schedule"
+     ]
+    ],
+    "notes": [
+     "Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
+     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
+     "This window lights the attic over the pantry and utility rooms.",
+     "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
+    ],
+    "placement": "Clerestory wall, window centred at x 4.50 ft."
+   }
+  },
+  {
+   "id": "shade_clerestory_2",
+   "name": "Clerestory shade 2",
+   "category": "Window shade",
+   "system": "electrical.shades",
+   "room": "Attic",
+   "layer": "lighting",
+   "builder": "roller_shade",
+   "size": [
+    39.0,
+    3.5,
+    3.75
+   ],
+   "at": [
+    9.375,
+    34.616,
+    19.32
+   ],
+   "facing": 0,
+   "drop_in": 8,
+   "info": {
+    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
+    "links": [
+     [
+      "SmartWings motorized roller shade",
+      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+     ]
+    ],
+    "specs": [
+     [
+      "Window",
+      "W30-30 awning, sill 16 ft, head 19 ft"
+     ],
+     [
+      "Fabric",
+      "Light filtering or 5% solar screen (south facing)"
+     ],
+     [
+      "Group",
+      "All 8 move together on a sun and temperature schedule"
+     ]
+    ],
+    "notes": [
+     "Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
+     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
+     "This window lights the attic over the pantry and utility rooms.",
+     "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
+    ],
+    "placement": "Clerestory wall, window centred at x 9.38 ft."
+   }
+  },
+  {
+   "id": "shade_clerestory_3",
+   "name": "Clerestory shade 3",
+   "category": "Window shade",
+   "system": "electrical.shades",
+   "room": "Hall 1",
+   "layer": "lighting",
+   "builder": "roller_shade",
+   "size": [
+    39.0,
+    3.5,
+    3.75
+   ],
+   "at": [
+    14.25,
+    34.616,
+    19.32
+   ],
+   "facing": 0,
+   "drop_in": 8,
+   "info": {
+    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
+    "links": [
+     [
+      "SmartWings motorized roller shade",
+      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+     ]
+    ],
+    "specs": [
+     [
+      "Window",
+      "W30-30 awning, sill 16 ft, head 19 ft"
+     ],
+     [
+      "Fabric",
+      "Light filtering or 5% solar screen (south facing)"
+     ],
+     [
+      "Group",
+      "All 8 move together on a sun and temperature schedule"
+     ]
+    ],
+    "notes": [
+     "Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
+     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
+     "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
+    ],
+    "placement": "Clerestory wall, window centred at x 14.25 ft."
+   }
+  },
+  {
+   "id": "shade_clerestory_4",
+   "name": "Clerestory shade 4",
+   "category": "Window shade",
+   "system": "electrical.shades",
+   "room": "Living",
+   "layer": "lighting",
+   "builder": "roller_shade",
+   "size": [
+    39.0,
+    3.5,
+    3.75
+   ],
+   "at": [
+    19.125,
+    34.616,
+    19.32
+   ],
+   "facing": 0,
+   "drop_in": 8,
+   "info": {
+    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
+    "links": [
+     [
+      "SmartWings motorized roller shade",
+      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+     ]
+    ],
+    "specs": [
+     [
+      "Window",
+      "W30-30 awning, sill 16 ft, head 19 ft"
+     ],
+     [
+      "Fabric",
+      "Light filtering or 5% solar screen (south facing)"
+     ],
+     [
+      "Group",
+      "All 8 move together on a sun and temperature schedule"
+     ]
+    ],
+    "notes": [
+     "Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
+     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
+     "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
+    ],
+    "placement": "Clerestory wall, window centred at x 19.12 ft."
+   }
+  },
+  {
+   "id": "shade_clerestory_5",
+   "name": "Clerestory shade 5",
+   "category": "Window shade",
+   "system": "electrical.shades",
+   "room": "Living",
+   "layer": "lighting",
+   "builder": "roller_shade",
+   "size": [
+    39.0,
+    3.5,
+    3.75
+   ],
+   "at": [
+    24.0,
+    34.616,
+    19.32
+   ],
+   "facing": 0,
+   "drop_in": 8,
+   "info": {
+    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
+    "links": [
+     [
+      "SmartWings motorized roller shade",
+      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+     ]
+    ],
+    "specs": [
+     [
+      "Window",
+      "W30-30 awning, sill 16 ft, head 19 ft"
+     ],
+     [
+      "Fabric",
+      "Light filtering or 5% solar screen (south facing)"
+     ],
+     [
+      "Group",
+      "All 8 move together on a sun and temperature schedule"
+     ]
+    ],
+    "notes": [
+     "Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
+     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
+     "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
+    ],
+    "placement": "Clerestory wall, window centred at x 24.00 ft."
+   }
+  },
+  {
+   "id": "shade_clerestory_6",
+   "name": "Clerestory shade 6",
+   "category": "Window shade",
+   "system": "electrical.shades",
+   "room": "Living",
+   "layer": "lighting",
+   "builder": "roller_shade",
+   "size": [
+    39.0,
+    3.5,
+    3.75
+   ],
+   "at": [
+    28.875,
+    34.616,
+    19.32
+   ],
+   "facing": 0,
+   "drop_in": 8,
+   "info": {
+    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
+    "links": [
+     [
+      "SmartWings motorized roller shade",
+      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+     ]
+    ],
+    "specs": [
+     [
+      "Window",
+      "W30-30 awning, sill 16 ft, head 19 ft"
+     ],
+     [
+      "Fabric",
+      "Light filtering or 5% solar screen (south facing)"
+     ],
+     [
+      "Group",
+      "All 8 move together on a sun and temperature schedule"
+     ]
+    ],
+    "notes": [
+     "Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
+     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
+     "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
+    ],
+    "placement": "Clerestory wall, window centred at x 28.88 ft."
+   }
+  },
+  {
+   "id": "shade_clerestory_7",
+   "name": "Clerestory shade 7",
+   "category": "Window shade",
+   "system": "electrical.shades",
+   "room": "Loft",
+   "layer": "lighting",
+   "builder": "roller_shade",
+   "size": [
+    39.0,
+    3.5,
+    3.75
+   ],
+   "at": [
+    33.75,
+    34.616,
+    19.32
+   ],
+   "facing": 0,
+   "drop_in": 8,
+   "info": {
+    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
+    "links": [
+     [
+      "SmartWings motorized roller shade",
+      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+     ]
+    ],
+    "specs": [
+     [
+      "Window",
+      "W30-30 awning, sill 16 ft, head 19 ft"
+     ],
+     [
+      "Fabric",
+      "Light filtering or 5% solar screen (south facing)"
+     ],
+     [
+      "Group",
+      "All 8 move together on a sun and temperature schedule"
+     ]
+    ],
+    "notes": [
+     "Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
+     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
+     "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
+    ],
+    "placement": "Clerestory wall, window centred at x 33.75 ft."
+   }
+  },
+  {
+   "id": "shade_clerestory_8",
+   "name": "Clerestory shade 8",
+   "category": "Window shade",
+   "system": "electrical.shades",
+   "room": "Loft",
+   "layer": "lighting",
+   "builder": "roller_shade",
+   "size": [
+    39.0,
+    3.5,
+    3.75
+   ],
+   "at": [
+    38.625,
+    34.616,
+    19.32
+   ],
+   "facing": 0,
+   "drop_in": 8,
+   "info": {
+    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
+    "links": [
+     [
+      "SmartWings motorized roller shade",
+      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+     ]
+    ],
+    "specs": [
+     [
+      "Window",
+      "W30-30 awning, sill 16 ft, head 19 ft"
+     ],
+     [
+      "Fabric",
+      "Light filtering or 5% solar screen (south facing)"
+     ],
+     [
+      "Group",
+      "All 8 move together on a sun and temperature schedule"
+     ]
+    ],
+    "notes": [
+     "Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
+     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
+     "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
+    ],
+    "placement": "Clerestory wall, window centred at x 38.62 ft."
+   }
+  },
+  {
+   "id": "shade_study",
+   "name": "Study window shade",
+   "category": "Window shade",
+   "system": "electrical.shades",
+   "room": "Bedroom 4 / study",
+   "layer": "lighting",
+   "builder": "roller_shade",
+   "size": [
+    40,
+    3.5,
+    3.75
+   ],
+   "at": [
+    27.039,
+    0.5417,
+    8.4
+   ],
+   "facing": 180,
+   "drop_in": 6,
+   "blackout": true,
+   "info": {
+    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric",
+    "price": "about $300 to $500 by size (estimate)",
+    "links": [
+     [
+      "SmartWings motorized roller shade",
+      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+     ]
+    ],
+    "specs": [
+     [
+      "Window",
+      "W30-46 casement"
+     ],
+     [
+      "Fabric",
+      "Blackout (Maxwell 11/29/2026)"
+     ],
+     [
+      "Scene",
+      "Closes for the On camera scene"
+     ]
+    ],
+    "notes": [
+     "Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
+     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
+     "Outside mount clears the casement crank; Sierra Pacific's Encore folding handle may also allow an inside mount."
+    ],
+    "placement": "North wall, over the W30-46 window."
+   }
+  },
+  {
+   "id": "shade_bed1",
+   "name": "Master window shade",
+   "category": "Window shade",
+   "system": "electrical.shades",
+   "room": "Bedroom 1",
+   "layer": "lighting",
+   "builder": "roller_shade",
+   "size": [
+    76,
+    3.5,
+    3.75
+   ],
+   "at": [
+    36.997,
+    0.5417,
+    8.4
+   ],
+   "facing": 180,
+   "drop_in": 6,
+   "blackout": true,
+   "info": {
+    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric",
+    "price": "about $300 to $500 by size (estimate)",
+    "links": [
+     [
+      "SmartWings motorized roller shade",
+      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+     ]
+    ],
+    "specs": [
+     [
+      "Window",
+      "W60-60 casement"
+     ],
+     [
+      "Fabric",
+      "Blackout (Maxwell 11/29/2026)"
+     ],
+     [
+      "Scene",
+      "Closes at bedtime, opens on a wake up scene"
+     ]
+    ],
+    "notes": [
+     "Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
+     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
+     "Outside mount clears the casement crank; Sierra Pacific's Encore folding handle may also allow an inside mount."
+    ],
+    "placement": "North wall, over the W60-60 window."
    }
   },
   {
@@ -4493,8 +6320,16 @@
     3.479
    ],
    "facing": 0,
+   "smart": true,
    "info": {
-    "model": "4 gang plate of rocker switches with dimmers",
+    "model": "4 gang plate of Inovelli Blue Series 2-1 Zigbee switches",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -4503,13 +6338,19 @@
      [
       "On",
       "The north facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "U-11 draws four switches (two of them 3-way, for the loft) side by side on the clerestory wall, right where the ships ladder stands. Combined into one 4 gang plate (Maxwell, 11/19/2026). The code ships ladder (11/21/2026) is 1' 10\" longer and covers the short wall west of it, so the plate moved to the bath 1 west wall just north of the ladder, facing the living room. ASSUMED, confirm. 11/22/2026 (Maxwell): moved off the wall by the ladder's corner landing to the clerestory wall on the far (west) side of the living room opening, 44 in up, facing the living room.",
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 8-11).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #8-11"
@@ -4534,8 +6375,16 @@
     3.479
    ],
    "facing": 270,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -4544,12 +6393,18 @@
      [
       "On",
       "The west facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 0).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #0"
@@ -4574,8 +6429,16 @@
     3.479
    ],
    "facing": 270,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -4584,12 +6447,18 @@
      [
       "On",
       "The west facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 1).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #1"
@@ -4614,8 +6483,16 @@
     3.479
    ],
    "facing": 0,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -4624,12 +6501,18 @@
      [
       "On",
       "The north facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 2).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #2"
@@ -4654,8 +6537,16 @@
     3.479
    ],
    "facing": 0,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -4664,12 +6555,18 @@
      [
       "On",
       "The north facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 3).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #3"
@@ -4694,8 +6591,16 @@
     3.479
    ],
    "facing": 0,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -4704,13 +6609,19 @@
      [
       "On",
       "The north facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Moved from x 26.45 (11/27/2026): the study door was moved east to its framed position, so the switch sat under the door casing.",
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 4).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #4"
@@ -4735,8 +6646,16 @@
     3.479
    ],
    "facing": 0,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -4745,12 +6664,18 @@
      [
       "On",
       "The north facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 5).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #5"
@@ -4775,8 +6700,16 @@
     3.479
    ],
    "facing": 180,
+   "smart": true,
    "info": {
-    "model": "2 gang plate of rocker switches with dimmers",
+    "model": "2 gang plate of Inovelli Blue Series 2-1 Zigbee switches",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -4785,13 +6718,19 @@
      [
       "On",
       "The south facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Bedroom 1's two switches (U-11 #6 and #7) as one 2 gang plate on the latch side of its door, which moved east (Maxwell, 11/19/2026).",
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 6).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #6"
@@ -5260,8 +7199,16 @@
     3.479
    ],
    "facing": 180,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5270,12 +7217,18 @@
      [
       "On",
       "The south facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 22).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #22"
@@ -5300,8 +7253,16 @@
     3.479
    ],
    "facing": 90,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5310,12 +7271,18 @@
      [
       "On",
       "The east facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 23).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #23"
@@ -5340,8 +7307,16 @@
     3.479
    ],
    "facing": 0,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5350,12 +7325,18 @@
      [
       "On",
       "The north facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 24).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #24"
@@ -5380,8 +7361,16 @@
     3.479
    ],
    "facing": 180,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5390,12 +7379,18 @@
      [
       "On",
       "The south facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 25).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #25"
@@ -5420,8 +7415,16 @@
     3.479
    ],
    "facing": 90,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5430,12 +7433,18 @@
      [
       "On",
       "The east facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 26).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #26"
@@ -5460,8 +7469,16 @@
     3.479
    ],
    "facing": 270,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5470,12 +7487,18 @@
      [
       "On",
       "The west facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 27).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #27"
@@ -5500,8 +7523,16 @@
     3.479
    ],
    "facing": 180,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5510,12 +7541,18 @@
      [
       "On",
       "The south facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 28).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #28"
@@ -5540,8 +7577,16 @@
     3.479
    ],
    "facing": 0,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5550,12 +7595,18 @@
      [
       "On",
       "The north facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 29).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #29"
@@ -5580,8 +7631,16 @@
     3.479
    ],
    "facing": 270,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5590,12 +7649,18 @@
      [
       "On",
       "The west facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 30).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #30"
@@ -5620,8 +7685,16 @@
     3.479
    ],
    "facing": 270,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5630,12 +7703,18 @@
      [
       "On",
       "The west facing wall"
+     ],
+     [
+      "Mode",
+      "Normal mode: it cuts real power to a plain light"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 31).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #31"
@@ -5660,8 +7739,16 @@
     3.479
    ],
    "facing": 180,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5670,12 +7757,18 @@
      [
       "On",
       "The south facing wall"
+     ],
+     [
+      "Mode",
+      "Normal mode: it cuts real power to a plain light"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 32).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #32"
@@ -5700,8 +7793,16 @@
     3.479
    ],
    "facing": 180,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5710,12 +7811,18 @@
      [
       "On",
       "The south facing wall"
+     ],
+     [
+      "Mode",
+      "Normal mode: it cuts real power to a plain light"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 33).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #33"
@@ -5740,8 +7847,16 @@
     3.479
    ],
    "facing": 270,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5750,12 +7865,18 @@
      [
       "On",
       "The west facing wall"
+     ],
+     [
+      "Mode",
+      "Normal mode: it cuts real power to a plain light"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 34).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #34"
@@ -5780,8 +7901,16 @@
     3.479
    ],
    "facing": 90,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5790,12 +7919,18 @@
      [
       "On",
       "The east facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 35).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #35"
@@ -5820,8 +7955,16 @@
     3.479
    ],
    "facing": 90,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5830,12 +7973,18 @@
      [
       "On",
       "The east facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 36).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #36"
@@ -5860,8 +8009,16 @@
     3.479
    ],
    "facing": 90,
+   "smart": true,
    "info": {
-    "model": "2 gang plate of rocker switches with dimmers",
+    "model": "2 gang plate of Inovelli Blue Series 2-1 Zigbee switches",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5870,13 +8027,19 @@
      [
       "On",
       "The east facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "U-11 draws #37 and #41 as two switches beside the door, where the oven tower now stands. Combined into a 2 gang plate on the backsplash just north of the tower.",
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 37+41).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #37+41"
@@ -5901,8 +8064,16 @@
     3.479
    ],
    "facing": 90,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5911,13 +8082,19 @@
      [
       "On",
       "The east facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Moved north into the gap between the over pantry cabinet and the door casing; U-11 draws it where the cabinet now is.",
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 38).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #38"
@@ -5942,8 +8119,16 @@
     3.479
    ],
    "facing": 270,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5952,12 +8137,18 @@
      [
       "On",
       "The west facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 39).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #39"
@@ -5982,8 +8173,16 @@
     3.479
    ],
    "facing": 270,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -5992,12 +8191,18 @@
      [
       "On",
       "The west facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 40).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #40"
@@ -6022,8 +8227,16 @@
     3.479
    ],
    "facing": 0,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -6032,12 +8245,18 @@
      [
       "On",
       "The north facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 42).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #42"
@@ -6062,8 +8281,16 @@
     3.479
    ],
    "facing": 90,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -6072,12 +8299,18 @@
      [
       "On",
       "The east facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 43).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #43"
@@ -6102,8 +8335,16 @@
     3.479
    ],
    "facing": 270,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -6112,12 +8353,18 @@
      [
       "On",
       "The west facing wall"
+     ],
+     [
+      "Mode",
+      "Normal mode: it cuts real power to a plain light"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 44).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-11 #44"
@@ -8859,8 +11106,16 @@
     13.531
    ],
    "facing": 0,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -8869,12 +11124,18 @@
      [
       "On",
       "The north facing wall"
+     ],
+     [
+      "Mode",
+      "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"
      ]
     ],
     "notes": [
      "Andy Roehl's sealed utility plans, 06/14/2026: U-12 upper level utility plan (symbol 2).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-12 #2"
@@ -9270,8 +11531,16 @@
     13.531
    ],
    "facing": 0,
+   "smart": true,
    "info": {
-    "model": "Wall switch with a dimmer (U-11 legend)",
+    "model": "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)",
+    "price": "$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+    "links": [
+     [
+      "Inovelli Blue Series 2-1",
+      "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"
+     ]
+    ],
     "specs": [
      [
       "Height",
@@ -9280,13 +11549,19 @@
      [
       "On",
       "The north facing wall"
+     ],
+     [
+      "Mode",
+      "Normal mode: it cuts real power to a plain light"
      ]
     ],
     "notes": [
      "Attic light switch, on the attic side of the loft north wall. It floated in the attic opening after the opening moved west (11/21/2026); now on the wall just west of the opening, the latch side of the attic door (Maxwell 11/21/2026).",
      "Andy Roehl's sealed utility plans, 06/14/2026: U-12 upper level utility plan (symbol 12).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
-     "U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+     "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."
     ]
    },
    "src": "U-12 #12"

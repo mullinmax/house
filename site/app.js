@@ -402,6 +402,7 @@ function mergeEquipEdits() {
   const em = (equipData && equipData.meta) || {};
   if (em.replace_nodes) houseMeta.replace_nodes = [...(houseMeta.replace_nodes || []), ...em.replace_nodes];
   if (em.lights_moved) houseMeta.lights_moved = { ...(houseMeta.lights_moved || {}), ...em.lights_moved };
+  if (em.lights_added) houseMeta.lights_added = [...(houseMeta.lights_added || []), ...em.lights_added];
 }
 
 function prepare(roots, first) {
@@ -505,7 +506,7 @@ function linkRoom(R, how) {
 //   v=o|w|n  mode     p=x,y,z  camera (plan feet, z up)     t=x,y,z  orbit centre     a=yaw,pitch  walk look (deg)
 //   room=    room     night    cut=ft  height slice         crouch   hide=,show=  layers   info=  equipment id
 const SHARE_KEYS = ['v', 'p', 't', 'a', 'night', 'cut', 'crouch', 'hide', 'show', 'info'];
-const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Electrical', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Trusses', 'Util'];
+const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Trusses', 'Util'];
 const LAYER_DEFAULT = {};
 for (const k of LAYERS_ALL()) LAYER_DEFAULT[k] = $('l' + k).checked;
 const r1 = (n) => String(Math.round(n * 10) / 10);
@@ -1078,6 +1079,7 @@ function applyToggles() {
     show(equip.layers.storage, layerOn('Furniture'));
     show(equip.layers.mechanical, layerOn('Mechanical'));
     show(equip.layers.fans, layerOn('Fans'));
+    show(equip.layers.lighting, layerOn('Lighting'));
     show(equip.layers.electrical, layerOn('Electrical'));
     show(equip.layers.lowvolt, layerOn('Lowvolt'));
     show(equip.layers.plantings, layerOn('Trees'));        // the trees Maxwell planted go with every other tree
@@ -1443,6 +1445,9 @@ function roomLights() {
     const mv = moved[L.name];
     const pos = mv ? plan(mv[0], mv[1], mv[2]) : new THREE.Vector3(p[0], p[2], -p[1]);
     out.push({ pos, fixed: L.room === 'exterior' || L.room === 'Porch', color: L.color || WARM, cd: Math.min(14, Math.max(3, Math.min(L.intensity_lm || 800, 1600) / (L.room === 'lamp' ? 200 : 110))) });
+  }
+  for (const A of houseMeta.lights_added || []) {   // fixtures the lighting plan added (coves, sconces, study panels): plan feet [x, y, z]
+    out.push({ pos: plan(A.at[0], A.at[1], A.at[2]), fixed: A.room === 'Porch', color: WARM, cd: Math.min(14, Math.max(3, (A.lm || 600) / 110)) });
   }
   if (!out.length) {                              // fallback: one ceiling light per room plus the fixtures in the model
     for (const [k, r] of Object.entries(ROOMS)) if (!/^Outside/.test(k)) out.push({ pos: plan(r[0], r[1], 8.3), color: WARM, cd: 9 });
