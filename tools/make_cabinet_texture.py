@@ -4,8 +4,8 @@
 
     python tools/make_cabinet_texture.py [R G B [name contrast]]   (mean colour, default 250 190 136)
 
-Also makes vanity_oak.jpg, the washed light oak of the Moreno Bath VIV 72 master vanity (Maxwell 11/28/2026), sampled
-from the listing photos:  python tools/make_cabinet_texture.py 192 175 144 vanity_oak.jpg 0.10
+Also makes carla_white_oak.jpg, the White Oak of the Moreno Bath Carla 72 master vanity (Maxwell 11/29/2026), sampled
+from the listing photos:  python tools/make_cabinet_texture.py 218 168 124 carla_white_oak.jpg 0.10
 """
 import os, sys
 import numpy as np
