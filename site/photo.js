@@ -72,7 +72,7 @@ export function createPhoto({ renderer, scene, camera, sun, sky = () => null, dr
   const MAX_PIXELS = touch ? 0.6e6 : 2.1e6, MAX_TRIS = touch ? 1.2e6 : 4e6, MAX_SAMPLES = touch ? 200 : 1000;
   const pcam = new THREE.PerspectiveCamera();      // the photo's own camera: the view's, at the picture's shape
   let PT = null, pt = null, pscene = null, psun = null, plights = [], sunDir = new THREE.Vector3();
-  let active = false, ready = false, go = false, picking = false, sig = 0, builds = 0, saved = null, skipped = 0, tris = 0;
+  let active = false, ready = false, go = false, picking = false, sig = 0, builds = 0, saved = null, skipped = 0, tris = 0, trimmed = 0;
   let autoExp = 1, stops = 0, expAt = 0, lastShown = -1, lastW = 0, lastH = 0, frameMs = 0, lastT = 0, done = false, token = 0;
   let texInfo = { layers: 0, empty: 0, cpu: false }, forceCpuTex = false, lost = false, inflight = [], timings = [], timer = undefined, batch = 1, gpuMs = 0, timed = false, speed = { t: 0, s: 0, sps: 0 }, minTiles = 2, resumes = 0, resumeAfterLoss = false;
   // Gentle: this browser has lost the GPU during a photo before (remembered). Smaller pieces of work per draw, fewer
@@ -167,6 +167,42 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     };
     walk(scene);
   }
+  // ---- what can reach the picture. Light bounces, so the photo needs more than what is on screen: everything within
+  // NEAR of the camera stays (the whole house from any room, the yard around it). Past that, a piece stays only if it is
+  // in view (a few degrees past the frame's edges, seen through a window) or could cast a sun shadow onto the near
+  // part. The far woods behind or beside the camera go: they cost memory, BVH depth and build time and add nothing.
+  const NEAR = 30, EDGE = THREE.MathUtils.degToRad(10);
+  const _e = new THREE.Vector3(), _f = new THREE.Vector3(), _c = new THREE.Vector3(), _s = new THREE.Sphere();
+  let trim = true, viewCos = 0;
+  function aimReach() {
+    camera.getWorldPosition(_e); camera.getWorldDirection(_f);
+    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), asp = Math.max(camera.aspect, 16 / 9);
+    viewCos = Math.atan(t * Math.sqrt(1 + asp * asp)) + EDGE;            // half the frame's diagonal, plus the margin
+  }
+  function reaches(c, r) {
+    if (!trim) return true;
+    const d = _c.subVectors(c, _e).length();
+    if (d - r < NEAR) return true;
+    _c.divideScalar(d);
+    const spread = Math.asin(Math.min(1, r / d));
+    if (Math.acos(THREE.MathUtils.clamp(_c.dot(_f), -1, 1)) < viewCos + spread) return true;
+    // a sun shadow onto anything within NEAR comes from inside this cone around the sun's direction
+    return sun.visible && sun.intensity > 0 && Math.acos(THREE.MathUtils.clamp(_c.dot(sunDir), -1, 1)) < Math.asin(Math.min(1, (NEAR + r) / d)) + EDGE;
+  }
+  function sphereOf(o, j) {
+    const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+    if (o.isInstancedMesh) { o.getMatrixAt(j, _m); _m.premultiply(o.matrixWorld); } else _m.copy(o.matrixWorld);
+    return _s.copy(g.boundingSphere).applyMatrix4(_m);
+  }
+  // the copies of an instanced piece that can reach the picture (null: all of them, or not instanced)
+  function kept(o) {
+    if (!o.isInstancedMesh || !trim) return null;
+    const out = [];
+    for (let j = 0; j < o.count; j++) { const b = sphereOf(o, j); if (reaches(b.center, b.radius)) out.push(j); }
+    return out.length === o.count ? null : out;
+  }
+  const keepsWhole = (o) => o.isInstancedMesh || (() => { const b = sphereOf(o, 0); return reaches(b.center, b.radius); })();
+
   // One number for everything the photo depends on. Same number as last time: the built scene and its BVH are kept
   // and only the camera moves. A door, a layer, the slice, day or night, a fan's angle all change it.
   const f32 = new Float32Array(16), u32 = new Uint32Array(f32.buffer);
@@ -174,7 +210,10 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     let h = 2166136261;
     const add = (n) => { h = Math.imul(h ^ (n | 0), 16777619); };
     const addF = (arr, n) => { for (let i = 0; i < n; i++) f32[i] = arr[i]; for (let i = 0; i < n; i++) add(u32[i]); };
+    aimReach();
     drawn((o, m) => {
+      if (!keepsWhole(o)) return;
+      const ks = kept(o); if (ks) { add(ks.length); for (const j of ks) add(j); }
       const g = o.geometry, dr = g.drawRange;
       add(o.id); add(g.id); add(g.attributes.position.version); add(g.index ? g.index.version : 0); add(dr.start); add(Math.min(dr.count, 1e9)); add(o.count || 0);
       // the fields the photo reads, not material.version: the ambient occlusion pass bumps that on see-through materials every frame
@@ -194,18 +233,19 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   // Everything else (quantized glTF pieces, instanced trees) is baked here, one copy per instance.
   const _m = new THREE.Matrix4(), _n = new THREE.Matrix3(), _v = new THREE.Vector3(), IDENT = new THREE.Matrix4();
   const plainFloat = (a) => a && a.array instanceof Float32Array && !a.isInterleavedBufferAttribute && !a.normalized;
-  function bake(o, planes) {
+  function bake(o, planes, which = null) {
     const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index;
     const nv = P.count, total = I ? I.count : nv, i0 = Math.min(g.drawRange.start, total), ni = Math.floor(Math.min(g.drawRange.count, total - i0) / 3) * 3;
     if (ni <= 0) return null;
-    const k = o.isInstancedMesh ? o.count : 1;
+    const k = which ? which.length : o.isInstancedMesh ? o.count : 1;
+    if (k === 0) return null;
     let pos, nor = null, uv = null, idx;
     if (k === 1 && !o.isInstancedMesh && o.matrixWorld.equals(IDENT) && plainFloat(P) && (!N || plainFloat(N)) && (!U || plainFloat(U)) && I) {
       pos = P.array; nor = N ? N.array : null; uv = U ? U.array : null; idx = I.array.subarray(i0, i0 + ni);
     } else {
       pos = new Float32Array(nv * k * 3); if (N) nor = new Float32Array(nv * k * 3); if (U) uv = new Float32Array(nv * k * 2); idx = new Uint32Array(ni * k);
       for (let j = 0; j < k; j++) {
-        if (o.isInstancedMesh) { o.getMatrixAt(j, _m); _m.premultiply(o.matrixWorld); } else _m.copy(o.matrixWorld);
+        if (o.isInstancedMesh) { o.getMatrixAt(which ? which[j] : j, _m); _m.premultiply(o.matrixWorld); } else _m.copy(o.matrixWorld);
         _n.getNormalMatrix(_m);
         const v0 = j * nv, flip = _m.determinant() < 0;            // a mirrored piece: restore the winding
         for (let i = 0, a = v0 * 3; i < nv; i++, a += 3) {
@@ -399,18 +439,24 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     tris = 0; skipped = 0; panes = []; glowOf.clear();
     glow = sun.visible && sun.intensity > 0 ? GLOW.day : GLOW.night;
     const planesOf = (m) => (m.clippingPlanes || []).filter((p) => p.constant < 1e5);
-    const take = (o, m) => {
-      const g = bake(o, planesOf(m)); if (!g) return;
+    let far = 0;
+    const take = (o, m, which) => {
+      const g = bake(o, planesOf(m), which); if (!g) return;
       tris += g.index.count / 3;
       const pm = new THREE.Mesh(g, photoMat(m)); pm.matrixAutoUpdate = false; meshes.push(pm);
       if (isGlass(m) && g.index.count <= 30000) panes.push(...findPanes(g, pm.material.color));
     };
-    drawn((o, m) => { if (o.isInstancedMesh) inst.push([o, m]); else take(o, m); });
+    aimReach();
+    drawn((o, m) => {
+      if (o.isInstancedMesh) { const ks = kept(o); far += ks ? o.count - ks.length : 0; inst.push([o, m, ks]); }
+      else if (keepsWhole(o)) take(o, m); else far++;
+    });
     // Instanced trees: the few near the house first, the far woods (hundreds of copies each) only while the triangle
     // budget lasts. Whatever does not fit is left out and the panel says so.
-    const cost = ([o]) => o.count * (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+    const cost = ([o, , ks]) => (ks ? ks.length : o.count) * (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
     inst.sort((a, b) => cost(a) - cost(b));
-    for (const e of inst) { if (tris + cost(e) > MAX_TRIS) { skipped++; continue; } take(e[0], e[1]); }
+    for (const e of inst) { if (tris + cost(e) > MAX_TRIS) { skipped++; continue; } take(e[0], e[1], e[2]); }
+    trimmed = far;
     for (const p of panes) outdoorSide(p);
     // double glazing is two sheets: one light per window, not two
     panes = panes.filter((p, i) => p.inward && !panes.some((q, j) => j < i && q.inward && Math.abs(q.n.dot(p.n)) > 0.99 && q.c.distanceTo(p.c) < 0.15));
@@ -980,6 +1026,6 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   }
 
   return { open, close, frame, save, warm, start, get size() { return [W, H]; }, redraw() { dirty = true; showPass(); }, get active() { return active; }, get ready() { return ready; }, get started() { return go; },
-    get samples() { return pt && ready ? pt.samples : 0; }, get info() { return { builds, tris, skipped, meshes: pscene ? pscene.children.length : 0, panes: panes.length, portals, inside, exposure: renderer.toneMappingExposure, tiles: pt ? pt.tiles.x : 0, size: [W, H], textures: texInfo, gentle, gpu: gpuName, batch, gpuMs: Math.round(gpuMs * 10) / 10, timed, sps: speed.sps, inflight: inflight.length }; }, set cpuTextures(v) { forceCpuTex = !!v; }, set denoise(v) { denBox.checked = !!v; denBox.onchange(); },
+    get samples() { return pt && ready ? pt.samples : 0; }, get info() { return { builds, tris, skipped, trimmed, meshes: pscene ? pscene.children.length : 0, panes: panes.length, portals, inside, exposure: renderer.toneMappingExposure, tiles: pt ? pt.tiles.x : 0, size: [W, H], textures: texInfo, gentle, gpu: gpuName, batch, gpuMs: Math.round(gpuMs * 10) / 10, timed, sps: speed.sps, inflight: inflight.length }; }, set cpuTextures(v) { forceCpuTex = !!v; }, set trim(v) { trim = !!v; }, set denoise(v) { denBox.checked = !!v; denBox.onchange(); },
     get tracer() { return pt; } };
 }
