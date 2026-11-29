@@ -187,6 +187,8 @@ export function createSplat({ renderer, camera, toast = () => {} }) {
       renderer.setRenderTarget(null); renderer.render(scene, camera); renderer.autoClear = ac;
     },
     get mesh() { return mesh; },
+    settle() { fade = api.active && api.inside() ? 1 : 0; for (let g = 0; g < weights.length; g++) weights[g] = target[g]; sort(true); },      // skip the fades (tests, screenshots)
+    get sorted() { return !sorting; },
     get fading() { return fade > 0 && fade < 1 || weights.some((w, g) => Math.abs(w - target[g]) > 0.002); },
   };
   return api;
