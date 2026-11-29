@@ -78,11 +78,11 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 8 in round pipe, 30 ga snap lock | ERV | 2 | x 5 ft | 8 ft in the model |  |
 | 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 5 | x 5 ft | 19 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 8 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 37 ft in the model |  |
-| 8 in round pipe, 30 ga snap lock | Supply | 13 | x 5 ft | 55 ft in the model |  |
+| 8 in round pipe, 30 ga snap lock | Supply | 12 | x 5 ft | 54 ft in the model |  |
 | 10 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 4 | x 5 ft | 15 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 10 in round pipe, 30 ga snap lock | Return | 12 | x 5 ft | 52 ft in the model |  |
 | 12 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 1 | x 5 ft | 1 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
-| 6 in flex duct, R-6 insulated | Return runs through the trusses | 4 | x 25 ft box | 70 ft in the model | Pull it tight, no sags; support every 4 ft |
+| 6 in flex duct, R-6 insulated | Return runs through the trusses | 2 | x 25 ft box | 40 ft in the model | Pull it tight, no sags; support every 4 ft |
 | 10 in flex duct, R-6 insulated | Return runs through the trusses | 1 | x 25 ft box | 14 ft in the model | Pull it tight, no sags; support every 4 ft |
 | 4 in adjustable 90 elbow |  | 5 | ea | Counted from the bends in the model |  |
 | 6 in adjustable 90 elbow |  | 13 | ea | Counted from the bends in the model |  |
@@ -90,10 +90,10 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 8 in adjustable 90 elbow |  | 15 | ea | Counted from the bends in the model |  |
 | 10 in adjustable 90 elbow |  | 10 | ea | Counted from the bends in the model |  |
 | 10 in adjustable 45 elbow |  | 2 | ea | Counted from the bends in the model |  |
-| 6 in round takeoff (starting collar) | Off a rectangular trunk, main or plenum | 2 | ea |  |  |
+| 6 in round takeoff (starting collar) | Off a rectangular trunk, main or plenum | 1 | ea |  |  |
 | 6 in round takeoff (starting collar) with volume damper | Off a rectangular trunk, main or plenum | 11 | ea |  | Supply branches get a manual damper to set at air balancing (M-10) |
 | 7 in round takeoff (starting collar) with volume damper | Off a rectangular trunk, main or plenum | 2 | ea |  | Supply branches get a manual damper to set at air balancing (M-10) |
-| 8 in round takeoff (starting collar) with volume damper | Off a rectangular trunk, main or plenum | 10 | ea |  | Supply branches get a manual damper to set at air balancing (M-10) |
+| 8 in round takeoff (starting collar) with volume damper | Off a rectangular trunk, main or plenum | 9 | ea |  | Supply branches get a manual damper to set at air balancing (M-10) |
 | 10 in round takeoff (starting collar) | Off a rectangular trunk, main or plenum | 2 | ea |  |  |
 | 10 x 6 in tee or wye | Branch into a round main | 2 | ea |  |  |
 | 6 x 6 in wye | Branch into a round main | 1 | ea |  |  |
@@ -126,9 +126,8 @@ Trunks, plenums and boxes are usually made to measure by a sheet metal shop once
 | Wall stack 11-3/4 x 2-1/2 in | In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit) | 3 | ea | 32 ft total | Plus one stack head per stack, or a header box |
 | Wall stack 12.12 x 2-1/2 in | In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit) | 1 | ea | 8 ft total | Plus one stack head per stack, or a header box |
 | Wall stack 11.64 x 2-1/2 in | In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit) | 1 | ea | 8 ft total | Plus one stack head per stack, or a header box |
-| Wall stack 11.76 x 2-1/2 in | In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit) | 1 | ea | 8 ft total | Plus one stack head per stack, or a header box |
 | Wall stack 10 x 2-1/2 in | In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit) | 1 | ea | 9 ft total | Plus one stack head per stack, or a header box |
-| Stack head, wall stack to side round collar | Sits on the top plate in the truss bay over the stack; the round collar is on its south face, so the round runs straight off it with no elbow beside the wall. About 12 x 4 in, 8 to 11 in tall | 5 | ea |  | The stud bay and the truss bay over it are about 2 in apart: the head is as wide as the part they share |
+| Stack head, wall stack to side round collar | Sits on the top plate in the truss bay over the stack; the round collar is on its south face, so the round runs straight off it with no elbow beside the wall. About 12 x 4 in, 8 to 11 in tall | 4 | ea |  | The stud bay and the truss bay over it are about 2 in apart: the head is as wide as the part they share |
 
 ## Buy separately: boots, registers and grilles
 
@@ -143,27 +142,27 @@ Sidewall supply registers in the door walls should be long throw types aimed acr
 | 12 x 4 in ceiling boot x 8 in round |  | 1 | ea |  |  |
 | 12 x 6 in sidewall boot x 6 in round |  | 1 | ea |  |  |
 | 12 x 6 in sidewall boot x 7 in round |  | 1 | ea |  |  |
-| 14 x 6 in sidewall boot x 8 in round |  | 7 | ea |  |  |
+| 14 x 6 in sidewall boot x 8 in round |  | 6 | ea |  |  |
 | 14 x 8 in ceiling boot x 8 in round |  | 1 | ea |  |  |
 | 14 x 8 in sidewall boot x 8 in round |  | 1 | ea |  |  |
 | 6 x 6 in ceiling boot x 4 in round |  | 1 | ea |  |  |
 | 8 x 6 in ceiling boot x 6 in round |  | 4 | ea |  |  |
 | 8 x 8 in ceiling boot x 4 in round |  | 1 | ea |  |  |
 | Wall stack boot for a 10 x 6 in grille |  | 1 | ea |  |  |
-| Wall stack boot for a 14 x 8 in grille |  | 7 | ea |  |  |
+| Wall stack boot for a 14 x 8 in grille |  | 6 | ea |  |  |
 | 10 x 10 in ceiling exhaust grille | Exhaust | 1 | ea |  |  |
 | 10 x 6 in sidewall exhaust grille | Exhaust | 1 | ea |  |  |
 | 6 x 6 in ceiling exhaust grille | Exhaust | 1 | ea |  |  |
 | 8 x 8 in ceiling exhaust grille | Exhaust | 1 | ea |  |  |
 | 12 x 12 in ceiling transfer grille | Return | 2 | ea |  |  |
-| 14 x 8 in sidewall return grille | Return | 7 | ea |  |  |
+| 14 x 8 in sidewall return grille | Return | 6 | ea |  |  |
 | 22 x 4-1/2 in sidewall return grille | Return | 1 | ea |  |  |
 | 34 x 20 in sidewall return grille | Return | 1 | ea |  |  |
 | 10 x 6 in ceiling supply register | Supply | 4 | ea |  |  |
 | 10 x 6 in sidewall supply register | Supply | 4 | ea |  |  |
 | 12 x 4 in ceiling supply register | Supply | 1 | ea |  |  |
 | 12 x 6 in sidewall supply register | Supply | 2 | ea |  |  |
-| 14 x 6 in sidewall supply register | Supply | 7 | ea |  |  |
+| 14 x 6 in sidewall supply register | Supply | 6 | ea |  |  |
 | 14 x 8 in ceiling supply register | Supply | 1 | ea |  |  |
 | 14 x 8 in sidewall supply register | Supply | 1 | ea |  |  |
 | 8 x 6 in ceiling supply register | Supply | 4 | ea |  |  |
@@ -174,11 +173,11 @@ Estimated from the joint and length counts above.
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| Duct mastic, water based, UL 181 |  | 6 | gal | About 226 joints |  |
-| Foil tape, UL 181A-P / 181B-FX |  | 10 | roll |  |  |
+| Duct mastic, water based, UL 181 |  | 6 | gal | About 223 joints |  |
+| Foil tape, UL 181A-P / 181B-FX |  | 9 | roll |  |  |
 | #8 x 1/2 in self drilling sheet metal screws | 3 per joint | 700 | ea |  |  |
-| Flex duct clamps or nylon duct ties | 2 per flex connection | 28 | ea |  |  |
-| Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap | Rigid every 5 ft, flex every 4 ft, rect every 4 ft | 108 | hangers | About 3 ft of strap each |  |
+| Flex duct clamps or nylon duct ties | 2 per flex connection | 24 | ea |  |  |
+| Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap | Rigid every 5 ft, flex every 4 ft, rect every 4 ft | 100 | hangers | About 3 ft of strap each |  |
 | Acoustic duct liner, 1 in | Main return box and trunk | 1 | roll |  | Often supplied by the sheet metal shop |
 | Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 38 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
 
@@ -197,7 +196,7 @@ Estimated from the joint and length counts above.
 | Bedrooms 2 and 3 return | Return |  | 10 in round | 22.3 |  | yes | 2 | 3 |
 | Main return (M-10) | Return |  | 34 x 20 in | 8.3 |  |  |  |  |
 | Return plenum box | Return |  | 14 x 24 in | 3.2 |  |  |  |  |
-| Study return | Return |  | 6 in round | 65.7 |  | yes | 27 | 2 |
+| Study return | Return |  | 6 in round | 34.9 |  | yes | 14 | 1 |
 | Study high return | Return | Bedroom 4 / study | 20 x 4 in | 1.4 |  |  |  |  |
 | Utility room transfer grille | Return |  | 12 x 12 in | 1.0 |  |  |  |  |
 | Supply to Bath 1 | Supply | Bath 1 | 6 in round | 11.4 | 49 |  |  |  |
@@ -221,8 +220,7 @@ Estimated from the joint and length counts above.
 | Supply to Loft | Supply | Loft | 8 in round | 8.9 | 88 |  |  |  |
 | Supply to Pantry | Supply | Pantry | 10 x 6 in | 0.4 | 22 |  |  |  |
 | Supply to Powder | Supply | Powder | 6 in round | 6.8 | 15 |  | 5 |  |
-| Supply to Bedroom 4 / study, west register | Supply | Bedroom 4 / study | 8 in round | 0.8 | 98 |  |  |  |
-| Supply to Bedroom 4 / study, east register | Supply | Bedroom 4 / study | 8 in round | 0.8 | 98 |  |  |  |
+| Supply to Bedroom 4 / study | Supply | Bedroom 4 / study | 8 in round | 0.8 | 98 |  |  |  |
 | Supply to Utility | Supply | Utility | 6 in round | 0.4 | 18 |  |  |  |
 | Kitchen supply duct | Supply |  | 14 x 8 in | 9.5 |  |  |  |  |
 | South supply main | Supply |  | 12 x 10 in | 13.3 |  |  |  |  |

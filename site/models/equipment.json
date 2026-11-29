@@ -2928,6 +2928,12 @@
      "4U storage server"
     ],
     [
+     6,
+     4,
+     "nas",
+     "4U rack mount desktop PC"
+    ],
+    [
      2,
      2,
      "ups",
@@ -3009,6 +3015,43 @@
      "Not on U-12: added for the server rack (Maxwell, 11/20/2026). On the attic side of the wall east of the rack, just north of the main return grille. The UPS plugs in here and everything in the rack plugs into the UPS."
     ],
     "placement": "Attic, wall east of the server rack."
+   }
+  },
+  {
+   "id": "study_pc_box",
+   "name": "Desktop cable box",
+   "category": "Low voltage",
+   "system": "lowvolt.av",
+   "room": "Bedroom 4 / study",
+   "layer": "lowvolt",
+   "builder": "wall_box",
+   "size": [
+    4.0,
+    4.5,
+    0.3
+   ],
+   "at": [
+    29.268,
+    10.59,
+    1.5
+   ],
+   "facing": 0,
+   "info": {
+    "model": "2-gang low voltage box with a brush plate, end of the desktop cable conduit",
+    "specs": [
+     [
+      "Height",
+      "18 in to the centre"
+     ],
+     [
+      "Serves",
+      "Three 4K screens, USB hub, network for the desk"
+     ]
+    ],
+    "notes": [
+     "The desktop PC lives in the attic server rack (Maxwell, 11/29/2026); its cables come down the 2 in conduit behind this box. Position ASSUMED."
+    ],
+    "placement": "Study south wall, east of the door, behind the desk."
    }
   },
   {
@@ -20502,56 +20545,6 @@
    }
   },
   {
-   "id": "plate_strap_return_study_stack2_0",
-   "name": "Top plate strap",
-   "category": "Framing",
-   "system": "framing",
-   "layer": "ducts",
-   "builder": "plate_strap",
-   "size": [
-    24,
-    1.5,
-    0.06
-   ],
-   "at": [
-    29.271,
-    10.955833333333334,
-    8.875
-   ],
-   "facing": 180,
-   "info": {
-    "model": "16 ga x 1-1/2 x 24 in galvanized strap, eight 10d nails each side",
-    "notes": [
-     "The 11.76 in return stack cuts about 70% of the plate's 3 1/2 in width where the attic trusses bear, so IRC R602.6.1 asks for a 16 ga strap 1 1/2 in wide across the cut, at least 6 in past it each side, with eight 10d nails each side. One on the upper plate and one on the lower. The stack is narrowed from 14 in so it stays between the two trusses over it."
-    ]
-   }
-  },
-  {
-   "id": "plate_strap_return_study_stack2_1",
-   "name": "Top plate strap",
-   "category": "Framing",
-   "system": "framing",
-   "layer": "ducts",
-   "builder": "plate_strap",
-   "size": [
-    24,
-    1.5,
-    0.06
-   ],
-   "at": [
-    29.271,
-    10.955833333333334,
-    8.75
-   ],
-   "facing": 180,
-   "info": {
-    "model": "16 ga x 1-1/2 x 24 in galvanized strap, eight 10d nails each side",
-    "notes": [
-     "The 11.76 in return stack cuts about 70% of the plate's 3 1/2 in width where the attic trusses bear, so IRC R602.6.1 asks for a 16 ga strap 1 1/2 in wide across the cut, at least 6 in past it each side, with eight 10d nails each side. One on the upper plate and one on the lower. The stack is narrowed from 14 in so it stays between the two trusses over it."
-    ]
-   }
-  },
-  {
    "id": "plate_strap_return_bed1_stack_0",
    "name": "Top plate strap",
    "category": "Framing",
@@ -22020,6 +22013,85 @@
      "The lines drop straight through the attic deck from the heat pump's hot water connections and down the wall just west of the preheat tank (Maxwell, 11/18/2026). Service parts from the GZT manual (p.39): a shutoff valve on each line at the tank, an air vent at the high point, which here is at the heat pump in the attic, and drain valves for flushing and purging the circuit. Copper only, 5/8 in OD or larger, 50 ft at most, 3/8 in wall insulation. Route is ASSUMED. Line size and the maximum run come from the GZT installation manual."
     ]
    }
+  },
+  {
+   "id": "study_pc_conduit",
+   "name": "Desktop cable conduit",
+   "category": "Low voltage",
+   "system": "lowvolt.av",
+   "dia": 2.4,
+   "mat": "ent",
+   "points": [
+    [
+     29.268,
+     10.8,
+     9.11
+    ],
+    [
+     29.268,
+     10.8,
+     9.494791666666666
+    ],
+    [
+     29.268,
+     13.28,
+     9.494791666666666
+    ],
+    [
+     25.583000000000002,
+     13.28,
+     9.494791666666666
+    ],
+    [
+     25.583000000000002,
+     20.3,
+     9.494791666666666
+    ],
+    [
+     10.656,
+     20.3,
+     9.494791666666666
+    ],
+    [
+     10.656,
+     21.85,
+     9.494791666666666
+    ],
+    [
+     10.656,
+     21.85,
+     10.302083333333334
+    ]
+   ],
+   "info": {
+    "model": "2 in ENT flexible conduit with a pull string, study desk to the attic rack",
+    "price": "About $2 a foot for 2 in ENT, plus a 2-gang low voltage box and a brush plate",
+    "specs": [
+     [
+      "Carries",
+      "Three fiber DisplayPort or HDMI cables (one per 4K screen), one fiber USB 3 cable, two Cat 6 (network and a remote power button)"
+     ],
+     [
+      "Length",
+      "About 55 to 60 ft from the box to the rack. Buy 75 ft (about 23 m) cables"
+     ],
+     [
+      "Route",
+      "Up the study's south wall in the bay the east low return stack used to fill, through the top plate, then the old route of that stack's flex run through the truss webs to the rack"
+     ],
+     [
+      "Ends",
+      "Low 2-gang box with a brush plate behind the desk; open end under the rack's back with a bushing"
+     ]
+    ],
+    "notes": [
+     "Why (Maxwell, 11/29/2026): the desktop lives in a rack mount case in the attic rack, so the study is quiet and carries no computer heat. That let the study drop one supply register and one low return.",
+     "Fiber display cables are plain cables with glass inside: no lag and full 4K at high refresh. They carry no power, so the USB cable ends in a powered hub under the desk. Pull the cables one at a time with their connectors staggered; a second conduit or a spare pull string leaves room for later.",
+     "Must go in before drywall. The hole in the top plate is under half the plate's width only for 1-1/4 in conduit or smaller; at 2 in it is more than half, so it needs a 16 ga strap like the return stacks (IRC R602.6.1, not drawn). Framer to confirm.",
+     "The box sits on the south wall, about 4 ft south of the desk's end, so the cables run along the floor or a desk cable tray to the desk. ASSUMED position."
+    ],
+    "placement": "Study south wall, east of the door, to the attic server rack."
+   }
   }
  ],
  "ducts": [
@@ -22287,72 +22359,7 @@
   },
   {
    "id": "s_study",
-   "name": "Supply to Bedroom 4 / study, west register",
-   "category": "HVAC supply duct",
-   "system": "hvac.supply",
-   "room": "Bedroom 4 / study",
-   "type": "supply",
-   "shape": "round",
-   "size": 8,
-   "points": [
-    [
-     27.9,
-     11.4,
-     11.0
-    ],
-    [
-     27.9,
-     10.6,
-     11.0
-    ]
-   ],
-   "cfm": 98,
-   "parent": "supply_trunk",
-   "damper": true,
-   "info": {
-    "model": "8 in round, about 80 CFM, one of two",
-    "specs": [
-     [
-      "Airflow",
-      "About 80 CFM each, 160 for the room (M-10 has 104 for the room)"
-     ],
-     [
-      "Duct",
-      "8 in round stub straight off the trunk"
-     ],
-     [
-      "Register",
-      "14 x 6 in high sidewall, long throw"
-     ],
-     [
-      "Damper",
-      "Manual volume damper at the takeoff, reached from the attic"
-     ]
-    ],
-    "notes": [
-     "Two of these, side by side, replace the exposed duct, booster fan and motorized damper (Maxwell, 11/19/2026). Sized for about 1 kW of computers, screens and a person: about 160 CFM in cooling, against M-10's 104. The supply trunk runs right behind this wall (its elbow moved east to bedroom 1's door wall for this, Maxwell 11/19/2026), so each register is a stub about 8 in long straight off the trunk. Nothing passes through a floor truss.",
-     "Registers: long throw, bar type with adjustable blades, aimed along the sloped ceiling at the window about 10 ft away, so the air crosses the desk before it comes back. The supply and the returns are all in this wall, and a short throw register would let part of the air slip straight into the high return beside it.",
-     "The airflow is fixed. The hand damper on each run is reached from the attic: open in summer, part closed in winter, when the computers already heat the room. An outlet on the attic side of this wall would let a motorized damper replace the hand ones later. The rest of the house gives up about 5% of its air for this unless the blower is set near 1,440 CFM instead of 1,368."
-    ]
-   },
-   "grilles": [
-    {
-     "at": [
-      27.9,
-      10.5676,
-      11.0
-     ],
-     "size": [
-      14,
-      6
-     ],
-     "wall": "N"
-    }
-   ]
-  },
-  {
-   "id": "s_study2",
-   "name": "Supply to Bedroom 4 / study, east register",
+   "name": "Supply to Bedroom 4 / study",
    "category": "HVAC supply duct",
    "system": "hvac.supply",
    "room": "Bedroom 4 / study",
@@ -22375,11 +22382,11 @@
    "parent": "supply_trunk",
    "damper": true,
    "info": {
-    "model": "8 in round, about 80 CFM, one of two",
+    "model": "8 in round, about 80 CFM",
     "specs": [
      [
       "Airflow",
-      "About 80 CFM each, 160 for the room (M-10 has 104 for the room)"
+      "About 80 CFM for the room (M-10 has 104)"
      ],
      [
       "Duct",
@@ -22395,9 +22402,8 @@
      ]
     ],
     "notes": [
-     "Two of these, side by side, replace the exposed duct, booster fan and motorized damper (Maxwell, 11/19/2026). Sized for about 1 kW of computers, screens and a person: about 160 CFM in cooling, against M-10's 104. The supply trunk runs right behind this wall (its elbow moved east to bedroom 1's door wall for this, Maxwell 11/19/2026), so each register is a stub about 8 in long straight off the trunk. Nothing passes through a floor truss.",
-     "Registers: long throw, bar type with adjustable blades, aimed along the sloped ceiling at the window about 10 ft away, so the air crosses the desk before it comes back. The supply and the returns are all in this wall, and a short throw register would let part of the air slip straight into the high return beside it.",
-     "The airflow is fixed. The hand damper on each run is reached from the attic: open in summer, part closed in winter, when the computers already heat the room. An outlet on the attic side of this wall would let a motorized damper replace the hand ones later. The rest of the house gives up about 5% of its air for this unless the blower is set near 1,440 CFM instead of 1,368."
+     "One register since 11/29/2026 (Maxwell): his desktop PC lives in the attic server rack, so the study only carries the screens, a laptop and a person, about 80 CFM. The west register and the east low return stack were dropped; the freed stack bay carries the cable conduit.",
+     "Registers: long throw, bar type with adjustable blades, aimed along the sloped ceiling at the window about 10 ft away, so the air crosses the desk before it comes back. The supply and the returns are all in this wall, and a short throw register would let part of the air slip straight into the high return beside it."
     ]
    },
    "grilles": [
@@ -24513,12 +24519,13 @@
    "size": 6,
    "flex": true,
    "info": {
-    "model": "Two low grilles, each with its own stack and 6 in round flex run",
+    "model": "One low grille with its stack and a 6 in round flex run",
     "notes": [
      "The study has a low grille (Maxwell, 11/17/2026) with a stack up the stud bay into the trusses. Two 6 in runs because one big duct would not fit through the truss webs and a single 6 in returned only about 60% of the room's 104 CFM (duct balance check, 11/18/2026). If the builder confirms 7 in fits the webs, one 7 in run does nearly the same job.",
      "Each stack ends in a stack head on the top plate (Maxwell, 11/21/2026): a sheet metal box in the truss bay over the stud bay, with the stack in its bottom and a round collar on its south face. The round runs straight south off it, so there is no elbow beside the wall to stick through the drywall of the vaulted room on the other side. The head is about 12 x 4 in, as wide as the part of the stud bay that sits under the truss bay (they are about 2 in apart).",
      "Second grille and stack (Maxwell, 11/19/2026): the builder can move bedroom 1's door wall east, so it moved 2 ft 1 1/2 in, just far enough that the study's south wall has two stud bays for stacks, each under its own floor truss bay. Maxwell measured the trusses at 16 in on centre from the west wall (11/20/2026), so the stacks sit at x 28.0 and 29.4, centred under two neighbouring truss bays. The studs are 16 in on centre too, but where they fall against the trusses over this wall is not measured yet: a stack whose stud bay sits half a bay off the trusses would land on a truss. Confirm on site.",
      "Round flex duct: a rectangular duct cannot pass through open web floor trusses, and 11-7/8 in trusses leave about 8-7/8 in between the chords. Runs that go north to south lie in one truss bay, parallel to the trusses, where a bigger round fits. Runs that cross the trusses go through the web openings at 6 in or less. For reference, SBCA's floor truss guidance lists about 5-5/8 in round through the end panel of a 12 in deep truss and 7 to 8 in through the larger interior panels, so the truss maker should confirm the opening sizes on the truss drawings, or build a duct chase where these runs cross. Flex is fine for returns inside the conditioned envelope if it is pulled tight with gentle bends. Sizes are ASSUMED until Andy or the HVAC installer sizes them.",
+     "Since 11/29/2026 (Maxwell): one low stack. The PC moved to the attic rack, the room's air halved, and the high return plus this stack bring back about 93% of it with the door shut. The east stack's bay now carries the cable conduit to the rack.",
      "Top plate straps (Maxwell, 11/24/2026): the attic trusses bear on the top plate of this wall, so each stack sits between two trusses (the returns are narrowed to about 12 in for it), and a 16 ga x 1 1/2 in galvanized strap crosses the cut on each of the two top plates, 6 in past it each side with eight 10d nails each side (IRC R602.6.1). Framer and truss supplier to confirm."
     ],
     "specs": [
@@ -24528,7 +24535,7 @@
      ],
      [
       "Duct",
-      "Two 12 x 2-1/2 in wall stacks in neighbouring truss bays, each with a 6 in flex home run to the heat pump's return"
+      "One 12 x 2-1/2 in wall stack with a 6 in flex home run to the heat pump's return"
      ],
      [
       "Crosses",
@@ -24540,18 +24547,6 @@
     {
      "at": [
       27.933,
-      10.5876,
-      1.0
-     ],
-     "size": [
-      14,
-      8
-     ],
-     "wall": "N"
-    },
-    {
-     "at": [
-      29.271,
       10.5876,
       1.0
      ],
@@ -24613,200 +24608,6 @@
     2.5
    ],
    "info_of": "return_study"
-  },
-  {
-   "id": "return_study_stack2",
-   "category": "HVAC return duct",
-   "system": "hvac.return",
-   "type": "return",
-   "points": [
-    [
-     29.271,
-     10.8,
-     0.6699999999999999
-    ],
-    [
-     29.271,
-     10.8,
-     9.03
-    ]
-   ],
-   "parent": "return_study2",
-   "room": "Bedroom 4 / study",
-   "intake": true,
-   "el": 75,
-   "shape": "rect",
-   "size": [
-    11.76,
-    2.5
-   ],
-   "info_of": "return_study"
-  },
-  {
-   "id": "return_study2_head",
-   "category": "HVAC return duct",
-   "system": "hvac.return",
-   "type": "return",
-   "points": [
-    [
-     29.266,
-     10.866,
-     9.01
-    ],
-    [
-     29.266,
-     10.866,
-     9.786
-    ]
-   ],
-   "parent": "return_study2",
-   "shape": "rect",
-   "size": [
-    11.63,
-    4.0
-   ],
-   "info_of": "return_study",
-   "stack_head": true
-  },
-  {
-   "id": "return_study2",
-   "category": "HVAC return duct",
-   "system": "hvac.return",
-   "type": "return",
-   "points": [
-    [
-     29.323,
-     11.013,
-     9.494791666666666
-    ],
-    [
-     29.323,
-     12.73,
-     9.463
-    ],
-    [
-     29.289,
-     12.971,
-     9.459
-    ],
-    [
-     29.185,
-     13.143,
-     9.456
-    ],
-    [
-     29.014,
-     13.246,
-     9.454
-    ],
-    [
-     28.773,
-     13.28,
-     9.453
-    ],
-    [
-     26.133,
-     13.28,
-     9.453
-    ],
-    [
-     25.892,
-     13.314,
-     9.453
-    ],
-    [
-     25.721,
-     13.417,
-     9.453
-    ],
-    [
-     25.617,
-     13.589,
-     9.453
-    ],
-    [
-     25.583,
-     13.83,
-     9.453
-    ],
-    [
-     25.583,
-     19.73,
-     9.453
-    ],
-    [
-     25.549,
-     19.971,
-     9.453
-    ],
-    [
-     25.446,
-     20.143,
-     9.453
-    ],
-    [
-     25.274,
-     20.246,
-     9.453
-    ],
-    [
-     25.033,
-     20.28,
-     9.453
-    ],
-    [
-     11.206,
-     20.28,
-     9.453
-    ],
-    [
-     10.965,
-     20.314,
-     9.453
-    ],
-    [
-     10.793,
-     20.417,
-     9.455
-    ],
-    [
-     10.69,
-     20.589,
-     9.457
-    ],
-    [
-     10.656,
-     20.83,
-     9.46
-    ],
-    [
-     10.656,
-     23.5,
-     9.494791666666666
-    ]
-   ],
-   "parent": "return_plenum",
-   "el": 25,
-   "shape": "round",
-   "size": 6,
-   "flex": true,
-   "info_of": "return_study",
-   "threaded": [
-    [
-     13.28,
-     13.28,
-     9.495,
-     9.453,
-     0.08
-    ],
-    [
-     20.3,
-     20.28,
-     9.495,
-     9.453,
-     0.08
-    ]
-   ]
   },
   {
    "id": "return_bed1",

@@ -881,3 +881,7 @@ units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18
           { id = "north", name = "Closet shelving, east bay north", rect = [37.737, 15.491, 42.542, 17.491], back = "N", kind = "double" },
           { id = "east", name = "Closet shelving, east bay east", rect = [40.542, 17.491, 42.542, 22.408], back = "E", kind = "long" },
           { id = "south", name = "Shelf tower, east bay south", rect = [37.737, 20.908, 40.542, 22.408], back = "S", kind = "shelves" } ]
+
+[study]                          # Maxwell 11/29/2026: his desktop moves to a rack mount case in the attic server rack, with fiber cables to the study desk
+pc_in_attic = true               # true: one study supply register, the high return and one low return, and a 2 in cable conduit in the freed stack bay.
+                                 # false: the 11/19/2026 layout for about 1 kW of computers in the room (two registers, three returns)
