@@ -1517,7 +1517,7 @@ def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3)
     specs = [["Size", f"{sweep} in, {blades} blades"], ["Blades", f"{blade_z * 12 // 12:.0f} ft {blade_z * 12 % 12:.0f} in above the floor, {low * 12:.0f} in below the ceiling at the low side"],
              ["Downrod", f"About {rod:.0f} in" if rod > 3 else "Close mount on a short rod"], ["Motor", "DC, 6 speeds and reverse, wall control or remote"]]
     if light:
-        specs.append(["Light", "Dimmable LED light kit, about 1,600 lumens, the room's ceiling light"])
+        specs.append(["Light", "Light kit with E26 sockets and Hue White Ambiance bulbs (tunable white, CRI 80+, about 1,600 lumens in all), the room's ceiling light, bound to the wall switch"])
     if slope:
         specs.append(["Mount", f"Sloped ceiling, {abs(slope) * 12:.2f}:12"])
     items.append(dict(id=id, name="Ceiling fan" + (" with light" if light else ""), category="Ceiling fan", system="electrical.fans", room=room, layer="fans",
@@ -1562,6 +1562,38 @@ _CL_ROOM = {"Bath1": "Bath 1", "Bath1 shower": "Bath 1 shower", "Bath1 toilet": 
 # lights moved off things the clash audit found them on (11/27/2026), plan ft [dx, dy]: the shower light sat on the rain
 # head's ceiling arm, the closet 1 light lapped over the closet supply grille
 LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 0.0]}
+# The lighting plan (Maxwell, 11/29/2026; doc "House lighting and clerestory blinds plan"): Zigbee on Home Assistant, every wall
+# switch an Inovelli Blue 2-1 bound straight to its lights (smart bulb mode) so the paddles work with HA down. Smart rooms get the
+# Hue Slim 6 in wafer (CRI 90+); closets, pantry, utility and laundry a plain wafer on a switch that cuts real power; anything over
+# a shower or tub a plain wet rated wafer (the Hue Slim is IP44, damp only). RGB is used only at the entry and the front door.
+LIGHT_PLAN_NOTE = ("Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound "
+                   "to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.")
+_HUE_LINK = ["Hue Slim 6 in (Philips Hue)", "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"]
+_JUNO_LINK = ["Juno wafers (Bees Lighting)", "https://www.beeslighting.com/collections/canless-recessed-lighting"]
+LIGHT_PRODUCT = {
+    "hue": dict(name="Hue Slim downlight, 6 in", dia=6.69,
+        model="Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)", price="$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+        links=[_HUE_LINK], specs=[["Light", "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"], ["CRI", "90+"], ["Size", "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"],
+                                  ["Control", "Zigbee, bound to the room's Inovelli switch"]],
+        notes=["The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts."]),
+    "plain": dict(name="Plain LED wafer, 6 in", dia=6.7,
+        model="Juno WF6 5CCT 90 CRI wafer (plain, not smart)", price="$17.97 (Bees Lighting sale, 11/29/2026)", links=[_JUNO_LINK],
+        specs=[["Light", "About 1,000 lm, color temperature set by a switch on the driver"], ["CRI", "90"], ["Control", "Inovelli Blue in normal mode, cuts real power"]],
+        notes=["A pantry, closet or utility light needs no color tuning, and a switch that cuts power is the most reliable there is."]),
+    "wet": dict(name="Wet rated LED wafer, 6 in (shower)", dia=6.7,
+        model="Juno WF6 90 CRI wafer, wet location listed (plain)", price="about $18 (11/29/2026)", links=[_JUNO_LINK],
+        specs=[["Light", "About 1,000 lm, fixed color temperature"], ["CRI", "90"], ["Rating", "Wet location, for over the shower"], ["Control", "Its own paddle, Inovelli normal mode"]],
+        notes=["The Hue Slim is IP44 (damp), not wet rated, so the light directly over the shower is a plain wet rated wafer."]),
+    "garage": dict(name="LED shop light", dia=7.9,
+        model="Plain LED shop or wafer fixture, 4000 K, about 2,500 lm (ASSUMED)", price="about $30 (estimate)",
+        specs=[["Light", "About 2,500 lm, 4000 K"], ["Control", "Inovelli Blue on/off, normal mode"]],
+        notes=["Hung flat under the pole barn truss bottom chords."]),
+}
+def _light_kind(room):
+    if room == "Garage": return "garage"
+    if room == "Bath1 shower": return "wet"
+    if room in ("Pantry", "Utility", "Laundry", "Closet 1"): return "plain"
+    return "hue"
 _n_cl = 0
 for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "models", "manifest.json"))).get("lights", []):
     _nm = _L["name"]
@@ -1574,20 +1606,113 @@ for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
     if _L["room"] == "Garage":       # pole barn (Maxwell 11/22/2026): no ceiling, the lights hang flat under the truss bottom chords
         _PB = CFG["garage"].get("pole_barn", {}); _PV1 = (_PB.get("siding_in", 0.75) + 1.5 + _PB.get("post_in", 5.5)) / 12
         _z, _sl = round(G_FLOOR + CFG["garage"]["south_wall_height"] + _PV1 * CFG["garage"]["pitch"] / 12 - 0.05 - 3.5 / 12, 3), 0.0
-    _big = _L.get("intensity_lm", 800) >= 1200                  # the old flush mounts: an 8 in wafer, the cans 6 in
-    _n_cl += 1
     _rm = _CL_ROOM.get(_L["room"], _L["room"])
-    _specs = [["Size", "8 in" if _big else "6 in"], ["Light", f"About {_L.get('intensity_lm', 800):,} lumens, warm white, dimmable"],
-              ["Ceiling", f"{_z:.2f} ft" + (f", sloped {abs(_sl) * 12:.2f}:12" if abs(_sl) > 0.001 else ", flat")]]
-    items.append(dict(id=f"can_light_{_n_cl:02d}", name=("Recessed light, 8 in" if _big else "Recessed light, 6 in"), category="Lighting",
-        system="electrical.lighting", room=_rm, layer="electrical", builder="can_light", size=[7.9 if _big else 6.7, 0.5],
+    _ceil = ["Ceiling", f"{_z:.2f} ft" + (f", sloped {abs(_sl) * 12:.2f}:12" if abs(_sl) > 0.001 else ", flat")]
+    _n_cl += 1
+    _P = LIGHT_PRODUCT[_light_kind(_L["room"])]
+    items.append(dict(id=f"can_light_{_n_cl:02d}", name=_P["name"], category="Lighting",
+        system="electrical.lighting", room=_rm, layer="lighting", builder="can_light", size=[_P["dia"], 0.5],
         at=[_x, _y, _z], facing=0, slope=_sl,
-        info=dict(model="Slim canless LED wafer downlight with a flat lens, junction box beside it (ASSUMED)", specs=_specs,
-            notes=["Positions are ASSUMED (the model's lighting plan, not on U-11). Flush with the ceiling and tilted to it. A wafer light needs only about "
-                   "1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker."],
+        info=dict(model=_P["model"], price=_P.get("price"), links=_P.get("links", []), specs=_P["specs"] + [_ceil] + ([["Color here", "RGB scenes plus tunable white (entry and front door)"]] if _rm in ("Entry", "Porch") else []),
+            notes=_P["notes"] + [LIGHT_PLAN_NOTE, "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and "
+                   "box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."],
             placement=f"Ceiling of {_rm}, x {_x:.1f} ft, y {_y:.1f} ft.")))
     FAN_META["replace_nodes"] += [f"{_nm} {p_}".replace(" ", "_") for p_ in ("base", "lens", "trim")]
     FAN_META["lights_moved"][_nm] = [_x, _y, round(_z - 0.3, 2)]
+
+# ------------------------------------------------------------------ lighting plan fixtures (Maxwell, 11/29/2026)
+# Soft bounced layers, the study camera panels and the motorized shades from the plan doc. All on the Lighting layer.
+# Positions are the plan's, ASSUMED until the electrician marks the boxes. Wall faces: study east 31.07, living north
+# 22.866, clerestory north 34.616 and south 35.158, bedroom 1 east 42.542, bedroom 2 east 15.904, bedroom 3 east 11.779
+# (read off the snapped outlets), north wall inside 0.5417, east siding 43.161.
+LIGHTS_ADDED = []
+YUJI = ["Yuji CRI MAX 5 in 1 RGBWW strip", "https://store.yujiintl.com/products/cri-max-cri-95-5-in-1-rgbww-full-gamut-led-flexible-strip"]
+LM052 = ["BTF-Lighting LM052 (camera flicker test)", "https://www.thesmarthomehookup.com/a-zero-flicker-local-control-analog-led-strip-controller/"]
+SMARTWINGS = ["SmartWings motorized roller shade", "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"]
+HUE_A19 = ["Hue White Ambiance A19 2 pack", "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"]
+def light(id, name, room, builder, size, at, facing, model, specs, notes, glow=None, lm=600, price=None, links=None, **kw):
+    items.append(dict(id=id, name=name, category="Lighting", system="electrical.lighting", room=room, layer="lighting", builder=builder,
+        size=size, at=at, facing=facing, **kw,
+        info=dict(model=model, price=price, links=links or [], specs=specs, notes=notes + [LIGHT_PLAN_NOTE], placement=f"{room}, x {at[0]:.1f} ft, y {at[1]:.1f} ft.")))
+    for g in (glow or []):
+        LIGHTS_ADDED.append(dict(at=g, lm=lm, room=room))
+
+# study camera panels: east wall either side of the monitor, north one the key (window side), south one the fill
+for _id, _y, _role in (("study_panel_key", 1.6, "Key"), ("study_panel_fill", 5.4, "Fill")):
+    light(_id, f"Camera soft panel, {_role.lower()}", "Bedroom 4 / study", "soft_panel", [12, 40, 2.5], [31.07, _y, 3.33], 270,
+          "Built in soft panel: about 2.5 m of CRI 95 strip in rows behind a deep opal diffuser, oak frame",
+          [["Role", f"{_role} light" + (", window side, about twice the fill" if _role == "Key" else ", south side, about half the key")], ["Size", "12 in wide, 40 in tall, centre 5 ft up for sitting or standing"],
+           ["Light", "About 2,800 lm of white, 2700 to 6500 K"], ["CRI", "95+, R9 90, TLCI 97 (Yuji datasheet)"], ["Driver", "BTF-Lighting LM052 Zigbee, $26.99, no camera banding in testing"]],
+          ["You face east at the desk; the camera looks west. Each panel sits about 2 ft to the side of your face line at about 3 ft, roughly 35 degrees off camera, "
+           "which is where a face key belongs. The 10.8 ft sloped ceiling is too steep for that.", "Bound to the study switch; a double tap runs the On camera scene in HA. "
+           "About 4500 to 5000 K for calls, 3500 K or warmer in the evening.", "The LM052 was the only Zigbee controller in The Smart Home Hookup's 15 controller camera test with "
+           "no banding at any dim level (its PWM was too fast for their meter). It always powers on to on, which suits smart bulb mode."],
+          glow=[[30.5, _y, 5.0]], lm=900 if _role == "Key" else 500, price="Strip $193.68 per 5 m reel (about half a reel each), driver $26.99, diffuser and frame built", links=[YUJI, LM052])
+
+# living room ceiling coves: two runs facing each other, both about 15 ft up, washing the sloped ceiling (Maxwell 11/29/2026: both)
+_cove_specs = [["Strip", "Yuji CRI 95 strip, white channels, 2700 to 6500 K"], ["Driver", "BTF-Lighting LM052 Zigbee, one per run"], ["Length", "About 13 ft 5 in"]]
+light("cove_living_north", "Ceiling cove, living room north wall", "Living", "cove", [161, 6, 6], [23.9, 22.866, 14.5], 180,
+      "Painted wood valance, open on top, CRI 95 LED strip inside aimed up the slope", _cove_specs + [["Height", "Top at 15 ft, about 15 in under the ceiling (16.3 ft here)"]],
+      ["Lights the sloped ceiling from its low side, so the whole ceiling becomes one big soft source. Needs the same tall ladder as the wafers.",
+       "Faces the clerestory ledge run, so the slope glows evenly from both ends."], glow=[[20.5, 23.3, 15.4], [27.3, 23.3, 15.4]], lm=1000, links=[YUJI, LM052])
+light("cove_living_clerestory", "Ceiling cove, living room clerestory wall", "Living", "cove", [161, 4, 6], [23.9, 34.616, 15.0], 0,
+      "Painted wood ledge just under the clerestory sills, CRI 95 LED strip on it aimed up and north", _cove_specs + [["Height", "Top at 15 ft 4 in, 8 in under the 16 ft window sills"]],
+      ["Washes the high side of the slope back toward the north wall run."], glow=[[20.5, 34.1, 15.6], [27.3, 34.1, 15.6]], lm=1000, links=[YUJI, LM052])
+
+# kitchen task strip under the fridge wall uppers
+light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_light", [54.4, 0.5, 0.7], [9.225, 35.96, 4.56], 180,
+      "CRI 95 tunable LED strip in an aluminium channel with an opal lens, under the upper cabinets", [["Strip", "Yuji CRI 95 strip, 2700 to 6500 K"], ["Driver", "BTF-Lighting LM052 Zigbee"], ["Length", "About 4 ft 6 in, under both uppers"]],
+      ["High CRI where food color matters. On the kitchen switch's config button, or its own paddle."], glow=[[9.2, 36.3, 4.3]], lm=500, links=[YUJI, LM052])
+
+# wall sconces with E26 smart bulbs, on the room's always hot circuit, bound to the room switch. None on the dining side of the clerestory
+# wall: the barn door leaves slide over that wall when open. Bedside ones sit above the table lamps (centre about 5 ft 3 in).
+_sc = ("Wall sconce, black arm and linen drum shade, E26 socket (style to pick)", [["Bulb", "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"], ["Control", "Bound to the room switch with the wafers"]],
+       ["Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall."])
+for _id, _rm, _x, _y, _z, _f, _note in (
+        ("sconce_living_w", "Living", 24.2, 22.866, 5.25, 180, "Over the couch, west of the picture."),
+        ("sconce_living_e", "Living", 28.6, 22.866, 5.25, 180, "Over the couch, east of the picture."),
+        ("sconce_bed1_n", "Bedroom 1", 42.542, 2.55, 4.75, 270, "Bedside, over the north nightstand, reading height."),
+        ("sconce_bed1_s", "Bedroom 1", 42.542, 9.45, 4.75, 270, "Bedside, over the south nightstand, reading height."),
+        ("sconce_bed2", "Bedroom 2", 15.904, 6.6, 4.75, 270, "Bedside, over the nightstand."),
+        ("sconce_bed3", "Bedroom 3", 11.779, 16.38, 4.75, 270, "Bedside, over the nightstand.")):
+    _fx, _fy = {180: (0, 0.5), 270: (-0.5, 0)}[_f]
+    light(_id, "Wall sconce", _rm, "sconce", [6, 10, 7], [_x, _y, _z], _f, _sc[0], _sc[1], [_note] + _sc[2],
+          glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.5, 2)]], lm=400, price="Bulbs $48.99 for 2 (Hue); fixture style to pick", links=[HUE_A19])
+
+# front door lantern, south of the entry door on the east wall
+# matched pair either side of the front door (Maxwell 11/29/2026: two of the same kind or one, never two kinds)
+for _id, _y, _side in (("porch_lantern", 42.05, "south"), ("porch_lantern_n", 36.85, "north")):
+    light(_id, f"Front door wall light, {_side}", "Porch", "porch_lantern", [7, 11, 7], [43.161, _y, 5.6], 90,
+          "Philips Hue Lucca outdoor wall light, black (Zigbee, RGB plus white)", [["Light", "810 lm, RGB scenes plus white"], ["CRI", "80+"], ["Rating", "IP44"]],
+          ["RGB at the front door (Maxwell 11/29/2026). One of a matched pair flanking the door, both on the porch switch."], glow=[[43.7, _y, 6.0]], lm=500, price="$114.99 (Philips Hue, 11/29/2026)",
+          links=[["Hue Lucca outdoor wall light", "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-lucca-outdoor-wall-light/046677609603"]])
+
+# motorized Zigbee roller shades, hardwired 24 V from the attic (Maxwell 11/29/2026)
+_CLR = CFG["clerestory"]
+_sh_notes = ["Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
+             "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+             "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size."]
+for _k in range(_CLR["count"]):
+    _cx = round(_CLR["first_center_x"] + _k * _CLR["spacing"], 3)
+    _over = "Living" if 16.66 <= _cx <= 31.12 else ("Loft" if _cx > 31.12 else ("Hall 1" if _cx > 12.12 else "Attic"))
+    items.append(dict(id=f"shade_clerestory_{_k + 1}", name=f"Clerestory shade {_k + 1}", category="Window shade", system="electrical.shades", room=_over, layer="lighting",
+        builder="roller_shade", size=[_CLR["width"] * 12 + 3, 3.5, 3.75], at=[_cx, 34.616, _CLR["head"] + 0.32], facing=0, drop_in=8,
+        info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric", price="from $179.99 listed; about $250 to $400 by size (estimate)",
+                  links=[SMARTWINGS], specs=[["Window", f"W30-30 awning, sill {_CLR['sill']:.0f} ft, head {_CLR['head']:.0f} ft"], ["Fabric", "Light filtering or 5% solar screen (south facing)"],
+                                             ["Group", "All 8 move together on a sun and temperature schedule"]],
+                  notes=_sh_notes + (["This window lights the attic over the pantry and utility rooms."] if _over == "Attic" else []) + [
+                      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."],
+                  placement=f"Clerestory wall, window centred at x {_cx:.2f} ft.")))
+for _id, _nm, _rm, _o, _w in (("shade_study", "Study window shade", "Bedroom 4 / study", "W30-46 Study", 40), ("shade_bed1", "Master window shade", "Bedroom 1", "W60-60 Bed 1", 76)):
+    _op = next(o for o in CFG["openings"] if o["id"] == _o)
+    items.append(dict(id=_id, name=_nm, category="Window shade", system="electrical.shades", room=_rm, layer="lighting", builder="roller_shade",
+        size=[_w, 3.5, 3.75], at=[round((_op["start"] + _op["end"]) / 2, 3), 0.5417, round(_op["head"] + 0.32, 3)], facing=180, drop_in=6, blackout=True,
+        info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric", price="about $300 to $500 by size (estimate)", links=[SMARTWINGS],
+                  specs=[["Window", f"{_o.split()[0]} casement"], ["Fabric", "Blackout (Maxwell 11/29/2026)"],
+                         ["Scene", "Closes for the On camera scene" if _id == "shade_study" else "Closes at bedtime, opens on a wake up scene"]],
+                  notes=_sh_notes + ["Outside mount clears the casement crank; Sierra Pacific's Encore folding handle may also allow an inside mount."],
+                  placement=f"North wall, over the {_o.split()[0]} window.")))
+FAN_META["lights_added"] = LIGHTS_ADDED
 
 # ------------------------------------------------------------------ study temperature sensor
 # The booster fan, motorized damper and their outlet box were removed (Maxwell, 11/19/2026): two wall registers carry the load on
@@ -1691,9 +1816,16 @@ for dv in _EP["devices"]:
     if k == "switch":
         gangs = dv.get("gangs", 1)
         items.append(dict(id=_eid("switch"), name=f"{gangs} gang light switch, 44 in" if gangs > 1 else "Light switch, 44 in", category="Electrical", system="electrical.lighting", room=room, layer="electrical",
-            builder="switch_plate", size=[2.75 + 1.81 * (gangs - 1), 4.5, 0.3], gangs=gangs, at=[x, y, round(floor + (44 - 2.25) / 12, 3)], facing=dv["facing"],
-            info=dict(model=(f"{gangs} gang plate of rocker switches with dimmers" if gangs > 1 else "Wall switch with a dimmer (U-11 legend)"), specs=[["Height", "44 in to the centre"], ["On", f"The {wall} wall"]],
-                notes=notes + ["U-11 marks some of these 3-way or 4-way. Which ones switch which lights is on the sheet's dashed lines, not modelled here."])))
+            builder="switch_plate", size=[2.75 + 1.81 * (gangs - 1), 4.5, 0.3], gangs=gangs, at=[x, y, round(floor + (44 - 2.25) / 12, 3)], facing=dv["facing"], smart=True,
+            info=dict(model=(f"{gangs} gang plate of Inovelli Blue Series 2-1 Zigbee switches" if gangs > 1 else "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)"),
+                price="$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+                links=[["Inovelli Blue Series 2-1", "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"]],
+                specs=[["Height", "44 in to the centre"], ["On", f"The {wall} wall"],
+                       ["Mode", "Normal mode: it cuts real power to a plain light" if room in ("Pantry", "Utility", "Laundry", "Closet 1", "Garage", "Attic") else
+                                "Smart bulb mode: keeps the lights powered and sends on, off and dim to them over Zigbee"]],
+                notes=notes + [LIGHT_PLAN_NOTE, "Bindings are set once from the Zigbee2MQTT Bind tab and live in the switch and the lights, so the paddle still works with "
+                               "Home Assistant or the coordinator off. Multi tap scenes and the warm evening shift need Home Assistant. A neutral in the box is wanted.",
+                               "U-11 marks some of these 3-way or 4-way. A 3 way gets an Inovelli Aux switch or a second Blue bound to the first. Which ones switch which lights is on the sheet's dashed lines, not modelled here."])))
         continue
     if k in ("data", "tv_data"):
         items.append(dict(id=_eid("data"), name=("TV network outlet, 72 in" if k == "tv_data" else f"Network outlet, {z_in} in"), category="Low voltage",
