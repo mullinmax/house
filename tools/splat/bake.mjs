@@ -33,9 +33,24 @@ const server = http.createServer((req, res) => {
 }).listen(0);
 const port = server.address().port;
 
-const glArgs = GPU ? ['--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--enable-gpu']
+const glArgs = GPU ? ['--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE', '--ignore-gpu-blocklist', '--enable-gpu']
   : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-const browser = await chromium.launch({ args: glArgs });
+// In a container the NVIDIA toolkit mounts libGLX_nvidia / libEGL_nvidia but often not the loader json files that
+// point Vulkan and EGL at them, so Chromium falls back to SwiftShader. Write our own unless the system has them.
+const env = { ...process.env };
+if (GPU) {
+  const has = (d) => fs.existsSync(d) && fs.readdirSync(d).some((f) => f.includes('nvidia'));
+  const dir = path.join(out, '.nv-icd'); fs.mkdirSync(dir, { recursive: true });
+  if (!env.VK_ICD_FILENAMES && !has('/usr/share/vulkan/icd.d') && !has('/etc/vulkan/icd.d')) {
+    fs.writeFileSync(path.join(dir, 'nvidia_icd.json'), JSON.stringify({ file_format_version: '1.0.1', ICD: { library_path: 'libGLX_nvidia.so.0', api_version: '1.3.0' } }));
+    env.VK_ICD_FILENAMES = path.join(dir, 'nvidia_icd.json');
+  }
+  if (!env.__EGL_VENDOR_LIBRARY_FILENAMES && !has('/usr/share/glvnd/egl_vendor.d')) {
+    fs.writeFileSync(path.join(dir, '10_nvidia.json'), JSON.stringify({ file_format_version: '1.0.0', ICD: { library_path: 'libEGL_nvidia.so.0' } }));
+    env.__EGL_VENDOR_LIBRARY_FILENAMES = path.join(dir, '10_nvidia.json');
+  }
+}
+const browser = await chromium.launch({ args: glArgs, env });
 const [W, H] = cfg.size;
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 page.on('pageerror', (e) => console.error('page error:', e.message));
