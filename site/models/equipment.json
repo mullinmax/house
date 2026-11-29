@@ -364,27 +364,9 @@
    },
    {
     "at": [
-     19.6,
-     35.66,
-     6.1
-    ],
-    "lm": 400,
-    "room": "Dining"
-   },
-   {
-    "at": [
-     28.2,
-     35.66,
-     6.1
-    ],
-    "lm": 400,
-    "room": "Dining"
-   },
-   {
-    "at": [
      42.04,
      2.55,
-     4.5
+     5.25
     ],
     "lm": 400,
     "room": "Bedroom 1"
@@ -393,7 +375,7 @@
     "at": [
      42.04,
      9.45,
-     4.5
+     5.25
     ],
     "lm": 400,
     "room": "Bedroom 1"
@@ -402,7 +384,7 @@
     "at": [
      15.4,
      6.6,
-     4.5
+     5.25
     ],
     "lm": 400,
     "room": "Bedroom 2"
@@ -411,7 +393,7 @@
     "at": [
      11.28,
      16.38,
-     4.5
+     5.25
     ],
     "lm": 400,
     "room": "Bedroom 3"
@@ -5414,98 +5396,6 @@
    }
   },
   {
-   "id": "sconce_dining_w",
-   "name": "Wall sconce",
-   "category": "Lighting",
-   "system": "electrical.lighting",
-   "room": "Dining",
-   "layer": "lighting",
-   "builder": "sconce",
-   "size": [
-    6,
-    10,
-    7
-   ],
-   "at": [
-    19.6,
-    35.158,
-    5.6
-   ],
-   "facing": 180,
-   "info": {
-    "model": "Wall sconce, black arm and linen drum shade, E26 socket (style to pick)",
-    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
-    "links": [
-     [
-      "Hue White Ambiance A19 2 pack",
-      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
-     ]
-    ],
-    "specs": [
-     [
-      "Bulb",
-      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
-     ],
-     [
-      "Control",
-      "Bound to the room switch with the wafers"
-     ]
-    ],
-    "notes": [
-     "Clerestory wall, west of the living room opening.",
-     "Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall.",
-     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
-    ],
-    "placement": "Dining, x 19.6 ft, y 35.2 ft."
-   }
-  },
-  {
-   "id": "sconce_dining_e",
-   "name": "Wall sconce",
-   "category": "Lighting",
-   "system": "electrical.lighting",
-   "room": "Dining",
-   "layer": "lighting",
-   "builder": "sconce",
-   "size": [
-    6,
-    10,
-    7
-   ],
-   "at": [
-    28.2,
-    35.158,
-    5.6
-   ],
-   "facing": 180,
-   "info": {
-    "model": "Wall sconce, black arm and linen drum shade, E26 socket (style to pick)",
-    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
-    "links": [
-     [
-      "Hue White Ambiance A19 2 pack",
-      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
-     ]
-    ],
-    "specs": [
-     [
-      "Bulb",
-      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
-     ],
-     [
-      "Control",
-      "Bound to the room switch with the wafers"
-     ]
-    ],
-    "notes": [
-     "Clerestory wall, east of the living room opening.",
-     "Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall.",
-     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
-    ],
-    "placement": "Dining, x 28.2 ft, y 35.2 ft."
-   }
-  },
-  {
    "id": "sconce_bed1_n",
    "name": "Wall sconce",
    "category": "Lighting",
@@ -5521,7 +5411,7 @@
    "at": [
     42.542,
     2.55,
-    4.0
+    4.75
    ],
    "facing": 270,
    "info": {
@@ -5567,7 +5457,7 @@
    "at": [
     42.542,
     9.45,
-    4.0
+    4.75
    ],
    "facing": 270,
    "info": {
@@ -5613,7 +5503,7 @@
    "at": [
     15.904,
     6.6,
-    4.0
+    4.75
    ],
    "facing": 270,
    "info": {
@@ -5659,7 +5549,7 @@
    "at": [
     11.779,
     16.38,
-    4.0
+    4.75
    ],
    "facing": 270,
    "info": {

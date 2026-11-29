@@ -1664,18 +1664,17 @@ light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_
       "CRI 95 tunable LED strip in an aluminium channel with an opal lens, under the upper cabinets", [["Strip", "Yuji CRI 95 strip, 2700 to 6500 K"], ["Driver", "BTF-Lighting LM052 Zigbee"], ["Length", "About 4 ft 6 in, under both uppers"]],
       ["High CRI where food color matters. On the kitchen switch's config button, or its own paddle."], glow=[[9.2, 36.3, 4.3]], lm=500, links=[YUJI, LM052])
 
-# wall sconces with E26 smart bulbs, on the room's always hot circuit, bound to the room switch
+# wall sconces with E26 smart bulbs, on the room's always hot circuit, bound to the room switch. None on the dining side of the clerestory
+# wall: the barn door leaves slide over that wall when open. Bedside ones sit above the table lamps (centre about 5 ft 3 in).
 _sc = ("Wall sconce, black arm and linen drum shade, E26 socket (style to pick)", [["Bulb", "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"], ["Control", "Bound to the room switch with the wafers"]],
        ["Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall."])
 for _id, _rm, _x, _y, _z, _f, _note in (
         ("sconce_living_w", "Living", 24.2, 22.866, 5.25, 180, "Over the couch, west of the picture."),
         ("sconce_living_e", "Living", 28.6, 22.866, 5.25, 180, "Over the couch, east of the picture."),
-        ("sconce_dining_w", "Dining", 19.6, 35.158, 5.6, 180, "Clerestory wall, west of the living room opening."),
-        ("sconce_dining_e", "Dining", 28.2, 35.158, 5.6, 180, "Clerestory wall, east of the living room opening."),
-        ("sconce_bed1_n", "Bedroom 1", 42.542, 2.55, 4.0, 270, "Bedside, over the north nightstand, reading height."),
-        ("sconce_bed1_s", "Bedroom 1", 42.542, 9.45, 4.0, 270, "Bedside, over the south nightstand, reading height."),
-        ("sconce_bed2", "Bedroom 2", 15.904, 6.6, 4.0, 270, "Bedside, over the nightstand."),
-        ("sconce_bed3", "Bedroom 3", 11.779, 16.38, 4.0, 270, "Bedside, over the nightstand.")):
+        ("sconce_bed1_n", "Bedroom 1", 42.542, 2.55, 4.75, 270, "Bedside, over the north nightstand, reading height."),
+        ("sconce_bed1_s", "Bedroom 1", 42.542, 9.45, 4.75, 270, "Bedside, over the south nightstand, reading height."),
+        ("sconce_bed2", "Bedroom 2", 15.904, 6.6, 4.75, 270, "Bedside, over the nightstand."),
+        ("sconce_bed3", "Bedroom 3", 11.779, 16.38, 4.75, 270, "Bedside, over the nightstand.")):
     _fx, _fy = {180: (0, 0.5), 270: (-0.5, 0)}[_f]
     light(_id, "Wall sconce", _rm, "sconce", [6, 10, 7], [_x, _y, _z], _f, _sc[0], _sc[1], [_note] + _sc[2],
           glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.5, 2)]], lm=400, price="Bulbs $48.99 for 2 (Hue); fixture style to pick", links=[HUE_A19])
