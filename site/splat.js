@@ -33,7 +33,7 @@ onmessage = (e) => {
 
 const VERT = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2DArray;
-uniform sampler2D uCenter, uCovA, uCovB; uniform sampler2DArray uColor;
+uniform sampler2D uCenter, uCovA, uCovB; uniform sampler2DArray uColor, uSH; uniform int uShGroup; uniform float uShScale;
 uniform vec2 uView; uniform vec2 uFocal; uniform int uGroups; uniform float uW[8]; uniform float uS[8]; uniform float uLogM; uniform float uFade;
 attribute uint splatIndex;
 varying vec4 vColor; varying vec2 vPos;
@@ -64,7 +64,14 @@ void main() {
     if (g >= uGroups) break;
     if (uW[g] <= 0.0) continue;
     vec3 e = texelFetch(uColor, ivec3(at(splatIndex), g), 0).rgb;
-    col += uW[g] * uS[g] * (exp(e * uLogM) - 1.0);   // uW already holds the group's display gain
+    vec3 cg = uS[g] * (exp(e * uLogM) - 1.0);
+    if (g == uShGroup) {          // first order spherical harmonics: shine that moves with the viewer (gsplat's basis)
+      vec3 d = normalize(c.xyz - cameraPosition);
+      vec3 Y = 0.4886025 * vec3(-d.y, d.z, -d.x);
+      for (int j = 0; j < 3; j++) cg += Y[j] * (texelFetch(uSH, ivec3(at(splatIndex), j), 0).rgb * 255.0 - 128.0) * uShScale;
+      cg = max(cg, 0.0);
+    }
+    col += uW[g] * cg;   // uW already holds the group's display gain
   }
   vColor = vec4(col, c.w * uFade);
   vPos = position.xy;
@@ -92,7 +99,9 @@ export function parseHSPL(buf) {
   const N = hdr.count, K = hdr.groups.length;
   let off = 8 + hl;
   const take = (T, len) => { const a = new T(buf, off, len); off += a.byteLength; off += (4 - (off % 4)) % 4; return a; };
-  return { hdr, N, K, pos: take(Uint16Array, N * 3), scale: take(Uint8Array, N * 3), rot: take(Uint8Array, N * 4), op: take(Uint8Array, N), col: take(Uint8Array, N * 3 * K) };
+  const out = { hdr, N, K, pos: take(Uint16Array, N * 3), scale: take(Uint8Array, N * 3), rot: take(Uint8Array, N * 4), op: take(Uint8Array, N), col: take(Uint8Array, N * 3 * K) };
+  if (hdr.sh_day) out.sh = take(Int8Array, N * 9);
+  return out;
 }
 
 export function createSplat({ renderer, camera, toast = () => {} }) {
@@ -119,6 +128,9 @@ export function createSplat({ renderer, camera, toast = () => {} }) {
       covB[4 * i] = r(1, 2); covB[4 * i + 1] = r(2, 2);
       for (let g = 0; g < K; g++) for (let c = 0; c < 3; c++) col[(g * TW * TH + i) * 4 + c] = d.col[i * 3 * K + g * 3 + c];
     }
+    const sh = new Uint8Array(TW * TH * 4 * 3);
+    if (d.sh) for (let i = 0; i < N; i++) for (let j = 0; j < 3; j++) for (let c = 0; c < 3; c++) sh[(j * TW * TH + i) * 4 + c] = d.sh[i * 9 + j * 3 + c] + 128;
+    const st = new THREE.DataArrayTexture(sh, TW, TH, 3); st.format = THREE.RGBAFormat; st.type = THREE.UnsignedByteType; st.needsUpdate = true;
     const tex = (a) => { const t = new THREE.DataTexture(a, TW, TH, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; };
     const ct = new THREE.DataArrayTexture(col, TW, TH, K); ct.format = THREE.RGBAFormat; ct.type = THREE.UnsignedByteType; ct.needsUpdate = true;
     const geo = new THREE.InstancedBufferGeometry();
@@ -135,7 +147,7 @@ export function createSplat({ renderer, camera, toast = () => {} }) {
       vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,   // the quad may come out mirrored
       blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
       toneMapped: true,
-      uniforms: { uCenter: { value: tex(center) }, uCovA: { value: tex(covA) }, uCovB: { value: tex(covB) }, uColor: { value: ct }, uView: { value: new THREE.Vector2() }, uFocal: { value: new THREE.Vector2() },
+      uniforms: { uCenter: { value: tex(center) }, uCovA: { value: tex(covA) }, uCovB: { value: tex(covB) }, uColor: { value: ct }, uSH: { value: st }, uShGroup: { value: hdr.sh_day ? hdr.sh_day.group : -1 }, uShScale: { value: hdr.sh_day ? hdr.sh_day.scale : 0 }, uView: { value: new THREE.Vector2() }, uFocal: { value: new THREE.Vector2() },
         uGroups: { value: K }, uW: { value: new Array(8).fill(0) }, uS: { value: Array.from({ length: 8 }, (_, g) => (hdr.groups[g] ? hdr.groups[g].scale : 0)) }, uLogM: { value: Math.log1p(hdr.color_max) }, uFade: { value: 0 } },
     });
     mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; scene.add(mesh);
@@ -161,8 +173,11 @@ export function createSplat({ renderer, camera, toast = () => {} }) {
       api.loading = (async () => {
         toast('Loading the splat', 2000);
         const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`);
-        build(parseHSPL(await r.arrayBuffer())); api.loaded = true;
+        // .gz: gunzipped here (GitHub Pages sends it as is), which roughly halves the download
+        const buf = /\.gz$/.test(url) ? await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : await r.arrayBuffer();
+        build(parseHSPL(buf)); api.loaded = true;
       })();
+      api.loading.catch(() => { api.loading = null; });
       return api.loading;
     },
     set(g, on) { target[g] = on ? 1 : 0; },

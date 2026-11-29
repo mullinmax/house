@@ -33,6 +33,10 @@ p.add_argument('--max-init', type=int, default=600000)
 p.add_argument('--depth-w', type=float, default=0.2); p.add_argument('--alpha-w', type=float, default=0.3)
 p.add_argument('--log-every', type=int, default=200); p.add_argument('--save-every', type=int, default=5000)
 p.add_argument('--name', default='room')
+p.add_argument('--strategy', choices=['default', 'mcmc'], default='default', help='mcmc: a fixed budget of gaussians (--cap), usually as good with far fewer')
+p.add_argument('--cap', type=int, default=400000)
+p.add_argument('--aa', action='store_true', help="gsplat's antialiased rasteriser (fewer shimmering thin lines and less blur up close)")
+p.add_argument('--sh-day', type=int, default=0, choices=[0, 1], help='1: daylight gets view dependent colour (first order spherical harmonics) for shine')
 a = p.parse_args()
 dev = torch.device('cpu' if a.cpu else 'cuda')
 os.makedirs(a.out, exist_ok=True)
@@ -121,17 +125,26 @@ else:
     P, C = seed()
     params0 = dict(means=P, scales=torch.log(knn_scale(P))[:, None].repeat(1, 3), quats=torch.tensor([[1., 0, 0, 0]]).repeat(len(P), 1),
                    opacities=torch.logit(torch.full((len(P),), 0.5)), colors=torch.log(C.clamp(min=1e-4)))   # colours kept as log
+DAY = G.index('day') if 'day' in G else -1
+if a.sh_day and DAY >= 0 and 'sh_day' not in params0:
+    params0['sh_day'] = torch.zeros(len(params0['means']), 3, 3)          # N, 3 first order coefficients, RGB
+if a.strategy == 'mcmc' and not a.init and len(params0['means']) > a.cap // 2:      # MCMC grows to the cap from a smaller start
+    keep = torch.randperm(len(params0['means']))[:a.cap // 2]; params0 = {k: v[keep] for k, v in params0.items()}
 params = torch.nn.ParameterDict({k: torch.nn.Parameter(v.to(dev).float()) for k, v in params0.items()})
 scene_scale = float((bmax - bmin).norm()) / 2
-LR = dict(means=1.6e-4 * scene_scale, scales=5e-3, quats=1e-3, opacities=5e-2, colors=1e-2)
+LR = dict(means=1.6e-4 * scene_scale, scales=5e-3, quats=1e-3, opacities=5e-2, colors=1e-2, sh_day=2.5e-3 * float(scale_k[max(DAY, 0)]))
 if a.colors_only:
-    for k in params: params[k].requires_grad_(k == 'colors')
+    for k in params: params[k].requires_grad_(k in ('colors', 'sh_day'))
 optim = {k: torch.optim.Adam([params[k]], lr=LR[k], eps=1e-15) for k in params if params[k].requires_grad}
 strategy = None
 if not a.cpu and not a.colors_only:
-    from gsplat.strategy import DefaultStrategy
-    strategy = DefaultStrategy(refine_stop_iter=int(a.steps * 0.6), reset_every=3000, absgrad=True, grow_grad2d=0.0008, verbose=True)
-    strategy.check_sanity(params, optim); sstate = strategy.initialize_state(scene_scale=scene_scale)
+    from gsplat.strategy import DefaultStrategy, MCMCStrategy
+    if a.strategy == 'mcmc':
+        strategy = MCMCStrategy(cap_max=a.cap, refine_stop_iter=int(a.steps * 0.8), verbose=True)
+        strategy.check_sanity(params, optim); sstate = strategy.initialize_state()
+    else:
+        strategy = DefaultStrategy(refine_stop_iter=int(a.steps * 0.6), reset_every=3000, absgrad=True, grow_grad2d=0.0008, verbose=True)
+        strategy.check_sanity(params, optim); sstate = strategy.initialize_state(scene_scale=scene_scale)
 
 if a.cpu:
     def raster(means, quats, scales, opacities, colors, viewmats, Ks, width, height, render_mode, near_plane, **kw):
@@ -163,10 +176,15 @@ else:
 
 def render(fr):
     vm = torch.linalg.inv(fr['c2w']).to(dev)[None]
-    cols = torch.exp(params['colors']).reshape(len(params['means']), 3 * K)
+    cols = torch.exp(params['colors'])
+    if 'sh_day' in params:          # daylight's colour changes a little with the viewing direction (shine on the fridge, glass)
+        d = Fn.normalize(params['means'] - fr['c2w'][:3, 3].to(dev), dim=-1); C1 = 0.4886025119029199
+        Y = torch.stack([-C1 * d[:, 1], C1 * d[:, 2], -C1 * d[:, 0]], -1)      # gsplat's order and signs
+        cols = torch.cat([cols[:, :DAY], (cols[:, DAY] + (Y[:, :, None] * params['sh_day']).sum(1)).clamp(min=0)[:, None], cols[:, DAY + 1:]], 1)
+    cols = cols.reshape(len(params['means']), 3 * K)
     kw = dict(means=params['means'], quats=params['quats'], scales=torch.exp(params['scales']), opacities=torch.sigmoid(params['opacities']),
               colors=cols, viewmats=vm, Ks=Kmat.to(dev)[None], width=W, height=H, render_mode='RGB+ED', near_plane=0.05)
-    if not a.cpu: kw.update(packed=False, absgrad=True)
+    if not a.cpu: kw.update(packed=False, absgrad=a.strategy == 'default', rasterize_mode='antialiased' if a.aa else 'classic')
     rc, ra, info = raster(**kw)
     return rc[0], ra[0, ..., 0], info
 
@@ -220,9 +238,12 @@ for it in range(a.steps):
     rc, alpha, info = render(fr)
     if strategy: strategy.step_pre_backward(params, optim, sstate, it, info)
     loss, l1, ls = step_loss(fr, rc, alpha)
+    if a.strategy == 'mcmc' and not a.colors_only:
+        loss = loss + 0.01 * torch.sigmoid(params['opacities']).mean() + 0.01 * torch.exp(params['scales']).mean()
     loss.backward()
     for o in optim.values(): o.step(); o.zero_grad(set_to_none=True)
-    if strategy: strategy.step_post_backward(params, optim, sstate, it, info, packed=False)
+    if strategy and a.strategy == 'mcmc': strategy.step_post_backward(params, optim, sstate, it, info, lr=optim['means'].param_groups[0]['lr'])
+    elif strategy: strategy.step_post_backward(params, optim, sstate, it, info, packed=False)
     if it % 1000 == 0 and it and 'means' in optim:        # position learning rate decays to 1/100
         for g in optim['means'].param_groups: g['lr'] = LR['means'] * 0.01 ** (it / a.steps)
     if it % a.log_every == 0 or it == a.steps - 1:
@@ -238,13 +259,21 @@ def export(path):
     """HSPL v1, little endian. 'HSPL', u32 header bytes, JSON header, then per gaussian arrays (each padded to 4 bytes):
     pos u16x3 (quantised in header bbox, three.js metres), scale u8x3 (log, header scale_log range), rot u8x4 (x y z w,
     q * 127.5 + 127.5), opacity u8, colour u8 x 3K (group k channel c: s_k * (exp(v / 255 * ln(1 + M)) - 1), M = header
-    color_max). Sorted by opacity, most opaque first."""
+    color_max), then if header sh_day: i8 x 9 per gaussian (first order SH for that group, coefficient-major RGB, times
+    sh_day.scale, gsplat basis: -C1 y, C1 z, -C1 x for the direction from the camera to the gaussian). In Morton order.
+    Written gzipped too (<name>.hspl.gz), which the viewer prefers."""
     with torch.no_grad():
         m = params['means'].detach().cpu(); s = params['scales'].detach().cpu(); q = Fn.normalize(params['quats'].detach().cpu(), dim=-1)
         o = torch.sigmoid(params['opacities'].detach().cpu()); c = torch.exp(params['colors'].detach().cpu())   # N,K,3
         keep = (o > 0.02) & (m >= bmin - 0.5).all(-1) & (m <= bmax + 0.5).all(-1)
+        sh = params['sh_day'].detach().cpu() if 'sh_day' in params else None
         m, s, q, o, c = m[keep], s[keep], q[keep], o[keep], c[keep]
-        order = torch.argsort(o, descending=True); m, s, q, o, c = m[order], s[order], q[order], o[order], c[order]
+        # Morton (z order) along the room: neighbours sit together in the file, so it gzips well
+        qz = ((m - m.min(0).values) / (m.max(0).values - m.min(0).values).clamp(min=1e-6) * 1023).long()
+        def spread(v):
+            v = v & 0x3ff; v = (v | (v << 16)) & 0x030000FF; v = (v | (v << 8)) & 0x0300F00F; v = (v | (v << 4)) & 0x030C30C3; return (v | (v << 2)) & 0x09249249
+        order = torch.argsort(spread(qz[:, 0]) | (spread(qz[:, 1]) << 1) | (spread(qz[:, 2]) << 2)); m, s, q, o, c = m[order], s[order], q[order], o[order], c[order]
+        if sh is not None: sh = sh[keep][order]
         lo, hi = m.min(0).values, m.max(0).values
         pos = ((m - lo) / (hi - lo).clamp(min=1e-6) * 65535).round().clamp(0, 65535).to(torch.int32).numpy().astype('<u2')
         smin, smax = -9.0, 0.5
@@ -253,14 +282,21 @@ def export(path):
         op = (o * 255).round().clamp(0, 255).numpy().astype('u1')
         M = 255.0
         col = (torch.log1p((c / scale_k.cpu()[None, :, None]).clamp(0, M)) / math.log1p(M) * 255).round().clamp(0, 255).reshape(len(m), -1).numpy().astype('u1')
+        extra = ()
+        if sh is not None:          # i8 x 9 (3 coefficients x RGB), times sh_scale
+            sh_scale = float(sh.abs().quantile(0.999).clamp(min=1e-6)) / 127
+            extra = ((sh / sh_scale).round().clamp(-127, 127).reshape(len(m), 9).numpy().astype('i1'),)
     hdr = dict(version=1, count=int(len(m)), groups=[dict(id=g['id'], label=g.get('label', g['id']), scale=float(scale_k[i])) for i, g in enumerate(cam['groups'])],
                bbox=[lo.tolist(), hi.tolist()], scale_log=[smin, smax], color_max=M, bounds=[bmin.tolist(), bmax.tolist()])
+    if extra: hdr.update(sh_day=dict(group=DAY, degree=1, scale=sh_scale))
     hb = json.dumps(hdr).encode(); hb += b' ' * (-len(hb) % 4)
     with open(path, 'wb') as f:
         f.write(b'HSPL'); f.write(struct.pack('<I', len(hb))); f.write(hb)
-        for arr in (pos, sc, rot, op, col):
+        for arr in (pos, sc, rot, op, col) + extra:
             bts = arr.tobytes(); f.write(bts); f.write(b'\0' * (-len(bts) % 4))
-    print(f'wrote {path}: {len(m)} gaussians, {os.path.getsize(path) / 1e6:.1f} MB')
+    import gzip
+    with open(path, 'rb') as f, gzip.open(path + '.gz', 'wb', compresslevel=9) as g: g.write(f.read())
+    print(f'wrote {path}: {len(m)} gaussians, {os.path.getsize(path) / 1e6:.1f} MB ({os.path.getsize(path + ".gz") / 1e6:.1f} MB gzipped)')
 
 
 def previews():

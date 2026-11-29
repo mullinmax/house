@@ -1382,7 +1382,7 @@ async function setSplat(on) {
   splat.active = on;
   for (const b of document.querySelectorAll('[data-act="splat"]')) b.setAttribute('aria-pressed', on);
   if (on) {
-    try { await splat.load(SPLAT_URL); } catch (e) { console.warn(e); toast('The splat could not be loaded'); splat.active = false; for (const b of document.querySelectorAll('[data-act="splat"]')) b.setAttribute('aria-pressed', false); return; }
+    try { await splat.load(SPLAT_URL + '.gz').catch(() => { splat.loading = null; return splat.load(SPLAT_URL); }); } catch (e) { console.warn(e); toast('The splat could not be loaded'); splat.active = false; for (const b of document.querySelectorAll('[data-act="splat"]')) b.setAttribute('aria-pressed', false); return; }
     splatDayNight();
     const R = (houseMeta.rooms || []).find((r) => r.name === 'Kitchen');
     if (!splat.inside() && R) goRoom(R, 'walk');           // it only covers the kitchen so far
