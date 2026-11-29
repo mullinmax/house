@@ -1,0 +1,527 @@
+300 views, 4 groups ['day', 'cans', 'pendants', 'undercab'], 512x384
+group scales {'day': 0.2834, 'cans': 3.8438, 'pendants': 2.2734, 'undercab': 0.4072}
+seeded 600000 gaussians from 5501112 depth samples
+it 0 loss 0.0457 l1 0.0093 ssim 0.875 test psnr 19.01 n 600000 1s
+it 200 loss 0.0725 l1 0.0522 ssim 0.871 test psnr 24.28 n 600000 10s
+it 400 loss 0.0202 l1 0.0102 ssim 0.957 test psnr 24.82 n 600000 20s
+Step 600: 7392 GSs duplicated, 7 GSs split. Now having 607399 GSs.
+Step 600: 0 GSs pruned. Now having 607399 GSs.
+it 600 loss 0.0464 l1 0.0309 ssim 0.912 test psnr 24.76 n 607399 30s
+Step 700: 9610 GSs duplicated, 2 GSs split. Now having 617011 GSs.
+Step 700: 37 GSs pruned. Now having 616974 GSs.
+Step 800: 9204 GSs duplicated, 0 GSs split. Now having 626178 GSs.
+Step 800: 33 GSs pruned. Now having 626145 GSs.
+it 800 loss 0.0769 l1 0.0229 ssim 0.735 test psnr 24.45 n 626145 40s
+Step 900: 12428 GSs duplicated, 1 GSs split. Now having 638574 GSs.
+Step 900: 41 GSs pruned. Now having 638533 GSs.
+Step 1000: 9101 GSs duplicated, 0 GSs split. Now having 647634 GSs.
+Step 1000: 84 GSs pruned. Now having 647550 GSs.
+it 1000 loss 0.0234 l1 0.0085 ssim 0.931 test psnr 24.42 n 647550 50s
+Step 1100: 11920 GSs duplicated, 1 GSs split. Now having 659471 GSs.
+Step 1100: 76 GSs pruned. Now having 659395 GSs.
+Step 1200: 11737 GSs duplicated, 0 GSs split. Now having 671132 GSs.
+Step 1200: 110 GSs pruned. Now having 671022 GSs.
+it 1200 loss 0.0576 l1 0.0357 ssim 0.872 test psnr 24.94 n 671022 60s
+Step 1300: 8621 GSs duplicated, 1 GSs split. Now having 679644 GSs.
+Step 1300: 108 GSs pruned. Now having 679536 GSs.
+Step 1400: 10366 GSs duplicated, 1 GSs split. Now having 689903 GSs.
+Step 1400: 102 GSs pruned. Now having 689801 GSs.
+it 1400 loss 0.0262 l1 0.0132 ssim 0.939 test psnr 24.98 n 689801 70s
+Step 1500: 11646 GSs duplicated, 3 GSs split. Now having 701450 GSs.
+Step 1500: 124 GSs pruned. Now having 701326 GSs.
+Step 1600: 10082 GSs duplicated, 0 GSs split. Now having 711408 GSs.
+Step 1600: 174 GSs pruned. Now having 711234 GSs.
+it 1600 loss 0.1099 l1 0.0789 ssim 0.812 test psnr 25.18 n 711234 80s
+Step 1700: 8725 GSs duplicated, 1 GSs split. Now having 719960 GSs.
+Step 1700: 193 GSs pruned. Now having 719767 GSs.
+Step 1800: 7814 GSs duplicated, 3 GSs split. Now having 727584 GSs.
+Step 1800: 187 GSs pruned. Now having 727397 GSs.
+it 1800 loss 0.0575 l1 0.0338 ssim 0.874 test psnr 25.15 n 727397 90s
+Step 1900: 8522 GSs duplicated, 5 GSs split. Now having 735924 GSs.
+Step 1900: 191 GSs pruned. Now having 735733 GSs.
+Step 2000: 9662 GSs duplicated, 3 GSs split. Now having 745398 GSs.
+Step 2000: 214 GSs pruned. Now having 745184 GSs.
+it 2000 loss 0.0326 l1 0.0159 ssim 0.920 test psnr 25.06 n 745184 101s
+Step 2100: 9408 GSs duplicated, 8 GSs split. Now having 754600 GSs.
+Step 2100: 197 GSs pruned. Now having 754403 GSs.
+Step 2200: 11349 GSs duplicated, 10 GSs split. Now having 765762 GSs.
+Step 2200: 224 GSs pruned. Now having 765538 GSs.
+it 2200 loss 0.0266 l1 0.0170 ssim 0.942 test psnr 25.43 n 765538 112s
+Step 2300: 10103 GSs duplicated, 9 GSs split. Now having 775650 GSs.
+Step 2300: 253 GSs pruned. Now having 775397 GSs.
+Step 2400: 9400 GSs duplicated, 12 GSs split. Now having 784809 GSs.
+Step 2400: 309 GSs pruned. Now having 784500 GSs.
+it 2400 loss 0.0470 l1 0.0333 ssim 0.909 test psnr 25.62 n 784500 122s
+Step 2500: 9758 GSs duplicated, 10 GSs split. Now having 794268 GSs.
+Step 2500: 281 GSs pruned. Now having 793987 GSs.
+Step 2600: 9484 GSs duplicated, 4 GSs split. Now having 803475 GSs.
+Step 2600: 321 GSs pruned. Now having 803154 GSs.
+it 2600 loss 0.1000 l1 0.0767 ssim 0.856 test psnr 25.24 n 803154 133s
+Step 2700: 9288 GSs duplicated, 11 GSs split. Now having 812453 GSs.
+Step 2700: 296 GSs pruned. Now having 812157 GSs.
+Step 2800: 10676 GSs duplicated, 17 GSs split. Now having 822850 GSs.
+Step 2800: 326 GSs pruned. Now having 822524 GSs.
+it 2800 loss 0.0685 l1 0.0477 ssim 0.858 test psnr 25.54 n 822524 144s
+Step 2900: 9296 GSs duplicated, 14 GSs split. Now having 831834 GSs.
+Step 2900: 380 GSs pruned. Now having 831454 GSs.
+Step 3000: 8564 GSs duplicated, 20 GSs split. Now having 840038 GSs.
+Step 3000: 384 GSs pruned. Now having 839654 GSs.
+it 3000 loss 0.0483 l1 0.0314 ssim 0.897 test psnr 25.87 n 839654 155s
+Step 3100: 9046 GSs duplicated, 38 GSs split. Now having 848738 GSs.
+Step 3100: 333 GSs pruned. Now having 848405 GSs.
+Step 3200: 11505 GSs duplicated, 50 GSs split. Now having 859960 GSs.
+Step 3200: 411 GSs pruned. Now having 859549 GSs.
+it 3200 loss 0.0516 l1 0.0347 ssim 0.895 test psnr 25.96 n 859549 166s
+Step 3300: 9810 GSs duplicated, 32 GSs split. Now having 869391 GSs.
+Step 3300: 327 GSs pruned. Now having 869064 GSs.
+Step 3400: 8724 GSs duplicated, 37 GSs split. Now having 877825 GSs.
+Step 3400: 365 GSs pruned. Now having 877460 GSs.
+it 3400 loss 0.0557 l1 0.0396 ssim 0.891 test psnr 26.04 n 877460 178s
+Step 3500: 9241 GSs duplicated, 25 GSs split. Now having 886726 GSs.
+Step 3500: 372 GSs pruned. Now having 886354 GSs.
+Step 3600: 11016 GSs duplicated, 43 GSs split. Now having 897413 GSs.
+Step 3600: 375 GSs pruned. Now having 897038 GSs.
+it 3600 loss 0.0320 l1 0.0154 ssim 0.914 test psnr 25.85 n 897038 189s
+Step 3700: 8002 GSs duplicated, 37 GSs split. Now having 905077 GSs.
+Step 3700: 462 GSs pruned. Now having 904615 GSs.
+Step 3800: 9250 GSs duplicated, 42 GSs split. Now having 913907 GSs.
+Step 3800: 390 GSs pruned. Now having 913517 GSs.
+it 3800 loss 0.0285 l1 0.0180 ssim 0.940 test psnr 26.19 n 913517 201s
+Step 3900: 8946 GSs duplicated, 48 GSs split. Now having 922511 GSs.
+Step 3900: 464 GSs pruned. Now having 922047 GSs.
+Step 4000: 11442 GSs duplicated, 40 GSs split. Now having 933529 GSs.
+Step 4000: 450 GSs pruned. Now having 933079 GSs.
+it 4000 loss 0.0090 l1 0.0052 ssim 0.983 test psnr 25.95 n 933079 213s
+Step 4100: 10195 GSs duplicated, 60 GSs split. Now having 943334 GSs.
+Step 4100: 476 GSs pruned. Now having 942858 GSs.
+Step 4200: 11481 GSs duplicated, 64 GSs split. Now having 954403 GSs.
+Step 4200: 418 GSs pruned. Now having 953985 GSs.
+it 4200 loss 0.0222 l1 0.0101 ssim 0.946 test psnr 26.19 n 953985 224s
+Step 4300: 10280 GSs duplicated, 76 GSs split. Now having 964341 GSs.
+Step 4300: 521 GSs pruned. Now having 963820 GSs.
+Step 4400: 8522 GSs duplicated, 56 GSs split. Now having 972398 GSs.
+Step 4400: 546 GSs pruned. Now having 971852 GSs.
+it 4400 loss 0.0203 l1 0.0061 ssim 0.933 test psnr 26.33 n 971852 236s
+Step 4500: 11816 GSs duplicated, 96 GSs split. Now having 983764 GSs.
+Step 4500: 525 GSs pruned. Now having 983239 GSs.
+Step 4600: 8959 GSs duplicated, 55 GSs split. Now having 992253 GSs.
+Step 4600: 537 GSs pruned. Now having 991716 GSs.
+it 4600 loss 0.0408 l1 0.0249 ssim 0.908 test psnr 26.25 n 991716 248s
+Step 4700: 10525 GSs duplicated, 88 GSs split. Now having 1002329 GSs.
+Step 4700: 521 GSs pruned. Now having 1001808 GSs.
+Step 4800: 10218 GSs duplicated, 86 GSs split. Now having 1012112 GSs.
+Step 4800: 498 GSs pruned. Now having 1011614 GSs.
+it 4800 loss 0.0394 l1 0.0204 ssim 0.904 test psnr 26.39 n 1011614 260s
+Step 4900: 8618 GSs duplicated, 53 GSs split. Now having 1020285 GSs.
+Step 4900: 618 GSs pruned. Now having 1019667 GSs.
+Step 5000: 11845 GSs duplicated, 98 GSs split. Now having 1031610 GSs.
+Step 5000: 513 GSs pruned. Now having 1031097 GSs.
+it 5000 loss 0.0134 l1 0.0040 ssim 0.963 test psnr 26.05 n 1031097 272s
+Step 5100: 9562 GSs duplicated, 91 GSs split. Now having 1040750 GSs.
+Step 5100: 514 GSs pruned. Now having 1040236 GSs.
+Step 5200: 7077 GSs duplicated, 56 GSs split. Now having 1047369 GSs.
+Step 5200: 627 GSs pruned. Now having 1046742 GSs.
+it 5200 loss 0.0509 l1 0.0326 ssim 0.893 test psnr 26.19 n 1046742 284s
+Step 5300: 8369 GSs duplicated, 61 GSs split. Now having 1055172 GSs.
+Step 5300: 567 GSs pruned. Now having 1054605 GSs.
+Step 5400: 8367 GSs duplicated, 52 GSs split. Now having 1063024 GSs.
+Step 5400: 587 GSs pruned. Now having 1062437 GSs.
+it 5400 loss 0.0413 l1 0.0298 ssim 0.923 test psnr 26.53 n 1062437 296s
+Step 5500: 9537 GSs duplicated, 74 GSs split. Now having 1072048 GSs.
+Step 5500: 559 GSs pruned. Now having 1071489 GSs.
+Step 5600: 8870 GSs duplicated, 91 GSs split. Now having 1080450 GSs.
+Step 5600: 615 GSs pruned. Now having 1079835 GSs.
+it 5600 loss 0.0294 l1 0.0179 ssim 0.934 test psnr 26.55 n 1079835 309s
+Step 5700: 8601 GSs duplicated, 70 GSs split. Now having 1088506 GSs.
+Step 5700: 601 GSs pruned. Now having 1087905 GSs.
+Step 5800: 9297 GSs duplicated, 63 GSs split. Now having 1097265 GSs.
+Step 5800: 634 GSs pruned. Now having 1096631 GSs.
+it 5800 loss 0.0384 l1 0.0233 ssim 0.917 test psnr 26.71 n 1096631 321s
+Step 5900: 9807 GSs duplicated, 93 GSs split. Now having 1106531 GSs.
+Step 5900: 631 GSs pruned. Now having 1105900 GSs.
+Step 6000: 6989 GSs duplicated, 53 GSs split. Now having 1112942 GSs.
+Step 6000: 648 GSs pruned. Now having 1112294 GSs.
+it 6000 loss 0.0302 l1 0.0171 ssim 0.930 test psnr 26.47 n 1112294 334s
+Step 6100: 8927 GSs duplicated, 90 GSs split. Now having 1121311 GSs.
+Step 6100: 699 GSs pruned. Now having 1120612 GSs.
+Step 6200: 7653 GSs duplicated, 72 GSs split. Now having 1128337 GSs.
+Step 6200: 663 GSs pruned. Now having 1127674 GSs.
+it 6200 loss 0.0508 l1 0.0339 ssim 0.893 test psnr 26.59 n 1127674 346s
+Step 6300: 9772 GSs duplicated, 105 GSs split. Now having 1137551 GSs.
+Step 6300: 609 GSs pruned. Now having 1136942 GSs.
+Step 6400: 9485 GSs duplicated, 80 GSs split. Now having 1146507 GSs.
+Step 6400: 686 GSs pruned. Now having 1145821 GSs.
+it 6400 loss 0.0260 l1 0.0177 ssim 0.951 test psnr 26.40 n 1145821 359s
+Step 6500: 9761 GSs duplicated, 129 GSs split. Now having 1155711 GSs.
+Step 6500: 694 GSs pruned. Now having 1155017 GSs.
+Step 6600: 9222 GSs duplicated, 104 GSs split. Now having 1164343 GSs.
+Step 6600: 770 GSs pruned. Now having 1163573 GSs.
+it 6600 loss 0.0148 l1 0.0043 ssim 0.959 test psnr 26.76 n 1163573 371s
+Step 6700: 10072 GSs duplicated, 156 GSs split. Now having 1173801 GSs.
+Step 6700: 703 GSs pruned. Now having 1173098 GSs.
+Step 6800: 9229 GSs duplicated, 86 GSs split. Now having 1182413 GSs.
+Step 6800: 679 GSs pruned. Now having 1181734 GSs.
+it 6800 loss 0.0451 l1 0.0314 ssim 0.910 test psnr 26.50 n 1181734 384s
+Step 6900: 9393 GSs duplicated, 131 GSs split. Now having 1191258 GSs.
+Step 6900: 731 GSs pruned. Now having 1190527 GSs.
+Step 7000: 10924 GSs duplicated, 132 GSs split. Now having 1201583 GSs.
+Step 7000: 729 GSs pruned. Now having 1200854 GSs.
+it 7000 loss 0.0250 l1 0.0178 ssim 0.955 test psnr 26.47 n 1200854 397s
+Step 7100: 9593 GSs duplicated, 122 GSs split. Now having 1210569 GSs.
+Step 7100: 626 GSs pruned. Now having 1209943 GSs.
+Step 7200: 8305 GSs duplicated, 94 GSs split. Now having 1218342 GSs.
+Step 7200: 844 GSs pruned. Now having 1217498 GSs.
+it 7200 loss 0.0401 l1 0.0287 ssim 0.925 test psnr 26.88 n 1217498 410s
+Step 7300: 10734 GSs duplicated, 128 GSs split. Now having 1228360 GSs.
+Step 7300: 772 GSs pruned. Now having 1227588 GSs.
+Step 7400: 8385 GSs duplicated, 117 GSs split. Now having 1236090 GSs.
+Step 7400: 719 GSs pruned. Now having 1235371 GSs.
+it 7400 loss 0.0146 l1 0.0102 ssim 0.978 test psnr 26.87 n 1235371 423s
+Step 7500: 8846 GSs duplicated, 105 GSs split. Now having 1244322 GSs.
+Step 7500: 644 GSs pruned. Now having 1243678 GSs.
+Step 7600: 7603 GSs duplicated, 101 GSs split. Now having 1251382 GSs.
+Step 7600: 774 GSs pruned. Now having 1250608 GSs.
+it 7600 loss 0.0289 l1 0.0187 ssim 0.944 test psnr 26.98 n 1250608 436s
+Step 7700: 6819 GSs duplicated, 106 GSs split. Now having 1257533 GSs.
+Step 7700: 820 GSs pruned. Now having 1256713 GSs.
+Step 7800: 10240 GSs duplicated, 180 GSs split. Now having 1267133 GSs.
+Step 7800: 827 GSs pruned. Now having 1266306 GSs.
+it 7800 loss 0.0807 l1 0.0517 ssim 0.877 test psnr 26.76 n 1266306 449s
+Step 7900: 7883 GSs duplicated, 97 GSs split. Now having 1274286 GSs.
+Step 7900: 923 GSs pruned. Now having 1273363 GSs.
+Step 8000: 8867 GSs duplicated, 149 GSs split. Now having 1282379 GSs.
+Step 8000: 849 GSs pruned. Now having 1281530 GSs.
+it 8000 loss 0.0255 l1 0.0132 ssim 0.935 test psnr 26.64 n 1281530 463s
+Step 8100: 8562 GSs duplicated, 95 GSs split. Now having 1290187 GSs.
+Step 8100: 834 GSs pruned. Now having 1289353 GSs.
+Step 8200: 8582 GSs duplicated, 101 GSs split. Now having 1298036 GSs.
+Step 8200: 814 GSs pruned. Now having 1297222 GSs.
+it 8200 loss 0.0258 l1 0.0189 ssim 0.959 test psnr 27.23 n 1297222 476s
+Step 8300: 9601 GSs duplicated, 159 GSs split. Now having 1306982 GSs.
+Step 8300: 745 GSs pruned. Now having 1306237 GSs.
+Step 8400: 7274 GSs duplicated, 103 GSs split. Now having 1313614 GSs.
+Step 8400: 899 GSs pruned. Now having 1312715 GSs.
+it 8400 loss 0.0425 l1 0.0269 ssim 0.909 test psnr 27.01 n 1312715 489s
+Step 8500: 6741 GSs duplicated, 78 GSs split. Now having 1319534 GSs.
+Step 8500: 934 GSs pruned. Now having 1318600 GSs.
+Step 8600: 7101 GSs duplicated, 91 GSs split. Now having 1325792 GSs.
+Step 8600: 851 GSs pruned. Now having 1324941 GSs.
+it 8600 loss 0.0312 l1 0.0241 ssim 0.949 test psnr 27.00 n 1324941 503s
+Step 8700: 8751 GSs duplicated, 154 GSs split. Now having 1333846 GSs.
+Step 8700: 808 GSs pruned. Now having 1333038 GSs.
+Step 8800: 8757 GSs duplicated, 143 GSs split. Now having 1341938 GSs.
+Step 8800: 934 GSs pruned. Now having 1341004 GSs.
+it 8800 loss 0.0193 l1 0.0122 ssim 0.962 test psnr 26.80 n 1341004 517s
+Step 8900: 9066 GSs duplicated, 171 GSs split. Now having 1350241 GSs.
+Step 8900: 795 GSs pruned. Now having 1349446 GSs.
+Step 9000: 7963 GSs duplicated, 105 GSs split. Now having 1357514 GSs.
+Step 9000: 866 GSs pruned. Now having 1356648 GSs.
+it 9000 loss 0.0258 l1 0.0175 ssim 0.950 test psnr 27.00 n 1356648 530s
+Step 9100: 7357 GSs duplicated, 153 GSs split. Now having 1364158 GSs.
+Step 9100: 955 GSs pruned. Now having 1363203 GSs.
+Step 9200: 9324 GSs duplicated, 166 GSs split. Now having 1372693 GSs.
+Step 9200: 995 GSs pruned. Now having 1371698 GSs.
+it 9200 loss 0.0379 l1 0.0194 ssim 0.899 test psnr 27.20 n 1371698 544s
+Step 9300: 7583 GSs duplicated, 96 GSs split. Now having 1379377 GSs.
+Step 9300: 1003 GSs pruned. Now having 1378374 GSs.
+Step 9400: 8770 GSs duplicated, 139 GSs split. Now having 1387283 GSs.
+Step 9400: 873 GSs pruned. Now having 1386410 GSs.
+it 9400 loss 0.0159 l1 0.0092 ssim 0.971 test psnr 27.35 n 1386410 558s
+Step 9500: 7751 GSs duplicated, 127 GSs split. Now having 1394288 GSs.
+Step 9500: 881 GSs pruned. Now having 1393407 GSs.
+Step 9600: 7001 GSs duplicated, 141 GSs split. Now having 1400549 GSs.
+Step 9600: 927 GSs pruned. Now having 1399622 GSs.
+it 9600 loss 0.0236 l1 0.0128 ssim 0.950 test psnr 27.23 n 1399622 572s
+Step 9700: 8702 GSs duplicated, 178 GSs split. Now having 1408502 GSs.
+Step 9700: 1021 GSs pruned. Now having 1407481 GSs.
+Step 9800: 6447 GSs duplicated, 88 GSs split. Now having 1414016 GSs.
+Step 9800: 903 GSs pruned. Now having 1413113 GSs.
+it 9800 loss 0.0394 l1 0.0305 ssim 0.937 test psnr 27.30 n 1413113 586s
+Step 9900: 7387 GSs duplicated, 159 GSs split. Now having 1420659 GSs.
+Step 9900: 912 GSs pruned. Now having 1419747 GSs.
+Step 10000: 7611 GSs duplicated, 120 GSs split. Now having 1427478 GSs.
+Step 10000: 984 GSs pruned. Now having 1426494 GSs.
+it 10000 loss 0.0315 l1 0.0221 ssim 0.941 test psnr 27.28 n 1426494 601s
+Step 10100: 6800 GSs duplicated, 140 GSs split. Now having 1433434 GSs.
+Step 10100: 1126 GSs pruned. Now having 1432308 GSs.
+Step 10200: 6776 GSs duplicated, 109 GSs split. Now having 1439193 GSs.
+Step 10200: 974 GSs pruned. Now having 1438219 GSs.
+it 10200 loss 0.0208 l1 0.0117 ssim 0.957 test psnr 27.27 n 1438219 615s
+Step 10300: 4802 GSs duplicated, 81 GSs split. Now having 1443102 GSs.
+Step 10300: 982 GSs pruned. Now having 1442120 GSs.
+Step 10400: 7086 GSs duplicated, 150 GSs split. Now having 1449356 GSs.
+Step 10400: 968 GSs pruned. Now having 1448388 GSs.
+it 10400 loss 0.0414 l1 0.0335 ssim 0.939 test psnr 27.30 n 1448388 630s
+Step 10500: 6476 GSs duplicated, 110 GSs split. Now having 1454974 GSs.
+Step 10500: 958 GSs pruned. Now having 1454016 GSs.
+Step 10600: 5727 GSs duplicated, 73 GSs split. Now having 1459816 GSs.
+Step 10600: 1003 GSs pruned. Now having 1458813 GSs.
+it 10600 loss 0.0127 l1 0.0048 ssim 0.969 test psnr 27.41 n 1458813 644s
+Step 10700: 8957 GSs duplicated, 180 GSs split. Now having 1467950 GSs.
+Step 10700: 1204 GSs pruned. Now having 1466746 GSs.
+Step 10800: 6599 GSs duplicated, 115 GSs split. Now having 1473460 GSs.
+Step 10800: 1016 GSs pruned. Now having 1472444 GSs.
+it 10800 loss 0.0498 l1 0.0330 ssim 0.894 test psnr 27.27 n 1472444 658s
+Step 10900: 6385 GSs duplicated, 160 GSs split. Now having 1478989 GSs.
+Step 10900: 1100 GSs pruned. Now having 1477889 GSs.
+Step 11000: 6935 GSs duplicated, 131 GSs split. Now having 1484955 GSs.
+Step 11000: 1124 GSs pruned. Now having 1483831 GSs.
+it 11000 loss 0.0271 l1 0.0195 ssim 0.951 test psnr 27.53 n 1483831 673s
+Step 11100: 4791 GSs duplicated, 81 GSs split. Now having 1488703 GSs.
+Step 11100: 1128 GSs pruned. Now having 1487575 GSs.
+Step 11200: 6436 GSs duplicated, 141 GSs split. Now having 1494152 GSs.
+Step 11200: 1134 GSs pruned. Now having 1493018 GSs.
+it 11200 loss 0.0126 l1 0.0050 ssim 0.970 test psnr 27.40 n 1493018 687s
+Step 11300: 6068 GSs duplicated, 101 GSs split. Now having 1499187 GSs.
+Step 11300: 906 GSs pruned. Now having 1498281 GSs.
+Step 11400: 6240 GSs duplicated, 95 GSs split. Now having 1504616 GSs.
+Step 11400: 1095 GSs pruned. Now having 1503521 GSs.
+it 11400 loss 0.0316 l1 0.0159 ssim 0.923 test psnr 27.44 n 1503521 702s
+Step 11500: 7400 GSs duplicated, 161 GSs split. Now having 1511082 GSs.
+Step 11500: 1162 GSs pruned. Now having 1509920 GSs.
+Step 11600: 5148 GSs duplicated, 81 GSs split. Now having 1515149 GSs.
+Step 11600: 1068 GSs pruned. Now having 1514081 GSs.
+it 11600 loss 0.0397 l1 0.0207 ssim 0.903 test psnr 27.65 n 1514081 717s
+Step 11700: 7168 GSs duplicated, 155 GSs split. Now having 1521404 GSs.
+Step 11700: 1062 GSs pruned. Now having 1520342 GSs.
+Step 11800: 5548 GSs duplicated, 82 GSs split. Now having 1525972 GSs.
+Step 11800: 1006 GSs pruned. Now having 1524966 GSs.
+it 11800 loss 0.0420 l1 0.0277 ssim 0.914 test psnr 27.72 n 1524966 732s
+Step 11900: 7036 GSs duplicated, 132 GSs split. Now having 1532134 GSs.
+Step 11900: 1038 GSs pruned. Now having 1531096 GSs.
+Step 12000: 6189 GSs duplicated, 151 GSs split. Now having 1537436 GSs.
+Step 12000: 1029 GSs pruned. Now having 1536407 GSs.
+it 12000 loss 0.0249 l1 0.0176 ssim 0.958 test psnr 27.72 n 1536407 746s
+Step 12100: 7173 GSs duplicated, 120 GSs split. Now having 1543700 GSs.
+Step 12100: 1076 GSs pruned. Now having 1542624 GSs.
+Step 12200: 4656 GSs duplicated, 79 GSs split. Now having 1547359 GSs.
+Step 12200: 1043 GSs pruned. Now having 1546316 GSs.
+it 12200 loss 0.0588 l1 0.0441 ssim 0.915 test psnr 27.80 n 1546316 761s
+Step 12300: 5888 GSs duplicated, 137 GSs split. Now having 1552341 GSs.
+Step 12300: 1142 GSs pruned. Now having 1551199 GSs.
+Step 12400: 7386 GSs duplicated, 139 GSs split. Now having 1558724 GSs.
+Step 12400: 966 GSs pruned. Now having 1557758 GSs.
+it 12400 loss 0.0441 l1 0.0284 ssim 0.903 test psnr 27.31 n 1557758 776s
+Step 12500: 6998 GSs duplicated, 115 GSs split. Now having 1564871 GSs.
+Step 12500: 1034 GSs pruned. Now having 1563837 GSs.
+Step 12600: 6303 GSs duplicated, 154 GSs split. Now having 1570294 GSs.
+Step 12600: 1035 GSs pruned. Now having 1569259 GSs.
+it 12600 loss 0.0410 l1 0.0301 ssim 0.926 test psnr 27.63 n 1569259 791s
+Step 12700: 5562 GSs duplicated, 103 GSs split. Now having 1574924 GSs.
+Step 12700: 978 GSs pruned. Now having 1573946 GSs.
+Step 12800: 6641 GSs duplicated, 121 GSs split. Now having 1580708 GSs.
+Step 12800: 1136 GSs pruned. Now having 1579572 GSs.
+it 12800 loss 0.0171 l1 0.0073 ssim 0.958 test psnr 27.65 n 1579572 806s
+Step 12900: 5951 GSs duplicated, 98 GSs split. Now having 1585621 GSs.
+Step 12900: 1090 GSs pruned. Now having 1584531 GSs.
+Step 13000: 7689 GSs duplicated, 109 GSs split. Now having 1592329 GSs.
+Step 13000: 1067 GSs pruned. Now having 1591262 GSs.
+it 13000 loss 0.0073 l1 0.0019 ssim 0.981 test psnr 27.49 n 1591262 821s
+Step 13100: 5121 GSs duplicated, 117 GSs split. Now having 1596500 GSs.
+Step 13100: 1164 GSs pruned. Now having 1595336 GSs.
+Step 13200: 4423 GSs duplicated, 112 GSs split. Now having 1599871 GSs.
+Step 13200: 1157 GSs pruned. Now having 1598714 GSs.
+it 13200 loss 0.0528 l1 0.0142 ssim 0.808 test psnr 27.79 n 1598714 837s
+Step 13300: 4977 GSs duplicated, 103 GSs split. Now having 1603794 GSs.
+Step 13300: 1104 GSs pruned. Now having 1602690 GSs.
+Step 13400: 4982 GSs duplicated, 134 GSs split. Now having 1607806 GSs.
+Step 13400: 1135 GSs pruned. Now having 1606671 GSs.
+it 13400 loss 0.0221 l1 0.0145 ssim 0.956 test psnr 27.88 n 1606671 852s
+Step 13500: 5304 GSs duplicated, 106 GSs split. Now having 1612081 GSs.
+Step 13500: 1008 GSs pruned. Now having 1611073 GSs.
+Step 13600: 5913 GSs duplicated, 140 GSs split. Now having 1617126 GSs.
+Step 13600: 1132 GSs pruned. Now having 1615994 GSs.
+it 13600 loss 0.0552 l1 0.0359 ssim 0.910 test psnr 27.72 n 1615994 868s
+Step 13700: 7021 GSs duplicated, 171 GSs split. Now having 1623186 GSs.
+Step 13700: 934 GSs pruned. Now having 1622252 GSs.
+Step 13800: 5074 GSs duplicated, 119 GSs split. Now having 1627445 GSs.
+Step 13800: 1072 GSs pruned. Now having 1626373 GSs.
+it 13800 loss 0.0286 l1 0.0184 ssim 0.942 test psnr 27.83 n 1626373 883s
+Step 13900: 5382 GSs duplicated, 102 GSs split. Now having 1631857 GSs.
+Step 13900: 1231 GSs pruned. Now having 1630626 GSs.
+Step 14000: 4854 GSs duplicated, 77 GSs split. Now having 1635557 GSs.
+Step 14000: 1328 GSs pruned. Now having 1634229 GSs.
+it 14000 loss 0.0230 l1 0.0169 ssim 0.964 test psnr 27.81 n 1634229 899s
+Step 14100: 6480 GSs duplicated, 142 GSs split. Now having 1640851 GSs.
+Step 14100: 1134 GSs pruned. Now having 1639717 GSs.
+Step 14200: 4828 GSs duplicated, 119 GSs split. Now having 1644664 GSs.
+Step 14200: 1070 GSs pruned. Now having 1643594 GSs.
+it 14200 loss 0.0085 l1 0.0061 ssim 0.988 test psnr 27.88 n 1643594 914s
+Step 14300: 3967 GSs duplicated, 70 GSs split. Now having 1647631 GSs.
+Step 14300: 1206 GSs pruned. Now having 1646425 GSs.
+Step 14400: 5639 GSs duplicated, 149 GSs split. Now having 1652213 GSs.
+Step 14400: 1272 GSs pruned. Now having 1650941 GSs.
+it 14400 loss 0.0159 l1 0.0080 ssim 0.968 test psnr 27.85 n 1650941 930s
+Step 14500: 6535 GSs duplicated, 132 GSs split. Now having 1657608 GSs.
+Step 14500: 1285 GSs pruned. Now having 1656323 GSs.
+Step 14600: 4877 GSs duplicated, 89 GSs split. Now having 1661289 GSs.
+Step 14600: 1353 GSs pruned. Now having 1659936 GSs.
+it 14600 loss 0.0270 l1 0.0165 ssim 0.949 test psnr 27.62 n 1659936 945s
+Step 14700: 6091 GSs duplicated, 125 GSs split. Now having 1666152 GSs.
+Step 14700: 1222 GSs pruned. Now having 1664930 GSs.
+Step 14800: 5002 GSs duplicated, 96 GSs split. Now having 1670028 GSs.
+Step 14800: 1208 GSs pruned. Now having 1668820 GSs.
+it 14800 loss 0.0507 l1 0.0144 ssim 0.818 test psnr 27.63 n 1668820 961s
+Step 14900: 6998 GSs duplicated, 221 GSs split. Now having 1676039 GSs.
+Step 14900: 1217 GSs pruned. Now having 1674822 GSs.
+Step 15000: 4686 GSs duplicated, 90 GSs split. Now having 1679598 GSs.
+Step 15000: 1135 GSs pruned. Now having 1678463 GSs.
+it 15000 loss 0.0263 l1 0.0171 ssim 0.953 test psnr 27.77 n 1678463 977s
+Step 15100: 6600 GSs duplicated, 109 GSs split. Now having 1685172 GSs.
+Step 15100: 1073 GSs pruned. Now having 1684099 GSs.
+Step 15200: 4905 GSs duplicated, 90 GSs split. Now having 1689094 GSs.
+Step 15200: 1114 GSs pruned. Now having 1687980 GSs.
+it 15200 loss 0.0197 l1 0.0142 ssim 0.965 test psnr 27.91 n 1687980 993s
+Step 15300: 5254 GSs duplicated, 117 GSs split. Now having 1693351 GSs.
+Step 15300: 1119 GSs pruned. Now having 1692232 GSs.
+Step 15400: 5643 GSs duplicated, 118 GSs split. Now having 1697993 GSs.
+Step 15400: 1114 GSs pruned. Now having 1696879 GSs.
+it 15400 loss 0.0155 l1 0.0038 ssim 0.957 test psnr 27.93 n 1696879 1008s
+Step 15500: 4061 GSs duplicated, 88 GSs split. Now having 1701028 GSs.
+Step 15500: 1041 GSs pruned. Now having 1699987 GSs.
+Step 15600: 4008 GSs duplicated, 95 GSs split. Now having 1704090 GSs.
+Step 15600: 1179 GSs pruned. Now having 1702911 GSs.
+it 15600 loss 0.0355 l1 0.0128 ssim 0.896 test psnr 27.83 n 1702911 1025s
+Step 15700: 4908 GSs duplicated, 87 GSs split. Now having 1707906 GSs.
+Step 15700: 1519 GSs pruned. Now having 1706387 GSs.
+Step 15800: 5264 GSs duplicated, 109 GSs split. Now having 1711760 GSs.
+Step 15800: 1254 GSs pruned. Now having 1710506 GSs.
+it 15800 loss 0.0524 l1 0.0152 ssim 0.813 test psnr 27.82 n 1710506 1041s
+Step 15900: 4294 GSs duplicated, 81 GSs split. Now having 1714881 GSs.
+Step 15900: 1305 GSs pruned. Now having 1713576 GSs.
+Step 16000: 4393 GSs duplicated, 104 GSs split. Now having 1718073 GSs.
+Step 16000: 1150 GSs pruned. Now having 1716923 GSs.
+it 16000 loss 0.0128 l1 0.0084 ssim 0.979 test psnr 28.04 n 1716923 1057s
+Step 16100: 4274 GSs duplicated, 96 GSs split. Now having 1721293 GSs.
+Step 16100: 1161 GSs pruned. Now having 1720132 GSs.
+Step 16200: 4174 GSs duplicated, 79 GSs split. Now having 1724385 GSs.
+Step 16200: 1240 GSs pruned. Now having 1723145 GSs.
+it 16200 loss 0.0311 l1 0.0245 ssim 0.952 test psnr 27.98 n 1723145 1073s
+Step 16300: 5233 GSs duplicated, 93 GSs split. Now having 1728471 GSs.
+Step 16300: 1248 GSs pruned. Now having 1727223 GSs.
+Step 16400: 4229 GSs duplicated, 81 GSs split. Now having 1731533 GSs.
+Step 16400: 1311 GSs pruned. Now having 1730222 GSs.
+it 16400 loss 0.0435 l1 0.0288 ssim 0.917 test psnr 27.83 n 1730222 1089s
+Step 16500: 5004 GSs duplicated, 127 GSs split. Now having 1735353 GSs.
+Step 16500: 1224 GSs pruned. Now having 1734129 GSs.
+Step 16600: 4681 GSs duplicated, 91 GSs split. Now having 1738901 GSs.
+Step 16600: 1038 GSs pruned. Now having 1737863 GSs.
+it 16600 loss 0.0211 l1 0.0135 ssim 0.956 test psnr 27.78 n 1737863 1105s
+Step 16700: 4027 GSs duplicated, 92 GSs split. Now having 1741982 GSs.
+Step 16700: 1126 GSs pruned. Now having 1740856 GSs.
+Step 16800: 5994 GSs duplicated, 133 GSs split. Now having 1746983 GSs.
+Step 16800: 1233 GSs pruned. Now having 1745750 GSs.
+it 16800 loss 0.0178 l1 0.0133 ssim 0.974 test psnr 27.88 n 1745750 1121s
+Step 16900: 4418 GSs duplicated, 75 GSs split. Now having 1750243 GSs.
+Step 16900: 1354 GSs pruned. Now having 1748889 GSs.
+Step 17000: 4580 GSs duplicated, 112 GSs split. Now having 1753581 GSs.
+Step 17000: 1352 GSs pruned. Now having 1752229 GSs.
+it 17000 loss 0.0198 l1 0.0107 ssim 0.960 test psnr 27.95 n 1752229 1137s
+Step 17100: 4248 GSs duplicated, 89 GSs split. Now having 1756566 GSs.
+Step 17100: 1326 GSs pruned. Now having 1755240 GSs.
+Step 17200: 6034 GSs duplicated, 113 GSs split. Now having 1761387 GSs.
+Step 17200: 1094 GSs pruned. Now having 1760293 GSs.
+it 17200 loss 0.0076 l1 0.0030 ssim 0.982 test psnr 27.90 n 1760293 1153s
+Step 17300: 2968 GSs duplicated, 96 GSs split. Now having 1763357 GSs.
+Step 17300: 1269 GSs pruned. Now having 1762088 GSs.
+Step 17400: 3254 GSs duplicated, 73 GSs split. Now having 1765415 GSs.
+Step 17400: 1190 GSs pruned. Now having 1764225 GSs.
+it 17400 loss 0.2594 l1 0.1480 ssim 0.760 test psnr 27.99 n 1764225 1169s
+Step 17500: 3514 GSs duplicated, 124 GSs split. Now having 1767863 GSs.
+Step 17500: 1216 GSs pruned. Now having 1766647 GSs.
+Step 17600: 4040 GSs duplicated, 140 GSs split. Now having 1770827 GSs.
+Step 17600: 986 GSs pruned. Now having 1769841 GSs.
+it 17600 loss 0.0382 l1 0.0242 ssim 0.924 test psnr 27.99 n 1769841 1185s
+Step 17700: 5087 GSs duplicated, 148 GSs split. Now having 1775076 GSs.
+Step 17700: 1197 GSs pruned. Now having 1773879 GSs.
+Step 17800: 3763 GSs duplicated, 117 GSs split. Now having 1777759 GSs.
+Step 17800: 1400 GSs pruned. Now having 1776359 GSs.
+it 17800 loss 0.0525 l1 0.0262 ssim 0.854 test psnr 28.05 n 1776359 1201s
+Step 17900: 4527 GSs duplicated, 149 GSs split. Now having 1781035 GSs.
+Step 17900: 1326 GSs pruned. Now having 1779709 GSs.
+it 18000 loss 0.0133 l1 0.0062 ssim 0.969 test psnr 28.02 n 1779709 1218s
+it 18200 loss 0.0216 l1 0.0144 ssim 0.963 test psnr 28.11 n 1779709 1234s
+it 18400 loss 0.0097 l1 0.0030 ssim 0.973 test psnr 28.16 n 1779709 1249s
+it 18600 loss 0.0223 l1 0.0178 ssim 0.968 test psnr 28.06 n 1779709 1265s
+it 18800 loss 0.0315 l1 0.0182 ssim 0.931 test psnr 28.21 n 1779709 1281s
+it 19000 loss 0.0303 l1 0.0215 ssim 0.945 test psnr 28.01 n 1779709 1296s
+it 19200 loss 0.0110 l1 0.0065 ssim 0.986 test psnr 28.14 n 1779709 1312s
+it 19400 loss 0.0250 l1 0.0138 ssim 0.950 test psnr 28.20 n 1779709 1328s
+it 19600 loss 0.0106 l1 0.0051 ssim 0.978 test psnr 28.22 n 1779709 1343s
+it 19800 loss 0.0148 l1 0.0119 ssim 0.982 test psnr 28.07 n 1779709 1359s
+it 20000 loss 0.0071 l1 0.0042 ssim 0.989 test psnr 28.09 n 1779709 1375s
+it 20200 loss 0.0585 l1 0.0344 ssim 0.872 test psnr 28.09 n 1779709 1391s
+it 20400 loss 0.0069 l1 0.0047 ssim 0.991 test psnr 28.16 n 1779709 1407s
+it 20600 loss 0.0153 l1 0.0052 ssim 0.953 test psnr 28.22 n 1779709 1422s
+it 20800 loss 0.0149 l1 0.0071 ssim 0.967 test psnr 28.12 n 1779709 1438s
+it 21000 loss 0.0216 l1 0.0161 ssim 0.964 test psnr 28.05 n 1779709 1454s
+it 21200 loss 0.0194 l1 0.0139 ssim 0.966 test psnr 28.12 n 1779709 1469s
+it 21400 loss 0.0123 l1 0.0060 ssim 0.977 test psnr 28.26 n 1779709 1485s
+it 21600 loss 0.0213 l1 0.0157 ssim 0.963 test psnr 28.33 n 1779709 1500s
+it 21800 loss 0.0089 l1 0.0046 ssim 0.986 test psnr 28.29 n 1779709 1516s
+it 22000 loss 0.0124 l1 0.0074 ssim 0.977 test psnr 28.17 n 1779709 1532s
+it 22200 loss 0.0309 l1 0.0231 ssim 0.948 test psnr 28.02 n 1779709 1547s
+it 22400 loss 0.0127 l1 0.0087 ssim 0.981 test psnr 28.06 n 1779709 1563s
+it 22600 loss 0.0203 l1 0.0150 ssim 0.968 test psnr 28.12 n 1779709 1578s
+it 22800 loss 0.0281 l1 0.0185 ssim 0.947 test psnr 28.07 n 1779709 1594s
+it 23000 loss 0.0071 l1 0.0044 ssim 0.988 test psnr 28.18 n 1779709 1609s
+it 23200 loss 0.0122 l1 0.0040 ssim 0.964 test psnr 28.21 n 1779709 1625s
+it 23400 loss 0.0077 l1 0.0028 ssim 0.981 test psnr 28.20 n 1779709 1640s
+it 23600 loss 0.0118 l1 0.0045 ssim 0.971 test psnr 27.94 n 1779709 1656s
+it 23800 loss 0.0311 l1 0.0218 ssim 0.946 test psnr 28.30 n 1779709 1671s
+it 24000 loss 0.0096 l1 0.0054 ssim 0.982 test psnr 28.27 n 1779709 1687s
+it 24200 loss 0.0101 l1 0.0041 ssim 0.977 test psnr 28.27 n 1779709 1702s
+it 24400 loss 0.0359 l1 0.0254 ssim 0.932 test psnr 28.31 n 1779709 1718s
+it 24600 loss 0.0347 l1 0.0245 ssim 0.937 test psnr 28.34 n 1779709 1733s
+it 24800 loss 0.0153 l1 0.0121 ssim 0.978 test psnr 28.27 n 1779709 1749s
+it 25000 loss 0.0380 l1 0.0175 ssim 0.913 test psnr 28.17 n 1779709 1765s
+it 25200 loss 0.0338 l1 0.0235 ssim 0.941 test psnr 28.30 n 1779709 1780s
+it 25400 loss 0.0419 l1 0.0238 ssim 0.919 test psnr 28.25 n 1779709 1796s
+it 25600 loss 0.0098 l1 0.0062 ssim 0.984 test psnr 28.26 n 1779709 1812s
+it 25800 loss 0.0177 l1 0.0120 ssim 0.972 test psnr 28.22 n 1779709 1827s
+it 26000 loss 0.0164 l1 0.0122 ssim 0.974 test psnr 28.20 n 1779709 1842s
+it 26200 loss 0.0297 l1 0.0211 ssim 0.956 test psnr 28.25 n 1779709 1858s
+it 26400 loss 0.0249 l1 0.0194 ssim 0.963 test psnr 28.19 n 1779709 1873s
+it 26600 loss 0.0264 l1 0.0179 ssim 0.952 test psnr 28.28 n 1779709 1888s
+it 26800 loss 0.0298 l1 0.0170 ssim 0.930 test psnr 28.36 n 1779709 1904s
+it 27000 loss 0.0260 l1 0.0208 ssim 0.964 test psnr 28.35 n 1779709 1919s
+it 27200 loss 0.0168 l1 0.0121 ssim 0.976 test psnr 28.18 n 1779709 1934s
+it 27400 loss 0.0067 l1 0.0021 ssim 0.983 test psnr 28.35 n 1779709 1950s
+it 27600 loss 0.0175 l1 0.0086 ssim 0.959 test psnr 28.17 n 1779709 1965s
+it 27800 loss 0.0143 l1 0.0107 ssim 0.977 test psnr 28.25 n 1779709 1980s
+it 28000 loss 0.0104 l1 0.0044 ssim 0.974 test psnr 28.28 n 1779709 1996s
+it 28200 loss 0.0310 l1 0.0206 ssim 0.941 test psnr 28.21 n 1779709 2011s
+it 28400 loss 0.0257 l1 0.0188 ssim 0.959 test psnr 28.24 n 1779709 2027s
+it 28600 loss 0.0181 l1 0.0134 ssim 0.971 test psnr 28.30 n 1779709 2042s
+it 28800 loss 0.0090 l1 0.0024 ssim 0.976 test psnr 28.18 n 1779709 2057s
+it 29000 loss 0.0424 l1 0.0342 ssim 0.940 test psnr 28.29 n 1779709 2073s
+it 29200 loss 0.0197 l1 0.0128 ssim 0.963 test psnr 28.12 n 1779709 2088s
+it 29400 loss 0.0113 l1 0.0081 ssim 0.984 test psnr 28.15 n 1779709 2104s
+it 29600 loss 0.0115 l1 0.0057 ssim 0.976 test psnr 28.35 n 1779709 2120s
+it 29800 loss 0.0235 l1 0.0166 ssim 0.959 test psnr 28.22 n 1779709 2136s
+it 29999 loss 0.0464 l1 0.0300 ssim 0.942 test psnr 28.20 n 1779709 2151s
+wrote preview.png
+wrote /work/splat/out1/kitchen.hspl: 1496430 gaussians, 38.9 MB
+	Command being timed: "nice -n 10 gpu /cache/splat/env/bin/python tools/splat/train.py /work/splat/kitchen-raster /work/splat/out1 --steps 30000 --name kitchen"
+	User time (seconds): 2553.80
+	System time (seconds): 34.42
+	Percent of CPU this job got: 118%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 36:22.02
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3841904
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 959
+	Minor (reclaiming a frame) page faults: 13620709
+	Voluntary context switches: 168481
+	Involuntary context switches: 6966
+	Swaps: 0
+	File system inputs: 95328
+	File system outputs: 1845800
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
