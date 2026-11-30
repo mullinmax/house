@@ -1755,7 +1755,7 @@ for _k in range(_CLR["count"]):
     _cx = round(_CLR["first_center_x"] + _k * _CLR["spacing"], 3)
     _over = "Living" if 16.66 <= _cx <= 31.12 else ("Loft" if _cx > 31.12 else ("Hall 1" if _cx > 12.12 else "Attic"))
     items.append(dict(id=f"shade_clerestory_{_k + 1}", name=f"Clerestory shade {_k + 1}", category="Window shade", system="electrical.shades", room=_over, layer="lighting",
-        builder="roller_shade", size=[_CLR["width"] * 12 + 3, 3.5, 3.75], at=[_cx, 34.616, _CLR["head"] + 0.32], facing=0, drop_in=8,
+        builder="roller_shade", size=[_CLR["width"] * 12 + 3, 3.5, 3.75], at=[_cx, 34.616, _CLR["head"] + 0.32], facing=0, drop_in=8, full_drop=round((_CLR["head"] - _CLR["sill"]) * 12 + 1.5, 2),
         info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric", price="from $179.99 listed; about $250 to $400 by size (estimate)",
                   links=[SMARTWINGS], specs=[["Window", f"W30-30 awning, sill {_CLR['sill']:.0f} ft, head {_CLR['head']:.0f} ft"], ["Fabric", "Light filtering or 5% solar screen (south facing)"],
                                              ["Group", "All 8 move together on a sun and temperature schedule"]],
@@ -1765,7 +1765,7 @@ for _k in range(_CLR["count"]):
 for _id, _nm, _rm, _o, _w in (("shade_study", "Study window shade", "Bedroom 4 / study", "W30-46 Study", 40), ("shade_bed1", "Master window shade", "Bedroom 1", "W60-60 Bed 1", 76)):
     _op = next(o for o in CFG["openings"] if o["id"] == _o)
     items.append(dict(id=_id, name=_nm, category="Window shade", system="electrical.shades", room=_rm, layer="lighting", builder="roller_shade",
-        size=[_w, 3.5, 3.75], at=[round((_op["start"] + _op["end"]) / 2, 3), 0.5417, round(_op["head"] + 0.32, 3)], facing=180, drop_in=6, blackout=True,
+        size=[_w, 3.5, 3.75], at=[round((_op["start"] + _op["end"]) / 2, 3), 0.5417, round(_op["head"] + 0.32, 3)], facing=180, drop_in=6, blackout=True, full_drop=round((_op["head"] - _op["sill"]) * 12 + 1.5, 2),
         info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric", price="about $300 to $500 by size (estimate)", links=[SMARTWINGS],
                   specs=[["Window", f"{_o.split()[0]} casement"], ["Fabric", "Blackout (Maxwell 11/29/2026)"],
                          ["Scene", "Closes for the On camera scene" if _id == "shade_study" else "Closes at bedtime, opens on a wake up scene"]],

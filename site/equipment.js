@@ -518,8 +518,12 @@ const BUILD = {
     const cas = mat('shade cassette', 0xe6e4df, 0.5, 0.3);
     const fab = mat(it.blackout ? 'shade fabric blackout' : 'shade fabric', it.blackout ? 0xd9d4ca : 0xe9e4d8, 0.9, 0);
     box(g, w, h, d, cas, 0, h / 2, d / 2);
-    box(g, w - 1.5, drop, 0.06, fab, 0, -drop / 2, d * 0.55);
-    box(g, w - 1.2, 0.6, 0.35, cas, 0, -drop - 0.3, d * 0.55);
+    // the fabric and hem bar are their own meshes (buildEquipment): E or a click lowers the shade to the sill (full_drop)
+    // and raises it back. Fabric is one unit tall hanging from the roller, stretched to the drop; the hem rides its bottom.
+    const fabric = new THREE.Group(), hem = new THREE.Group();
+    box(fabric, w - 1.5, 1, 0.06, fab, 0, -0.5, d * 0.55);
+    box(hem, w - 1.2, 0.6, 0.35, cas, 0, -0.3, d * 0.55);
+    g.userData.shade = { fabric, hem, drop, full: it.full_drop || drop * 4 };
     return g;
   },
   boost_timer(s) {                 // ERV boost push button (Broan VBATHW class): white plate, one wide button, three small time lights above it
@@ -1566,6 +1570,14 @@ export function buildEquipment(data) {
     if (rotor) {                     // a ceiling fan's blades stay their own mesh so they can turn (E or a tap, like a door)
       const r = bake(rotor); r.name = it.id + ' blades'; r.position.set(...rotor.userData.hub);
       r.userData.operable = 'spin'; obj.children[0].add(r);
+    }
+    const sh = built.userData.shade;
+    if (sh) {                        // a roller shade's fabric and hem bar: their own meshes, rolled up and down by E or a click
+      const roll = new THREE.Group(); roll.name = it.id + ' roll';
+      Object.assign(roll.userData, { operable: 'shade', drop: sh.drop, full: sh.full, blackout: !!it.blackout });
+      const f = bake(sh.fabric); f.name = it.id + ' fabric'; f.scale.y = sh.drop; f.userData.shadeFabric = true;
+      const h = bake(sh.hem); h.name = it.id + ' hem'; h.position.y = -sh.drop; h.userData.shadeHem = true;
+      roll.add(f, h); obj.children[0].add(roll);
     }
     const lid = built.userData.lid;
     if (lid) {                       // a chest freezer lid: its own mesh, swung about its back edge (local x) by E or a tap

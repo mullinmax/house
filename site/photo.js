@@ -66,7 +66,7 @@ const BVH_WORKER_URL = new URL('./vendor/three-mesh-bvh/generateMeshBVH.worker.j
 // exactly that size. Screen is the window's own size when the photo starts (capped as below).
 const SIZES = { screen: null, '720p': [1280, 720], '1080p': [1920, 1080], '1440p': [2560, 1440], '4k': [3840, 2160] };
 
-export function createPhoto({ renderer, scene, camera, sun, sky = () => null, draw = null, touch = false, toast = () => {}, onOpen = () => {}, onClose = () => {} }) {
+export function createPhoto({ renderer, scene, camera, sun, sky = () => null, roomLights = () => [], draw = null, touch = false, toast = () => {}, onOpen = () => {}, onClose = () => {} }) {
   // Limits. A float target of 2 megapixels is about 100 MB with its two blend partners; phones get half of everything.
   const MAX_TILES = 16, TILE_MS = 60, FRAME_GPU_MS = 25, MAX_BATCH = 256, MAX_INFLIGHT = 4;
   const MAX_PIXELS = touch ? 0.6e6 : 2.1e6, MAX_TRIS = touch ? 1.2e6 : 4e6, MAX_SAMPLES = touch ? 200 : 1000;
@@ -485,6 +485,8 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
       }
       const L = new THREE.PointLight(o.color, o.intensity, o.distance, o.decay); o.getWorldPosition(L.position); pscene.add(L); plights.push(L);
     });
+    // the room lights that are switched on (lights.js): real lights here, with real shadows, so no fences
+    for (const L of roomLights()) { pscene.add(L); if (L.target) { L.target.updateMatrixWorld(); pscene.add(L.target); } plights.push(L); }
     if (inside && !night) {
       const eye = camera.getWorldPosition(new THREE.Vector3());
       // Only windows the camera has a clear line to, and of those the ones that fill most of its view (glass area over

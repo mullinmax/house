@@ -83,7 +83,8 @@ await page.evaluate(async (cfg) => {
     }
     S.groups[g.id] = { kind: g.kind || 'lights', lights: ls };
   }
-  // the viewer's own lights
+  // the viewer's own lights. The room lights (lights.js) stay off: every group here brings its own lights
+  if (Wk.lights) Wk.lights.fixturesOff = true;
   S.sun = Wk.scene.children.find((o) => o.isDirectionalLight); S.hemi = Wk.scene.children.find((o) => o.isHemisphereLight); S.fill = Wk.scene.children.find((o) => o.isAmbientLight);
   S.day = { sun: S.sun.intensity, hemi: S.hemi.intensity, fill: S.fill.intensity, env: Wk.scene.environmentIntensity, bg: Wk.scene.background };
   Wk.scene.fog = null;

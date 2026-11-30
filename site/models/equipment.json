@@ -5749,6 +5749,7 @@
    ],
    "facing": 0,
    "drop_in": 8,
+   "full_drop": 37.5,
    "info": {
     "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
     "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
@@ -5802,6 +5803,7 @@
    ],
    "facing": 0,
    "drop_in": 8,
+   "full_drop": 37.5,
    "info": {
     "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
     "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
@@ -5855,6 +5857,7 @@
    ],
    "facing": 0,
    "drop_in": 8,
+   "full_drop": 37.5,
    "info": {
     "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
     "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
@@ -5907,6 +5910,7 @@
    ],
    "facing": 0,
    "drop_in": 8,
+   "full_drop": 37.5,
    "info": {
     "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
     "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
@@ -5959,6 +5963,7 @@
    ],
    "facing": 0,
    "drop_in": 8,
+   "full_drop": 37.5,
    "info": {
     "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
     "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
@@ -6011,6 +6016,7 @@
    ],
    "facing": 0,
    "drop_in": 8,
+   "full_drop": 37.5,
    "info": {
     "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
     "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
@@ -6063,6 +6069,7 @@
    ],
    "facing": 0,
    "drop_in": 8,
+   "full_drop": 37.5,
    "info": {
     "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
     "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
@@ -6115,6 +6122,7 @@
    ],
    "facing": 0,
    "drop_in": 8,
+   "full_drop": 37.5,
    "info": {
     "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
     "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
@@ -6168,6 +6176,7 @@
    "facing": 180,
    "drop_in": 6,
    "blackout": true,
+   "full_drop": 55.5,
    "info": {
     "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric",
     "price": "about $300 to $500 by size (estimate)",
@@ -6221,6 +6230,7 @@
    "facing": 180,
    "drop_in": 6,
    "blackout": true,
+   "full_drop": 73.5,
    "info": {
     "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric",
     "price": "about $300 to $500 by size (estimate)",
