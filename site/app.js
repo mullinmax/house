@@ -18,6 +18,7 @@ import { buildEquipment, cullBaked, setDuctXray, infoHTML, equipMaterials } from
 import { buildHouse, houseRecordAt } from './house.js';
 import { createMeasure } from './measure.js';
 import { createPhoto } from './photo.js';
+import { createLights } from './lights.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -91,6 +92,9 @@ sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target);
 const fill = new THREE.AmbientLight(0xffffff, 0.25);
 scene.add(fill);
+// the room lights, window light, room probe (bounce and reflections) and exposure: lights.js
+const lights = createLights({ THREE, scene, camera, renderer, toast: (m) => toast(m) });
+scene.environment = lights.envTexture();
 
 // ---------------------------------------------------------------- post processing
 // Every frame goes through one EffectComposer. The scene is drawn into a half float target in linear light and
@@ -178,7 +182,7 @@ async function getEquipment() {
 }
 
 // The house: walls, roof, windows, doors, cabinets, trim, loft, garage and porch, from models/house.json.
-let house = null, houseMeta = {}, houseSpawns = {};
+let house = null, houseMeta = {}, houseSpawns = {}, houseRecords = [];
 async function getHouse() {
   try {
     const r = await fetch('models/house.json', { cache: 'no-cache' });
@@ -204,7 +208,7 @@ async function loadAll() {
   if (hd) {
     const skip = new Set((eq && eq.items || []).map((it) => it.id));      // appliances the equipment layer draws for real
     house = buildHouse(hd, { skip });
-    houseMeta = hd.meta || {}; houseSpawns = hd.spawns || {};
+    houseMeta = hd.meta || {}; houseSpawns = hd.spawns || {}; houseRecords = hd.records || [];
     mergeEquipEdits();
     world.add(house.root);
     console.log(`house: ${house.recs.length} records built from house.json`);
@@ -267,10 +271,7 @@ function loadSky(file) {
   new THREE.TextureLoader().load(`models/${file}`, (t) => {
     t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
     daySky = t; if (!night) scene.background = t;
-    const pm = new THREE.PMREMGenerator(renderer);
-    scene.environment = pm.fromEquirectangular(t).texture;
-    scene.environmentIntensity = night ? 0.04 : 0.6;
-    pm.dispose();
+    lights.setSky(t);         // the environment map is lights.js's: the sky outdoors, the room probe indoors
   });
 }
 
@@ -295,6 +296,7 @@ function capSection(m) {
   m.userData.capped = true; cappedMats.add(m);
   m.side = THREE.DoubleSide;
   m.onBeforeCompile = (sh) => {
+    lights.patch(sh);
     sh.uniforms.uCapOn = CAP.on; sh.uniforms.uCapProj = CAP.proj;
     sh.fragmentShader = (CAP.on.value > 0.5 ? '#define CAP_ON\n' : '') + 'uniform float uCapOn;\nuniform mat4 uCapProj;\n' + sh.fragmentShader
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -455,13 +457,11 @@ function prepare(roots, first) {
     if (!pass) colliders.push(o);
   });
   console.log(`${roots.map((r) => r.name).join(', ')}: merged static meshes into ${merged} draw groups`);
+  lights.adoptNodes(nightFixtures.slice(nFix));       // lamps get their own glow and become switches (before batching)
   batchDraw(roots);
   applyToggles();
   shadowDirty = true;
-  if (!first) {                       // a part that streamed in after the house: match the current settings
-    if (night && nightFixtures.length > nFix) setFixtureGlow(true);
-    return;
-  }
+  if (!first) return;
   const names = [...new Set([...Object.keys(ROOMS), ...Object.keys(spawns)])];
   setNight(false);
   addEquipment();
@@ -884,6 +884,10 @@ function makeOperable(o) {
   const u = o.userData;
   const op = { obj: o, type: u.operable, t: 0, target: 0, pos0: o.position.clone(), quat0: o.quaternion.clone() };
   if (op.type === 'spin') { op.ang = 0; o.userData._op = op; return op; }     // a ceiling fan: E or a tap starts and stops it
+  if (op.type === 'shade') {          // a roller shade: the fabric unrolls from its drop to the sill, the hem bar rides its bottom
+    for (const c of o.children) { if (c.userData.shadeFabric) op.fabric = c; if (c.userData.shadeHem) op.hem = c; }
+    op.reach = INFO_REACH; o.userData._op = op; return op;
+  }
   if (op.type === 'overhead') {
     // sectional garage door: the bottom edge rides up the jamb track while the top edge runs back along the ceiling track,
     // so the door ends flat under the ceiling instead of lifting through the roof
@@ -913,6 +917,13 @@ function makeOperable(o) {
 
 function applyOp(op) {
   const e = op.t < 0.5 ? 2 * op.t * op.t : 1 - Math.pow(-2 * op.t + 2, 2) / 2;
+  if (op.type === 'shade') {
+    const u = op.obj.userData, drop = u.drop + (u.full - u.drop) * e;
+    op.fabric.scale.y = drop; op.hem.position.y = -drop;
+    op.fabric.updateMatrix(); op.hem.updateMatrix();
+    op.obj.updateMatrixWorld(true); batchMoved(op.obj); shadowDirty = true;
+    return;
+  }
   if (op.tilt) {
     const d = op.h * e, rise = op.h - Math.sqrt(Math.max(0, op.h * op.h - d * d));
     op.obj.position.copy(op.pos0).y += rise;
@@ -944,7 +955,7 @@ function targetAt(ndc, info = false) {
     if (h.point.y > top) continue;
     const u = h.object.userData;
     if (!solid) for (let p = h.object; p; p = p.parent) if (p.userData && p.userData._op) {
-      if (!info) return (mode !== 'walk' || h.distance <= REACH) ? { op: p.userData._op } : null;
+      if (!info) return (mode !== 'walk' || h.distance <= (p.userData._op.reach || REACH)) ? { op: p.userData._op } : null;
       const rec = (house && (houseRecordAt(h, house) || house.byId[u.equipId])) || (equip && equip.byId[u.equipId]);     // press and hold on a door: its card
       return rec ? { equip: rec, house: !!u.house } : null;
     }
@@ -1209,7 +1220,7 @@ function openModal(kind) {
     }${
       sect('Walk', [['Click the view', 'Look with the mouse'], [K('W A S D'), 'Move'], [K('Shift'), 'Walk faster'], [K('C'), 'Crouch. You also duck under low roofs on your own'], [K('E'), 'Open or close, or read about what is under the dot (or pick a point when measuring)'], [K('N'), 'No clip: fly through walls'], [K('Space') + ' ' + K('C'), 'Up and down while flying'], [K('Esc'), 'Free the mouse']])
     }${
-      sect('Anywhere', [[K('H'), 'This page'], [K('M') + ' or Measure', 'Tape measure: click two points, each snaps to the nearest corner, and read the distance in feet and inches. ' + K('Esc') + ' clears, ' + K('M') + ' again turns it off'], [K('P') + ' or Photo', 'A lifelike still of the view you are looking at: light is traced for real, so it takes a little while and gets cleaner as you wait. Save PNG keeps it, ' + K('Esc') + ' closes'], ['Go to a room', 'Pick a room on the plan'], ['Find equipment', 'Pick a piece of equipment on the plan'], ['Height slice', 'Cut the house at any height'], ['Layers', 'Show or hide parts of the model']])
+      sect('Anywhere', [[K('H'), 'This page'], [K('M') + ' or Measure', 'Tape measure: click two points, each snaps to the nearest corner, and read the distance in feet and inches. ' + K('Esc') + ' clears, ' + K('M') + ' again turns it off'], [K('P') + ' or Photo', 'A lifelike still of the view you are looking at: light is traced for real, so it takes a little while and gets cleaner as you wait. Save PNG keeps it, ' + K('Esc') + ' closes'], ['Lights and shades', 'Click, tap or ' + K('E') + ' a light fixture or its wall switch to turn the room\'s lights on or off, a lamp for just that lamp, a window shade to lower or raise it. Night turns every light on, Day turns them off. Flat fill brings back the old even light indoors; Bounce is the light the room throws back and its reflections'], ['Go to a room', 'Pick a room on the plan'], ['Find equipment', 'Pick a piece of equipment on the plan'], ['Height slice', 'Cut the house at any height'], ['Layers', 'Show or hide parts of the model']])
     }${
 touch || compact ? '' : phone}</div><p class="note">Slow? Set Quality to Medium or Low in the menu. It is remembered on this device.</p>`;
   }
@@ -1350,7 +1361,7 @@ const measure = createMeasure({ scene, camera, renderer, pickables, cutY, F, tou
 for (const b of document.querySelectorAll('[data-act="measure"]')) b.onclick = () => measure.toggle();
 // ---------------------------------------------------------------- photo (photo.js): P or the Photo button
 // A path-traced still of this exact view. While it is open the frame loop hands every frame to it (see the loop).
-const photo = createPhoto({ renderer, scene, camera, sun, sky: () => daySky, draw, touch, toast, onClose: () => { shadowDirty = true; } });
+const photo = createPhoto({ renderer, scene, camera, sun, sky: () => daySky, roomLights: () => lights.forPhoto(), draw, touch, toast, onClose: () => { shadowDirty = true; } });
 window.__photo = photo;
 for (const b of document.querySelectorAll('[data-act="photo"]')) b.onclick = () => { openSheet(null); photo.open(); };
 
@@ -1358,6 +1369,7 @@ for (const b of document.querySelectorAll('[data-act="photo"]')) b.onclick = () 
 function addEquipment() {
   if (!equipData || equip) return;
   equip = buildEquipment(equipData);
+  lights.build({ rooms: houseMeta.rooms, items: equipData.items, manifestLights: manifest.lights, lightsMoved: houseMeta.lights_moved, lightsRemoved: houseMeta.lights_removed, records: houseRecords });
   if (house) {           // the generated house has the raised deck and loft floor already; the overlays would z-fight it
     const extra = []; equip.root.traverse((o) => { if (o.userData.deckOverlay) extra.push(o); });
     for (const o of extra) o.removeFromParent();
@@ -1366,6 +1378,8 @@ function addEquipment() {
   // a ceiling fan's blades turn on E or a tap, and so does the rest of the fan (the ray usually meets the motor or light first)
   const spin = []; equip.root.traverse((o) => { if (o.userData.operable) spin.push(o); });
   for (const o of spin) { const op = makeOperable(o); operables.push(op); if (o.parent && o.parent.parent) o.parent.parent.userData._op = op; }
+  lights.adoptEquipment(equip);          // per fixture glow materials, fixtures and wall switches as switches (before batching)
+  lights.setNight(night);
   for (const m of equipMaterials()) { m.clippingPlanes = [upperPlane]; m.clipShadows = true; }
   equip.root.traverse((o) => {
     if (!o.isMesh) return;
@@ -1428,61 +1442,8 @@ function setQuality(q) {
 }
 for (const b of document.querySelectorAll('[data-quality]')) { b.setAttribute('aria-pressed', b.dataset.quality === quality); b.onclick = () => setQuality(b.dataset.quality); }
 // ---------------------------------------------------------------- day / night
-// Night: the outside wall lights and the porch stay lit all the time. Inside, the nearest room lights are lit from a
-// fixed pool (a fixed count avoids shader rebuilds). A pool light that is no longer among the nearest fades out before
-// it moves, and fades in where it lands, so lights never blink on and off as you move.
-const NIGHT_POOL = 6;
-const pool = [];      // { L, spot, want }
-let lightSpots = null;
-const WARM = 0xffd6a0;
-
-function roomLights() {
-  if (lightSpots) return lightSpots;
-  const out = [], moved = houseMeta.lights_moved || {}, gone = new Set(houseMeta.lights_removed || []);
-  for (const L of manifest.lights || []) {        // Blender world metres, Z up
-    if (gone.has(L.name)) continue;               // its lamp was taken out
-    let p = L.pos || [0, 0, 0];
-    const mv = moved[L.name];
-    const pos = mv ? plan(mv[0], mv[1], mv[2]) : new THREE.Vector3(p[0], p[2], -p[1]);
-    out.push({ pos, fixed: L.room === 'exterior' || L.room === 'Porch', color: L.color || WARM, cd: Math.min(14, Math.max(3, Math.min(L.intensity_lm || 800, 1600) / (L.room === 'lamp' ? 200 : 110))) });
-  }
-  for (const A of houseMeta.lights_added || []) {   // fixtures the lighting plan added (coves, sconces, study panels): plan feet [x, y, z]
-    out.push({ pos: plan(A.at[0], A.at[1], A.at[2]), fixed: A.room === 'Porch', color: WARM, cd: Math.min(14, Math.max(3, (A.lm || 600) / 110)) });
-  }
-  if (!out.length) {                              // fallback: one ceiling light per room plus the fixtures in the model
-    for (const [k, r] of Object.entries(ROOMS)) if (!/^Outside/.test(k)) out.push({ pos: plan(r[0], r[1], 8.3), color: WARM, cd: 9 });
-    for (const o of nightFixtures) {
-      const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) continue;
-      const c = bb.getCenter(new THREE.Vector3()); c.y = bb.min.y - 0.05;
-      if (!out.some((q) => q.pos.distanceTo(c) < 1.2)) out.push({ pos: c, color: WARM, cd: /lamp/i.test(o.name) ? 4 : 6 });
-    }
-  }
-  return (lightSpots = out);
-}
-
-let lastPlace = 0;
-function placeLights(force) {
-  if (!pool.length) return;
-  const now = performance.now();
-  if (force || now - lastPlace > 400) {
-    lastPlace = now;
-    const c = mode === 'walk' ? camera.position : orbit.target;
-    const spots = roomLights().filter((q) => !q.fixed).sort((x, y) => x.pos.distanceToSquared(c) - y.pos.distanceToSquared(c));
-    const want = new Set(spots.slice(0, pool.filter((e) => !e.fixed).length));
-    const lit = new Set(pool.map((e) => e.spot));
-    for (const e of pool) {
-      if (e.fixed) continue;
-      if (e.spot && want.has(e.spot)) { e.want = e.spot.cd; continue; }
-      e.want = 0;
-      if (!e.spot || e.L.intensity < 0.05 || force) {      // dark now: move it to a spot that should be lit
-        const next = [...want].find((q) => !lit.has(q));
-        if (next) { lit.delete(e.spot); lit.add(next); e.spot = next; e.L.position.copy(next.pos); e.L.color.set(next.color); e.want = next.cd; if (force) e.L.intensity = next.cd; }
-      }
-    }
-  }
-  const k = Math.min(1, (now - (placeLights.t || now)) / 350); placeLights.t = now;
-  for (const e of pool) e.L.intensity += (e.want - e.L.intensity) * (force ? 1 : k);
-}
+// Room lights are lights.js: every fixture its own light, switched like a door, fenced to its room. Night turns all
+// of them on and Day turns them off; after that each one is yours to flip (E or a click on it, or on the wall switch).
 $('collapse').onclick = () => {
   const min = $('panel').classList.toggle('min');
   $('collapse').setAttribute('aria-expanded', !min); $('collapse').title = min ? 'Show the menu' : 'Hide the menu';
@@ -1492,19 +1453,6 @@ $('collapse').onclick = () => {
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#panel button, #bar button, #fCrouch'); if (b) b.blur(); });
 $('panel').addEventListener('change', (e) => { if (e.target.tagName === 'INPUT') e.target.blur(); });
 
-const glow = new Map();
-function setFixtureGlow(on) {
-  for (const o of nightFixtures) o.traverse((m) => {
-    if (!m.isMesh) return;
-    for (const mat of [].concat(m.material)) {
-      if (!mat || !mat.emissive) continue;
-      if (!glow.has(mat)) glow.set(mat, [mat.emissive.clone(), mat.emissiveIntensity]);
-      if (on && /shade|glass|bulb|diffuser|lens|white/i.test((mat.name || '') + ' ' + m.name)) { mat.emissive.set(WARM); mat.emissiveIntensity = 1.2; }
-      else { const [c, i] = glow.get(mat); mat.emissive.copy(c); mat.emissiveIntensity = i; }
-    }
-  });
-}
-
 function setNight(on) {
   night = on;
   $('tDay').setAttribute('aria-pressed', !on); $('tNight').setAttribute('aria-pressed', on);
@@ -1513,22 +1461,20 @@ function setNight(on) {
   hemi.intensity = on ? 0.06 : 1.1; hemi.color.set(on ? 0x5a6a8a : 0xdfe8f2);
   fill.intensity = on ? 0.03 : 0.25;
   scene.background = on ? new THREE.Color(0x0b1020) : (daySky || new THREE.Color(0xbfd3e6));
-  scene.environmentIntensity = on ? 0.04 : 0.6;
   scene.fog.color.set(on ? 0x0b1020 : 0xcbd9e6);
-  renderer.toneMappingExposure = 1.0;
-  if (on && !pool.length) {
-    for (const q of roomLights().filter((q) => q.fixed)) {
-      const L = new THREE.PointLight(q.color, q.cd, 14, 2); L.position.copy(q.pos); pool.push({ L, spot: q, want: q.cd, fixed: true }); scene.add(L);
-    }
-    for (let i = 0; i < NIGHT_POOL; i++) { const L = new THREE.PointLight(WARM, 0, 14, 2); pool.push({ L, spot: null, want: 0 }); scene.add(L); }
-  }
-  if (!on) { for (const e of pool) scene.remove(e.L); pool.length = 0; }
-  setFixtureGlow(on);
-  placeLights(true);
+  lights.setNight(on);
   shadowDirty = true;
 }
 $('tDay').onclick = () => setNight(false);
 $('tNight').onclick = () => setNight(true);
+// Flat fill (off: realistic) and Bounce (the room probe), remembered on this device. Low quality starts without the probe.
+function lightPref(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : v === '1'; } catch (err) { return def; } }
+function setLightPref(k, v) { try { localStorage.setItem(k, v ? '1' : '0'); } catch (err) { /* private window */ } }
+lights.fill = lightPref('fillLight', false); lights.probe = lightPref('bounceLight', quality !== 'low');
+$('tFill').setAttribute('aria-pressed', lights.fill); $('tProbe').setAttribute('aria-pressed', lights.probe);
+$('tFill').onclick = () => { lights.fill = !lights.fill; setLightPref('fillLight', lights.fill); $('tFill').setAttribute('aria-pressed', lights.fill); };
+$('tProbe').onclick = () => { lights.probe = !lights.probe; setLightPref('bounceLight', lights.probe); $('tProbe').setAttribute('aria-pressed', lights.probe); };
+$('tLightsOff').onclick = () => { for (const g of lights.groups.values()) lights.setGroup(g.key, false, true); };
 
 
 // ---------------------------------------------------------------- walking physics
@@ -1946,19 +1892,21 @@ renderer.setAnimationLoop(() => {
     renderer.shadowMap.needsUpdate = true;
   }
   shadowDirty = false;
-  placeLights(false);
+  // room lights, window light, the room probe and the exposure indoors (lights.js)
+  lights.openTop = sliced || !layerOn('Roof');
+  renderer.toneMappingExposure = lights.update(raw, { sunOn: !night && sun.intensity > 0 }) || 1;
   measure.update(mode === 'walk' && look.isLocked ? center : null);
   if (measure.on) $('prompt').hidden = true;
   else if (mode === 'walk' && !touch && (++promptFrame % 6 === 0)) {
     const t = targetAt(center);
     const shown = t && !t.house;                 // walls and trim answer a click, but do not prompt
     $('prompt').hidden = !shown;
-    if (shown) $('promptTxt').textContent = t.op ? (t.op.type === 'spin' ? (t.op.target ? 'Turn fan off' : 'Turn fan on') : t.op.target ? 'Close' : 'Open') : `About: ${t.equip.name}`;
+    if (shown) $('promptTxt').textContent = t.op ? (t.op.type === 'spin' ? (t.op.target ? 'Turn fan off' : 'Turn fan on') : t.op.type === 'light' ? (t.op.group ? `Turn ${t.op.group.label.toLowerCase()} ${t.op.target ? 'off' : 'on'}` : 'Switch') : t.op.type === 'shade' ? (t.op.target ? 'Raise shade' : 'Lower shade') : t.op.target ? 'Close' : 'Open') : `About: ${t.equip.name}`;
   } else if (mode !== 'walk') $('prompt').hidden = true;
   draw();
   syncAddress(performance.now());
 });
 
 loadAll().catch((e) => { console.error(e); $('loadmsg').textContent = 'The model could not be loaded.'; });
-window.__B = THREE.Box3; window.__T = THREE; window.__walk = { orbit, resetView, setSlice, applyToggles, goRoom, closeModal,
+window.__B = THREE.Box3; window.__T = THREE; window.__walk = { lights, applyOp, orbit, resetView, setSlice, applyToggles, goRoom, closeModal,
   simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, setQuality, render: draw, post, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };
