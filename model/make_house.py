@@ -699,9 +699,29 @@ DW = C.get("framing", {}).get("drywall_in", 0.625) / 12
 _SD = C.get("framing", {}).get("stud_d_in", 3.5) / 12
 
 
+# 2x6 partitions (Maxwell on site 11/30/2026): A-11 draws them 5 1/2 in, the bare 2x6. They grow like the 2x4 walls
+# to a 2x6 plus 5/8 in drywall each side. [framing] two_by_six lists them by wall line.
+_2X6 = C.get("framing", {}).get("two_by_six", [])
+
+
+def is_2x6(r_):
+    alongx = (r_[1] - r_[0]) >= (r_[3] - r_[2])
+    t = min(r_[1] - r_[0], r_[3] - r_[2])
+    if t < 4.5 / 12:
+        return False
+    for ln in _2X6:
+        if (ln["axis"] == "x") != alongx:
+            continue
+        c = (r_[2] + r_[3]) / 2 if alongx else (r_[0] + r_[1]) / 2
+        a, b = (r_[0], r_[1]) if alongx else (r_[2], r_[3])
+        if abs(c - ln["at"]) < 0.2 and a >= ln["from"] - 0.05 and b <= ln["to"] + 0.05:
+            return True
+    return False
+
+
 def _grow_thin(rects):
     def thin(r_):
-        return 3.3 / 12 < min(r_[1] - r_[0], r_[3] - r_[2]) < 3.7 / 12 and max(r_[1] - r_[0], r_[3] - r_[2]) >= 0.5
+        return (3.3 / 12 < min(r_[1] - r_[0], r_[3] - r_[2]) < 3.7 / 12 and max(r_[1] - r_[0], r_[3] - r_[2]) >= 0.5) or is_2x6(r_)
 
     def meets_thin(x0, x1, y0, y1, me):
         """does this probe just past a wall end touch a wall that grows? (touching counts: a crossing wall can end flush
@@ -712,7 +732,8 @@ def _grow_thin(rects):
     out, e = [], 0.03
     for r_ in rects:
         x0, x1, y0, y1 = r_
-        g = (_SD + 2 * DW - min(x1 - x0, y1 - y0)) / 2 if thin(r_) else 0.0
+        g = ((5.5 / 12 if is_2x6(r_) else _SD) + 2 * DW - min(x1 - x0, y1 - y0)) / 2 if thin(r_) else 0.0
+        g = max(g, 0.0)
         if (x1 - x0) >= (y1 - y0):
             out.append((x0 - (DW if meets_thin(x0 - e, x0, y0, y1, r_) else 0), x1 + (DW if meets_thin(x1, x1 + e, y0, y1, r_) else 0), y0 - g, y1 + g))
         else:
@@ -1144,6 +1165,10 @@ if FR.get("enabled", True):
         else:
             box(mat, v0, v1, u0, u1, z0, z1)
 
+    def stud_depth(t0, t1):
+        """2x6 where the wall was grown as a 2x6 partition (6 3/4 in finished), else the [framing] stud depth"""
+        return 5.5 * IN if t1 - t0 > 6.6 * IN else FR.get("stud_d_in", 3.5) * IN
+
     def band(t0, t1, sd):
         # partitions are now drawn a 2x4 plus 5/8 in drywall each side thick, so the studs, centred, stay a full sheet
         # behind each face; a wall still drawn thinner than its studs squeezes them just inside its faces
@@ -1234,7 +1259,7 @@ if FR.get("enabled", True):
         a, b = (x0, x1) if alongx else (y0, y1)
         t0, t1 = (y0, y1) if alongx else (x0, x1)
         ln = is_built(alongx, x0, x1, y0, y1)
-        v0, v1 = band(t0, t1, FR.get("stud_d_in", 3.5) * IN)
+        v0, v1 = band(t0, t1, stud_depth(t0, t1))
         nm = between(x0, x1, y0, y1)
         if not ln:
             rec(f"framing.plate.{k}", "framing", f"Bottom plate, interior wall {nm}".strip(), "framing",
@@ -1328,7 +1353,7 @@ if FR.get("enabled", True):
         else:
             rx = (op_["r0"], op_["r1"], t0, t1) if alongx else (t0, t1, op_["r0"], op_["r1"])
             built = bool(is_built(alongx, *rx))
-            v0, v1 = band(t0, t1, FR.get("stud_d_in", 3.5) * IN)
+            v0, v1 = band(t0, t1, stud_depth(t0, t1))
         r0, r1 = op_["r0"] - FACE_IN, op_["r1"] + FACE_IN       # off the drywall's cut ends, so the faces never flicker
         jk, kg = spec.get("jacks", 1), spec.get("kings", 1)
         jke = spec.get("jacks_ends", [jk, jk])             # jacks under each end, [start, end]: an end in a SIP pocket has none
