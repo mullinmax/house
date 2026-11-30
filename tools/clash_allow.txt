@@ -89,3 +89,6 @@
 ^plate_strap_return_study_stack2_\d \[equipment framing\] vs framing\.wall\.23
 # the desktop cable conduit comes up through the deck and the rack pad on purpose, under the rack (11/29/2026)
 ^server_rack \[equipment network\] vs study_pc_conduit \[pipe\]
+# the breaker panel's four 1 in conduits come up through the slab and the bottom plate of the hall 2 south wall into the panel (Maxwell 11/30/2026)
+^slab \[house slab\] vs panel_conduit_\d \[pipe\]
+^framing\.wall\.\d+ \[house framing\] vs panel_conduit_\d \[pipe\]

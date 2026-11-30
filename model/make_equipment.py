@@ -1499,6 +1499,30 @@ items.append(dict(id="server_rack", name="Server rack", category="Network", syst
                "over the utility room, has standing room but means climbing over the 14 in tall main return duct to reach it.",
                "For Home Assistant later: a UPS with a network card or USB reports power and runtime, and a temperature sensor on the rack shows how warm the attic gets."],
         placement=_rs["where"])))
+# ------------------------------------------------------------------ breaker panel (Maxwell on site 11/30/2026)
+# Four 1 in conduits come up through the slab in the hall 2 south wall (wall C, 2x6), in the second stud bay west of the
+# master bedroom to closet pocket door's west edge (x 31.54); the panel goes above them. A-11 also labels the electrical
+# panel at the laundry's east end. Panel faces the laundry. Size and height ASSUMED.
+PNL_X, PNL_W, PNL_H, PNL_TOP = 29.6, 14.25, 35.5, 72.0
+PNL_FACE = built_face(15.491, "y", PNL_X)
+items.append(dict(id="breaker_panel", name="Breaker panel", category="Electrical", system="electrical", room="Laundry", layer="electrical",
+    builder="breaker_panel", size=[PNL_W, PNL_H, 0.9], at=[PNL_X, round(PNL_FACE, 4), round((PNL_TOP - PNL_H) / 12, 4)], facing=180,
+    info=dict(model="200 A main breaker load centre, flush in the wall (ASSUMED until the electrician picks it)",
+        specs=[["Where", "Laundry side of the hall 2 south wall, in the second stud bay west of the master bedroom closet pocket door (Maxwell 11/30/2026)"],
+               ["Size", f"{PNL_W:g} W x {PNL_H:g} H in, about 3 3/4 in deep in the 2x6 bay (ASSUMED)"],
+               ["Height", f"top at {PNL_TOP:g} in, under the 6 ft 7 in top breaker limit (ASSUMED)"],
+               ["Conduits", "Four 1 in conduits up through the slab under it: one to the island, two to the range and wall ovens, one not found yet"]],
+        notes=["Maxwell 11/30/2026: the conduits are already in the slab. The fourth one's far end has not been found (not at the east exterior wall); it is left undrawn past the panel.",
+               "A-11 labels the electrical panel at the laundry's east end and shows a meter and disconnect; the service feed is not drawn yet."])))
+for k, (to, note) in enumerate([("kitchen island", "Runs under the slab to the island (Maxwell 11/30/2026). Far end not drawn yet."),
+                                ("range", "Runs under the slab to the range and wall ovens (Maxwell 11/30/2026). Far end not drawn yet."),
+                                ("wall ovens", "Runs under the slab to the range and wall ovens (Maxwell 11/30/2026). Far end not drawn yet."),
+                                ("unknown", "Where this one comes up is not known yet (Maxwell 11/30/2026). Find it on the next visit.")]):
+    xk = round(PNL_X + (k - 1.5) * 0.14, 3)
+    runs.append(dict(id=f"panel_conduit_{k + 1}", name=f"Panel conduit {k + 1} ({to})", category="Electrical", system="electrical", dia=1.315, mat="condensate",
+        in_wall=True, points=[[xk, 15.262, -0.33], [xk, 15.262, round((PNL_TOP - PNL_H) / 12, 3)]],
+        info=dict(model="1 in PVC conduit up through the slab into the panel", specs=[["Goes to", to]], notes=[note])))
+
 items.append(dict(id="server_rack_outlet", name="Rack receptacle", category="Outlet", system="electrical", room="Attic", layer="electrical",
     builder="wall_box", size=[2.75, 4.5, 0.3], at=[round(built_face(11.664, "x", 23.1) - 0.024, 4), 23.1, DECK + 1.5], facing=270,
     info=dict(model="20 A duplex receptacle on its own circuit (ASSUMED)",

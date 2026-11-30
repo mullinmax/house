@@ -572,6 +572,16 @@ const BUILD = {
     }
     return g;
   },
+  breaker_panel(s, it = {}) {      // flush load centre: painted steel cover and door on the wall face, the tub hidden in the stud bay
+    const [w, h, d] = s, g = new THREE.Group();
+    const paintG = mat('panel grey', 0xb9bcbd, 0.45, 0.3), seam = mat('panel seam', 0x5a5d60, 0.6, 0.2);
+    box(g, w, h, d * 0.6, paintG, 0, h / 2, d * 0.3);                                // trim cover
+    box(g, w - 3, h - 4, d * 0.4, paintG, 0, h / 2, d * 0.6 + d * 0.2);              // door
+    box(g, w - 2.6, 0.12, 0.06, seam, 0, 2, d + 0.03); box(g, w - 2.6, 0.12, 0.06, seam, 0, h - 2, d + 0.03);
+    box(g, 0.6, 2.2, 0.35, seam, w / 2 - 2.4, h / 2, d + 0.15);                       // latch
+    box(g, 3.2, 2.0, 0.04, mat('panel label', 0xeeeeea, 0.8, 0), -w / 4, h - 5, d + 0.02);
+    return g;
+  },
   wall_box(s, it = {}) {           // a device on the wall: white cover plate, a receptacle face or a sensor dome
     const [w, h, d] = s, g = new THREE.Group();
     box(g, w, h, d, whitePlastic(), 0, h / 2, d / 2);
