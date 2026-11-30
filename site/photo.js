@@ -187,7 +187,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     const spread = Math.asin(Math.min(1, r / d));
     if (Math.acos(THREE.MathUtils.clamp(_c.dot(_f), -1, 1)) < viewCos + spread) return true;
     // a sun shadow onto anything within NEAR comes from inside this cone around the sun's direction
-    return sun.visible && sun.intensity > 0 && Math.acos(THREE.MathUtils.clamp(_c.dot(sunDir), -1, 1)) < Math.asin(Math.min(1, (NEAR + r) / d)) + EDGE;
+    return sun.visible && sun.intensity > 0 && !sun.userData.moon && Math.acos(THREE.MathUtils.clamp(_c.dot(sunDir), -1, 1)) < Math.asin(Math.min(1, (NEAR + r) / d)) + EDGE;
   }
   function sphereOf(o, j) {
     const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
@@ -437,7 +437,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   function build() {
     const meshes = [], inst = [];
     tris = 0; skipped = 0; panes = []; glowOf.clear();
-    glow = sun.visible && sun.intensity > 0 ? GLOW.day : GLOW.night;
+    glow = sun.visible && sun.intensity > 0 && !sun.userData.moon ? GLOW.day : GLOW.night;
     const planesOf = (m) => (m.clippingPlanes || []).filter((p) => p.constant < 1e5);
     let far = 0;
     const take = (o, m, which) => {
@@ -469,7 +469,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   function setLights() {
     for (const L of plights) { pscene.remove(L); if (L.target) pscene.remove(L.target); }
     plights = []; portals = 0;
-    const night = !(sun.visible && sun.intensity > 0);
+    const night = !(sun.visible && sun.intensity > 0 && !sun.userData.moon);
     inside = blocked(camera.getWorldPosition(new THREE.Vector3()), UP, 40);
     if (!night) {
       psun = new THREE.DirectionalLight(sun.color, sun.intensity); pscene.add(psun, psun.target); plights.push(psun);

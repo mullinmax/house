@@ -264,17 +264,6 @@ body.compact .keys td:first-child { white-space: normal; }
       <button id="tDay" aria-pressed="true">Day</button>
       <button id="tNight" aria-pressed="false" title="Turn the sun off and the room lights on">Night</button>
     </div>
-    <div class="row" role="group" aria-label="Light">
-      <button id="tFill" aria-pressed="false" title="Flat fill: the old even sky light and ambient that reach every surface indoors, attic and closets too. Off is realistic: rooms get only the sun, their windows, their own fixtures and the light bounced off their own walls">Flat fill</button>
-      <button id="tProbe" aria-pressed="true" title="Bounce and reflections: a small picture of the room you are in lights it back (a lit ceiling over downlights) and shows in floors, counters and glass. Retaken when you change rooms or flip a light">Bounce</button>
-      <button id="tLightsOff" title="Turn every room light off (switch them on one at a time with E or a click on the fixture or its wall switch)">All lights off</button>
-    </div>
-    <div class="row" role="group" aria-label="Quality">
-      <span class="qlbl" title="Remembered on this device">Quality</span>
-      <button data-quality="high" aria-pressed="true" title="Full screen resolution, antialiasing and sharp shadows">High</button>
-      <button data-quality="medium" aria-pressed="false" title="Lower resolution and softer shadows, still antialiased">Medium</button>
-      <button data-quality="low" aria-pressed="false" title="For slow devices: low resolution, no antialiasing, no shadows, no far woods (reloads the page)">Low</button>
-    </div>
     <div class="row">
       <button data-act="measure" aria-pressed="false" title="Tape measure (M): click two points, each snaps to the nearest corner, to read the distance in feet and inches"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-4px;margin-right:4px;color:inherit"><path d="M1.5 10.5 10.5 1.5l4 4-9 9z"/><path d="M4.5 7.5l1.5 1.5M6.5 5.5l1 1M8.5 3.5l1.5 1.5"/></svg>Measure</button>
       <button data-act="photo" title="Photo (P): a lifelike still of this view, with light traced for real. It gets cleaner the longer it runs, and Save PNG keeps it"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-4px;margin-right:4px;color:inherit"><path d="M2 5h2.6l1-1.5h4.8l1 1.5H14v8H2z"/><circle cx="8" cy="8.8" r="2.4"/></svg>Photo</button>
@@ -284,6 +273,21 @@ body.compact .keys td:first-child { white-space: normal; }
       <button data-act="reset" title="Back to the view the page opens with: orbit from the southwest, day, whole house, default layers"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-4px;margin-right:4px;color:inherit"><path d="M3 8a5 5 0 1 0 1.5-3.6"/><path d="M3.2 2.2v3h3"/></svg>Reset view</button>
     </div>
   </fieldset>
+  <details id="graphics" data-sec="more">
+    <summary>Graphics</summary>
+    <div class="layers">
+      <label class="layer" title="Every room light in the house on or off together. Switch one room at a time with E, or a click or tap on a fixture or its wall switch"><input type="checkbox" id="gLights">  <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 10.5a4 4 0 1 1 5 0V12h-5z"/><path d="M6 14h4"/></svg> <span>House lights</span></label>
+      <label class="layer" title="Bounce light: each room is lit back by its own walls, floor and ceiling (a lit ceiling over downlights). Taken once per room, and again only when a light, a shade or the time of day changes"><input type="checkbox" id="gBounce" checked>  <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14h12"/><path d="M4 3l4 10 4-10"/></svg> <span>Bounce light</span></label>
+      <label class="layer" title="Reflections in floors, counters and glass, from the room you are in. Needs Bounce light"><input type="checkbox" id="gReflect" checked>  <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/><path d="M5 6.5 8 2.5l3 4z"/><path d="M5 9.5 8 13.5l3-4z" stroke-dasharray="1.5 1.2"/></svg> <span>Reflections</span></label>
+      <label class="layer" title="Flat fill: the old even sky light and ambient that reach every surface indoors, attic and closets too. Off is realistic: rooms get only the sun or moon, their windows, their own fixtures and their own bounce"><input type="checkbox" id="gFill">  <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/><path d="M2.5 8h11"/></svg> <span>Flat fill</span></label>
+    </div>
+    <div class="row" role="group" aria-label="Quality">
+      <span class="qlbl" title="Remembered on this device">Quality</span>
+      <button data-quality="high" aria-pressed="true" title="Full screen resolution, antialiasing and sharp shadows">High</button>
+      <button data-quality="medium" aria-pressed="false" title="Lower resolution and softer shadows, still antialiased">Medium</button>
+      <button data-quality="low" aria-pressed="false" title="For slow devices: low resolution, no antialiasing, no shadows, no far woods (reloads the page)">Low</button>
+    </div>
+  </details>
   <fieldset data-sec="layers">
     <legend>Height slice</legend>
     <label class="stack"><input id="slice" type="range" min="0.5" max="23" step="0.05" value="23" list="sliceticks" aria-label="Cut the house at this height"> <span id="slicelbl">Whole house</span></label>
