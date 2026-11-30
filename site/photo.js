@@ -477,12 +477,8 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     } else psun = null;
     // the room lights that are on (night): the same point lights, where they are
     scene.traverse((o) => {
-      if (!(o.isPointLight || o.isSpotLight) || o.intensity < 0.02) return;
+      if (!o.isPointLight || o.intensity < 0.02) return;
       for (let p = o; p; p = p.parent) if (!p.visible) return;
-      if (o.isSpotLight) {        // downlights (the splat bake places these)
-        const L = new THREE.SpotLight(o.color, o.intensity, o.distance, o.angle, o.penumbra, o.decay); o.getWorldPosition(L.position);
-        o.target.getWorldPosition(L.target.position); pscene.add(L, L.target); plights.push(L); return;
-      }
       const L = new THREE.PointLight(o.color, o.intensity, o.distance, o.decay); o.getWorldPosition(L.position); pscene.add(L); plights.push(L);
     });
     if (inside && !night) {
