@@ -914,7 +914,8 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   }
 
   // ---- the meter: the exposure follows the picture itself, like eyes or a camera on auto. A tiny copy of each frame's
-  // linear image (before tone mapping) is averaged, weighted to the middle, and read back without waiting on the GPU.
+  // linear image (before tone mapping) is read back without waiting on the GPU and its median brightness, weighted to the
+  // middle, sets the exposure.
   // Lights on in daylight used to wash out (Maxwell, 11/30/2026): the old meter read the room's probe and never went
   // below the daylight exposure.
   const MW = 32, MH = 18;
@@ -947,12 +948,19 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     renderer.setRenderTarget(rt); renderer.autoClear = ac;
     meterBusy = true;
     renderer.readRenderTargetPixelsAsync(meterRT, 0, 0, MW, MH, meterBuf).then(() => {
-      let s = 0, ws = 0;
+      // The weighted median, not the mean: a window or a sunlit patch of floor in view is a small very bright part of
+      // the picture, and a mean would stop the whole room down for it (a camera pointed at a window). Eyes expose for
+      // what most of the view is, the room, and let the window run bright.
+      const v = [];
+      let ws = 0;
       for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-        const dx = (x + 0.5) / MW - 0.5, dy = (y + 0.5) / MH - 0.5, w = Math.exp(-(dx * dx + dy * dy) * 5);
-        s += w * (meterBuf[(y * MW + x) * 4] / 255 * 15 - 11); ws += w;
+        const dx = (x + 0.5) / MW - 0.5, dy = (y + 0.5) / MH - 0.5, w = Math.exp(-(dx * dx + dy * dy) * 3);
+        v.push([meterBuf[(y * MW + x) * 4], w]); ws += w;
       }
-      frameLum = Math.pow(2, s / ws); frameLumAt = performance.now(); meterBusy = false;
+      v.sort((a, b) => a[0] - b[0]);
+      let acc = 0, med = v[0][0];
+      for (const [b, w] of v) { acc += w; if (acc >= ws * 0.5) { med = b; break; } }
+      frameLum = Math.pow(2, med / 255 * 15 - 11); frameLumAt = performance.now(); meterBusy = false;
     }, () => { meterBusy = false; });
   }
 
