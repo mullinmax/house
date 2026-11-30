@@ -702,9 +702,23 @@ STUDY_REG = ("Registers: long throw, bar type with adjustable blades, aimed alon
 STUDY_FIXED = ("The airflow is fixed. The hand damper on each run is reached from the attic: open in summer, part closed in winter, when the computers "
                "already heat the room. An outlet on the attic side of this wall would let a motorized damper replace the hand ones later. The rest of the "
                "house gives up about 5% of its air for this unless the blower is set near 1,440 CFM instead of 1,368.")
-for _k, _x in enumerate([XS1, XS2]):
+# 11/29/2026 (Maxwell): his desktop PC moves out of the study into a rack mount case in the attic server rack, with fiber display and USB
+# cables down to the desk. Without about 800 W to 1 kW of computer heat the room needs about half the air, so it keeps one register (the
+# east one, furthest from the high return so the air crosses the room first), the high return and the west low stack. Maxwell picked this
+# on a card. tools/duct_balance.py, door shut: 93% of the study's air comes back through its own returns (83% before), bedroom 1 stays 73%.
+PC_ATTIC = CFG.get("study", {}).get("pc_in_attic", False)
+STUDY_PC_NOTE = ("One register since 11/29/2026 (Maxwell): his desktop PC lives in the attic server rack, so the study only carries the screens, a laptop and "
+                 "a person, about 80 CFM. The west register and the east low return stack were dropped; the freed stack bay carries the cable conduit.")
+for _k, _x in enumerate([XS2] if PC_ATTIC else [XS1, XS2]):
     supply("s_study" if _k == 0 else "s_study2", "Bedroom 4 / study", 98, 8, [[_x, YN - 0.6, 11.0], [_x, 10.6, 11.0]],
-           dict(at=[_x, 10.62, 11.0], size=[14, 6], wall=N), STUDY_NOTE, name=f"Supply to Bedroom 4 / study, {'west' if _k == 0 else 'east'} register")
+           dict(at=[_x, 10.62, 11.0], size=[14, 6], wall=N), STUDY_PC_NOTE if PC_ATTIC else STUDY_NOTE,
+           name="Supply to Bedroom 4 / study" if PC_ATTIC else f"Supply to Bedroom 4 / study, {'west' if _k == 0 else 'east'} register")
+    if PC_ATTIC:
+        ducts[-1]["info"]["model"] = "8 in round, about 80 CFM"
+        ducts[-1]["info"]["specs"] = [["Airflow", "About 80 CFM for the room (M-10 has 104)"], ["Duct", "8 in round stub straight off the trunk"],
+                                      ["Register", "14 x 6 in high sidewall, long throw"], ["Damper", "Manual volume damper at the takeoff, reached from the attic"]]
+        ducts[-1]["info"]["notes"] += [STUDY_REG]
+        continue
     ducts[-1]["info"]["model"] = "8 in round, about 80 CFM, one of two"
     ducts[-1]["info"]["specs"] = [["Airflow", "About 80 CFM each, 160 for the room (M-10 has 104 for the room)"], ["Duct", "8 in round stub straight off the trunk"],
                                   ["Register", "14 x 6 in high sidewall, long throw"], ["Damper", "Manual volume damper at the takeoff, reached from the attic"]]
@@ -945,7 +959,7 @@ YSW, YBW = 19.6, 20.3
 YS1, YS2 = 12.41, 13.28                           # the two runs west over the hall 2 trusses, each through its own row of web triangles (they were at 11.85 and 12.6, through the webs; 11/27/2026)
 r = ret("return_study", "Study return", 6,
         bend([stack_head("return_study_head", SSB, XSB, "return_study", "return_study", 6, line=1), [XSB, YS1, ZT], [XSR - 0.26, YS1, ZT], [XSR - 0.26, YSW, ZT], [XR2, YSW, ZT], [XR2, RY + 0.5, ZT], [RPX, RY + 0.5, ZT], [RPX, RY + 0.5, DECK + 0.2]]), flex=True,
-        el=25, grilles=[dict(at=[SSB, 10.64, LOW], size=[14, 8], wall=N), dict(at=[SSB2, 10.64, LOW], size=[14, 8], wall=N)])
+        el=25, grilles=[dict(at=[SSB, 10.64, LOW], size=[14, 8], wall=N)] + ([] if PC_ATTIC else [dict(at=[SSB2, 10.64, LOW], size=[14, 8], wall=N)]))
 r["info"]["model"] = "Two low grilles, each with its own stack and 6 in round flex run"
 r["info"]["specs"] = [["Serves", "Study (low grille on its south wall, east of the door; a separate high grille over the door carries most of the air)"],
                       ["Duct", "Two 12 x 2-1/2 in wall stacks in neighbouring truss bays, each with a 6 in flex home run to the heat pump's return"],
@@ -955,9 +969,15 @@ r["info"]["notes"] = ["The study has a low grille (Maxwell, 11/17/2026) with a s
                       "If the builder confirms 7 in fits the webs, one 7 in run does nearly the same job.",
                       STACK_HEAD_NOTE, "Second grille and stack (Maxwell, 11/19/2026): the builder can move bedroom 1's door wall east, so it moved 2 ft 1 1/2 in, just far enough that the study's south wall has two stud bays for stacks, each under its own floor truss bay. Maxwell measured the trusses at 16 in on centre from the west wall (11/20/2026), so the stacks sit at x 28.0 and 29.4, centred under two neighbouring truss bays. The studs are 16 in on centre too, but where they fall against the trusses over this wall is not measured yet: a stack whose stud bay sits half a bay off the trusses would land on a truss. Confirm on site.", RFLEX]
 stack("return_study_stack", SSB, 10.8, "return_study", "return_study", "Bedroom 4 / study", top=CEIL + 0.03)
-stack("return_study_stack2", SSB2, 10.8, "return_study", "return_study2", "Bedroom 4 / study", top=CEIL + 0.03)
-ret("return_study2", None, 6, bend([stack_head("return_study2_head", SSB2, XSB2, "return_study", "return_study2", 6, line=1), [XSB2, YS2, ZT], [XSR + 0.26, YS2, ZT], [XSR + 0.26, YBW, ZT], [bay(10.7), YBW, ZT],
-                                    [bay(10.7), RY - 1.3, ZT]]), flex=True, info_of="return_study", el=25)
+if PC_ATTIC:
+    r["info"]["model"] = "One low grille with its stack and a 6 in round flex run"
+    r["info"]["specs"][1] = ["Duct", "One 12 x 2-1/2 in wall stack with a 6 in flex home run to the heat pump's return"]
+    r["info"]["notes"].append("Since 11/29/2026 (Maxwell): one low stack. The PC moved to the attic rack, the room's air halved, and the high return plus this stack "
+                              "bring back about 93% of it with the door shut. The east stack's bay now carries the cable conduit to the rack.")
+if not PC_ATTIC:
+  stack("return_study_stack2", SSB2, 10.8, "return_study", "return_study2", "Bedroom 4 / study", top=CEIL + 0.03)
+  ret("return_study2", None, 6, bend([stack_head("return_study2_head", SSB2, XSB2, "return_study", "return_study2", 6, line=1), [XSB2, YS2, ZT], [XSR + 0.26, YS2, ZT], [XSR + 0.26, YBW, ZT], [bay(10.7), YBW, ZT],
+                                      [bay(10.7), RY - 1.3, ZT]]), flex=True, info_of="return_study", el=25)
 
 # Bedroom 1 (duct balance check, 11/18/2026): its 138 CFM is too much for anything that fits through the truss webs, so its return
 # stays out of the trusses. Two stacks rise side by side in bedroom 1's south wall to a header above the supply trunk, which lies
@@ -1486,6 +1506,45 @@ items.append(dict(id="server_rack_outlet", name="Rack receptacle", category="Out
         notes=["Not on U-12: added for the server rack (Maxwell, 11/20/2026). On the attic side of the wall east of the rack, just north of the main return grille. "
                "The UPS plugs in here and everything in the rack plugs into the UPS."],
         placement="Attic, wall east of the server rack.")))
+
+# ------------------------------------------------------------------ study desktop in the attic rack (Maxwell, 11/29/2026)
+# His desktop PC moves into a 4U rack mount case in the server rack, and its three 4K screens, USB and network come down to the study
+# desk through one 2 in ENT conduit (blue flexible tubing) with a pull string. It rises in the stud bay the east low return stack used to fill,
+# then follows the old route of that stack's flex run through the truss webs to
+# the rack and comes up through the deck under the rack's back. Fiber cables do not care about the length (about 55 to 60 ft).
+if PC_ATTIC:
+    _t = sorted(x for x in truss_xs((22.6, 10.0, 31.4, 16.0)))
+    _cw = CFG["floor_trusses"].get("chord_w_in", 3.5) / 24 + 1.3 / 12          # half a chord plus the conduit's radius
+    _sb = (SSB2 - 0.49, SSB2 + 0.49)                                            # the stud bay, less the conduit's radius
+    _tb = next((a + _cw, b - _cw) for a, b in zip(_t, _t[1:]) if a + _cw < _sb[1] and b - _cw > _sb[0])
+    XC = round((max(_sb[0], _tb[0]) + min(_sb[1], _tb[1])) / 2, 3)             # in both the stud bay and the truss bay above it
+    ZBOX = 1.5                                                                  # box centre 18 in up, behind the desk
+    YRK = round(RACK_YB - 0.9, 2)                                               # comes up under the rack's back, inside its frame
+    runs.append(dict(id="study_pc_conduit", name="Desktop cable conduit", category="Low voltage", system="lowvolt.av", dia=2.4, mat="ent",
+        points=[[XC, 10.8, CEIL + 0.11], [XC, 10.8, ZT],   # the drop inside the wall to the box is not drawn (the pipe check counts any run in a wall as a clash)
+                [XC, YS2, ZT], [XSR + 0.26, YS2, ZT], [XSR + 0.26, YBW, ZT], [bay(10.7), YBW, ZT],
+                [bay(10.7), YRK, ZT], [bay(10.7), YRK, DECK + 0.25]],
+        info=dict(model="2 in ENT flexible conduit with a pull string, study desk to the attic rack",
+            price="About $2 a foot for 2 in ENT, plus a 2-gang low voltage box and a brush plate",
+            specs=[["Carries", "Three fiber DisplayPort or HDMI cables (one per 4K screen), one fiber USB 3 cable, two Cat 6 (network and a remote power button)"],
+                   ["Length", "About 55 to 60 ft from the box to the rack. Buy 75 ft (about 23 m) cables"],
+                   ["Route", "Up the study's south wall in the bay the east low return stack used to fill, through the top plate, then the old route of that stack's flex run through the truss webs to the rack"],
+                   ["Ends", "Low 2-gang box with a brush plate behind the desk; open end under the rack's back with a bushing"]],
+            notes=["Why (Maxwell, 11/29/2026): the desktop lives in a rack mount case in the attic rack, so the study is quiet and carries no computer heat. "
+                   "That let the study drop one supply register and one low return.",
+                   "Fiber display cables are plain cables with glass inside: no lag and full 4K at high refresh. They carry no power, so the USB cable ends in a powered hub under the desk. "
+                   "Pull the cables one at a time with their connectors staggered; a second conduit or a spare pull string leaves room for later.",
+                   "Must go in before drywall. The hole in the top plate is under half the plate's width only for 1-1/4 in conduit or smaller; at 2 in it is more than half, "
+                   "so it needs a 16 ga strap like the return stacks (IRC R602.6.1, not drawn). Framer to confirm.",
+                   "The box sits on the south wall, about 4 ft south of the desk's end, so the cables run along the floor or a desk cable tray to the desk. ASSUMED position."],
+            placement="Study south wall, east of the door, to the attic server rack.")))
+    items.append(dict(id="study_pc_box", name="Desktop cable box", category="Low voltage", system="lowvolt.av", room="Bedroom 4 / study", layer="lowvolt",
+        builder="wall_box", size=[4.0, 4.5, 0.3], at=[XC, 10.59, ZBOX], facing=0,
+        info=dict(model="2-gang low voltage box with a brush plate, end of the desktop cable conduit",
+            specs=[["Height", "18 in to the centre"], ["Serves", "Three 4K screens, USB hub, network for the desk"]],
+            notes=["The desktop PC lives in the attic server rack (Maxwell, 11/29/2026); its cables come down the 2 in conduit behind this box. Position ASSUMED."],
+            placement="Study south wall, east of the door, behind the desk.")))
+    next(it for it in items if it["id"] == "server_rack")["gear"].insert(-1, [6, 4, "nas", "4U rack mount desktop PC"])
 
 # ------------------------------------------------------------------ ceiling fans (Maxwell, 11/19/2026): every bedroom, the study and the family room
 # Each bedroom fan has an LED light kit and takes the place of that room's ceiling light: one fan rated box per room, which
@@ -2134,7 +2193,7 @@ def _strap_return_stacks():
     D = {d["id"]: d for d in ducts}
     xs_all = sorted(set(round(v, 4) for xs_ in trusses["xs"] for v in xs_))
     CWH = CFG["floor_trusses"].get("chord_w_in", 3.5) / 24
-    for sid in ["return_bed3_stack", "return_bed3_stack2", "return_bed2_stack", "return_study_stack", "return_study_stack2", "return_bed1_stack", "return_bed1_stack2", "s_bath2_stack"]:
+    for sid in ["return_bed3_stack", "return_bed3_stack2", "return_bed2_stack", "return_study_stack"] + ([] if PC_ATTIC else ["return_study_stack2"]) + ["return_bed1_stack", "return_bed1_stack2", "s_bath2_stack"]:
         d = D[sid]; x = d["points"][0][0]; y = d["points"][0][1]; w = d["size"][0] / 12
         a, b = x - w / 2, x + w / 2
         for tx in xs_all:                          # pull each end of the cut 1/4 in clear of any truss chord over it

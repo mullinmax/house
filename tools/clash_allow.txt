@@ -87,3 +87,5 @@
 ^wall\.int\.39 \[house wall\] vs spin_down
 # the strap over the east study stack ends at the corner where the study's east wall comes in; its last nail heads touch that wall's end stud
 ^plate_strap_return_study_stack2_\d \[equipment framing\] vs framing\.wall\.23
+# the desktop cable conduit comes up through the deck and the rack pad on purpose, under the rack (11/29/2026)
+^server_rack \[equipment network\] vs study_pc_conduit \[pipe\]
