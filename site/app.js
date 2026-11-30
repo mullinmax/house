@@ -84,7 +84,8 @@ const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerH
 
 const hemi = new THREE.HemisphereLight(0xdfe8f2, 0x6d6450, 1.1);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
+const sunColor = 0xfff1dc, MOON = 0.7;              // the moon is the sun light at night: dim and cool
+const sun = new THREE.DirectionalLight(sunColor, 2.6);
 sun.castShadow = true;
 sun.shadow.mapSize.set(QUALITY[quality].shadowMap, QUALITY[quality].shadowMap);
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 400 });
@@ -211,6 +212,8 @@ async function loadAll() {
     houseMeta = hd.meta || {}; houseSpawns = hd.spawns || {}; houseRecords = hd.records || [];
     mergeEquipEdits();
     world.add(house.root);
+    // the room lights first: lamps in the furniture export become switches before they are batched
+    if (eq) lights.build({ rooms: houseMeta.rooms, items: eq.items, manifestLights: man.lights, lightsMoved: houseMeta.lights_moved, lightsRemoved: houseMeta.lights_removed, records: houseRecords });
     console.log(`house: ${house.recs.length} records built from house.json`);
   }
   // Trees load only once their layer is on (off by default, Maxwell 11/20/2026: save viewers' compute). The furniture parts
@@ -324,13 +327,15 @@ const nightFixtures = [];
 
 // house.json says what of the baked export the generated house replaces: furniture now built in the browser
 // (by name, or by box for pieces merged into per material meshes), pieces that only moved, and a stray site pad.
+// the globe pendants are built by lights.js (a working glass globe, cord and canopy); the export's copies go
+const RE_PENDANT = /^(island_pendant_[ew]|dining_pendant)(?! bulb)/;
 function applyHouseEdits(roots) {
   const gone = new Set(houseMeta.replace_nodes || []), moves = houseMeta.move_nodes || {};
   for (const r of roots) {
     if (!/^(furniture|site)/i.test(r.name)) continue;
     const drop = [];
     r.traverse((o) => {
-      if (gone.has(o.name)) drop.push(o);
+      if (gone.has(o.name) || RE_PENDANT.test(o.name || '')) drop.push(o);
       const mv = moves[o.name];
       if (mv && !o.userData._moved) {
         o.userData._moved = true;
@@ -1220,7 +1225,7 @@ function openModal(kind) {
     }${
       sect('Walk', [['Click the view', 'Look with the mouse'], [K('W A S D'), 'Move'], [K('Shift'), 'Walk faster'], [K('C'), 'Crouch. You also duck under low roofs on your own'], [K('E'), 'Open or close, or read about what is under the dot (or pick a point when measuring)'], [K('N'), 'No clip: fly through walls'], [K('Space') + ' ' + K('C'), 'Up and down while flying'], [K('Esc'), 'Free the mouse']])
     }${
-      sect('Anywhere', [[K('H'), 'This page'], [K('M') + ' or Measure', 'Tape measure: click two points, each snaps to the nearest corner, and read the distance in feet and inches. ' + K('Esc') + ' clears, ' + K('M') + ' again turns it off'], [K('P') + ' or Photo', 'A lifelike still of the view you are looking at: light is traced for real, so it takes a little while and gets cleaner as you wait. Save PNG keeps it, ' + K('Esc') + ' closes'], ['Lights and shades', 'Click, tap or ' + K('E') + ' a light fixture or its wall switch to turn the room\'s lights on or off, a lamp for just that lamp, a window shade to lower or raise it. Night turns every light on, Day turns them off. Flat fill brings back the old even light indoors; Bounce is the light the room throws back and its reflections'], ['Go to a room', 'Pick a room on the plan'], ['Find equipment', 'Pick a piece of equipment on the plan'], ['Height slice', 'Cut the house at any height'], ['Layers', 'Show or hide parts of the model']])
+      sect('Anywhere', [[K('H'), 'This page'], [K('M') + ' or Measure', 'Tape measure: click two points, each snaps to the nearest corner, and read the distance in feet and inches. ' + K('Esc') + ' clears, ' + K('M') + ' again turns it off'], [K('P') + ' or Photo', 'A lifelike still of the view you are looking at: light is traced for real, so it takes a little while and gets cleaner as you wait. Save PNG keeps it, ' + K('Esc') + ' closes'], ['Lights and shades', 'Click, tap or ' + K('E') + ' a light fixture or its wall switch to turn the room\'s lights on or off, a lamp for just that lamp, a window shade to lower or raise it. Night turns every light on, Day turns them off. Graphics (in the menu) has House lights, Bounce light, Reflections, Flat fill and Quality'], ['Go to a room', 'Pick a room on the plan'], ['Find equipment', 'Pick a piece of equipment on the plan'], ['Height slice', 'Cut the house at any height'], ['Layers', 'Show or hide parts of the model']])
     }${
 touch || compact ? '' : phone}</div><p class="note">Slow? Set Quality to Medium or Low in the menu. It is remembered on this device.</p>`;
   }
@@ -1378,7 +1383,7 @@ function addEquipment() {
   // a ceiling fan's blades turn on E or a tap, and so does the rest of the fan (the ray usually meets the motor or light first)
   const spin = []; equip.root.traverse((o) => { if (o.userData.operable) spin.push(o); });
   for (const o of spin) { const op = makeOperable(o); operables.push(op); if (o.parent && o.parent.parent) o.parent.parent.userData._op = op; }
-  lights.adoptEquipment(equip);          // per fixture glow materials, fixtures and wall switches as switches (before batching)
+  lights.adoptEquipment(equip, { clip: [upperPlane] });   // per fixture glow materials, the globe pendants, fixtures and wall switches as switches (before batching)
   lights.setNight(night);
   for (const m of equipMaterials()) { m.clippingPlanes = [upperPlane]; m.clipShadows = true; }
   equip.root.traverse((o) => {
@@ -1457,8 +1462,10 @@ function setNight(on) {
   night = on;
   $('tDay').setAttribute('aria-pressed', !on); $('tNight').setAttribute('aria-pressed', on);
   if (!manifest.sun_direction) sunDir.set(0.25, 0.55, 0.8).normalize();   // a mid-afternoon sun from the south
-  sun.intensity = on ? 0 : 2.6;
-  hemi.intensity = on ? 0.06 : 1.1; hemi.color.set(on ? 0x5a6a8a : 0xdfe8f2);
+  // night: the sun light becomes a cool moon from the same side, enough to read the siding, the yard and the window
+  // frames from outside (Maxwell, 11/30/2026), and a little through the windows
+  sun.intensity = on ? MOON : 2.6; sun.color.set(on ? 0x9fb4dc : sunColor); sun.userData.moon = on;   // (Photo mode reads moon as night)
+  hemi.intensity = on ? 0.16 : 1.1; hemi.color.set(on ? 0x5a6a8a : 0xdfe8f2);
   fill.intensity = on ? 0.03 : 0.25;
   scene.background = on ? new THREE.Color(0x0b1020) : (daySky || new THREE.Color(0xbfd3e6));
   scene.fog.color.set(on ? 0x0b1020 : 0xcbd9e6);
@@ -1467,14 +1474,21 @@ function setNight(on) {
 }
 $('tDay').onclick = () => setNight(false);
 $('tNight').onclick = () => setNight(true);
-// Flat fill (off: realistic) and Bounce (the room probe), remembered on this device. Low quality starts without the probe.
+// Graphics: house lights, bounce, reflections and flat fill (off: realistic), the last three remembered on this device.
+// Low quality starts without bounce and reflections.
 function lightPref(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : v === '1'; } catch (err) { return def; } }
 function setLightPref(k, v) { try { localStorage.setItem(k, v ? '1' : '0'); } catch (err) { /* private window */ } }
-lights.fill = lightPref('fillLight', false); lights.probe = lightPref('bounceLight', quality !== 'low');
-$('tFill').setAttribute('aria-pressed', lights.fill); $('tProbe').setAttribute('aria-pressed', lights.probe);
-$('tFill').onclick = () => { lights.fill = !lights.fill; setLightPref('fillLight', lights.fill); $('tFill').setAttribute('aria-pressed', lights.fill); };
-$('tProbe').onclick = () => { lights.probe = !lights.probe; setLightPref('bounceLight', lights.probe); $('tProbe').setAttribute('aria-pressed', lights.probe); };
-$('tLightsOff').onclick = () => { for (const g of lights.groups.values()) lights.setGroup(g.key, false, true); };
+lights.fill = lightPref('fillLight', false); lights.bounce = lightPref('bounceLight', quality !== 'low'); lights.reflections = lightPref('reflections', quality !== 'low');
+function syncGraphics() {
+  $('gFill').checked = lights.fill; $('gBounce').checked = lights.bounce; $('gReflect').checked = lights.reflections; $('gReflect').disabled = !lights.bounce;
+  $('gLights').checked = [...lights.groups.values()].some((g) => g.on && g.key !== 'Outside lights' && g.key !== 'Porch');
+}
+$('gFill').onchange = () => { lights.fill = $('gFill').checked; setLightPref('fillLight', lights.fill); syncGraphics(); };
+$('gBounce').onchange = () => { lights.bounce = $('gBounce').checked; setLightPref('bounceLight', lights.bounce); syncGraphics(); };
+$('gReflect').onchange = () => { lights.reflections = $('gReflect').checked; setLightPref('reflections', lights.reflections); syncGraphics(); };
+$('gLights').onchange = () => { const on = $('gLights').checked; for (const g of lights.groups.values()) lights.setGroup(g.key, on, true); syncGraphics(); };
+lights.onChange = () => syncGraphics();
+syncGraphics();
 
 
 // ---------------------------------------------------------------- walking physics

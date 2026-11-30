@@ -19,10 +19,13 @@
 // sky coloured light (a lowered shade dims it). The old flat fill (a sky light and an ambient that reach every surface,
 // attic and closets included) is still there for outdoors; indoors it is behind the Fill toggle, off by default.
 //
-// Bounce and reflections: a small cube picture of the room around the camera (a probe), retaken when you step into
-// another room or a light, a shade or the time of day changes, becomes the environment map. Its blurred mips are the
-// light the room's own walls throw back (so a downlit room gets a lit ceiling) and its sharp mips are what floors,
-// counters and glass reflect. The same picture meters the light, like a camera, for the exposure indoors.
+// Bounce: every room gets a small cube picture taken from its middle (a probe), boiled down to nine numbers of
+// spherical harmonics in the light texture: the light its own walls throw back (a downlit room gets a lit ceiling).
+// Every room keeps its own, so a room looks the same seen through a doorway as from inside it. They are retaken only
+// when a light, a shade or the time of day changes, never because the camera moved (Maxwell, 11/30/2026: the old probe
+// followed the camera and the light shifted as he walked). Reflections (their own toggle): the probe of the room you
+// are in becomes the environment map that floors, counters and glass reflect. The probe also meters the room like a
+// camera for the exposure indoors, which eases over a second when you change rooms.
 //
 // Units: lux times LUX gives three.js irradiance. 1 lm of a cone light spreads over its solid angle; a flat source of
 // flux lm shines lm / pi candela straight out of its face.
@@ -32,6 +35,8 @@ const W = 5;                       // texels per light row (see pack)
 const MAX = 160;                   // rows in the texture: lights in the house plus every window
 const WARM = 0xffc690;             // about 3000 K: the Hue wafers and A19s at their evening setting
 const METER_KEY = 0.12;            // the meter reading that comes out as a normally exposed room (tuned by eye, kitchen and bedroom 1)
+const NZ = 24;                     // zones with a bounce (spherical harmonics) row pair in the texture
+const SHROW = MAX;                 // first of those rows
 const PROBE = 128;                 // cube face size of the room probe (and of the sky's environment, so materials never recompile)
 
 // ---- plan feet geometry of the house (model/config.toml, house.json): ceilings and the rooms' fences
@@ -103,7 +108,7 @@ uniform int uNP;
 uniform vec2 uOut;                 // the outside lights' rows
 uniform vec4 uEnv[9];              // the house's shell: 3 boxes (min, max, roof plane)
 uniform vec2 uTune;               // x: indoor bounce saturation kept, y: env specular left on rough surfaces
-uniform vec4 uMix;                 // x: flat fill indoors, y: environment in the probe's room, z: elsewhere indoors, w: outdoors
+uniform vec4 uMix;                 // x: flat fill indoors, y: bounce (each room's harmonics), z: reflections in the probe's room, w: environment outdoors
 uniform int uProbe;                // the probe's zone, -1 for none
 bool lzIn(vec3 p, vec4 mn, vec4 mx, vec4 pl) {
   return all(greaterThanEqual(p, mn.xyz)) && all(lessThanEqual(p, mx.xyz)) && dot(pl.xyz, p) + pl.w >= 0.0;
@@ -137,6 +142,7 @@ const LOOP = /* glsl */`
 vec3 lwp = (uViewInv * vec4(geometryPosition, 1.0)).xyz;
 bool lIndoor = lzIn(lwp, uEnv[0], uEnv[1], uEnv[2]) || lzIn(lwp, uEnv[3], uEnv[4], uEnv[5]) || lzIn(lwp, uEnv[6], uEnv[7], uEnv[8]);
 bool lInProbe = false;
+int lZone = -1;
 {
   IncidentLight lgt; lgt.visible = true;
   int lastZ = -1;
@@ -148,6 +154,7 @@ bool lInProbe = false;
     if (z == lastZ) continue;               // both boxes of one zone: its lights once
     lastZ = z;
     if (z == uProbe) lInProbe = true;
+    if (lZone < 0) lZone = z;
     #if defined( RE_Direct )
     int i0 = int(uZR[z].x), n = int(uZR[z].y);
     for (int i = 0; i < 64; i++) {
@@ -171,16 +178,23 @@ bool lInProbe = false;
 `;
 const MIX = /* glsl */`
 {
-  float envK = lIndoor ? (lInProbe ? uMix.y : uMix.z) : uMix.w;
   #if defined( RE_IndirectDiffuse )
-  irradiance *= lIndoor ? uMix.x : 1.0;
-  iblIrradiance *= envK;
-  // a 128 px probe overstates colour bleed from one saturated surface (the red floor on a white ceiling), so indoor
-  // bounce keeps only part of its tint
-  if (lIndoor) iblIrradiance = mix(vec3(dot(iblIrradiance, vec3(0.2126, 0.7152, 0.0722))), iblIrradiance, uTune.x);
+  if (lIndoor) {
+    // the flat fill is the sky's environment and the ambient, all or nothing
+    irradiance *= uMix.x;
+    iblIrradiance *= uMix.x;
+    if (lZone >= 0 && uMix.y > 0.0) {      // this room's bounce
+      vec3 shc[9];
+      for (int k = 0; k < 9; k++) shc[k] = texelFetch(uLtex, ivec2(k - (k / 5) * 5, ${SHROW} + lZone * 2 + k / 5), 0).rgb;
+      vec3 b = max(shGetIrradianceAt(inverseTransformDirection(geometryNormal, viewMatrix), shc), vec3(0.0)) * uMix.y;
+      // a probe overstates colour bleed from one saturated surface (the red floor on a white ceiling): keep part of it
+      b = mix(vec3(dot(b, vec3(0.2126, 0.7152, 0.0722))), b, uTune.x);
+      iblIrradiance += b;
+    }
+  } else iblIrradiance *= uMix.w;
   #endif
   #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
-  radiance *= envK;
+  radiance *= lIndoor ? (lInProbe ? uMix.z : 0.0) : uMix.w;
   #ifdef STANDARD
   // matte paint and plaster: the probe's split sum still gives a grazing sheen, damp it on rough surfaces
   radiance *= mix(1.0, uTune.y, smoothstep(0.55, 0.85, material.roughness));
@@ -190,7 +204,7 @@ const MIX = /* glsl */`
 `;
 
 export function createLights({ THREE, scene, camera, renderer, toast = () => {} }) {
-  const tex = new THREE.DataTexture(new Float32Array(W * MAX * 4), W, MAX, THREE.RGBAFormat, THREE.FloatType);
+  const tex = new THREE.DataTexture(new Float32Array(W * (MAX + NZ * 2) * 4), W, MAX + NZ * 2, THREE.RGBAFormat, THREE.FloatType);
   tex.needsUpdate = true;
   const U = {
     uLtex: { value: tex }, uViewInv: { value: new THREE.Matrix4() },
@@ -220,12 +234,12 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   THREE.Material.prototype.onBeforeCompile = patch;
 
   // ---- state
-  let Z = {}, built = false, night = false, fill = false, probeOn = true, openTop = false, fixturesOff = false;
+  let Z = {}, built = false, night = false, fill = false, bounceOn = true, reflectOn = true, openTop = false, fixturesOff = false;
   const lights = [];               // every light: fixtures and windows
   const groups = new Map();        // switch group key -> { key, label, room, lights: [], on, ops: [] }
   const glow = [];                 // [material, light, base emissive intensity, on intensity]
   const shades = [];               // { op, windows: [] }
-  let dirty = true, probeDirty = true, probeZone = null, probeWhy = '';
+  let dirty = true, probeWhy = '';
   const winSky = new THREE.Color(0xc4d4e8);
 
   function makeZone(name) {
@@ -256,6 +270,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
 
   // ---- build from the model's data (plan feet)
   function build({ rooms, items, manifestLights, lightsMoved, lightsRemoved, records }) {
+    if (built) return;
     Z = zoneTable(rooms);
     {   // the house's inside, for the flat fill and the probe's reach: the two halves under the roof, and the garage
       const parts = [[[HOUSE[0], HOUSE[1], -1, HOUSE[2], 34.9, 30], NORTH], [[HOUSE[0], 34.9, -1, HOUSE[2], HOUSE[3], 30], SOUTH], [[63.1, 15, -1, 95.1, 43, 20], GARAGE]];
@@ -347,7 +362,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       }
     }
     setupZones();
-    built = true; dirty = true; probeDirty = true;
+    built = true; dirty = true; probeWhy = 'change';
     if (pendingNodes.length) { const p = pendingNodes; pendingNodes = []; adoptNodes(p); }
     console.log(`lights: ${lights.filter((l) => !l.window).length} fixtures in ${groups.size} switch groups, ${lights.filter((l) => l.window).length} windows`);
   }
@@ -375,8 +390,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     return { type: 'light', reach: 30 * F, group: g, get target() { return g.on ? 1 : 0; }, set target(v) { setGroup(g.key, !!v, true); } };
   }
   // equipment.js items (wafers, fan kits, panels, coves, sconces, lanterns, strips; wall switches; shades)
-  function adoptEquipment(equip) {
+  function adoptEquipment(equip, { clip = null } = {}) {
     const byId = equip.byId;
+    buildPendants((equip.layers && equip.layers.lighting) || equip.root, clip);
     for (const l of lights) {
       const it = l.id && byId[l.id];
       if (!it || !it.obj || l.window) continue;
@@ -404,7 +420,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       roll.userData.blackout = !!it.blackout;
       shades.push({ obj: roll, wins, blackout: !!it.blackout, item: it, north: onNorth });
     }
-    dirty = true; probeDirty = true;
+    dirty = true; probeWhy = 'change';
   }
   // glTF nodes from the furniture export: lamps and pendants, by name
   let pendingNodes = [];
@@ -421,75 +437,45 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       }
       if (!l || !l.group) continue;
       node.traverse((o) => { o.userData._lightDone = true; });
-      if (l.kind === 'pendant') fixPendant(node, l);
-      else node.traverse((o) => { if (o.isMesh) ownGlow(o, l, 2.2); });
+      if (l.kind === 'pendant') continue;             // built here (buildPendants)
+      node.traverse((o) => { if (o.isMesh) ownGlow(o, l, 2.2); });
       if (!node.userData._op) { const op = lightOp(l.group); l.group.ops.push(op); node.userData._op = op; }
     }
   }
-  // The exported globe pendant is one "glass" mesh (globe, stem and canopy together, exported fully metallic, so it
-  // vanished in a dark room) and a small glowing bulb. The glass is split: the globe becomes frosted opal that glows
-  // softly when the light is on, the stem and canopy plain dark metal. Only the bulb is bright. Its stem stopped short
-  // of the vaulted ceiling, so a cord and a canopy run up to the ceiling (Maxwell, 11/30/2026: they floated in midair).
-  const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
-  function fixPendant(node, l) {
-    node.updateMatrixWorld(true);
-    const meshes = []; node.traverse((o) => { if (o.isMesh) meshes.push(o); });
-    const bulb = meshes.find((m) => m.material && m.material.emissive && m.material.emissive.getHex() !== 0);
-    const centre = bulb ? new THREE.Box3().setFromObject(bulb).getCenter(new THREE.Vector3()) : l.pos.clone();
-    if (bulb) ownGlow(bulb, l, 8);
-    const metal = new THREE.MeshStandardMaterial({ color: 0x1e1e1e, metalness: 0.7, roughness: 0.35, name: 'pendant stem' });
-    let top = centre.y, clip = null;
-    for (const m of meshes) {
-      if (m === bulb) continue;
-      const g = m.geometry, P = g.attributes.position, idx = g.index ? g.index.array : null, n = idx ? idx.length : P.count;
-      clip = clip || m.material.clippingPlanes;
-      // globe: everything below the neck, the first height above the widest point where the glass is thinner than a
-      // fifth of its width (a profile of the widest vertex in 1 cm slices)
-      const bb = new THREE.Box3().setFromObject(m), r = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2;
-      const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2, nb = Math.ceil((bb.max.y - bb.min.y) / 0.01) + 1;
-      const prof = new Float32Array(nb).fill(-1);
-      for (let i = 0; i < P.count; i++) {
-        _a.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld);
-        const k = Math.floor((_a.y - bb.min.y) / 0.01); prof[k] = Math.max(prof[k], Math.hypot(_a.x - cx, _a.z - cz));
+  // Globe pendants (island and dining) are built here, not taken from the furniture export: the exported model was one
+  // metallic mesh for globe, stem and canopy, shared by every copy, sat in the Belongings layer and stopped short of
+  // the ceiling (Maxwell, 11/30/2026: invisible when off, glowing all over when on, the west one only a wire). This one
+  // is an opal glass globe that glows when the light is on and stays white when off, a black cap, a cord and a canopy
+  // on the ceiling. The furniture export's copies are dropped by app.js.
+  const GLOBE = 0.14;              // globe radius, m (about an 11 in globe)
+  function buildPendants(parent, clip) {
+    const metal = new THREE.MeshStandardMaterial({ color: 0x1e1e1e, metalness: 0.6, roughness: 0.4, name: 'pendant metal' });
+    const globeG = new THREE.SphereGeometry(GLOBE, 32, 20), capG = new THREE.CylinderGeometry(0.03, 0.045, 0.05, 24), canG = new THREE.CylinderGeometry(0.06, 0.06, 0.025, 24);
+    const out = [];
+    for (const l of lights) {
+      if (l.kind !== 'pendant') continue;
+      const opal = new THREE.MeshStandardMaterial({ color: 0xf3f0ea, roughness: 0.45, metalness: 0, emissive: WARM, emissiveIntensity: 0, name: `pendant opal (${l.id})` });
+      glow.push([opal, l, 1.6]);
+      const g = new THREE.Group(); g.name = l.id;
+      const c = l.pos.clone();
+      const globe = new THREE.Mesh(globeG, opal); globe.position.copy(c); globe.castShadow = false;
+      const capY = c.y + GLOBE * 0.96 + 0.025;
+      const cap = new THREE.Mesh(capG, metal); cap.position.set(c.x, capY, c.z);
+      g.add(globe, cap);
+      const zone = Z[l.zoneName] && Z[l.zoneName][0];
+      if (zone) {
+        const pl = zone[1], ceil = (pl[0] + pl[2] * (c.z / F - pl[1])) * F, len = ceil - (capY + 0.025);
+        if (len > 0.02) {
+          const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, len + 0.01, 8), metal); cord.position.set(c.x, capY + 0.025 + len / 2, c.z);
+          const can = new THREE.Mesh(canG, metal); can.position.set(c.x, ceil - 0.0125, c.z);
+          g.add(cord, can);
+        }
       }
-      let kw = 0; for (let k = 0; k < nb; k++) if (prof[k] > prof[kw]) kw = k;
-      let kn = nb; for (let k = kw; k < nb; k++) if (prof[k] >= 0 && prof[k] < r * 0.2) { kn = k; break; }
-      const neck = bb.min.y + kn * 0.01;
-      top = Math.max(top, bb.max.y);
-      const globe = [], rest = [];
-      for (let t = 0; t < n; t += 3) {
-        const a = idx ? idx[t] : t, b = idx ? idx[t + 1] : t + 1, c = idx ? idx[t + 2] : t + 2;
-        _a.fromBufferAttribute(P, a).applyMatrix4(m.matrixWorld); _b.fromBufferAttribute(P, b).applyMatrix4(m.matrixWorld); _c.fromBufferAttribute(P, c).applyMatrix4(m.matrixWorld);
-        _a.add(_b).add(_c).multiplyScalar(1 / 3);
-        (_a.y < neck ? globe : rest).push(a, b, c);
-      }
-      const opal = m.material.clone();
-      Object.assign(opal, { metalness: 0, roughness: 0.4, transparent: true, opacity: 0.82, depthWrite: false, name: 'pendant opal' });
-      opal.color.set(0xf4f1ea); opal.emissive.set(WARM); opal.emissiveIntensity = 0;
-      glow.push([opal, l, 0.9]);
-      if (rest.length) {
-        const g2 = g.clone(); g2.setIndex(rest); g.setIndex(globe); g.computeBoundingSphere(); g2.computeBoundingSphere();
-        const sm = new THREE.Mesh(g2, Object.assign(metal.clone(), { clippingPlanes: m.material.clippingPlanes, clipShadows: true }));
-        sm.name = m.name + ' stem'; sm.position.copy(m.position); sm.quaternion.copy(m.quaternion); sm.scale.copy(m.scale);
-        m.parent.add(sm); sm.updateMatrixWorld(true); sm.userData._lightDone = true;
-      }
-      m.material = opal; m.castShadow = false;
+      g.traverse((o) => { if (!o.isMesh) return; o.userData.pass = true; o.receiveShadow = true; if (clip) for (const m of [o.material]) { m.clippingPlanes = clip; m.clipShadows = true; } });
+      if (l.group) { const op = lightOp(l.group); l.group.ops.push(op); g.userData._op = op; }
+      parent.add(g); out.push(g);
     }
-    // cord and canopy up to the ceiling over it
-    const pz = l.pos;
-    const zone = Z[l.zoneName] && Z[l.zoneName][0];
-    if (zone) {
-      const pl = zone[1], yPlan = pz.z / F, ceil = (pl[0] + pl[2] * (yPlan - pl[1])) * F;
-      const len = ceil - top;
-      if (len > 0.02) {
-        const cm = Object.assign(metal.clone(), { clippingPlanes: clip, clipShadows: true });
-        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, len + 0.01, 8), cm);
-        cord.position.set(centre.x, top + len / 2, centre.z);
-        const can = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.025, 24), cm);
-        can.position.set(centre.x, ceil - 0.0125, centre.z);
-        for (const o of [cord, can]) { o.name = l.id + ' cord'; o.userData._lightDone = true; o.userData.pass = true; o.updateMatrixWorld(true); node.attach(o); }
-      }
-    }
+    return out;
   }
 
   // ---- switching
@@ -498,17 +484,17 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     g.on = on;
     for (const l of g.lights) l.want = on ? 1 : 0;
     dirty = true;
-    if (user) probeWhy = 'switch';
+    probeWhy = 'switch';
     api.onChange && api.onChange(g, user);
   }
   function setNight(on) {
     night = on;
     for (const g of groups.values()) setGroup(g.key, on);
-    dirty = true; probeDirty = true;
+    dirty = true; probeWhy = 'change';
   }
 
   // ---- the texture: lights that are on, grouped by zone; each zone's rows and boxes go in the uniforms
-  const _v = new THREE.Vector3(), _bx = new THREE.Box3(), _fr = new THREE.Frustum(), _pm = new THREE.Matrix4();
+  const _v = new THREE.Vector3(), _bx = new THREE.Box3();
   let zoneIdx = new Map();         // zone name -> index (uZR), set up in build
   function setupZones() {
     const names = [...new Set(lights.filter((l) => !l.zone.invert).map((l) => l.zoneName))];
@@ -523,17 +509,16 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     U.uNP.value = p;
     if (names.length > NP || p >= NP) console.warn('lights: too many zones for the shader', names.length, p);
   }
-  function pack(all = false) {
+  // Every light that is on, in view or not: a pixel only walks its own room's rows, so lights out of view cost nothing,
+  // and packing only what was in view when something last changed left rooms dark until the next change (the window
+  // that lit up as Maxwell walked toward it, 11/30/2026).
+  function pack() {
     const d = tex.image.data; let n = 0;
-    _fr.setFromProjectionMatrix(_pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const order = [...zoneIdx.keys(), 'Outside'];
     for (const zn of order) {
       const start = n, out = zn === 'Outside';
-      // a zone whose boxes are all out of view changes nothing on screen (the probe packs everything)
       const zl = lights.filter((l) => (out ? l.zone.invert : !l.zone.invert && l.zoneName === zn));
-      let vis = all || out || !zl.length;
-      if (!vis) for (const p of zl[0].zone.parts) if (p && _fr.intersectsBox(_bx.set(p.mn, p.mx))) { vis = true; break; }
-      if (vis) for (const l of zl) {
+      for (const l of zl) {
         let k = l.level;
         if (l.window) k = l.shadeK * (l.sun || 0);
         else if (fixturesOff) k = 0;
@@ -562,11 +547,14 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     return n;
   }
 
-  // ---- the probe: environment map of the room around the camera (bounce and reflections), and the light meter
+  // ---- the probes: one per room, taken from the room's middle. Each gives the room's bounce (spherical harmonics in
+  // the texture's last rows) and its meter reading; the camera's room also gives the reflections (environment map).
   const pmrem = new THREE.PMREMGenerator(renderer);
   const cubeRT = new THREE.WebGLCubeRenderTarget(PROBE, { type: THREE.HalfFloatType, generateMipmaps: false });
   const cubeCam = new THREE.CubeCamera(0.05, 60, cubeRT);
-  let envRT = null, skyCube = null, envIsSky = false, meter = 1, exposure = 1;
+  let envRT = null, skyCube = null, envIsSky = false, envZone = null, exposure = 1;
+  const zoneMeter = new Map(), zoneShot = new Set();
+  let queue = [];                  // zones whose probe is out of date, the camera's room first
   function envTarget() {
     if (!envRT) {       // a PMREM of a black cube, so every material compiles once with an environment map of this size
       const black = new THREE.WebGLCubeRenderTarget(PROBE, { type: THREE.HalfFloatType });
@@ -577,46 +565,70 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   function setSky(equirect) {
     skyCube = skyCube || new THREE.WebGLCubeRenderTarget(PROBE, { type: THREE.HalfFloatType });
     skyCube.fromEquirectangularTexture(renderer, equirect);
-    envIsSky = false; probeDirty = true;
+    envIsSky = false; envZone = null; relight();
   }
   function useSky() {
     if (envIsSky || !skyCube) return;
-    pmrem.fromCubemap(skyCube.texture, envTarget()); envIsSky = true;
+    pmrem.fromCubemap(skyCube.texture, envTarget()); envIsSky = true; envZone = null;
   }
-  const meterBuf = new Uint16Array(PROBE * PROBE * 4);
-  function capture(where, zoneName) {
-    const sceneEnvI = scene.environmentIntensity, bg = scene.background, fog = scene.fog;
+  // where a room's probe stands: the middle of its first box, at eye height over its floor (under the ceiling)
+  function probePoint(zn) {
+    const p = Z[zn] && Z[zn][0]; if (!p) return null;
+    const [b, pl] = p, x = (b[0] + b[3]) / 2, y = (b[1] + b[4]) / 2;
+    const floor = b[2] < 1 ? 0 : b[2] + 1, ceil = pl[0] + pl[2] * (y - pl[1]);
+    return new THREE.Vector3(x * F, Math.min(floor + 5, ceil - 1) * F, y * F);
+  }
+  function relight() { queue = [...zoneIdx.keys()]; }       // every room's probe again (the camera's first, in update)
+  const shBuf = new Uint16Array(PROBE * PROBE * 4), _d = new THREE.Vector3(), SHB = new Float32Array(9);
+  function capture(zn, env) {
+    const where = probePoint(zn); if (!where) return;
+    const zi = zoneIdx.get(zn);
+    const sceneEnvI = scene.environmentIntensity, fog = scene.fog;
     scene.environmentIntensity = 0;      // one bounce: the probe sees the room lit directly
     scene.fog = null;
     const before = U.uMix.value.clone(); U.uMix.value.set(fill ? 1 : 0, 0, 0, 1);
-    pack(true);
     cubeCam.position.copy(where); cubeCam.updateMatrixWorld(true);
-    const L0 = camera.layers.mask; cubeCam.layers.mask = camera.layers.mask;
+    const L0 = camera.layers.mask; cubeCam.layers.mask = L0;
     for (const c of cubeCam.children) c.layers.mask = L0;
     const sm = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
     cubeCam.update(renderer, scene);
-    pmrem.fromCubemap(cubeRT.texture, envTarget()); envIsSky = false;
-    // light meter: log average luminance of the probe's faces but the floor (every 4th pixel; black night windows and
-    // a window's bright sky clamped), like a camera's averaging meter
-    let sum = 0, cnt = 0;
+    if (env) { pmrem.fromCubemap(cubeRT.texture, envTarget()); envIsSky = false; envZone = zn; }
+    // spherical harmonics (three.js LightProbeGenerator's projection, every 4th pixel) and the meter: log average
+    // luminance of every face but the floor, clamped, like a camera's averaging meter
+    const sh = new Float32Array(27); let wsum = 0, msum = 0, mcnt = 0;
+    const px = 2 / PROBE, h = THREE.DataUtils.fromHalfFloat;
     for (let f = 0; f < 6; f++) {
-      if (f === 3) continue;                  // not the floor under your feet (three.js face 3 looks down)
-      renderer.readRenderTargetPixels(cubeRT, 0, 0, PROBE, PROBE, meterBuf, f);
-      for (let y = 2; y < PROBE; y += 4) for (let x = 2; x < PROBE; x += 4) {
-        const i = (y * PROBE + x) * 4;
-        const lum = 0.2126 * THREE.DataUtils.fromHalfFloat(meterBuf[i]) + 0.7152 * THREE.DataUtils.fromHalfFloat(meterBuf[i + 1]) + 0.0722 * THREE.DataUtils.fromHalfFloat(meterBuf[i + 2]);
-        if (Number.isFinite(lum)) { sum += Math.log(THREE.MathUtils.clamp(lum, 0.002, 4)); cnt++; }
+      renderer.readRenderTargetPixels(cubeRT, 0, 0, PROBE, PROBE, shBuf, f);
+      for (let yy = 2; yy < PROBE; yy += 4) for (let xx = 2; xx < PROBE; xx += 4) {
+        const i = (yy * PROBE + xx) * 4;
+        let r = h(shBuf[i]), g = h(shBuf[i + 1]), bl = h(shBuf[i + 2]);
+        if (!Number.isFinite(r + g + bl)) continue;
+        const col = -1 + (xx + 0.5) * px, row = 1 - (yy + 0.5) * px;
+        if (f === 0) _d.set(1, row, -col); else if (f === 1) _d.set(-1, row, col); else if (f === 2) _d.set(col, 1, -row);
+        else if (f === 3) _d.set(col, -1, row); else if (f === 4) _d.set(col, row, 1); else _d.set(-col, row, -1);
+        const l2 = _d.lengthSq(), w = 4 / (Math.sqrt(l2) * l2); wsum += w;
+        _d.normalize();
+        const { x, y, z } = _d;
+        SHB[0] = 0.282095; SHB[1] = 0.488603 * y; SHB[2] = 0.488603 * z; SHB[3] = 0.488603 * x;
+        SHB[4] = 1.092548 * x * y; SHB[5] = 1.092548 * y * z; SHB[6] = 0.315392 * (3 * z * z - 1); SHB[7] = 1.092548 * x * z; SHB[8] = 0.546274 * (x * x - y * y);
+        for (let k = 0; k < 9; k++) { const q = SHB[k] * w; sh[k * 3] += q * r; sh[k * 3 + 1] += q * g; sh[k * 3 + 2] += q * bl; }
+        if (f !== 3) { const lum = 0.2126 * r + 0.7152 * g + 0.0722 * bl; msum += Math.log(THREE.MathUtils.clamp(lum, 0.002, 4)); mcnt++; }
       }
     }
-    meter = cnt ? Math.exp(sum / cnt) : 0.1;
+    const norm = wsum ? (4 * Math.PI) / wsum : 0, d = tex.image.data;
+    for (let k = 0; k < 9; k++) {
+      const o = ((SHROW + zi * 2 + Math.floor(k / 5)) * W + (k % 5)) * 4;
+      d[o] = sh[k * 3] * norm; d[o + 1] = sh[k * 3 + 1] * norm; d[o + 2] = sh[k * 3 + 2] * norm; d[o + 3] = 0;
+    }
+    tex.needsUpdate = true;
+    zoneMeter.set(zn, mcnt ? Math.exp(msum / mcnt) : 0.1); zoneShot.add(zn);
     renderer.shadowMap.autoUpdate = sm;
-    scene.environmentIntensity = sceneEnvI; scene.background = bg; scene.fog = fog;
-    U.uMix.value.copy(before); dirty = true;
-    probeZone = zoneName; U.uProbe.value = zoneIdx.has(zoneName) ? zoneIdx.get(zoneName) : -1;
+    scene.environmentIntensity = sceneEnvI; scene.fog = fog;
+    U.uMix.value.copy(before);
   }
 
   // ---- per frame
-  let lastZone = null, settle = 0, probeAt = new THREE.Vector3(), wasSun = null;
+  let lastZone = null, wasSun = null, wasState = '';
   function update(dt, { sunOn = !night, sunLevel = 1, outsideView = false } = {}) {
     if (!built) return;
     // fades (0.2 s), windows follow the sun
@@ -628,34 +640,37 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     for (const [m, l, onI] of glow) { const v = fixturesOff ? 0 : l.level * onI; if (m.emissiveIntensity !== v) m.emissiveIntensity = v; }
     for (const s of shades) {
       const t = s.obj.userData._op ? s.obj.userData._op.t : 0, k = 1 - t * (s.blackout ? 0.97 : 0.85);
-      for (const w of s.wins) if (w.shadeK !== k) { w.shadeK = k; dirty = true; if (!fading) probeWhy = 'shade'; }
+      for (const w of s.wins) if (w.shadeK !== k) { w.shadeK = k; dirty = true; probeWhy = 'shade'; }
     }
+    if (sunOn !== wasSun) { wasSun = sunOn; probeWhy = 'sun'; }
+    const state = `${fill}|${bounceOn}|${openTop}`;
+    if (state !== wasState) { wasState = state; probeWhy = 'state'; }
+    if (probeWhy && !fading) { probeWhy = ''; relight(); }
+    if (dirty) { dirty = false; pack(); }
     U.uViewInv.value.copy(camera.matrixWorld);
     // which room the camera is in
     const p = camera.position, zone = zoneOf(Z, p.x / F, p.z / F, p.y / F), inside = zone !== 'Outside' && !openTop && !outsideView;
-    if (zone !== lastZone) { lastZone = zone; probeDirty = true; settle = 0.15; }
-    if (sunOn !== wasSun) { wasSun = sunOn; probeDirty = true; }
-    if (probeWhy && !fading) { probeDirty = true; probeWhy = ''; }
-    if (probeOn && inside && camera.position.distanceTo(probeAt) > 2.5) { probeDirty = true; settle = Math.max(settle, 0.4); }
-    settle -= dt;
-    if (inside && probeOn) {
-      if (probeDirty && settle <= 0 && !fading) {
-        probeDirty = false; probeAt.copy(camera.position);
-        capture(camera.position, zone);
-      }
-      U.uMix.value.set(fill ? 1 : 0, 1, 0.35, 0);
-      scene.environmentIntensity = 1;
-    } else {
-      useSky(); probeZone = null; U.uProbe.value = -1;
-      U.uMix.value.set(fill ? 1 : 0, fill ? 1 : 0, fill ? 1 : 0, 1);
-      scene.environmentIntensity = night ? 0.04 : 0.6;
-      meter = 0;
+    if (zone !== lastZone) lastZone = zone;
+    // one probe a frame, the camera's room first; none while a light is still fading
+    if (bounceOn && !fading && zoneIdx.size) {
+      const here = inside && zoneIdx.has(zone);
+      const wantEnv = here && reflectOn && envZone !== zone;
+      let zn = null;
+      if (here && (queue.includes(zone) || wantEnv)) zn = zone;
+      else if (queue.length) zn = queue[0];
+      if (zn) { queue = queue.filter((q) => q !== zn); capture(zn, here && reflectOn && zn === zone); }
     }
-    // exposure: indoors, a camera's meter (the probe's log average), eased over half a second
-    let want = 1;
-    if (inside && probeOn && meter > 0) want = THREE.MathUtils.clamp(METER_KEY / meter, night ? 0.8 : 1, night ? 2 : 12);
-    exposure += (want - exposure) * Math.min(1, dt / 0.5);
-    if (dirty) { dirty = false; pack(); }
+    if (!(inside && reflectOn && bounceOn && envZone === zone)) useSky();
+    const reflHere = inside && reflectOn && bounceOn && envZone === zone && !envIsSky;
+    U.uProbe.value = reflHere ? zoneIdx.get(zone) : -1;
+    // outdoors keeps the sky's environment; indoors the flat fill, each room's bounce and, in this room, reflections
+    U.uMix.value.set(fill ? 1 : 0, bounceOn ? 1 : 0, reflHere ? 1 : 0, envIsSky ? 1 : 0);
+    scene.environmentIntensity = reflHere ? 1 : night ? 0.04 : 0.6;
+    // exposure: indoors, the room's meter (its probe's log average), eased over a second like eyes adjusting
+    let want = night && !inside ? 1.6 : 1;          // outdoors at night: eyes used to the dark
+    const m = inside && bounceOn ? zoneMeter.get(zone) : 0;
+    if (m > 0) want = THREE.MathUtils.clamp(METER_KEY / m, night ? 0.8 : 1, night ? 2 : 12);
+    exposure += (want - exposure) * Math.min(1, dt / 1.0);
     return exposure;
   }
 
@@ -683,18 +698,22 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     patch, build, adoptEquipment, adoptNodes, setGroup, setNight, update, setSky, forPhoto, uniforms: U, lights, groups, shades,
     envTexture: () => envTarget().texture,
     isOn: (key) => !!(groups.get(key) && groups.get(key).on),
-    get fill() { return fill; }, set fill(v) { fill = !!v; dirty = true; probeDirty = true; },
-    get probe() { return probeOn; }, set probe(v) { probeOn = !!v; probeDirty = true; },
-    get openTop() { return openTop; }, set openTop(v) { if (openTop !== !!v) { openTop = !!v; probeDirty = true; } },
-    get fixturesOff() { return fixturesOff; }, set fixturesOff(v) { fixturesOff = !!v; dirty = true; },
-    get exposure() { return exposure; }, get meter() { return meter; }, get probeZone() { return probeZone; },
-    invalidate() { probeDirty = true; dirty = true; },
+    get fill() { return fill; }, set fill(v) { fill = !!v; },
+    // bounce (each room's probe) and reflections (the camera's room's probe as the environment map)
+    get bounce() { return bounceOn; }, set bounce(v) { bounceOn = !!v; },
+    get probe() { return bounceOn; }, set probe(v) { bounceOn = !!v; },
+    get reflections() { return reflectOn; }, set reflections(v) { reflectOn = !!v; },
+    get openTop() { return openTop; }, set openTop(v) { openTop = !!v; },
+    get fixturesOff() { return fixturesOff; }, set fixturesOff(v) { fixturesOff = !!v; dirty = true; probeWhy = 'change'; },
+    get exposure() { return exposure; }, get probeZone() { return envZone; }, meterOf: (zn) => zoneMeter.get(zn),
+    get pending() { return queue.length; },
+    invalidate() { probeWhy = 'change'; dirty = true; },
     zoneAt: (x, y, z) => zoneOf(Z, x, y, z), _cube: cubeRT,
     skyColor: winSky,
     onChange: null,
   };
   // window brightness (lum on each window): sky radiance seen through clear double glazing, in three.js units like the
   // hemisphere light's sky (1.1 irradiance on an open roof is about 0.35 radiance)
-  api.setWindowLum = (v) => { for (const l of lights) if (l.window) l.lum = v; dirty = true; probeDirty = true; };
+  api.setWindowLum = (v) => { for (const l of lights) if (l.window) l.lum = v; dirty = true; probeWhy = 'change'; };
   return api;
 }
