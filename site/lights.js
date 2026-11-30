@@ -31,16 +31,22 @@
 // flux lm shines lm / pi candela straight out of its face.
 const F = 0.3048;
 const LUX = 0.01;                  // 300 lux in a lit room reads as a bright wall at exposure 1
-const W = 5;                       // texels per light row (see pack)
+const W = 6;                       // texels per light row (see pack)
 const MAX = 160;                   // rows in the texture: lights in the house plus every window
 const WARM = 0xffc690;             // about 3000 K: the Hue wafers and A19s at their evening setting
-const METER_KEY = 0.12;            // the meter reading that comes out as a normally exposed room (tuned by eye, kitchen and bedroom 1)
+const METER_KEY = 0.12;            // the frame's average brightness that comes out as a normally exposed room
+const METER_POWER = 0.8;           // how far the exposure follows the meter: 1 would make every room equally bright
 const NZ = 32;                     // zones with a bounce (spherical harmonics) row pair in the texture
 const SHROW = MAX;                 // first of those rows
 const NPO = 80;                    // portals (door openings between rooms), one row each after the bounce rows
 const PROW = MAX + NZ * 2;
 const BOUNCE_GAIN = 1.8;           // the room's further bounces, on top of the probe's one
-const PROBE = 128;                 // cube face size of the room probe (and of the sky's environment, so materials never recompile)
+const PROBE = 128;                 // cube face size of the reflection probe (and of the sky's environment, so materials never recompile)
+const SHP = 32;                    // cube face size of a room's bounce probe: nine numbers come out of it, 32 px a face is plenty
+// Shadow maps: every light gets a small cube of depth, six tiles in one atlas, drawn once from the house as it stands
+// (doors, fixtures and glass left out). 16 bit depth: about 3 mm steps at 3 m, 2 cm at 8 m with this near plane.
+const SH_TILE = 128, SH_COLS = 24, SH_SIZE = SH_TILE * SH_COLS, SH_G = 1.04, SH_NEAR = 0.08, SH_FAR = 30;
+const SH_BLEND = 1.4;              // metres from an opening over which two rooms' bounce blend
 
 // ---- plan feet geometry of the house (model/config.toml, house.json): ceilings and the rooms' fences
 const NORTH = [9.1624, 0.5417, 0.318338];     // vaulted ceiling north of the clerestory wall: z = z0 + s (y - y0)
@@ -60,7 +66,7 @@ function zoneTable(rooms) {
   add('Bedroom 1', [[rect('Bedroom 1'), NORTH], [[30.25, 10.7, -0.5, 31.12, 15.03, 21], NORTH]]);
   for (const n of ['Bedroom 3', 'Hall 2', 'Linen', 'Laundry', 'Closet 1', 'Utility', 'Pantry', 'Powder', 'Bath 1']) add(n, [[rect(n), FLAT]]);
   const living = [[rect('Living'), NORTH], [[31.12, 22.87, 9.9, 42.5, 34.62, 21], NORTH]];      // the loft is open to the living room
-  add('Living', living); add('Loft', living);
+  add('Living', living);
   add('Great', [[[0.5, 35.16, -0.5, 42.6, 51.5, 15], SOUTH]]);                                 // kitchen, dining, entry and family: one open room
   add('Attic', [[[0.5, 10.9, 9.0, 42.5, 22.87, 21], NORTH], [[0.5, 22.87, 9.0, 12.12, 34.62, 21], NORTH]]);
   add('Garage', [[rect('Garage', -1, 15), GARAGE]]);
@@ -104,8 +110,8 @@ function zoneOf(Z, x, y, z) {
 const NP = 32;                     // zone boxes (parts) in the uniform array
 const PARS = /* glsl */`
 uniform highp sampler2D uLtex;
+uniform highp sampler2DShadow uLsh;  // every light's baked shadow cube, six tiles each, in one atlas
 uniform vec2 uPR[${NZ}];           // per room: first portal row, rows (each opening is listed once from each side)
-uniform float uPK;                 // the glow of each opening with the next room's bounce (0 with Bounce off)
 uniform vec4 uZP[${NP * 3}];       // per part: min (w = zone index), max, ceiling plane
 uniform vec2 uZR[${NP}];           // per zone: first row, rows
 uniform int uNP;
@@ -118,42 +124,59 @@ bool lzIn(vec3 p, vec4 mn, vec4 mx, vec4 pl) {
   return all(greaterThanEqual(p, mn.xyz)) && all(lessThanEqual(p, mx.xyz)) && dot(pl.xyz, p) + pl.w >= 0.0;
 }
 vec4 lTx(int c, int i) { return texelFetch(uLtex, ivec2(c, i), 0); }
-void lShade(int i, vec3 lwp, inout IncidentLight lgt, out vec3 lpo, vec3 aim) {
-  vec4 t0 = lTx(0, i), t1 = lTx(1, i), t2 = lTx(2, i), t3 = lTx(3, i);
+// Is the light (first tile base) visible from a point? v runs from the light to the point (already nudged off its
+// surface). The cube face is the axis v leans on most; each face is a ${SH_TILE} px tile drawn ${SH_G} wide so the
+// hardware's 2 x 2 soft compare never reads the next tile.
+float lShadow(float base, vec3 v) {
+  vec3 a = abs(v); float m, f; vec2 q;
+  if (a.x >= a.y && a.x >= a.z) { m = a.x; if (v.x > 0.0) { f = 0.0; q = vec2(v.z, v.y); } else { f = 1.0; q = vec2(-v.z, v.y); } }
+  else if (a.y >= a.z) { m = a.y; if (v.y > 0.0) { f = 2.0; q = vec2(-v.x, -v.z); } else { f = 3.0; q = vec2(-v.x, v.z); } }
+  else { m = a.z; if (v.z > 0.0) { f = 4.0; q = vec2(-v.x, v.y); } else { f = 5.0; q = vec2(v.x, v.y); } }
+  float t = base + f, row = floor(t / ${SH_COLS}.0), col = t - row * ${SH_COLS}.0;
+  vec2 uv = (vec2(col, row) + (q / (m * ${SH_G}) * 0.5 + 0.5)) * ${(SH_TILE / SH_SIZE).toFixed(8)};
+  float md = max(m - 0.02, ${SH_NEAR});                                    // 2 cm toward the light
+  float d = ${((SH_FAR + SH_NEAR) / (SH_FAR - SH_NEAR)).toFixed(8)} - ${((2 * SH_FAR * SH_NEAR) / (SH_FAR - SH_NEAR)).toFixed(8)} / md;
+  return texture(uLsh, vec3(uv, d * 0.5 + 0.5));
+}
+// One light on a surface point: its colour there (falloff, cone and shadow in), or false when nothing arrives. k scales
+// it (an opening that is partly open). L comes back pointing at the light.
+bool lEval(int i, float k, vec3 lwp, vec3 lwN, out vec3 col, out vec3 L) {
+  vec4 t0 = lTx(0, i), t2 = lTx(2, i), t3 = lTx(3, i);
   vec3 lp = t0.xyz;
   if (t0.w > 1.5) {                         // flat source: the nearest point of its rectangle
     vec4 t4 = lTx(4, i);
     vec3 rel = lwp - lp, v = cross(t2.xyz, t4.xyz);
-    // seen through an opening (aim = the opening's middle): the part of the rectangle on the line through it
-    if (dot(aim, aim) > 0.0) { vec3 dd = aim - lwp; float den = dot(t2.xyz, dd); if (abs(den) > 1e-5) { float tt = dot(t2.xyz, lp - lwp) / den; if (tt > 0.0) rel = lwp + dd * tt - lp; } }
     lp += t4.xyz * clamp(dot(rel, t4.xyz), -t3.y, t3.y) + v * clamp(dot(rel, v), -t3.z, t3.z);
   }
-  vec3 L = lp - lwp;
+  L = lp - lwp;
   float d2 = dot(L, L), dist = sqrt(d2);
   L /= max(dist, 1e-4);
-  float att = 1.0 / (d2 + t3.w);
-  if (t1.w > 0.0) { float r = clamp(1.0 - pow(dist / t1.w, 4.0), 0.0, 1.0); att *= r * r; }
+  if (dot(lwN, L) <= 0.0) return false;     // faces away
+  float att = k / (d2 + t3.w);
   float ce = dot(-L, t2.xyz);
-  if (t0.w > 1.5) att *= max(ce, 0.0);
-  else if (t0.w > 0.5) att *= smoothstep(t2.w, t3.x, ce);
+  if (t0.w > 1.5) {
+    att *= max(ce, 0.0);
+    if (t0.w > 2.5) att *= smoothstep(0.03, 0.22, -L.y);     // a cove: its lip hides the strip from anything below it
+  } else if (t0.w > 0.5) att *= smoothstep(t2.w, t3.x, ce);
   else {                                    // a drum shade: open top and bottom, only a little through the fabric
     float sd = lTx(4, i).w;
     if (sd > 0.0) att *= mix(sd, 1.0, smoothstep(0.3, 0.7, abs(L.y)));
   }
-  lgt.color = t1.rgb * att;
-  lgt.direction = normalize((viewMatrix * vec4(L, 0.0)).xyz);
-  lpo = lp;
+  vec4 t1 = lTx(1, i);
+  if (t1.w > 0.0) { float r = clamp(1.0 - pow(dist / t1.w, 4.0), 0.0, 1.0); att *= r * r; }
+  if (att * max(t1.r, max(t1.g, t1.b)) < 2e-4) return false;     // outside the cone, or too far to matter
+  float sb = lTx(5, i).x;
+  if (sb >= 0.0) {
+    att *= lShadow(sb, lwp + lwN * 0.03 - t0.xyz);
+    if (att <= 0.0) return false;
+  }
+  col = t1.rgb * att;
+  return true;
 }
-// does the segment from a surface point to a light pass through portal q (a door opening's rectangle)? 0..1, soft by 2 cm
-float lPortal(int q, vec3 lwp, vec3 lp) {
-  vec4 c = lTx(0, ${PROW} + q), u = lTx(1, ${PROW} + q), v = lTx(2, ${PROW} + q);
-  vec3 n = cross(u.xyz, v.xyz), d = lp - lwp;
-  float den = dot(n, d);
-  if (abs(den) < 1e-6) return 0.0;
-  float t = dot(n, c.xyz - lwp) / den;
-  if (t <= 0.0 || t >= 1.0) return 0.0;
-  vec3 r = lwp + d * t - c.xyz;
-  return (1.0 - smoothstep(u.w - 0.02, u.w, abs(dot(r, u.xyz)))) * (1.0 - smoothstep(v.w - 0.02, v.w, abs(dot(r, v.xyz))));
+vec3 lSH(int z, vec3 n) {
+  vec3 shc[9];
+  for (int k = 0; k < 9; k++) shc[k] = texelFetch(uLtex, ivec2(k - (k / 5) * 5, ${SHROW} + z * 2 + k / 5), 0).rgb;
+  return max(shGetIrradianceAt(n, shc), vec3(0.0));
 }
 `;
 const LOOP = /* glsl */`
@@ -161,94 +184,66 @@ const LOOP = /* glsl */`
 vec3 lwp = transpose(mat3(viewMatrix)) * (geometryPosition - viewMatrix[3].xyz);
 bool lIndoor = lzIn(lwp, uEnv[0], uEnv[1], uEnv[2]) || lzIn(lwp, uEnv[3], uEnv[4], uEnv[5]) || lzIn(lwp, uEnv[6], uEnv[7], uEnv[8]);
 bool lInProbe = false;
-int lZone = -1, lFirst = -1;
-// a wall face between two rooms sits in both rooms' boxes: it belongs to the room it faces (a step along its normal)
+int lZone = -1;
 vec3 lwN = inverseTransformDirection(geometryNormal, viewMatrix);
-vec3 lwq = lwp + lwN * 0.12;
 {
-  IncidentLight lgt; lgt.visible = true;
-  vec3 lp;
-  int lastZ = -1;
+  // Which room's list of lights this point walks: the room it faces (a wall face between two rooms sits in both rooms'
+  // boxes, so step along its normal), else the room it is in, else (a jamb inside a thick wall) the nearest room.
+  // The list only saves work: what a light reaches is decided by its shadow map, not by the room's box.
+  vec3 lwq = lwp + lwN * 0.12;
+  int lFirst = -1;
   for (int p = 0; p < ${NP}; p++) {
     if (p >= uNP) break;
     vec4 mn = uZP[p * 3];
     if (!lzIn(lwp, mn, uZP[p * 3 + 1], uZP[p * 3 + 2])) continue;
-    int z = int(mn.w);
-    if (z == lastZ) continue;               // both boxes of one zone: its lights once
-    lastZ = z;
-    if (lFirst < 0) lFirst = z;
-    if (lZone < 0 && lzIn(lwq, mn, uZP[p * 3 + 1], uZP[p * 3 + 2])) lZone = z;
-    #if defined( RE_Direct )
-    int i0 = int(uZR[z].x), n = int(uZR[z].y);
-    for (int i = 0; i < 64; i++) {
-      if (i >= n) break;
-      lShade(i0 + i, lwp, lgt, lp, vec3(0.0));
-      RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
-    }
-    #endif
+    if (lFirst < 0) lFirst = int(mn.w);
+    if (lzIn(lwq, mn, uZP[p * 3 + 1], uZP[p * 3 + 2])) { lZone = int(mn.w); break; }
   }
   if (lZone < 0) lZone = lFirst;
-  lInProbe = lZone >= 0 && lZone == uProbe;
-  // a surface in no room's box but inside the house (a jamb or a wall end in a thick wall between two rooms): the
-  // nearest room within a foot lights it
   if (lZone < 0 && lIndoor) for (int p = 0; p < ${NP}; p++) {
     if (p >= uNP) break;
     vec4 mn = uZP[p * 3], mx = uZP[p * 3 + 1];
     if (!lzIn(lwp, mn - vec4(0.3), mx + vec4(0.3), uZP[p * 3 + 2] + vec4(0.0, 0.0, 0.0, 0.3))) continue;
     lZone = int(mn.w);
-    #if defined( RE_Direct )
+    break;
+  }
+  lInProbe = lZone >= 0 && lZone == uProbe;
+  #if defined( RE_Direct )
+  // A glossy surface (floors, counters, steel) in the light's own room gets the full highlight; everything else the
+  // diffuse part only: matte paint and drywall have no highlight worth its cost, and they are most of the picture.
+  vec3 lCol, lL;
+  #if defined( STANDARD )
+  vec3 lDiffuse = BRDF_Lambert(material.diffuseContribution);
+  bool lGloss = material.roughness < 0.55;
+  IncidentLight lgt; lgt.visible = true;
+  #define L_ONE(i, k, full) if (lEval(i, k, lwp, lwN, lCol, lL)) { if (full && lGloss) { lgt.color = lCol; lgt.direction = normalize((viewMatrix * vec4(lL, 0.0)).xyz); RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); } else reflectedLight.directDiffuse += lCol * dot(lwN, lL) * lDiffuse; }
+  #else
+  vec3 lDiffuse = BRDF_Lambert(material.diffuseColor);
+  #define L_ONE(i, k, full) if (lEval(i, k, lwp, lwN, lCol, lL)) reflectedLight.directDiffuse += lCol * dot(lwN, lL) * lDiffuse;
+  #endif
+  if (lZone >= 0) {
     int i0 = int(uZR[lZone].x), n = int(uZR[lZone].y);
     for (int i = 0; i < 64; i++) {
       if (i >= n) break;
-      lShade(i0 + i, lwp, lgt, lp, vec3(0.0));
-      RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+      L_ONE(i0 + i, 1.0, true);
     }
-    #endif
-    break;
-  }
-  // the next room's lights through each open doorway of this room: only along lines that pass through the opening
-  #if defined( RE_Direct )
-  if (lZone >= 0) for (int j = 0; j < 12; j++) {         // this room's openings only (rows sorted by room)
-    if (j >= int(uPR[lZone].y)) break;
-    int q = int(uPR[lZone].x) + j;
-    vec4 pz = lTx(3, ${PROW} + q);
-    int other = int(pz.x);
-    if (pz.z < 0.01) continue;
-    int i0 = int(uZR[other].x), n = int(uZR[other].y);
-    for (int i = 0; i < 64; i++) {
-      if (i >= n) break;
-      lShade(i0 + i, lwp, lgt, lp, lTx(0, ${PROW} + q).xyz);
-      float k = lPortal(q, lwp, lp) * pz.z;
-      if (k <= 0.0) continue;
-      lgt.color *= k;
-      RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
-    }
-    // the opening itself glows with the next room's bounce: light off that room's lit floor and walls (one more bounce
-    // each time the probes are retaken), so a hall off a sunny kitchen is not black
-    if (uPK > 0.0) {
-      vec4 c = lTx(0, ${PROW} + q), u = lTx(1, ${PROW} + q), v = lTx(2, ${PROW} + q);
-      vec3 n = cross(u.xyz, v.xyz) * pz.y;      // into the other room
-      vec3 shc[9];
-      for (int k = 0; k < 9; k++) shc[k] = texelFetch(uLtex, ivec2(k - (k / 5) * 5, ${SHROW} + other * 2 + k / 5), 0).rgb;
-      vec3 E = max(shGetIrradianceAt(n, shc), vec3(0.0));
-      vec3 rel = lwp - c.xyz;
-      vec3 q0 = c.xyz + u.xyz * clamp(dot(rel, u.xyz), -u.w, u.w) + v.xyz * clamp(dot(rel, v.xyz), -v.w, v.w);
-      vec3 L = q0 - lwp; float d2 = dot(L, L); L *= inversesqrt(max(d2, 1e-6));
-      float area = 4.0 * u.w * v.w;
-      float att = area / (d2 + area * 0.08 + 0.01) * max(dot(L, n), 0.0);
-      lgt.color = E * (0.31831 * att * pz.z * uPK);
-      lgt.direction = normalize((viewMatrix * vec4(L, 0.0)).xyz);
-      RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+    // the next rooms' lights, as far as the door between is open (each next room once, however many doors lead to it)
+    for (int j = 0; j < 12; j++) {
+      if (j >= int(uPR[lZone].y)) break;
+      vec4 pz = lTx(3, ${PROW} + int(uPR[lZone].x) + j);
+      if (pz.w < 0.01) continue;
+      int o0 = int(uZR[int(pz.x)].x), on = int(uZR[int(pz.x)].y);
+      for (int i = 0; i < 64; i++) {
+        if (i >= on) break;
+        L_ONE(o0 + i, pz.w, false);
+      }
     }
   }
-  #endif
-  #if defined( RE_Direct )
   if (!lIndoor) {
     int i0 = int(uOut.x), n = int(uOut.y);
     for (int i = 0; i < 16; i++) {
       if (i >= n) break;
-      lShade(i0 + i, lwp, lgt, lp, vec3(0.0));
-      RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+      L_ONE(i0 + i, 1.0, true);
     }
   }
   #endif
@@ -262,9 +257,21 @@ const MIX = /* glsl */`
     irradiance *= uMix.x;
     iblIrradiance *= uMix.x;
     if (lZone >= 0 && uMix.y > 0.0) {      // this room's bounce
-      vec3 shc[9];
-      for (int k = 0; k < 9; k++) shc[k] = texelFetch(uLtex, ivec2(k - (k / 5) * 5, ${SHROW} + lZone * 2 + k / 5), 0).rgb;
-      vec3 b = max(shGetIrradianceAt(inverseTransformDirection(geometryNormal, viewMatrix), shc), vec3(0.0)) * uMix.y;
+      vec3 b = lSH(lZone, lwN);
+      // Near an opening the two rooms' bounce blend, half and half in the opening itself, so the floor and the jambs
+      // carry no line where one room's light stops and the next room's starts.
+      for (int j = 0; j < 12; j++) {
+        if (j >= int(uPR[lZone].y)) break;
+        int q = ${PROW} + int(uPR[lZone].x) + j;
+        vec4 pz = lTx(3, q);
+        if (pz.z < 0.01) continue;
+        vec4 c = lTx(0, q), u = lTx(1, q), v = lTx(2, q);
+        vec3 rel = lwp - c.xyz;
+        rel -= u.xyz * clamp(dot(rel, u.xyz), -u.w, u.w) + v.xyz * clamp(dot(rel, v.xyz), -v.w, v.w);
+        float w = 0.5 * pz.z * (1.0 - smoothstep(0.0, ${SH_BLEND.toFixed(2)}, length(rel)));
+        if (w > 0.0) b = mix(b, lSH(int(pz.x), lwN), w);
+      }
+      b *= uMix.y;
       // a probe overstates colour bleed from one saturated surface (the red floor on a white ceiling): keep part of it
       b = mix(vec3(dot(b, vec3(0.2126, 0.7152, 0.0722))), b, uTune.x);
       iblIrradiance += b;
@@ -285,7 +292,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   const tex = new THREE.DataTexture(new Float32Array(W * (MAX + NZ * 2 + NPO) * 4), W, MAX + NZ * 2 + NPO, THREE.RGBAFormat, THREE.FloatType);
   tex.needsUpdate = true;
   const U = {
-    uLtex: { value: tex }, uPR: { value: Array.from({ length: NZ }, () => new THREE.Vector2()) }, uPK: { value: 1 },
+    uLtex: { value: tex }, uLsh: { value: null }, uPR: { value: Array.from({ length: NZ }, () => new THREE.Vector2()) },
     uZP: { value: Array.from({ length: NP * 3 }, () => new THREE.Vector4()) }, uZR: { value: Array.from({ length: NP }, () => new THREE.Vector2()) },
     uNP: { value: 0 }, uOut: { value: new THREE.Vector2() }, uProbe: { value: -1 },
     uEnv: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) },
@@ -317,7 +324,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   const groups = new Map();        // switch group key -> { key, label, room, lights: [], on, ops: [] }
   const glow = [];                 // [material, light, base emissive intensity, on intensity]
   const shades = [];               // { op, windows: [] }
-  let dirty = true, probeWhy = '';
+  let dirty = true;
   const winSky = new THREE.Color(0xc4d4e8);
 
   function makeZone(name) {
@@ -334,7 +341,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   function addLight(L) {
     const l = { id: L.id, kind: L.kind, type: L.type || 'point', pos: L.pos, dir: L.dir || new THREE.Vector3(0, -1, 0), u: L.u || new THREE.Vector3(1, 0, 0),
       half: L.half || [0, 0], lm: L.lm || 600, color: new THREE.Color(L.color || WARM), angle: L.angle || 60, inner: L.inner ?? 0.35, range: L.range || 0,
-      zone: makeZone(L.zone), zoneName: L.zone, key: L.key, level: 0, want: 0, window: !!L.window, shadeK: 1, area: L.area || 0, lum: 0.3, sun: 0, node: L.node || null, drum: L.drum || 0 };
+      zone: makeZone(L.zone), zoneName: L.zone, key: L.key, level: 0, want: 0, window: !!L.window, shadeK: 1, area: L.area || 0, lum: 0.3, sun: 0, node: L.node || null, drum: L.drum || 0, tile: -1 };
     // normalise the colour to unit luminance so lumens mean the same for any tint
     const lum = 0.2126 * l.color.r + 0.7152 * l.color.g + 0.0722 * l.color.b; l.color.multiplyScalar(1 / Math.max(lum, 1e-3));
     lights.push(l);
@@ -378,9 +385,10 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       if (it.builder === 'can_light') {
         const m = near(x, y); if (m) used.add(m[0]);
         const lm = m ? Math.min(m[1].lm || 800, 2500) : 800;
-        // a wafer is 1/16 in under the drywall, pointing straight down (a sloped ceiling tilts it a little; the cone hides that)
-        const zone = zoneOf(Z, x, y, z - 1);
-        addLight({ id: it.id, kind: 'wafer', type: 'spot', pos: P(x, y, z - 0.08), angle: 60, inner: 0.25, lm: lm * 0.85, zone, key: zone === 'Outside' ? 'Porch' : k, room: k, label: `${k} ceiling lights` });
+        // A slim wafer is fixed flat on the drywall with no gimbal, so on a vaulted ceiling it shines square off the slope
+        // (9.5 degrees off plumb under the south vault, 17.7 under the north), not straight down (Maxwell, 11/30/2026).
+        const zone = zoneOf(Z, x, y, z - 1), sl = it.slope || 0;       // rise per foot toward north
+        addLight({ id: it.id, kind: 'wafer', type: 'spot', pos: P(x, y, z - 0.08), dir: new THREE.Vector3(0, -1, -sl).normalize(), angle: 60, inner: 0.25, lm: lm * 0.85, zone, key: zone === 'Outside' ? 'Porch' : k, room: k, label: `${k} ceiling lights` });
       } else if (it.builder === 'ceiling_fan' && it.light) {
         const m = near(x, y, 1.5); if (m) used.add(m[0]);
         const zk = m ? m[1].p[2] : z - 2.6;
@@ -391,10 +399,13 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         addLight({ id: it.id, kind: 'panel', type: 'rect', pos: c, dir: fr, u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, it.size[1] / 24 * F],
           lm: /key/.test(it.id) ? 1400 : 700, color: 0xfff0e0, zone: zoneOf(Z, x, y, 5), key: k, room: k, label: `${k} lights` });
       } else if (it.builder === 'cove') {
-        // strip on a ledge, aimed up the slope and into the room: a long flat source tipped up
-        const dir = new THREE.Vector3(0, 1, 0).addScaledVector(fr, 0.55).normalize();
+        // The strip sits in the corner of a slim ledge, aimed up and out at 45 degrees; the ledge's upstand cuts the light
+        // off a little above level (the shader's cove type), so it washes the wall above and the whole sloped ceiling and
+        // nothing below the ledge. The old one was a flat source tipped mostly up with no cut off: it lit the far wall
+        // below its own height and little of the slope (Maxwell, 11/30/2026: the light did not come out as expected).
+        const dir = new THREE.Vector3(0, 1, 0).add(fr).normalize();
         const u = new THREE.Vector3(0, 1, 0).cross(fr).normalize();
-        addLight({ id: it.id, kind: 'cove', type: 'rect', pos: P(x, y, z + 0.4).addScaledVector(fr, 0.1), dir, u, half: [it.size[0] / 24 * F, 0.06], lm: 2200, color: 0xffd2a6,
+        addLight({ id: it.id, kind: 'cove', type: 'rect', pos: P(x, y, z + 0.1).addScaledVector(fr, 0.02), dir, u, half: [it.size[0] / 24 * F, 0.01], lm: 2200, color: 0xffd2a6,
           zone: zoneOf(Z, x + fr.x * 1.5, y + fr.z * 1.5, z), key: k, room: k, label: `${k} lights` });
       } else if (it.builder === 'strip_light') {
         addLight({ id: it.id, kind: 'under cabinet', type: 'rect', pos: P(x, y, z - 0.02), dir: new THREE.Vector3(0, -1, 0), u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, 0.025],
@@ -441,7 +452,15 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     }
     setupZones();
     buildPortals(records || []);
-    built = true; dirty = true; probeWhy = 'change';
+    // door leaves are left out of the shadow maps (an open or closed door never reshapes the light; closed, it shuts
+    // the next room's lights out of this room instead)
+    doorNames = new Set();
+    for (const r of records || []) if (r.kind === 'door') for (const o of r.ops || []) doorNames.add(o.id);
+    {   // a cube of six shadow tiles for every indoor light
+      let t = 0;
+      for (const l of lights) { if (l.zone.invert) continue; if (t + 6 > SH_COLS * SH_COLS) { console.warn('lights: no shadow tile left for', l.id); continue; } l.tile = t; t += 6; }
+    }
+    built = true; dirty = true; touchAll(); bakeShadows(0);
     if (pendingNodes.length) { const p = pendingNodes; pendingNodes = []; adoptNodes(p); }
     console.log(`lights: ${lights.filter((l) => !l.window).length} fixtures in ${groups.size} switch groups, ${lights.filter((l) => l.window).length} windows`);
   }
@@ -495,11 +514,15 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     const d = tex.image.data;
     let q = 0;
     for (const zi of zoneIdx.values()) {
-      const start = q;
+      const start = q, first = new Map();
       for (const p of portals) {
         if ((p.za !== zi && p.zb !== zi) || q >= NPO) continue;
-        const other = p.za === zi ? p.zb : p.za, sign = other === p.za ? 1 : -1;
-        d.set([p.c.x, p.c.y, p.c.z, 0, p.u.x, p.u.y, p.u.z, p.hw, 0, 1, 0, p.hh, other, sign, p.open, 0], (PROW + q) * W * 4);
+        const other = p.za === zi ? p.zb : p.za, sign = other === p.za ? 1 : -1, o = (PROW + q) * W * 4;
+        // w: how far the next room's lights come through. Two doors into the same next room list its lights once, on
+        // the first row, as open as the more open door.
+        if (first.has(other)) { const f = first.get(other); d[f + 15] = Math.max(d[f + 15], p.open); }
+        else first.set(other, o);
+        d.set([p.c.x, p.c.y, p.c.z, 0, p.u.x, p.u.y, p.u.z, p.hw, 0, 1, 0, p.hh, other, sign, p.open, first.get(other) === o ? p.open : 0], o);
         q++;
       }
       if (zi < NZ) U.uPR.value[zi].set(start, q - start);
@@ -559,7 +582,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       roll.userData.blackout = !!it.blackout;
       shades.push({ obj: roll, wins, blackout: !!it.blackout, item: it, north: onNorth });
     }
-    dirty = true; probeWhy = 'change';
+    dirty = true; touchAll(); bakeShadows();
   }
   // glTF nodes from the furniture export: lamps and pendants, by name
   let pendingNodes = [];
@@ -621,15 +644,14 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   function setGroup(key, on, user = false) {
     const g = groups.get(key); if (!g) return;
     g.on = on;
-    for (const l of g.lights) l.want = on ? 1 : 0;
+    for (const l of g.lights) { l.want = on ? 1 : 0; touch(l.zoneName); }
     dirty = true;
-    probeWhy = 'switch';
     api.onChange && api.onChange(g, user);
   }
   function setNight(on) {
     night = on;
     for (const g of groups.values()) setGroup(g.key, on);
-    dirty = true; probeWhy = 'change';
+    dirty = true; touchAll();
   }
 
   // ---- the texture: lights that are on, grouped by zone; each zone's rows and boxes go in the uniforms
@@ -669,7 +691,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         else if (l.type === 'rect') I = l.window ? l.lum * l.area : l.lm / Math.PI;
         else I = l.lm / (4 * Math.PI) * (l.drum ? 1.3 : 1);   // a drum sends the side light up and down
         I *= k * (l.window ? 1 : LUX);
-        const type = l.type === 'spot' ? 1 : l.type === 'rect' ? 2 : 0;
+        const type = l.type === 'spot' ? 1 : l.type === 'rect' ? (l.kind === 'cove' ? 3 : 2) : 0;
         const cosO = Math.cos(THREE.MathUtils.degToRad(l.angle)), cosI = Math.cos(THREE.MathUtils.degToRad(l.angle * (1 - l.inner)));
         const soft = l.type === 'rect' ? (4 * l.half[0] * l.half[1]) / Math.PI * 0.25 + 0.01 : 0.02;
         d.set([l.pos.x, l.pos.y, l.pos.z, type], o);
@@ -677,6 +699,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         d.set([l.dir.x, l.dir.y, l.dir.z, cosO], o + 8);
         d.set([cosI, l.half[0], l.half[1], soft], o + 12);
         d.set([l.u.x, l.u.y, l.u.z, l.type === 'point' ? (l.drum || 0) : 0], o + 16);
+        d.set([l.tile, 0, 0, 0], o + 20);
         n++;
       }
       if (out) U.uOut.value.set(start, n - start);
@@ -688,14 +711,111 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     return n;
   }
 
-  // ---- the probes: one per room, taken from the room's middle. Each gives the room's bounce (spherical harmonics in
-  // the texture's last rows) and its meter reading; the camera's room also gives the reflections (environment map).
+  // ---- shadow maps. Each indoor light sees the house from where it sits: six small depth pictures (a cube) in one
+  // atlas, drawn once. A surface asks "does this light see me?" with one filtered lookup, so light stops at walls, comes
+  // through a doorway in the doorway's shape and leaves real shadows behind furniture, with no per room cutouts.
+  // Drawn from: everything solid that is switched on in Layers, except door leaves (a closed door instead turns the next
+  // room's lights off for this room, see packPortals), light fixtures and lamp shades (they would swallow their own
+  // light), shades and anything see-through. Redrawn when parts stream in or a layer is switched, never per frame.
+  const shRT = new THREE.WebGLRenderTarget(SH_SIZE, SH_SIZE, { format: THREE.RedFormat, type: THREE.UnsignedByteType, depthBuffer: true, generateMipmaps: false,
+    depthTexture: new THREE.DepthTexture(SH_SIZE, SH_SIZE, THREE.UnsignedShortType) });
+  shRT.depthTexture.compareFunction = THREE.LessEqualCompare;
+  shRT.depthTexture.minFilter = shRT.depthTexture.magFilter = THREE.LinearFilter;
+  shRT.scissorTest = true;
+  U.uLsh.value = shRT.depthTexture;
+  const shScene = new THREE.Scene(), shMat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+  shMat.onBeforeCompile = () => {};
+  const shCam = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(SH_G)), 1, SH_NEAR, SH_FAR);
+  shCam.matrixAutoUpdate = false;
+  // the six faces: forward, right, up (lShadow in the shader uses the same table)
+  const FACES = [[[1, 0, 0], [0, 0, 1], [0, 1, 0]], [[-1, 0, 0], [0, 0, -1], [0, 1, 0]], [[0, 1, 0], [-1, 0, 0], [0, 0, -1]],
+    [[0, -1, 0], [-1, 0, 0], [0, 0, 1]], [[0, 0, 1], [-1, 0, 0], [0, 1, 0]], [[0, 0, -1], [1, 0, 0], [0, 1, 0]]];
+  let casterSrc = null, shAt = 0, shQueue = [], shFirst = true, doorNames = new Set();
+  function bakeShadows(delay = 0.4) { shAt = performance.now() + delay * 1000; }
+  function buildCasters() {
+    for (const c of [...shScene.children]) { c.geometry.dispose(); shScene.remove(c); }
+    const meshes = casterSrc ? casterSrc() : [];
+    // the house, the garage and the porch between them, 1 m around (world metres)
+    const inX = (x) => x > -1.5 && x < 96 * F, inZ = (z) => z > -1.5 && z < 53 * F;
+    const cells = new Map(), v = new THREE.Vector3(), CELL = 4;
+    let tris = 0;
+    for (const o of meshes) {
+      if (!o.isMesh || !(o.layers.mask & 1) || o.castShadow === false || !o.geometry || !o.geometry.attributes.position) continue;
+      const m = [].concat(o.material)[0];
+      if (!m || (m.transparent && m.opacity < 0.99) || m.depthWrite === false) continue;
+      let skip = false;
+      for (let q = o; q && !skip; q = q.parent) {
+        const op = q.userData && q.userData._op;
+        if (op && (op.type === 'light' || op.type === 'shade' || op.type === 'spin' || (op.obj === q && doorNames.has(q.name)))) skip = true;
+        if (q.userData && q.userData.lightFixture) skip = true;
+      }
+      if (skip) continue;
+      const P = o.geometry.attributes.position, I = o.geometry.index, e = o.matrixWorld.elements, n = I ? I.count : P.count;
+      const w = new Float32Array(P.count * 3);
+      for (let i = 0, k = 0; i < P.count; i++, k += 3) {
+        const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+        w[k] = e[0] * x + e[4] * y + e[8] * z + e[12]; w[k + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; w[k + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      }
+      for (let t = 0; t + 2 < n; t += 3) {
+        const a = (I ? I.getX(t) : t) * 3, b = (I ? I.getX(t + 1) : t + 1) * 3, c = (I ? I.getX(t + 2) : t + 2) * 3;
+        const cx = (w[a] + w[b] + w[c]) / 3, cy = (w[a + 1] + w[b + 1] + w[c + 1]) / 3, cz = (w[a + 2] + w[b + 2] + w[c + 2]) / 3;
+        if (!inX(cx) || !inZ(cz) || cy < -0.6 || cy > 8) continue;
+        const key = Math.floor(cx / CELL) + ',' + Math.floor(cz / CELL);
+        let cell = cells.get(key); if (!cell) cells.set(key, cell = []);
+        cell.push(w[a], w[a + 1], w[a + 2], w[b], w[b + 1], w[b + 2], w[c], w[c + 1], w[c + 2]);
+        tris++;
+      }
+    }
+    for (const arr of cells.values()) {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(arr), 3)); g.computeBoundingSphere();
+      const mesh = new THREE.Mesh(g, shMat); mesh.matrixAutoUpdate = false; shScene.add(mesh);
+    }
+    buildCasters.tris = tris;
+  }
+  function bakeLight(l) {
+    const rt = renderer.getRenderTarget(), face = renderer.getActiveCubeFace(), mip = renderer.getActiveMipmapLevel(), ac = renderer.autoClear, sm = renderer.shadowMap.autoUpdate;
+    renderer.autoClear = false; renderer.shadowMap.autoUpdate = false;
+    for (let f = 0; f < 6; f++) {
+      const t = l.tile + f, col = t % SH_COLS, row = Math.floor(t / SH_COLS), [D, R, Up] = FACES[f];
+      shCam.matrixWorld.set(R[0], Up[0], -D[0], l.pos.x, R[1], Up[1], -D[1], l.pos.y, R[2], Up[2], -D[2], l.pos.z, 0, 0, 0, 1);
+      shCam.matrixWorldInverse.copy(shCam.matrixWorld).invert();
+      shRT.viewport.set(col * SH_TILE, row * SH_TILE, SH_TILE, SH_TILE); shRT.scissor.copy(shRT.viewport);
+      renderer.setRenderTarget(shRT);
+      renderer.clear(false, true, false);
+      renderer.render(shScene, shCam);
+    }
+    renderer.setRenderTarget(rt, face, mip); renderer.autoClear = ac; renderer.shadowMap.autoUpdate = sm;
+  }
+  // a few lights' cubes a frame until all are drawn; the rooms are lit again as each group lands
+  function shadowStep() {
+    if (shAt && performance.now() >= shAt) {
+      shAt = 0; buildCasters();
+      shQueue = lights.filter((l) => l.tile >= 0);
+      if (shFirst) {      // nothing drawn yet: every tile reads "lit"
+        shFirst = false;
+        const rt = renderer.getRenderTarget();
+        shRT.viewport.set(0, 0, SH_SIZE, SH_SIZE); shRT.scissor.copy(shRT.viewport);
+        renderer.setRenderTarget(shRT); renderer.clear(true, true, false); renderer.setRenderTarget(rt);
+      }
+    }
+    if (!shQueue.length) return;
+    // lights that are on first
+    shQueue.sort((a, b) => (b.level > 0 || b.window ? 1 : 0) - (a.level > 0 || a.window ? 1 : 0));
+    for (const l of shQueue.splice(0, api.shadowsPerFrame)) bakeLight(l);
+    if (!shQueue.length) { touchAll(); console.log(`lights: shadow maps drawn for ${lights.filter((l) => l.tile >= 0).length} lights from ${buildCasters.tris} triangles`); }
+  }
+
+  // ---- the probes. Bounce: a 32 px cube from each room's middle, boiled down to nine numbers (spherical harmonics in
+  // the texture's last rows). Only the rooms a change can reach are retaken: the switched light's room and the rooms
+  // that see it through an open door, one room a frame. Reflections: a sharper cube of the room the camera is in, as the
+  // environment map (its own toggle).
   const pmrem = new THREE.PMREMGenerator(renderer);
   const cubeRT = new THREE.WebGLCubeRenderTarget(PROBE, { type: THREE.HalfFloatType, generateMipmaps: false });
   const cubeCam = new THREE.CubeCamera(0.05, 60, cubeRT);
-  let envRT = null, skyCube = null, envIsSky = false, envZone = null, exposure = 1;
-  const zoneMeter = new Map(), zoneShot = new Set();
-  let queue = [];                  // zones whose probe is out of date, the camera's room first
+  const shCubeRT = new THREE.WebGLCubeRenderTarget(SHP, { type: THREE.HalfFloatType, generateMipmaps: false });
+  const shCubeCam = new THREE.CubeCamera(0.05, 60, shCubeRT);
+  let envRT = null, skyCube = null, envIsSky = false, envZone = null, envStale = false, exposure = 1;
+  const queue = new Set();         // rooms whose bounce is out of date
   function envTarget() {
     if (!envRT) {       // a PMREM of a black cube, so every material compiles once with an environment map of this size
       const black = new THREE.WebGLCubeRenderTarget(PROBE, { type: THREE.HalfFloatType });
@@ -706,7 +826,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   function setSky(equirect) {
     skyCube = skyCube || new THREE.WebGLCubeRenderTarget(PROBE, { type: THREE.HalfFloatType });
     skyCube.fromEquirectangularTexture(renderer, equirect);
-    envIsSky = false; envZone = null; relight();
+    envIsSky = false; envZone = null; touchAll();
   }
   function useSky() {
     if (envIsSky || !skyCube) return;
@@ -719,31 +839,49 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     const floor = b[2] < 1 ? 0 : b[2] + 1, ceil = pl[0] + pl[2] * (y - pl[1]);
     return new THREE.Vector3(x * F, Math.min(floor + 5, ceil - 1) * F, y * F);
   }
-  // every room's probe again (the camera's first, in update), twice: the second pass carries light one more opening on
-  function relight() { const z = [...zoneIdx.keys()]; queue = [...z, ...z.map((n) => n + '\u0001')]; }
-  const shBuf = new Uint16Array(PROBE * PROBE * 4), _d = new THREE.Vector3(), SHB = new Float32Array(9);
-  function capture(zn, env) {
+  // a room's light changed: its bounce, and that of every room that looks into it through an open door
+  function touch(zn) {
+    if (!zoneIdx.has(zn)) return;
+    queue.add(zn);
+    const zi = zoneIdx.get(zn);
+    for (const p of portals) if (p.open > 0.01 && (p.za === zi || p.zb === zi)) queue.add(p.rooms[p.za === zi ? 1 : 0]);
+    if (envZone && queue.has(envZone)) envStale = true;
+  }
+  function touchAll() { for (const zn of zoneIdx.keys()) queue.add(zn); envStale = true; }
+  // the scene as a probe sees it: lit directly, no bounce (so one bounce comes out), no fog
+  function probeRender(cam, where) {
+    const sceneEnvI = scene.environmentIntensity, fog = scene.fog;
+    scene.environmentIntensity = 0; scene.fog = null;
+    const before = U.uMix.value.clone(); U.uMix.value.set(fill ? 1 : 0, 0, 0, 1);
+    cam.position.copy(where); cam.updateMatrixWorld(true);
+    const L0 = camera.layers.mask; cam.layers.mask = L0;
+    for (const c of cam.children) c.layers.mask = L0;
+    const sm = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+    cam.update(renderer, scene);
+    renderer.shadowMap.autoUpdate = sm;
+    scene.environmentIntensity = sceneEnvI; scene.fog = fog;
+    U.uMix.value.copy(before);
+  }
+  function captureEnv(zn) {
+    const where = probePoint(zn); if (!where) return;
+    probeRender(cubeCam, where);
+    pmrem.fromCubemap(cubeRT.texture, envTarget()); envIsSky = false; envZone = zn; envStale = false;
+  }
+  const shBuf = new Uint16Array(SHP * SHP * 4), _d = new THREE.Vector3(), SHB = new Float32Array(9);
+  function captureSH(zn) {
     const where = probePoint(zn); if (!where) return;
     const zi = zoneIdx.get(zn);
-    const sceneEnvI = scene.environmentIntensity, fog = scene.fog;
-    scene.environmentIntensity = 0;      // one bounce: the probe sees the room lit directly
-    scene.fog = null;
-    const before = U.uMix.value.clone(); U.uMix.value.set(fill ? 1 : 0, 0, 0, 1);
-    cubeCam.position.copy(where); cubeCam.updateMatrixWorld(true);
-    const L0 = camera.layers.mask; cubeCam.layers.mask = L0;
-    for (const c of cubeCam.children) c.layers.mask = L0;
-    const sm = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
-    cubeCam.update(renderer, scene);
-    if (env) { pmrem.fromCubemap(cubeRT.texture, envTarget()); envIsSky = false; envZone = zn; }
-    // spherical harmonics (three.js LightProbeGenerator's projection, every 4th pixel) and the meter: log average
-    // luminance of every face but the floor, clamped, like a camera's averaging meter
-    const sh = new Float32Array(27); let wsum = 0, msum = 0, mcnt = 0;
-    const px = 2 / PROBE, h = THREE.DataUtils.fromHalfFloat;
+    probeRender(shCubeCam, where);
+    // spherical harmonics (three.js LightProbeGenerator's projection)
+    const sh = new Float32Array(27); let wsum = 0;
+    const px = 2 / SHP, h = THREE.DataUtils.fromHalfFloat;
     for (let f = 0; f < 6; f++) {
-      renderer.readRenderTargetPixels(cubeRT, 0, 0, PROBE, PROBE, shBuf, f);
-      for (let yy = 2; yy < PROBE; yy += 4) for (let xx = 2; xx < PROBE; xx += 4) {
-        const i = (yy * PROBE + xx) * 4;
-        let r = h(shBuf[i]), g = h(shBuf[i + 1]), bl = h(shBuf[i + 2]);
+      renderer.readRenderTargetPixels(shCubeRT, 0, 0, SHP, SHP, shBuf, f);
+      for (let yy = 0; yy < SHP; yy++) for (let xx = 0; xx < SHP; xx++) {
+        const i = (yy * SHP + xx) * 4;
+        // a fixture's glowing lens or a bulb in view is a few very bright pixels: clamp them, the light they give is
+        // already counted directly
+        const r = Math.min(h(shBuf[i]), 4), g = Math.min(h(shBuf[i + 1]), 4), bl = Math.min(h(shBuf[i + 2]), 4);
         if (!Number.isFinite(r + g + bl)) continue;
         const col = -1 + (xx + 0.5) * px, row = 1 - (yy + 0.5) * px;
         if (f === 0) _d.set(1, row, -col); else if (f === 1) _d.set(-1, row, col); else if (f === 2) _d.set(col, 1, -row);
@@ -754,7 +892,6 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         SHB[0] = 0.282095; SHB[1] = 0.488603 * y; SHB[2] = 0.488603 * z; SHB[3] = 0.488603 * x;
         SHB[4] = 1.092548 * x * y; SHB[5] = 1.092548 * y * z; SHB[6] = 0.315392 * (3 * z * z - 1); SHB[7] = 1.092548 * x * z; SHB[8] = 0.546274 * (x * x - y * y);
         for (let k = 0; k < 9; k++) { const q = SHB[k] * w; sh[k * 3] += q * r; sh[k * 3 + 1] += q * g; sh[k * 3 + 2] += q * bl; }
-        if (f !== 3) { const lum = 0.2126 * r + 0.7152 * g + 0.0722 * bl; msum += Math.log(THREE.MathUtils.clamp(lum, 0.002, 4)); mcnt++; }
       }
     }
     // the probe sees the room lit once; light keeps bouncing between pale walls, floor and ceiling (about 1 / (1 - 0.45))
@@ -764,14 +901,53 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       d[o] = sh[k * 3] * norm; d[o + 1] = sh[k * 3 + 1] * norm; d[o + 2] = sh[k * 3 + 2] * norm; d[o + 3] = 0;
     }
     tex.needsUpdate = true;
-    zoneMeter.set(zn, mcnt ? Math.exp(msum / mcnt) : 0.1); zoneShot.add(zn);
-    renderer.shadowMap.autoUpdate = sm;
-    scene.environmentIntensity = sceneEnvI; scene.fog = fog;
-    U.uMix.value.copy(before);
+  }
+
+  // ---- the meter: the exposure follows the picture itself, like eyes or a camera on auto. A tiny copy of each frame's
+  // linear image (before tone mapping) is averaged, weighted to the middle, and read back without waiting on the GPU.
+  // Lights on in daylight used to wash out (Maxwell, 11/30/2026): the old meter read the room's probe and never went
+  // below the daylight exposure.
+  const MW = 32, MH = 18;
+  const meterRT = new THREE.WebGLRenderTarget(MW, MH, { type: THREE.UnsignedByteType, depthBuffer: false, generateMipmaps: false });
+  meterRT.texture.minFilter = meterRT.texture.magFilter = THREE.NearestFilter;
+  const meterMat = new THREE.ShaderMaterial({
+    uniforms: { tMap: { value: null } }, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    // each texel: the mean log2 luminance of 16 taps across its patch of the frame, packed into 8 bits (1/16 stop steps)
+    fragmentShader: `uniform sampler2D tMap; varying vec2 vUv;
+      void main() {
+        float s = 0.0;
+        for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
+          vec3 c = texture2D(tMap, vUv + (vec2(float(i), float(j)) - 1.5) * vec2(${(1 / MW / 4).toFixed(6)}, ${(1 / MH / 4).toFixed(6)})).rgb;
+          s += log2(clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.0005, 16.0));
+        }
+        gl_FragColor = vec4(vec3((s / 16.0 + 11.0) / 15.0), 1.0);
+      }`,
+  });
+  meterMat.onBeforeCompile = () => {};
+  const meterScene = new THREE.Scene(), meterCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  { const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), meterMat); q.frustumCulled = false; meterScene.add(q); }
+  const meterBuf = new Uint8Array(MW * MH * 4);
+  let meterBusy = false, meterN = 0, frameLum = 0, frameLumAt = 0;
+  function meter(texture) {
+    if (meterBusy || (meterN++ % api.meterEvery)) return;
+    const rt = renderer.getRenderTarget(), ac = renderer.autoClear;
+    meterMat.uniforms.tMap.value = texture;
+    renderer.autoClear = false; renderer.setRenderTarget(meterRT); renderer.render(meterScene, meterCam);
+    renderer.setRenderTarget(rt); renderer.autoClear = ac;
+    meterBusy = true;
+    renderer.readRenderTargetPixelsAsync(meterRT, 0, 0, MW, MH, meterBuf).then(() => {
+      let s = 0, ws = 0;
+      for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+        const dx = (x + 0.5) / MW - 0.5, dy = (y + 0.5) / MH - 0.5, w = Math.exp(-(dx * dx + dy * dy) * 5);
+        s += w * (meterBuf[(y * MW + x) * 4] / 255 * 15 - 11); ws += w;
+      }
+      frameLum = Math.pow(2, s / ws); frameLumAt = performance.now(); meterBusy = false;
+    }, () => { meterBusy = false; });
   }
 
   // ---- per frame
-  let lastZone = null, wasSun = null, wasState = '';
+  let wasSun = null, wasState = '';
   function update(dt, { sunOn = !night, sunLevel = 1, outsideView = false } = {}) {
     if (!built) return;
     // fades (0.2 s), windows follow the sun
@@ -783,50 +959,46 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     for (const [m, l, onI] of glow) { const v = fixturesOff ? 0 : l.level * onI; if (m.emissiveIntensity !== v) m.emissiveIntensity = v; }
     for (const s of shades) {
       const t = s.obj.userData._op ? s.obj.userData._op.t : 0, k = 1 - t * (s.blackout ? 0.97 : 0.85);
-      for (const w of s.wins) if (w.shadeK !== k) { w.shadeK = k; dirty = true; probeWhy = 'shade'; }
+      for (const w of s.wins) if (w.shadeK !== k) { w.shadeK = k; dirty = true; touch(w.zoneName); }
     }
     if (doorList && doorList.length !== doorN) { doorN = doorList.length; doorOps = new Map(doorList.filter((o) => o.obj && o.obj.name).map((o) => [o.obj.name, o])); }
     for (const p of portals) {
       if (!p.ops.length) continue;
-      let o = 0; for (const id of p.ops) { const op = doorOps.get(id); o = Math.max(o, op ? Math.min(1, op.t * 2) : 1); }
-      if (o !== p.open) { p.open = o; dirty = true; probeWhy = 'door'; }
+      let o = 0, moving = false;
+      for (const id of p.ops) { const op = doorOps.get(id); o = Math.max(o, op ? Math.min(1, op.t * 2) : 1); if (op && op.t !== op.target) moving = true; }
+      if (o !== p.open) { p.open = o; dirty = true; p.stale = true; }
+      // the two rooms' bounce again once the door has come to rest (each sees the other through it)
+      if (p.stale && !moving) { p.stale = false; queue.add(p.rooms[0]); queue.add(p.rooms[1]); if (envZone === p.rooms[0] || envZone === p.rooms[1]) envStale = true; }
     }
-    if (sunOn !== wasSun) { wasSun = sunOn; probeWhy = 'sun'; }
+    if (sunOn !== wasSun) { wasSun = sunOn; touchAll(); }
     const state = `${fill}|${bounceOn}|${openTop}`;
-    if (state !== wasState) { wasState = state; probeWhy = 'state'; }
-    if (probeWhy && !fading) { probeWhy = ''; relight(); }
+    if (state !== wasState) { wasState = state; touchAll(); }
     if (dirty) { dirty = false; pack(); }
+    shadowStep();
     // which room the camera is in
     const p = camera.position, zone = zoneOf(Z, p.x / F, p.z / F, p.y / F), inside = zone !== 'Outside' && !openTop && !outsideView;
-    if (zone !== lastZone) lastZone = zone;
-    // one probe a frame, the camera's room first; none while a light is still fading
-    if (bounceOn && !fading && zoneIdx.size) {
-      const here = inside && zoneIdx.has(zone);
-      const wantEnv = here && reflectOn && envZone !== zone;
-      let zn = null;
-      if (here && (queue.includes(zone) || wantEnv)) zn = zone;
-      else if (queue.length) zn = queue[0];
-      if (zn) { queue.splice(queue.indexOf(zn), 1); const name = zn.replace('\u0001', ''); capture(name, here && reflectOn && name === zone); }
+    // one probe a frame, the camera's room first; none while a light is still fading or the shadow maps are being drawn
+    const here = inside && zoneIdx.has(zone);
+    if (bounceOn && !fading && !shQueue.length && !shAt && zoneIdx.size) {
+      if (queue.size) {
+        const zn = here && queue.has(zone) ? zone : queue.values().next().value;
+        queue.delete(zn); captureSH(zn);
+      } else if (here && reflectOn && (envZone !== zone || envStale)) captureEnv(zone);
     }
     if (!(inside && reflectOn && bounceOn && envZone === zone)) useSky();
     const reflHere = inside && reflectOn && bounceOn && envZone === zone && !envIsSky;
     U.uProbe.value = reflHere ? zoneIdx.get(zone) : -1;
     // outdoors keeps the sky's environment; indoors the flat fill, each room's bounce and, in this room, reflections
     U.uMix.value.set(fill ? 1 : 0, bounceOn ? 1 : 0, reflHere ? 1 : 0, envIsSky ? 1 : 0);
-    U.uPK.value = bounceOn ? 1 : 0;
     scene.environmentIntensity = reflHere ? 1 : night ? 0.04 : 0.6;
-    // exposure: indoors, the room's meter (its probe's log average), eased over a second like eyes adjusting
-    let want = night && !inside ? 1.6 : 1;          // outdoors at night: eyes used to the dark
-    // Mostly the whole house's level (log average of every room's meter), partly the room's own: a room seen through a
-    // doorway keeps its brightness when you step into it, and a dark room still reads darker than a lit one (Maxwell,
-    // 11/30/2026: the far side of the barn doors always looked darker).
-    const m = inside && bounceOn ? zoneMeter.get(zone) : 0;
-    if (m > 0) {
-      let ls = 0, ln = 0; for (const [zn, v] of zoneMeter) if (v > 0.01 && zn !== 'Attic') { ls += Math.log(v); ln++; }     // lit rooms only: closets and the attic would drag it down
-      const g = ln ? Math.exp(ls / ln) : m, mix = Math.pow(g, 0.7) * Math.pow(m, 0.3);
-      want = THREE.MathUtils.clamp(METER_KEY / mix, night ? 0.8 : 1, night ? 2 : 12);
-    }
-    exposure += (want - exposure) * Math.min(1, dt / 1.0);
+    // Exposure. Outdoors it is fixed (a little up at night, eyes used to the dark). Indoors it follows the meter: the
+    // picture's own brightness, so a room with the lights on at noon is held down instead of washing out and a dim hall
+    // comes up. Not all the way (METER_POWER): a dark room should still read darker than a bright one. Eyes take about
+    // half a second to stop down for something bright and a couple of seconds to open up in the dark.
+    let want = night && !inside ? 1.6 : 1;
+    if (inside && frameLum > 0) want = THREE.MathUtils.clamp(METER_KEY / Math.pow(frameLum, METER_POWER), night ? 0.6 : 0.3, night ? 2.5 : 12);
+    else if (inside) want = exposure;          // no reading yet: hold
+    exposure += (want - exposure) * Math.min(1, dt / (want < exposure ? 0.4 : 1.5));
     return exposure;
   }
 
@@ -860,19 +1032,23 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     get probe() { return bounceOn; }, set probe(v) { bounceOn = !!v; },
     get reflections() { return reflectOn; }, set reflections(v) { reflectOn = !!v; },
     get openTop() { return openTop; }, set openTop(v) { openTop = !!v; },
-    get fixturesOff() { return fixturesOff; }, set fixturesOff(v) { fixturesOff = !!v; dirty = true; probeWhy = 'change'; },
-    get exposure() { return exposure; }, get probeZone() { return envZone; }, meterOf: (zn) => zoneMeter.get(zn),
-    get pending() { return queue.length; },
-    invalidate() { probeWhy = 'change'; dirty = true; },
+    get fixturesOff() { return fixturesOff; }, set fixturesOff(v) { fixturesOff = !!v; dirty = true; touchAll(); },
+    get exposure() { return exposure; }, get probeZone() { return envZone; }, get frameLum() { return frameLum; },
+    // work still queued: rooms whose bounce is out of date, shadow maps not drawn yet
+    get pending() { return queue.size + shQueue.length + (shAt ? 1 : 0); },
+    invalidate() { dirty = true; touchAll(); },
     // the walkthrough's doors (operables, by their pivot's name = the door op's id), for how far each opening passes light
     setDoors(ops) { doorList = ops; },
+    // the meshes shadows are drawn from (a function, so parts that stream in later are picked up), and "draw them again"
+    setCasters(fn) { casterSrc = fn; bakeShadows(); },
+    bakeShadows, meter, meterEvery: 3, shadowsPerFrame: 6,
     portals,
-    zoneAt: (x, y, z) => zoneOf(Z, x, y, z), _cube: cubeRT,
+    zoneAt: (x, y, z) => zoneOf(Z, x, y, z), _cube: cubeRT, _shadow: shRT,
     skyColor: winSky,
     onChange: null,
   };
   // window brightness (lum on each window): sky radiance seen through clear double glazing, in three.js units like the
   // hemisphere light's sky (1.1 irradiance on an open roof is about 0.35 radiance)
-  api.setWindowLum = (v) => { for (const l of lights) if (l.window) l.lum = v; dirty = true; probeWhy = 'change'; };
+  api.setWindowLum = (v) => { for (const l of lights) if (l.window) l.lum = v; dirty = true; touchAll(); };
   return api;
 }

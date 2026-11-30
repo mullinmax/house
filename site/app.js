@@ -112,6 +112,10 @@ const AO = { radius: 0.8, falloff: 1.0, day: 3, night: 2 };      // metres. 1 m 
 const composer = new EffectComposer(renderer);
 const scenePass = new RenderPass(scene, camera), outputPass = new OutputPass();
 const post = { composer, ao: null, smaa: null, key: '', AO };      // exposed on __walk for tuning
+// The exposure meter reads the frame in linear light, after the scene (and AO) and before tone mapping: lights.js
+// averages a tiny copy of it. It draws nothing itself.
+const meterPass = { enabled: true, needsSwap: false, clear: false, renderToScreen: false, setSize() {}, dispose() {},
+  render(r, writeBuffer, readBuffer) { lights.meter(readBuffer.texture); } };
 function makeAO() {
   const ao = new N8AOPass(scene, camera, 1, 1), c = ao.configuration;
   ao.beautyRenderTarget.samples = 4;           // MSAA stays on High: three resolves its colour and depth before AO reads them
@@ -133,7 +137,7 @@ function configurePost() {
   if (ao && !post.ao) post.ao = makeAO();
   if (Q.smaa && !post.smaa) post.smaa = new SMAAPass();
   composer.passes.length = 0;
-  for (const p of [ao ? post.ao : scenePass, outputPass, Q.smaa && post.smaa]) if (p) composer.addPass(p);
+  for (const p of [ao ? post.ao : scenePass, meterPass, outputPass, Q.smaa && post.smaa]) if (p) composer.addPass(p);
 }
 // One frame, exactly as the loop draws it (also window.__walk.render, for the screenshot tool).
 function draw() {
@@ -1108,6 +1112,7 @@ function applyToggles() {
   $('rowXray').classList.toggle('off', !layerOn('Ducts'));
   syncBatches();
   shadowDirty = true;
+  lights.bakeShadows();          // the room lights' shadow maps follow the layers too (a hidden table casts no shadow)
 }
 for (const k of LAYERS) $('l' + k).onchange = applyToggles;
 // Walls is the parent of Framing, Drywall and SIP panels: it turns all three on or off, and shows a dash when they differ.
@@ -1460,7 +1465,9 @@ $('panel').addEventListener('change', (e) => { if (e.target.tagName === 'INPUT')
 
 function setNight(on) {
   night = on;
-  $('tDay').setAttribute('aria-pressed', !on); $('tNight').setAttribute('aria-pressed', on);
+  // one switch: it shows the time of day it is now (sun or moon), a click flips it
+  $('tTime').setAttribute('aria-checked', on); $('icSun').toggleAttribute('hidden', on); $('icMoon').toggleAttribute('hidden', !on); $('tTimeTxt').textContent = on ? 'Night' : 'Day';
+  $('tTime').title = on ? 'Switch to day: the sun comes up and the room lights go off' : 'Switch to night: the sun goes down and the room lights come on';
   if (!manifest.sun_direction) sunDir.set(0.25, 0.55, 0.8).normalize();   // a mid-afternoon sun from the south
   // night: the sun light becomes a cool moon from the same side, enough to read the siding, the yard and the window
   // frames from outside (Maxwell, 11/30/2026), and a little through the windows
@@ -1472,8 +1479,7 @@ function setNight(on) {
   lights.setNight(on);
   shadowDirty = true;
 }
-$('tDay').onclick = () => setNight(false);
-$('tNight').onclick = () => setNight(true);
+$('tTime').onclick = () => setNight(!night);
 // Graphics: house lights, bounce, reflections and flat fill (off: realistic), the last three remembered on this device.
 // Low quality starts without bounce and reflections.
 function lightPref(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : v === '1'; } catch (err) { return def; } }
@@ -1489,6 +1495,7 @@ $('gReflect').onchange = () => { lights.reflections = $('gReflect').checked; set
 $('gLights').onchange = () => { const on = $('gLights').checked; for (const g of lights.groups.values()) lights.setGroup(g.key, on, true); syncGraphics(); };
 lights.onChange = () => syncGraphics();
 lights.setDoors(operables);      // open doors pass the next room's light
+lights.setCasters(() => pickables); // what the lights' shadow maps are drawn from
 syncGraphics();
 
 
@@ -1884,7 +1891,7 @@ function adaptResolution(raw) {
   if (ms > 24 && dpr > MIN_DPR + 0.01 && now > noDropUntil) { trial = { from: dpr, ms }; setDpr(Math.max(MIN_DPR, dpr - 0.15)); }
   else if (ms < 13 && dpr < MAX_DPR - 0.01) setDpr(Math.min(MAX_DPR, dpr + 0.1));
 }
-renderer.setAnimationLoop(() => {
+function frame() {
   if (photo.active) { clock.update(); clock.getDelta(); photo.frame(); return; }      // photo mode: the walkthrough stands still and the path tracer draws
   clock.update(); const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
   if (!document.hidden) adaptResolution(raw);
@@ -1920,8 +1927,9 @@ renderer.setAnimationLoop(() => {
   } else if (mode !== 'walk') $('prompt').hidden = true;
   draw();
   syncAddress(performance.now());
-});
+}
+renderer.setAnimationLoop(frame);
 
 loadAll().catch((e) => { console.error(e); $('loadmsg').textContent = 'The model could not be loaded.'; });
-window.__B = THREE.Box3; window.__T = THREE; window.__walk = { lights, applyOp, orbit, resetView, setSlice, applyToggles, goRoom, closeModal,
+window.__B = THREE.Box3; window.__T = THREE; window.__walk = { lights, frame, applyOp, orbit, resetView, setSlice, applyToggles, goRoom, closeModal,
   simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, setQuality, render: draw, post, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };
