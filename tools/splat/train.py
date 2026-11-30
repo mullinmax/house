@@ -191,11 +191,12 @@ else:
 
 def render(fr):
     vm = torch.linalg.inv(fr['c2w']).to(dev)[None]
-    cols = torch.exp(params['colors'] + (params['gain_room'][None, :, None] + params['gain'][..., None] if 'gain' in params else 0))
+    lg = params['gain_room'][None] + params['gain'] if 'gain' in params else None          # N,K log brightness (--gain)
+    cols = torch.exp(params['colors'] + (lg[..., None] if lg is not None else 0))
     if 'sh_day' in params:          # daylight's colour changes a little with the viewing direction (shine on the fridge, glass)
         d = Fn.normalize(params['means'] - fr['c2w'][:3, 3].to(dev), dim=-1); C1 = 0.4886025119029199
         Y = torch.stack([-C1 * d[:, 1], C1 * d[:, 2], -C1 * d[:, 0]], -1)      # gsplat's order and signs
-        cols = torch.cat([cols[:, :DAY], (cols[:, DAY] + (Y[:, :, None] * params['sh_day']).sum(1)).clamp(min=0)[:, None], cols[:, DAY + 1:]], 1)
+        cols = torch.cat([cols[:, :DAY], (cols[:, DAY] + (Y[:, :, None] * params['sh_day']).sum(1) * (torch.exp(lg[:, DAY, None]) if lg is not None else 1)).clamp(min=0)[:, None], cols[:, DAY + 1:]], 1)
     cols = cols.reshape(len(params['means']), 3 * K)
     kw = dict(means=params['means'], quats=params['quats'], scales=torch.exp(params['scales']), opacities=torch.sigmoid(params['opacities']),
               colors=cols, viewmats=vm, Ks=Kmat.to(dev)[None], width=W, height=H, render_mode='RGB+ED', near_plane=0.05)
@@ -244,10 +245,13 @@ def psnr_all_on(fr, rc):
     return float(-10 * torch.log10(((t(pred / sk[:, None, None, None]) - t(gt / sk[:, None, None, None])) ** 2).mean()))
 
 
-def folded():
+def folded(room=True):
     """Parameters on the CPU, with --gain's brightness folded into the colours (so a checkpoint looks like any other)."""
     out = {k: v.detach().cpu() for k, v in params.items() if k not in ('gain', 'gain_room')}
-    if 'gain' in params: out['colors'] = out['colors'] + (params['gain_room'][None, :, None] + params['gain'][..., None]).detach().cpu()
+    if 'gain' in params:
+        lg = ((params['gain_room'][None] if room else 0) + params['gain']).detach().cpu()
+        out['colors'] = out['colors'] + lg[..., None]
+        if 'sh_day' in out: out['sh_day'] = out['sh_day'] * torch.exp(lg[:, DAY])[:, None, None]   # the shine scales with its group
     return out
 
 
@@ -280,7 +284,7 @@ for it in range(a.steps):
 
 
 # ------------------------------------------------------------------ export
-def export(path):
+def export(path, room=True):
     """HSPL v1, little endian. 'HSPL', u32 header bytes, JSON header, then per gaussian arrays (each padded to 4 bytes):
     pos u16x3 (quantised in header bbox, three.js metres), scale u8x3 (log, header scale_log range), rot u8x4 (x y z w,
     q * 127.5 + 127.5), opacity u8, colour u8 x 3K (group k channel c: s_k * (exp(v / 255 * ln(1 + M)) - 1), M = header
@@ -289,9 +293,9 @@ def export(path):
     Written gzipped too (<name>.hspl.gz), which the viewer prefers."""
     with torch.no_grad():
         m = params['means'].detach().cpu(); s = params['scales'].detach().cpu(); q = Fn.normalize(params['quats'].detach().cpu(), dim=-1)
-        o = torch.sigmoid(params['opacities'].detach().cpu()); c = torch.exp(folded()['colors'])   # N,K,3 (with --gain folded in)
+        o = torch.sigmoid(params['opacities'].detach().cpu()); c = torch.exp(folded(room)['colors'])   # N,K,3 (with --gain folded in)
         keep = (o > 0.02) & (m >= bmin - 0.5).all(-1) & (m <= bmax + 0.5).all(-1)
-        sh = params['sh_day'].detach().cpu() if 'sh_day' in params else None
+        sh = folded(room)['sh_day'] if 'sh_day' in params else None   # (with --gain folded in)
         m, s, q, o, c = m[keep], s[keep], q[keep], o[keep], c[keep]
         # Morton (z order) along the room: neighbours sit together in the file, so it gzips well
         qz = ((m - m.min(0).values) / (m.max(0).values - m.min(0).values).clamp(min=1e-6) * 1023).long()
@@ -344,3 +348,8 @@ def previews():
 
 previews()
 export(os.path.join(a.out, f'{a.name}.hspl'))
+if 'gain' in params:
+    # The path tracer's light is physical: indoor daylight and the shaded pendants come out far dimmer than the
+    # walkthrough's raster lights (which add fill light). This copy keeps the walkthrough's brightness per group and
+    # takes only where the light falls (bounces, shadows) from the photos, so the splat matches the meshes around it.
+    export(os.path.join(a.out, f'{a.name}-walk.hspl'), room=False)

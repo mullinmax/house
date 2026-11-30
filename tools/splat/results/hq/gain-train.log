@@ -1,0 +1,61 @@
+150 views, 4 groups ['day', 'cans', 'pendants', 'undercab'], 512x384
+group scales {'day': 0.0202, 'cans': 3.916, 'pendants': 0.2807, 'undercab': 0.3479}
+init from /work/splat/hq1/ckpt.pt 400000 gaussians
+gain mode: 400000 gaussians, 8 neighbours each
+it 0 loss 0.1148 l1 0.0720 ssim 0.714 test psnr 13.10 n 400000 1s room gain [0.99, 0.99, 0.99, 1.01] spread 0.003
+it 200 loss 0.0758 l1 0.0815 ssim 0.966 test psnr 20.68 n 400000 12s room gain [0.247, 0.887, 0.354, 0.669] spread 0.203
+it 400 loss 0.1103 l1 0.0868 ssim 0.830 test psnr 21.70 n 400000 24s room gain [0.153, 0.844, 0.248, 0.607] spread 0.282
+it 600 loss 0.0536 l1 0.0286 ssim 0.893 test psnr 22.33 n 400000 36s room gain [0.126, 0.836, 0.234, 0.575] spread 0.332
+it 800 loss 0.0619 l1 0.0371 ssim 0.895 test psnr 22.56 n 400000 47s room gain [0.111, 0.795, 0.207, 0.549] spread 0.365
+it 1000 loss 0.0797 l1 0.0488 ssim 0.858 test psnr 22.70 n 400000 59s room gain [0.103, 0.832, 0.19, 0.519] spread 0.383
+it 1200 loss 0.2131 l1 0.0162 ssim 0.063 test psnr 22.82 n 400000 70s room gain [0.097, 0.804, 0.18, 0.513] spread 0.391
+it 1400 loss 0.0609 l1 0.0347 ssim 0.903 test psnr 22.73 n 400000 82s room gain [0.091, 0.814, 0.173, 0.484] spread 0.403
+it 1600 loss 0.0931 l1 0.0527 ssim 0.815 test psnr 22.70 n 400000 94s room gain [0.086, 0.804, 0.165, 0.484] spread 0.406
+it 1800 loss 0.0729 l1 0.0458 ssim 0.889 test psnr 22.87 n 400000 105s room gain [0.084, 0.793, 0.163, 0.494] spread 0.408
+it 2000 loss 0.0922 l1 0.0535 ssim 0.825 test psnr 22.83 n 400000 117s room gain [0.08, 0.807, 0.157, 0.484] spread 0.413
+it 2200 loss 0.0738 l1 0.0409 ssim 0.867 test psnr 22.72 n 400000 128s room gain [0.079, 0.8, 0.149, 0.478] spread 0.416
+it 2400 loss 0.1163 l1 0.0845 ssim 0.829 test psnr 22.95 n 400000 140s room gain [0.08, 0.803, 0.149, 0.495] spread 0.413
+it 2600 loss 0.0945 l1 0.0550 ssim 0.821 test psnr 22.94 n 400000 151s room gain [0.077, 0.799, 0.147, 0.484] spread 0.417
+it 2800 loss 0.0983 l1 0.0553 ssim 0.804 test psnr 22.75 n 400000 163s room gain [0.076, 0.813, 0.137, 0.475] spread 0.418
+it 3000 loss 0.0590 l1 0.0318 ssim 0.907 test psnr 22.91 n 400000 175s room gain [0.074, 0.806, 0.136, 0.484] spread 0.420
+it 3200 loss 0.0880 l1 0.0600 ssim 0.876 test psnr 22.80 n 400000 186s room gain [0.071, 0.817, 0.135, 0.478] spread 0.423
+it 3400 loss 0.0426 l1 0.0248 ssim 0.961 test psnr 22.68 n 400000 198s room gain [0.072, 0.808, 0.122, 0.471] spread 0.419
+it 3600 loss 0.0809 l1 0.0463 ssim 0.855 test psnr 22.87 n 400000 209s room gain [0.073, 0.815, 0.13, 0.485] spread 0.419
+it 3800 loss 0.0887 l1 0.0564 ssim 0.857 test psnr 22.98 n 400000 221s room gain [0.072, 0.819, 0.13, 0.489] spread 0.415
+it 4000 loss 0.1238 l1 0.0930 ssim 0.827 test psnr 22.91 n 400000 233s room gain [0.076, 0.808, 0.131, 0.49] spread 0.414
+it 4200 loss 0.0952 l1 0.0524 ssim 0.809 test psnr 22.74 n 400000 245s room gain [0.071, 0.818, 0.124, 0.478] spread 0.417
+it 4400 loss 0.1128 l1 0.0641 ssim 0.767 test psnr 22.96 n 400000 256s room gain [0.075, 0.813, 0.131, 0.49] spread 0.416
+it 4600 loss 0.0700 l1 0.0351 ssim 0.866 test psnr 22.90 n 400000 268s room gain [0.073, 0.82, 0.128, 0.488] spread 0.420
+it 4800 loss 0.0916 l1 0.0467 ssim 0.804 test psnr 22.80 n 400000 279s room gain [0.074, 0.838, 0.126, 0.468] spread 0.417
+it 5000 loss 0.0590 l1 0.0244 ssim 0.878 test psnr 22.84 n 400000 291s room gain [0.072, 0.823, 0.133, 0.484] spread 0.418
+it 5200 loss 0.0925 l1 0.0589 ssim 0.849 test psnr 22.90 n 400000 303s room gain [0.07, 0.833, 0.122, 0.478] spread 0.421
+it 5400 loss 0.0817 l1 0.0514 ssim 0.872 test psnr 23.00 n 400000 314s room gain [0.074, 0.823, 0.124, 0.494] spread 0.417
+it 5600 loss 0.0712 l1 0.0426 ssim 0.889 test psnr 22.91 n 400000 326s room gain [0.072, 0.835, 0.127, 0.491] spread 0.418
+it 5800 loss 0.0754 l1 0.0451 ssim 0.879 test psnr 22.86 n 400000 337s room gain [0.073, 0.827, 0.125, 0.498] spread 0.415
+it 5999 loss 0.0739 l1 0.0454 ssim 0.886 test psnr 22.72 n 400000 349s room gain [0.075, 0.804, 0.117, 0.486] spread 0.413
+wrote preview.png
+wrote /work/splat/out2g/kitchen.hspl: 292650 gaussians, 10.2 MB (6.4 MB gzipped)
+wrote /work/splat/out2g/kitchen-walk.hspl: 292650 gaussians, 10.2 MB (6.9 MB gzipped)
+	Command being timed: "nice -n 10 gpu /cache/splat/env/bin/python tools/splat/train.py /work/splat/kitchen-photo-den /work/splat/out2g --init /work/splat/hq1/ckpt.pt --colors-only --gain --sh-day 1 --steps 6000 --name kitchen"
+	User time (seconds): 549.64
+	System time (seconds): 8.85
+	Percent of CPU this job got: 151%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:07.55
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2548048
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 257
+	Minor (reclaiming a frame) page faults: 4044599
+	Voluntary context switches: 49430
+	Involuntary context switches: 1857
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 272232
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
