@@ -296,6 +296,35 @@ OPEN = list(C["openings"])
 CLER = [{"id": f"W30-30 clerestory {k + 1}", "wall": "C", "kind": "awning",
          "start": CL["first_center_x"] + k * CL["spacing"] - CL["width"] / 2, "end": CL["first_center_x"] + k * CL["spacing"] + CL["width"] / 2,
          "sill": CL["sill"], "head": CL["head"]} for k in range(CL["count"])]
+
+
+def beam_pockets():
+    """[porch.pockets]: the breezeway beam pockets Maxwell taped in the east SIP wall (11/30/2026), as
+    dict(name, u0, u1, z0, z1) with u = plan y along the east wall, z above the slab"""
+    PK = C.get("porch", {}).get("pockets")
+    if not PK or not C["porch"].get("enabled", True):
+        return []
+    w, h = PK["width_in"] / 12, PK["height_in"] / 12
+    byid = {o["id"]: o for o in C["openings"]}
+    out = []
+    for nm in ("north", "south"):
+        p_ = PK.get(nm)
+        if not p_:
+            continue
+        o = byid[p_["ref"]]
+        edge = o["start"]                                   # the window's north rough opening edge (u runs north to south)
+        if p_.get("centred"):
+            u0 = edge - w / 2
+        else:
+            u0 = edge - p_.get("gap_in", 0) / 12 - w      # the pocket's south edge sits gap_in north of the window
+        z0 = p_["bottom_in"] / 12
+        out.append(dict(name=nm, u0=u0, u1=u0 + w, z0=z0, z1=z0 + h))
+    return out
+
+
+POCKETS = beam_pockets()
+POCKET_HOLES = [(p_["u0"], p_["u1"], p_["z0"], p_["z1"]) for p_ in POCKETS]
+
 KIND_NAMES = {"casement": "casement window", "casement_pair": "pair of casement windows", "awning": "awning window", "awning_pair": "pair of awning windows",
               "fixed": "fixed window", "door_glass": "full lite door", "slider": "bi-parting sliding door"}
 WALL_NAMES = {"N": "north wall", "S": "south wall", "E": "east wall", "W": "west wall", "C": "clerestory wall"}
@@ -475,12 +504,14 @@ SIP = dict(model='6 1/2" structural insulated panel (Insulspan, A-12 S.I.P. note
                   "The inside face sits where the A-11 plan puts it, so the panel's outside face is 1/2\" past the slab edge. ASSUMED until the Insulspan shop drawings."])
 
 
-def sip_layers(frame, zbot, top, holes, top_in=None, u_ext=(0, 0)):
-    """siding, OSB, EPS foam, OSB and gypsum for one exterior wall; top_in is the gypsum's top (it can stop at the roof's underside)"""
+def sip_layers(frame, zbot, top, holes, top_in=None, u_ext=(0, 0), outer_holes=()):
+    """siding, OSB, EPS foam, OSB and gypsum for one exterior wall; top_in is the gypsum's top (it can stop at the roof's underside).
+    outer_holes go through the siding, the outer skin and the foam only (beam pockets: the inner skin stays)"""
     ext = [[s_[0] + (u_ext[0] if k == 0 else 0), s_[1], s_[2] + (u_ext[1] if k == len(top) - 1 else 0), s_[3]] for k, s_ in enumerate(top)]
-    panel("Siding", frame, VF, E0, zbot, ext, holes)
-    panel("OSB", frame, E0, E0 + OSB, zbot, top, holes)
-    panel("EPS Foam", frame, E0 + OSB, E0 + SIP_T - OSB, zbot, top, holes)
+    oh = list(holes) + list(outer_holes)
+    panel("Siding", frame, VF, E0, zbot, ext, oh)
+    panel("OSB", frame, E0, E0 + OSB, zbot, top, oh)
+    panel("EPS Foam", frame, E0 + OSB, E0 + SIP_T - OSB, zbot, top, oh)
     panel("OSB", frame, E0 + SIP_T - OSB, E0 + SIP_T, zbot, top, holes)
     panel("Drywall", frame, T - GYP, T, zbot, top_in or top, holes)
 
@@ -503,16 +534,29 @@ for wall, nm, length, top in (("N", "North exterior wall", HW, [[0, H_N, HW, H_N
         zc = H_N if wall == "N" else H_S
         sip_layers(FRAMES[wall], 0, [[E0, zc, HW - E0, zc]], holes, top_in=[[0, north_roof_z(T), HW, north_roof_z(T)]] if wall == "N" else [[0, south_roof_z(HD - T), HW, south_roof_z(HD - T)]], u_ext=(VF - E0, E0 - VF))
     else:
-        sip_layers(FRAMES[wall], 0, top, holes, u_ext=(VF, -VF))
+        sip_layers(FRAMES[wall], 0, top, holes, u_ext=(VF, -VF), outer_holes=POCKET_HOLES if wall == "E" else ())
     if MM["siding_style"] == "board_and_batten":
         topf = (lambda u: H_N) if wall == "N" else (lambda u: H_S) if wall == "S" else ew_top
-        battens("Siding", wall_frame(wall), 0, length, 0, topf, holes_for(wall), v_face=VF)
+        battens("Siding", wall_frame(wall), 0, length, 0, topf, holes_for(wall) + (POCKET_HOLES if wall == "E" else []), v_face=VF)
     if MM["siding_style"] == "board_and_batten":            # corner boards at this wall's two corners (N and S walls carry them)
         for (x, y, sx, sy) in ((0, 0, 1, 1), (HW, 0, -1, 1), (HW, HD, -1, -1), (0, HD, 1, -1)):
             if (wall == "N" and y == 0) or (wall == "S" and y == HD):
                 zt = H_N if y == 0 else H_S
                 box("Trim", x + sx * (VF - BAT_T), x + sx * TRIM_W, y + sy * (VF - BAT_T), y + sy * VF, 0, zt)
                 box("Trim", x + sx * (VF - BAT_T), x + sx * VF, y + sy * (VF - BAT_T), y + sy * TRIM_W, 0, zt)
+
+for p_ in POCKETS:                      # the breezeway beam pockets, after the walls so the battens stay with the east wall
+    pf = wall_frame("E")
+    rec(f"wall.ext.E.pocket_{p_['name']}", "framing", f"Breezeway beam pocket, {p_['name']}", "framing",
+        info=dict(model=f"Beam pocket in the east SIP wall, {C['porch']['pockets']['width_in']:g} x {C['porch']['pockets']['height_in']:g} in",
+                  specs=[["Bottom", f"{p_['z0'] * 12:g} in above the slab"], ["Top", f"{p_['z1'] * 12:g} in"],
+                         ["Along the wall", f"plan y {p_['u0']:.3f} to {p_['u1']:.3f}"],
+                         ["Depth", "through the siding, outer skin and foam (ASSUMED, not measured)"], ["Status", "Measured"]],
+                  notes=["MEASURED " + C["porch"]["pockets"]["measured"],
+                         "The breezeway roof beam bears here. The soffit is not built yet (11/30/2026)."]))
+    x_in = HW - (E0 + SIP_T - OSB)                      # back of the pocket: the inner skin's outside face
+    # a thin marker on the pocket's back face, so the pocket reads with the beams hidden
+    box("LVL", x_in, x_in + 0.01, p_["u0"], p_["u1"], p_["z0"], p_["z1"])
 
 inf = json.loads(json.dumps(SIP))
 inf["specs"] = [["Location", f"{ftin(YC)} from the north wall (A-11 and A-12)"], ["Clerestory", f"{CL['count']} W30-30 awnings, sill {ftin(CL['sill'])}"],
@@ -1214,7 +1258,7 @@ if FR.get("enabled", True):
         skip = []
         for op_ in OPEN:
             if lines_up(op_, alongx, t0, t1):
-                kk = op_["spec"].get("jacks", 1) + op_["spec"].get("kings", 1)
+                kk = max(op_["spec"].get("jacks_ends", [op_["spec"].get("jacks", 1)] * 2)) + op_["spec"].get("kings", 1)
                 skip.append((op_["r0"] - kk * SW, op_["r1"] + kk * SW))
         bottom_plate(alongx, a, b, v0, v1, [(op_["r0"] - FACE_IN, op_["r1"] + FACE_IN) for op_ in OPEN if lines_up(op_, alongx, t0, t1)])
         us = [a + OC * i for i in range(0, int((b - a) / OC) + 1)] + [b - SW]
@@ -1261,7 +1305,7 @@ if FR.get("enabled", True):
         skip = []
         for op_ in OPEN:
             if op_["wall"] == "clerestory":
-                kk = op_["spec"].get("jacks", 1) + op_["spec"].get("kings", 1)
+                kk = max(op_["spec"].get("jacks_ends", [op_["spec"].get("jacks", 1)] * 2)) + op_["spec"].get("kings", 1)
                 skip.append((op_["r0"] - kk * SW, op_["r1"] + kk * SW))
         us, last = [a + OC * i for i in range(0, int((b - a) / OC) + 1)] + [b - SW], None
         for u in sorted(us):
@@ -1287,6 +1331,7 @@ if FR.get("enabled", True):
             v0, v1 = band(t0, t1, FR.get("stud_d_in", 3.5) * IN)
         r0, r1 = op_["r0"] - FACE_IN, op_["r1"] + FACE_IN       # off the drywall's cut ends, so the faces never flicker
         jk, kg = spec.get("jacks", 1), spec.get("kings", 1)
+        jke = spec.get("jacks_ends", [jk, jk])             # jacks under each end, [start, end]: an end in a SIP pocket has none
         ztop = PLATE_TOP - NTOP * SW
         if op_["wall"] != "clerestory":
             top = wall_top(r0, r1, t0, t1) if alongx else wall_top(t0, t1, r0, r1)
@@ -1301,9 +1346,9 @@ if FR.get("enabled", True):
         else:
             hbot, htop = hb, min(hb + hd, ztop)
         flat = spec.get("flat_top", True) and not spec.get("tight") and ztop - htop > 2 * SW
-        h0, h1 = r0 - jk * SW, r1 + jk * SW
+        h0, h1 = r0 - jke[0] * SW, r1 + jke[1] * SW
         hbox = (h0, h1, v0, v1, hbot, htop) if alongx else (v0, v1, h0, h1, hbot, htop)
-        k0, k1 = r0 - (jk + kg) * SW, r1 + (jk + kg) * SW
+        k0, k1 = r0 - (jke[0] + kg) * SW, r1 + (jke[1] + kg) * SW
         size = spec.get("label") or ("LVL" if str(spec.get("type", "")).upper().startswith("LVL") else f"({spec.get('plies', 2)}) 2x")
         door = nearest_label(op_["cx"], op_["cy"])
         btw = between(*((r0, r1, t0, t1) if alongx else (t0, t1, r0, r1)))
@@ -1327,19 +1372,23 @@ if FR.get("enabled", True):
                              ["NEEDS MEASURING: estimated from the 11/19/2026 drone photos only. Check with a tape before relying on it."]) + list(spec.get("notes", []))))
         lvl = str(spec.get("type", "")).upper().startswith("LVL")
         fbox("LVL" if lvl else "Header", alongx, h0, h1, v0, v1, hbot, htop)
-        for e, sg in ((r0, -1), (r1, 1)):
-            for jj in range(jk):
+        for e, sg, je in ((r0, -1, jke[0]), (r1, 1, jke[1])):
+            if je == 0 and spec.get("jacks_ends"):
+                continue                                  # bears in a pocket in the exterior SIP wall: no jack or king at this end
+            for jj in range(je):
                 ua, ub = sorted((e + sg * jj * SW, e + sg * (jj + 1) * SW))
                 fbox("Lumber", alongx, ua, ub, v0, v1, SW, hbot)
             for kk in range(kg):
-                ua, ub = sorted((e + sg * (jk + kk) * SW, e + sg * (jk + kk + 1) * SW))
+                ua, ub = sorted((e + sg * (je + kk) * SW, e + sg * (je + kk + 1) * SW))
                 fbox("Lumber", alongx, ua, ub, v0, v1, SW, ztop)
         if flat:                                          # flat 2x on the header, cripples up to the top plates
-            fbox("Lumber", alongx, h0, h1, v0, v1, htop, htop + SW)
+            fl = 0 if spec.get("flat_header") else SW     # a header that is itself a flat 2x gets no second one
+            if fl:
+                fbox("Lumber", alongx, h0, h1, v0, v1, htop, htop + SW)
             nc = max(1, round((h1 - h0) / OC) - 1)
             for i_ in range(1, nc + 1):
                 u = h0 + (h1 - h0) * i_ / (nc + 1) - SW / 2
-                fbox("Lumber", alongx, u, u + SW, v0, v1, htop + SW, ztop)
+                fbox("Lumber", alongx, u, u + SW, v0, v1, htop + fl, ztop)
     for p_ in FR.get("posts", []):                       # posts and beams seen in the photos
         rec(p_["id"], "framing", p_["name"], "framing", info=dict(model=p_.get("model", ""), notes=p_.get("notes", [])))
         box("Lumber", *p_["box"])
@@ -3200,12 +3249,27 @@ PZ = -GR["patio_drop_in"] / 12          # top of the breezeway brick
 GF = -GR["garage_drop_in"] / 12         # top of the garage slab; every garage height in [garage] is above this
 GA = C["garage"]
 PB = GA.get("pole_barn", {})
+# Breezeway roof on the measured beam pockets (Maxwell 11/30/2026): a plane through the tops of the two beams that sit in
+# the east wall pockets. [porch] roof_on_pockets picks whether the garage roof follows it ("both") or keeps its A-31 plane.
+POCKET_ROOF = None
+_PK = C["porch"].get("pockets") if C["porch"].get("enabled") else None
+_ROP = C["porch"].get("roof_on_pockets", "off") if _PK else "off"
+if _ROP != "off" and len(POCKETS) == 2:
+    _pn, _ps = sorted(POCKETS, key=lambda p_: p_["u0"])
+    _bd = _PK.get("beam_in", [3.5, 11.875])[1] / 12
+    _bw = _PK.get("beam_in", [3.5, 11.875])[0] / 12
+    _yn, _ys = (_pn["u0"] + _pn["u1"] + _bw) / 2, (_ps["u0"] + _ps["u1"] + _bw) / 2   # each beam's south top edge: the roof bears on that edge, above the rest
+    _zn, _zs = _pn["z0"] + _bd, _ps["z0"] + _bd                 # beam tops
+    POCKET_PITCH = (_zn - _zs) / (_ys - _yn) * 12               # rise per 12 between the two beams
+    POCKET_ROOF = lambda y: _zs + (_ys - y) * POCKET_PITCH / 12
 MATERIALS.update({"Treated Lumber": dict(color="#9C9A6E", rough=0.85), "Barn Post": dict(color="#B8955E", rough=0.85),
                   "Roof Liner": dict(color="#E4E4DE", rough=0.7)})
 if GA["enabled"]:
     gx0, gy0, gx1, gy1 = GA["rect"]
     gs = GA["pitch"] / 12
     gtop = lambda y: GF + GA["south_wall_height"] + (gy1 - y) * gs
+    if POCKET_ROOF and _ROP == "both":
+        gtop = POCKET_ROOF                                     # one roof with the breezeway, on its measured beams
     GWH = GA.get("north_window_height", 3.0)
     my0, my1 = GA["man_door_y"]
     SID = PB.get("siding_in", 0.75) / 12              # LP board and batten panel on the girts
@@ -3398,6 +3462,8 @@ if PO["enabled"]:
     ptop = lambda y: PO["high_height"] - (y - py0) * PO["pitch"] / 12
     if GA["enabled"] and abs(GA["pitch"] - PO["pitch"]) < 1e-9:
         ptop = gtop                                            # one continuous roof with the garage: the same plane (Maxwell 11/22/2026)
+    if POCKET_ROOF:
+        ptop = POCKET_ROOF                                     # on the beams in the measured wall pockets (Maxwell 11/30/2026)
     PT = PO.get("roof_thick_in", 8.4) / 12
     BL, BW, BT = [v / 12 for v in PO.get("brick_in", [8, 4, 2.25])]
     MATERIALS["Brick Paver"] = dict(color=PO.get("brick_color", "#8E4A35"), rough=0.85, canvas="brick", brick=[BL, BW], pattern=PO.get("brick_pattern", "herringbone"))
@@ -3411,10 +3477,25 @@ if PO["enabled"]:
     e = 0.004
     box("Concrete", px0 + e, px1 - e, py0, py1, PZ - BT - 0.33, PZ - BT)
     box("Brick Paver", px0 + e, px1 - e, py0, py1, PZ - BT, PZ)
-    for yb in (py0 + 0.2, py1 - 0.6):
-        box("Trim", px0, px1 - 1.0 - 0.01, yb, yb + 0.4, ptop(yb) - 1.0, ptop(yb))
+    if POCKETS and PO.get("pockets"):
+        # the two beams sit in the pockets Maxwell taped (11/30/2026): their west ends bear on the SIP's inner skin
+        bw, bd = [v / 12 for v in PO["pockets"].get("beam_in", [3.5, 11.875])]
+        xb0 = HW - (E0 + SIP_T - OSB) + 0.012
+        beams = [((p_["u0"] + p_["u1"]) / 2 - bw / 2, (p_["u0"] + p_["u1"]) / 2 + bw / 2, p_["z0"], p_["z0"] + bd) for p_ in sorted(POCKETS, key=lambda q: q["u0"])]
+    else:
+        xb0 = px0
+        beams = [(yb, yb + 0.4, ptop(yb) - 1.0, ptop(yb)) for yb in (py0 + 0.2, py1 - 0.6)]
+    for k_, (yb0, yb1, zb0, zb1) in enumerate(beams):
+        nm_ = ("north", "south")[k_] if len(beams) == 2 else str(k_)
+        rec(f"porch.beam_{nm_}", "framing", f"Breezeway roof beam, {nm_}", "shell",
+            info=dict(model=f"{ftin(px1 - 1.0 - xb0)} beam, {ftin(yb1 - yb0)} x {ftin(zb1 - zb0)}" + (" (size ASSUMED)" if POCKETS else " (ASSUMED)"),
+                      specs=[["Bottom", f"{zb0 * 12:.1f} in above the house slab"], ["Top", f"{zb1 * 12:.1f} in"]]
+                      + ([["Bearing", "West end in the measured pocket in the house's east SIP wall"]] if POCKETS else []),
+                      notes=(["Height and position from the wall pocket Maxwell taped 11/30/2026. Beam size ASSUMED: (2) 1 3/4 x 11 7/8 LVL fits the 4 x 12 in pocket."] if POCKETS else [])))
+        box("Trim", xb0, px1 - 1.0 - 0.01, yb0, yb1, zb0, zb1)
         for xp in PO["posts_x"]:
-            box("Trim", xp - 0.25, xp + 0.25, yb - 0.05, yb + 0.45, PZ, ptop(yb) - 1.0)
+            yc = (yb0 + yb1) / 2
+            box("Trim", xp - 0.25, xp + 0.25, yc - 0.25, yc + 0.25, PZ, zb0)
     rec("porch.roof", "roof", "Breezeway roof", "roof", info=dict(model=f"{PO['pitch']:g}:12 standing seam roof, {PO.get('roof_thick_in', 8.4):g} in thick",
         notes=["Maxwell 11/22/2026: his builder says the breezeway roof is 16 in thick. The ceiling stays where it was and the roof grows upward.",
                "It runs on into the garage roof as one roof: the same 2:12 plane and the same 16 in thickness, so the tops meet flush."]))

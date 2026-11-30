@@ -242,7 +242,7 @@ head = 19.0
 # First (pantry) opening narrowed from A-11 [0.5, 4.414] to fit a 2'-6" door that stops 2" short of the fridge panel. ASSUMED
 # Mudroom cubby and entry closet (Maxwell 11/17/2026): the partition between them moved 6" west (closet 2'-6 1/2" to 3'-0 1/2"
 # inside, cubby 8'-1" to 7'-7"), and the closet door is now 2'-6" x 8'-0", the same height as the cubby opening. Was [31.581, 39.664, 8.0], [40.164, 42.289, 6.67]
-passages = [[0.743, 3.443, 6.67],[12.122, 16.206, 8.0], [20.914, 26.914, 7.71], [31.581, 39.164, 7.75], [39.56, 42.167, 7.75]]   # the living room opening stops 1 in under its header (bottom 7' 9 1/2", Maxwell 11/20/2026); the entry cubby and entry closet sit under the cubby beam (bottom 7'-10"), so they stop at 7'-9" (Maxwell 11/20/2026: the beam showed through)
+passages = [[0.743, 3.443, 6.67],[12.122, 16.206, 7.75], [20.914, 26.914, 7.71], [31.581, 39.164, 7.75], [39.56, 42.167, 7.75]]   # the living room opening stops 1 in under its header (bottom 7' 9 1/2", Maxwell 11/20/2026); the entry cubby and entry closet sit under the cubby beam (bottom 7' 9 3/4", Maxwell's tape 11/30/2026), so they stop at 7'-9" (Maxwell 11/20/2026: the beam showed through). The hall 1 opening was 8 ft: its header bottom is 7' 9 3/4" (Maxwell 11/30/2026), so it stops at 7'-9" too
 untrimmed = [12.122]            # passages (by x_start) left as plain drywall wrapped openings, no casing: the hall 1 opening (Maxwell 11/28/2026). The baseboard wraps their wall ends
 
 [entry_closet]                  # Maxwell's builder, 11/19/2026: the (2) LVL beam over the mudroom cubby (S-11) needs two 2x4 posts under its
@@ -333,6 +333,17 @@ floor = "brick"                 # Maxwell 11/22/2026: brick patio floor between 
 brick_in = [8, 4, 2.25]         # clay brick paver, length x width x thickness. ASSUMED
 brick_pattern = "herringbone"   # ASSUMED (Maxwell OK 11/22/2026)
 brick_color = "#8E4A35"         # red clay. ASSUMED
+roof_on_pockets = "both"        # the breezeway roof sits on the two beams in the measured wall pockets below. "both": the garage roof follows the same plane so it stays one roof
+                                # (Maxwell 11/22/2026), which lifts the garage roof off the A-31 heights; "porch": only the breezeway moves (a step where it meets the garage); "off": the old 2:12 garage plane
+
+[porch.pockets]                 # beam pockets cut in the house's east SIP wall where the breezeway roof beams bear (soffit not built yet). MEASURED by Maxwell on site 11/30/2026
+measured = "11/30/2026 by Maxwell: both pockets 4 in wide and 12 in tall. South pocket bottom 97 1/2 in above the slab (about 1/2 in over the entry/family window head), its window side edge 5 1/2 in north of that window's north edge. North pocket bottom 131 1/2 in above the slab, centred north to south on the north edge of the loft window"
+width_in = 4.0
+height_in = 12.0
+depth = "skin_and_foam"         # ASSUMED: cut through the siding, the outer OSB skin and the EPS foam (6 1/16 in), the inner skin left as the bearing back. Not measured
+beam_in = [3.5, 11.875]         # beam in each pocket, width x depth. ASSUMED: (2) 1 3/4 x 11 7/8 LVL, the size that fits a 4 x 12 pocket
+south = { bottom_in = 97.5, ref = "W60-50 Entry/Family", gap_in = 5.5 }   # the pocket's south edge (the side toward the window) 5 1/2 in north of the window's north rough opening edge. READING: Maxwell said "easternmost edge of the pocket"
+north = { bottom_in = 131.5, ref = "W40-40 Loft", centred = true }         # centred on the loft window's north rough opening edge
 
 [grade]                         # floor levels and finished grade, inches below the house slab top (Maxwell 11/22/2026)
 # The sealed set gives no real elevations: S-10 note 7 leaves the slab height to the site and the owner, detail 2/S-10
@@ -765,23 +776,29 @@ clerestory_wall = { built = true, stud_d_in = 5.5, plate_in = 108.5, note = "Wal
 
 [[framing.headers]]             # A1, pantry door
 at = [2.09, 34.89]
-ro = [0.743, 3.6]
+ro = [0.5, 4.375]               # MEASURED 11/30/2026 (Maxwell): 46 1/2 in clear, from the west SIP face (the header sits in a pocket in the SIP) to the east jacks
 type = "LVL"
 size = "LVL (dark brown, about 12 to 14 in)"
-bottom_in = 94.5
+bottom_in = 96.5                # MEASURED 11/30/2026 (Maxwell): 96 1/2 in from the slab to the bottom of the header (was 94 1/2 from the photos)
 tight = true
+jacks_ends = [0, 2]             # MEASURED 11/30/2026: west end in a pocket in the west SIP wall (no jack), east end on two 2x6s
 kings = 0
-confidence = "medium-low"
-source = "Drone photos 11/19/2026: header runs to the west SIP face, tight under the plates"
+measured = "11/30/2026 by Maxwell: 46 1/2 in wide inside to inside, 96 1/2 in from the slab to the bottom of the header, two 2x6s under the east end, the west end in a pocket in the SIP wall"
+confidence = "high"
+source = "Tape 11/30/2026 (Maxwell). Drone photos 11/19/2026: header runs to the west SIP face, tight under the plates"
+notes = ["The framed opening (46 1/2 x 96 1/2 in) is much bigger than the model's 2 ft 6 in x 6 ft 8 in Murphy door and runs about 5 1/2 in past the fridge's side panel (x 3.9). Door size or filler framing still to confirm."]
 
 [[framing.headers]]             # A2, hall 1 passage
 at = [14.16, 34.89]
+ro = [12.122, 16.206]           # MEASURED 11/30/2026 (Maxwell): 49 in inside to inside, the same as the model's passage
 type = "LVL"
 size = "LVL (dark brown, about 10 to 12 in)"
-bottom_in = 96.25            # 96 in in the photo; a hair over the 8 ft passage head so the faces do not flicker
+bottom_in = 93.75               # MEASURED 11/30/2026 (Maxwell): 93 3/4 in from the slab to the bottom of the header (the photo read 96 in)
 tight = true
-confidence = "medium"
-source = "Drone photos 11/19/2026: about 50 in wide, tight under the plates"
+jacks = 1                       # MEASURED 11/30/2026: 2x6s on either side (count per side ASSUMED one jack and one king)
+measured = "11/30/2026 by Maxwell: 49 in wide inside to inside, 93 3/4 in from the slab to the bottom of the header, 2x6s on either side"
+confidence = "high"
+source = "Tape 11/30/2026 (Maxwell). Drone photos 11/19/2026: about 50 in wide, tight under the plates"
 
 [[framing.headers]]             # A3, living room barn door opening
 at = [23.91, 34.89]
@@ -796,14 +813,14 @@ source = "Drone photos 11/19/2026: 72 in opening (the photos' scale), the shallo
 [[framing.headers]]             # A4, entry cubby beam
 at = [36.79, 34.89]
 ro = [31.583, 42.167]           # MEASURED 11/20/2026 (Maxwell): 127 in jack to jack; the east jacks are three 2x4s against the east wall's SIP, 4 1/2 in deep, so their face is at 42.167
-measured = "11/20/2026 by Maxwell: 127 in jack to jack, two 2x6 jacks at the west end, three 2x4s at the east end against the east wall (face 4 1/2 in off it). Height not measured yet"
+measured = "11/20/2026 by Maxwell: 127 in jack to jack, two 2x6 jacks at the west end, three 2x4s at the east end against the east wall (face 4 1/2 in off it). 11/30/2026: 93 3/4 in from the slab to the bottom of the beam"
 type = "LVL"
 size = "LVL (pale, about 11 7/8 in), doubled post at the west end"
-bottom_in = 94
+bottom_in = 93.75               # MEASURED 11/30/2026 (Maxwell): 93 3/4 in from the slab to the bottom of the beam (was 94 from the photos)
 tight = true
 jacks = 2
 kings = 0
-confidence = "medium"
+confidence = "high"
 source = "Drone photos 11/19/2026: about 10 to 11 ft span, on a doubled post at x 31' 6\"; east end on the three 2x4 posts"
 
 [[framing.headers]]             # B1, hall 1 to the linen / hall 2 pocket door
@@ -860,6 +877,34 @@ bottom_in = 83                  # MEASURED 11/20/2026 (Maxwell, on site): 83 in 
 pocket = true
 confidence = "medium"
 source = "Drone photos 11/19/2026: about 5 1/2 ft opening (door plus pocket, west), flat 2x and cripples above. Tape 11/20/2026: header bottom 83 in, top plate 9 ft"
+
+[[framing.headers]]             # H1, utility room door (hall 1 west wall)
+at = [11.89, 25.1]
+ro = [23.512, 26.679]           # MEASURED 11/30/2026 (Maxwell): 38 in wide inside to inside. Centre kept from A-11 (y 25.10); his tape gave no edge to a wall
+size = "flat 2x6 on single 2x6 jacks"
+plies = 1
+depth_in = 1.5
+flat_header = true              # the header IS a 2x6 laid flat: no second flat 2x on it, cripples straight up to the plates
+bottom_in = 82.5                # MEASURED 11/30/2026 (Maxwell): 82 1/2 in from the slab to the bottom of the header, same as the powder room door
+jacks = 1                       # MEASURED 11/30/2026: a single 2x6 under each end
+kings = 1                       # ASSUMED: a full height stud beside each jack
+measured = "11/30/2026 by Maxwell: 38 in wide inside to inside, 82 1/2 in to the bottom of the header, a horizontal (flat) 2x6 header on single 2x6 supports each side, not an LVL"
+confidence = "high"
+source = "Tape 11/30/2026 (Maxwell)"
+
+[[framing.headers]]             # H2, powder room door (hall 1 west wall)
+at = [11.89, 30.6]
+ro = [28.950, 32.241]           # MEASURED 11/30/2026 (Maxwell): 39 1/2 in wide inside to inside. Centre kept from A-11 (y 30.60); his tape gave no edge to a wall
+size = "flat 2x6 on single 2x6 jacks"
+plies = 1
+depth_in = 1.5
+flat_header = true
+bottom_in = 82.5                # MEASURED 11/30/2026 (Maxwell): 82 1/2 in from the slab to the bottom of the header
+jacks = 1                       # MEASURED 11/30/2026: a single 2x6 under each end
+kings = 1                       # ASSUMED
+measured = "11/30/2026 by Maxwell: 39 1/2 in wide inside to inside, 82 1/2 in to the bottom of the header, a horizontal (flat) 2x6 header on single 2x6 supports each side, not an LVL"
+confidence = "high"
+source = "Tape 11/30/2026 (Maxwell)"
 
 [[framing.headers]]             # S1, study door (Maxwell's photo 11/20/2026)
 at = [24.69, 10.80]
