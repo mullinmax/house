@@ -35,8 +35,11 @@ const W = 5;                       // texels per light row (see pack)
 const MAX = 160;                   // rows in the texture: lights in the house plus every window
 const WARM = 0xffc690;             // about 3000 K: the Hue wafers and A19s at their evening setting
 const METER_KEY = 0.12;            // the meter reading that comes out as a normally exposed room (tuned by eye, kitchen and bedroom 1)
-const NZ = 24;                     // zones with a bounce (spherical harmonics) row pair in the texture
+const NZ = 32;                     // zones with a bounce (spherical harmonics) row pair in the texture
 const SHROW = MAX;                 // first of those rows
+const NPO = 80;                    // portals (door openings between rooms), one row each after the bounce rows
+const PROW = MAX + NZ * 2;
+const BOUNCE_GAIN = 1.8;           // the room's further bounces, on top of the probe's one
 const PROBE = 128;                 // cube face size of the room probe (and of the sky's environment, so materials never recompile)
 
 // ---- plan feet geometry of the house (model/config.toml, house.json): ceilings and the rooms' fences
@@ -98,10 +101,11 @@ function zoneOf(Z, x, y, z) {
 // ---- the shader. Lights sit in the texture sorted by zone. A pixel first finds the zone boxes it is in (a few dozen
 // compares on uniforms, no texture reads), then walks only those zones' lights: one room's handful, not the house's.
 // Outdoors (outside the house's shell) it walks the outside lights instead.
-const NP = 24;                     // zone boxes (parts) in the uniform array
+const NP = 32;                     // zone boxes (parts) in the uniform array
 const PARS = /* glsl */`
 uniform highp sampler2D uLtex;
-uniform mat4 uViewInv;
+uniform vec2 uPR[${NZ}];           // per room: first portal row, rows (each opening is listed once from each side)
+uniform float uPK;                 // the glow of each opening with the next room's bounce (0 with Bounce off)
 uniform vec4 uZP[${NP * 3}];       // per part: min (w = zone index), max, ceiling plane
 uniform vec2 uZR[${NP}];           // per zone: first row, rows
 uniform int uNP;
@@ -114,12 +118,14 @@ bool lzIn(vec3 p, vec4 mn, vec4 mx, vec4 pl) {
   return all(greaterThanEqual(p, mn.xyz)) && all(lessThanEqual(p, mx.xyz)) && dot(pl.xyz, p) + pl.w >= 0.0;
 }
 vec4 lTx(int c, int i) { return texelFetch(uLtex, ivec2(c, i), 0); }
-void lShade(int i, vec3 lwp, inout IncidentLight lgt) {
+void lShade(int i, vec3 lwp, inout IncidentLight lgt, out vec3 lpo, vec3 aim) {
   vec4 t0 = lTx(0, i), t1 = lTx(1, i), t2 = lTx(2, i), t3 = lTx(3, i);
   vec3 lp = t0.xyz;
   if (t0.w > 1.5) {                         // flat source: the nearest point of its rectangle
     vec4 t4 = lTx(4, i);
     vec3 rel = lwp - lp, v = cross(t2.xyz, t4.xyz);
+    // seen through an opening (aim = the opening's middle): the part of the rectangle on the line through it
+    if (dot(aim, aim) > 0.0) { vec3 dd = aim - lwp; float den = dot(t2.xyz, dd); if (abs(den) > 1e-5) { float tt = dot(t2.xyz, lp - lwp) / den; if (tt > 0.0) rel = lwp + dd * tt - lp; } }
     lp += t4.xyz * clamp(dot(rel, t4.xyz), -t3.y, t3.y) + v * clamp(dot(rel, v), -t3.z, t3.z);
   }
   vec3 L = lp - lwp;
@@ -136,15 +142,32 @@ void lShade(int i, vec3 lwp, inout IncidentLight lgt) {
   }
   lgt.color = t1.rgb * att;
   lgt.direction = normalize((viewMatrix * vec4(L, 0.0)).xyz);
+  lpo = lp;
+}
+// does the segment from a surface point to a light pass through portal q (a door opening's rectangle)? 0..1, soft by 2 cm
+float lPortal(int q, vec3 lwp, vec3 lp) {
+  vec4 c = lTx(0, ${PROW} + q), u = lTx(1, ${PROW} + q), v = lTx(2, ${PROW} + q);
+  vec3 n = cross(u.xyz, v.xyz), d = lp - lwp;
+  float den = dot(n, d);
+  if (abs(den) < 1e-6) return 0.0;
+  float t = dot(n, c.xyz - lwp) / den;
+  if (t <= 0.0 || t >= 1.0) return 0.0;
+  vec3 r = lwp + d * t - c.xyz;
+  return (1.0 - smoothstep(u.w - 0.02, u.w, abs(dot(r, u.xyz)))) * (1.0 - smoothstep(v.w - 0.02, v.w, abs(dot(r, v.xyz))));
 }
 `;
 const LOOP = /* glsl */`
-vec3 lwp = (uViewInv * vec4(geometryPosition, 1.0)).xyz;
+// world position from this render's own view matrix (the probe's cube faces are renders too)
+vec3 lwp = transpose(mat3(viewMatrix)) * (geometryPosition - viewMatrix[3].xyz);
 bool lIndoor = lzIn(lwp, uEnv[0], uEnv[1], uEnv[2]) || lzIn(lwp, uEnv[3], uEnv[4], uEnv[5]) || lzIn(lwp, uEnv[6], uEnv[7], uEnv[8]);
 bool lInProbe = false;
-int lZone = -1;
+int lZone = -1, lFirst = -1;
+// a wall face between two rooms sits in both rooms' boxes: it belongs to the room it faces (a step along its normal)
+vec3 lwN = inverseTransformDirection(geometryNormal, viewMatrix);
+vec3 lwq = lwp + lwN * 0.12;
 {
   IncidentLight lgt; lgt.visible = true;
+  vec3 lp;
   int lastZ = -1;
   for (int p = 0; p < ${NP}; p++) {
     if (p >= uNP) break;
@@ -153,23 +176,78 @@ int lZone = -1;
     int z = int(mn.w);
     if (z == lastZ) continue;               // both boxes of one zone: its lights once
     lastZ = z;
-    if (z == uProbe) lInProbe = true;
-    if (lZone < 0) lZone = z;
+    if (lFirst < 0) lFirst = z;
+    if (lZone < 0 && lzIn(lwq, mn, uZP[p * 3 + 1], uZP[p * 3 + 2])) lZone = z;
     #if defined( RE_Direct )
     int i0 = int(uZR[z].x), n = int(uZR[z].y);
     for (int i = 0; i < 64; i++) {
       if (i >= n) break;
-      lShade(i0 + i, lwp, lgt);
+      lShade(i0 + i, lwp, lgt, lp, vec3(0.0));
       RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
     }
     #endif
   }
+  if (lZone < 0) lZone = lFirst;
+  lInProbe = lZone >= 0 && lZone == uProbe;
+  // a surface in no room's box but inside the house (a jamb or a wall end in a thick wall between two rooms): the
+  // nearest room within a foot lights it
+  if (lZone < 0 && lIndoor) for (int p = 0; p < ${NP}; p++) {
+    if (p >= uNP) break;
+    vec4 mn = uZP[p * 3], mx = uZP[p * 3 + 1];
+    if (!lzIn(lwp, mn - vec4(0.3), mx + vec4(0.3), uZP[p * 3 + 2] + vec4(0.0, 0.0, 0.0, 0.3))) continue;
+    lZone = int(mn.w);
+    #if defined( RE_Direct )
+    int i0 = int(uZR[lZone].x), n = int(uZR[lZone].y);
+    for (int i = 0; i < 64; i++) {
+      if (i >= n) break;
+      lShade(i0 + i, lwp, lgt, lp, vec3(0.0));
+      RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+    }
+    #endif
+    break;
+  }
+  // the next room's lights through each open doorway of this room: only along lines that pass through the opening
+  #if defined( RE_Direct )
+  if (lZone >= 0) for (int j = 0; j < 12; j++) {         // this room's openings only (rows sorted by room)
+    if (j >= int(uPR[lZone].y)) break;
+    int q = int(uPR[lZone].x) + j;
+    vec4 pz = lTx(3, ${PROW} + q);
+    int other = int(pz.x);
+    if (pz.z < 0.01) continue;
+    int i0 = int(uZR[other].x), n = int(uZR[other].y);
+    for (int i = 0; i < 64; i++) {
+      if (i >= n) break;
+      lShade(i0 + i, lwp, lgt, lp, lTx(0, ${PROW} + q).xyz);
+      float k = lPortal(q, lwp, lp) * pz.z;
+      if (k <= 0.0) continue;
+      lgt.color *= k;
+      RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+    }
+    // the opening itself glows with the next room's bounce: light off that room's lit floor and walls (one more bounce
+    // each time the probes are retaken), so a hall off a sunny kitchen is not black
+    if (uPK > 0.0) {
+      vec4 c = lTx(0, ${PROW} + q), u = lTx(1, ${PROW} + q), v = lTx(2, ${PROW} + q);
+      vec3 n = cross(u.xyz, v.xyz) * pz.y;      // into the other room
+      vec3 shc[9];
+      for (int k = 0; k < 9; k++) shc[k] = texelFetch(uLtex, ivec2(k - (k / 5) * 5, ${SHROW} + other * 2 + k / 5), 0).rgb;
+      vec3 E = max(shGetIrradianceAt(n, shc), vec3(0.0));
+      vec3 rel = lwp - c.xyz;
+      vec3 q0 = c.xyz + u.xyz * clamp(dot(rel, u.xyz), -u.w, u.w) + v.xyz * clamp(dot(rel, v.xyz), -v.w, v.w);
+      vec3 L = q0 - lwp; float d2 = dot(L, L); L *= inversesqrt(max(d2, 1e-6));
+      float area = 4.0 * u.w * v.w;
+      float att = area / (d2 + area * 0.08 + 0.01) * max(dot(L, n), 0.0);
+      lgt.color = E * (0.31831 * att * pz.z * uPK);
+      lgt.direction = normalize((viewMatrix * vec4(L, 0.0)).xyz);
+      RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+    }
+  }
+  #endif
   #if defined( RE_Direct )
   if (!lIndoor) {
     int i0 = int(uOut.x), n = int(uOut.y);
     for (int i = 0; i < 16; i++) {
       if (i >= n) break;
-      lShade(i0 + i, lwp, lgt);
+      lShade(i0 + i, lwp, lgt, lp, vec3(0.0));
       RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
     }
   }
@@ -204,10 +282,10 @@ const MIX = /* glsl */`
 `;
 
 export function createLights({ THREE, scene, camera, renderer, toast = () => {} }) {
-  const tex = new THREE.DataTexture(new Float32Array(W * (MAX + NZ * 2) * 4), W, MAX + NZ * 2, THREE.RGBAFormat, THREE.FloatType);
+  const tex = new THREE.DataTexture(new Float32Array(W * (MAX + NZ * 2 + NPO) * 4), W, MAX + NZ * 2 + NPO, THREE.RGBAFormat, THREE.FloatType);
   tex.needsUpdate = true;
   const U = {
-    uLtex: { value: tex }, uViewInv: { value: new THREE.Matrix4() },
+    uLtex: { value: tex }, uPR: { value: Array.from({ length: NZ }, () => new THREE.Vector2()) }, uPK: { value: 1 },
     uZP: { value: Array.from({ length: NP * 3 }, () => new THREE.Vector4()) }, uZR: { value: Array.from({ length: NP }, () => new THREE.Vector2()) },
     uNP: { value: 0 }, uOut: { value: new THREE.Vector2() }, uProbe: { value: -1 },
     uEnv: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) },
@@ -362,9 +440,70 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       }
     }
     setupZones();
+    buildPortals(records || []);
     built = true; dirty = true; probeWhy = 'change';
     if (pendingNodes.length) { const p = pendingNodes; pendingNodes = []; adoptNodes(p); }
     console.log(`lights: ${lights.filter((l) => !l.window).length} fixtures in ${groups.size} switch groups, ${lights.filter((l) => l.window).length} windows`);
+  }
+
+  // ---- portals: the openings between rooms. A surface sees the next room's lights only along lines through the
+  // opening, so kitchen light spills through the hall opening onto the hall floor and walls in the opening's shape
+  // instead of stopping at the room's edge (Maxwell, 11/30/2026: a sharp cutoff, like a screen over the hall). Doors
+  // pass light as far as they are open.
+  // Openings through the clerestory wall (model/config.toml passages: x0, x1, head): the pantry, hall 1 and the living
+  // room (barn doors). The mudroom cubby and coat cabinet openings are left out: they are alcoves, not ways into Bath 1
+  // (which their plan box overlaps).
+  const PASSAGES = [[0.743, 3.443, 6.67], [12.122, 16.206, 8.0], [20.914, 26.914, 7.71]];
+  const CLER = [34.616, 35.158];
+  const portals = [];
+  let doorOps = new Map(), doorList = null, doorN = -1;
+  function addPortal(b, ops, name) {     // b: plan feet x0, x1, y0, y1, z0, z1
+    const dx = b[1] - b[0], dy = b[3] - b[2], alongX = dx > dy, cx = (b[0] + b[1]) / 2, cy = (b[2] + b[3]) / 2, cz = (b[4] + b[5]) / 2;
+    const side = (s) => zoneOf(Z, alongX ? cx : cx + s * 1.2, alongX ? cy + s * 1.2 : cy, Math.min(cz, b[4] + 4));
+    const za = side(1), zb = side(-1);
+    if (za === zb || za === 'Outside' || zb === 'Outside' || !zoneIdx.has(za) || !zoneIdx.has(zb)) return;
+    portals.push({ name, za: zoneIdx.get(za), zb: zoneIdx.get(zb), rooms: [za, zb], c: new THREE.Vector3(cx * F, cz * F, cy * F),
+      // cross(u, up) points into za
+      u: alongX ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, -1), hw: (alongX ? dx : dy) / 2 * F, hh: (b[5] - b[4]) / 2 * F, ops, open: ops.length ? 0 : 1 });
+  }
+  function buildPortals(records) {
+    portals.length = 0;
+    for (const r of records) {
+      if (r.kind !== 'door' || !r.ops) continue;
+      for (const o of r.ops) {
+        const bs = (o.parts || []).filter((q) => q[0] === 'b'); if (!bs.length) continue;
+        const b = [Math.min(...bs.map((q) => q[2])), Math.max(...bs.map((q) => q[3])), Math.min(...bs.map((q) => q[4])), Math.max(...bs.map((q) => q[5])), Math.min(...bs.map((q) => q[6])), Math.max(...bs.map((q) => q[7]))];
+        addPortal(b, [o.id], o.id);
+      }
+    }
+    for (const [x0, x1, head] of PASSAGES) {
+      // a passage with a door in it or just in front of it (the barn doors, the pantry's Murphy door) passes light as far
+      // as that door is open; when the door's own leaf already made a portal through it, the passage adds nothing
+      const ids = [];
+      for (const r of records) for (const o of (r.kind === 'door' && r.ops) || []) {
+        const bs = (o.parts || []).filter((q) => q[0] === 'b'); if (!bs.length) continue;
+        const lx0 = Math.min(...bs.map((q) => q[2])), lx1 = Math.max(...bs.map((q) => q[3])), ly = (Math.min(...bs.map((q) => q[4])) + Math.max(...bs.map((q) => q[5]))) / 2;
+        if (lx1 > x0 && lx0 < x1 && Math.abs(ly - (CLER[0] + CLER[1]) / 2) < 3) ids.push(o.id);
+      }
+      if (ids.some((id) => portals.some((p) => p.name === id))) continue;
+      addPortal([x0, x1, CLER[0], CLER[1], 0, head], ids, `passage ${x0}`);
+    }
+    if (portals.length * 2 > NPO) console.warn('lights: too many portals', portals.length);
+    console.log(`lights: ${portals.length} openings between rooms`);
+  }
+  function packPortals() {
+    const d = tex.image.data;
+    let q = 0;
+    for (const zi of zoneIdx.values()) {
+      const start = q;
+      for (const p of portals) {
+        if ((p.za !== zi && p.zb !== zi) || q >= NPO) continue;
+        const other = p.za === zi ? p.zb : p.za, sign = other === p.za ? 1 : -1;
+        d.set([p.c.x, p.c.y, p.c.z, 0, p.u.x, p.u.y, p.u.z, p.hw, 0, 1, 0, p.hh, other, sign, p.open, 0], (PROW + q) * W * 4);
+        q++;
+      }
+      if (zi < NZ) U.uPR.value[zi].set(start, q - start);
+    }
   }
 
   // ---- objects in the scene that belong to a light: the fixture's glowing parts get their own material (so one
@@ -497,7 +636,8 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   const _v = new THREE.Vector3(), _bx = new THREE.Box3();
   let zoneIdx = new Map();         // zone name -> index (uZR), set up in build
   function setupZones() {
-    const names = [...new Set(lights.filter((l) => !l.zone.invert).map((l) => l.zoneName))];
+    // every room, lit or not: a closet with no fixture still gets its bounce and the light through its door
+    const names = [...new Set([...lights.filter((l) => !l.zone.invert).map((l) => l.zoneName), ...Object.keys(Z).filter((k) => k !== 'Outside')])];
     zoneIdx = new Map(names.map((n, i) => [n, i]));
     let p = 0;
     for (const n of names) for (const part of makeZone(n).parts) {
@@ -542,6 +682,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       if (out) U.uOut.value.set(start, n - start);
       else U.uZR.value[zoneIdx.get(zn)].set(start, n - start);
     }
+    packPortals();
     tex.needsUpdate = true;
     pack.count = n;
     return n;
@@ -578,7 +719,8 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     const floor = b[2] < 1 ? 0 : b[2] + 1, ceil = pl[0] + pl[2] * (y - pl[1]);
     return new THREE.Vector3(x * F, Math.min(floor + 5, ceil - 1) * F, y * F);
   }
-  function relight() { queue = [...zoneIdx.keys()]; }       // every room's probe again (the camera's first, in update)
+  // every room's probe again (the camera's first, in update), twice: the second pass carries light one more opening on
+  function relight() { const z = [...zoneIdx.keys()]; queue = [...z, ...z.map((n) => n + '\u0001')]; }
   const shBuf = new Uint16Array(PROBE * PROBE * 4), _d = new THREE.Vector3(), SHB = new Float32Array(9);
   function capture(zn, env) {
     const where = probePoint(zn); if (!where) return;
@@ -615,7 +757,8 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         if (f !== 3) { const lum = 0.2126 * r + 0.7152 * g + 0.0722 * bl; msum += Math.log(THREE.MathUtils.clamp(lum, 0.002, 4)); mcnt++; }
       }
     }
-    const norm = wsum ? (4 * Math.PI) / wsum : 0, d = tex.image.data;
+    // the probe sees the room lit once; light keeps bouncing between pale walls, floor and ceiling (about 1 / (1 - 0.45))
+    const norm = wsum ? (4 * Math.PI) / wsum * BOUNCE_GAIN : 0, d = tex.image.data;
     for (let k = 0; k < 9; k++) {
       const o = ((SHROW + zi * 2 + Math.floor(k / 5)) * W + (k % 5)) * 4;
       d[o] = sh[k * 3] * norm; d[o + 1] = sh[k * 3 + 1] * norm; d[o + 2] = sh[k * 3 + 2] * norm; d[o + 3] = 0;
@@ -642,12 +785,17 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       const t = s.obj.userData._op ? s.obj.userData._op.t : 0, k = 1 - t * (s.blackout ? 0.97 : 0.85);
       for (const w of s.wins) if (w.shadeK !== k) { w.shadeK = k; dirty = true; probeWhy = 'shade'; }
     }
+    if (doorList && doorList.length !== doorN) { doorN = doorList.length; doorOps = new Map(doorList.filter((o) => o.obj && o.obj.name).map((o) => [o.obj.name, o])); }
+    for (const p of portals) {
+      if (!p.ops.length) continue;
+      let o = 0; for (const id of p.ops) { const op = doorOps.get(id); o = Math.max(o, op ? Math.min(1, op.t * 2) : 1); }
+      if (o !== p.open) { p.open = o; dirty = true; probeWhy = 'door'; }
+    }
     if (sunOn !== wasSun) { wasSun = sunOn; probeWhy = 'sun'; }
     const state = `${fill}|${bounceOn}|${openTop}`;
     if (state !== wasState) { wasState = state; probeWhy = 'state'; }
     if (probeWhy && !fading) { probeWhy = ''; relight(); }
     if (dirty) { dirty = false; pack(); }
-    U.uViewInv.value.copy(camera.matrixWorld);
     // which room the camera is in
     const p = camera.position, zone = zoneOf(Z, p.x / F, p.z / F, p.y / F), inside = zone !== 'Outside' && !openTop && !outsideView;
     if (zone !== lastZone) lastZone = zone;
@@ -658,18 +806,26 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       let zn = null;
       if (here && (queue.includes(zone) || wantEnv)) zn = zone;
       else if (queue.length) zn = queue[0];
-      if (zn) { queue = queue.filter((q) => q !== zn); capture(zn, here && reflectOn && zn === zone); }
+      if (zn) { queue.splice(queue.indexOf(zn), 1); const name = zn.replace('\u0001', ''); capture(name, here && reflectOn && name === zone); }
     }
     if (!(inside && reflectOn && bounceOn && envZone === zone)) useSky();
     const reflHere = inside && reflectOn && bounceOn && envZone === zone && !envIsSky;
     U.uProbe.value = reflHere ? zoneIdx.get(zone) : -1;
     // outdoors keeps the sky's environment; indoors the flat fill, each room's bounce and, in this room, reflections
     U.uMix.value.set(fill ? 1 : 0, bounceOn ? 1 : 0, reflHere ? 1 : 0, envIsSky ? 1 : 0);
+    U.uPK.value = bounceOn ? 1 : 0;
     scene.environmentIntensity = reflHere ? 1 : night ? 0.04 : 0.6;
     // exposure: indoors, the room's meter (its probe's log average), eased over a second like eyes adjusting
     let want = night && !inside ? 1.6 : 1;          // outdoors at night: eyes used to the dark
+    // Mostly the whole house's level (log average of every room's meter), partly the room's own: a room seen through a
+    // doorway keeps its brightness when you step into it, and a dark room still reads darker than a lit one (Maxwell,
+    // 11/30/2026: the far side of the barn doors always looked darker).
     const m = inside && bounceOn ? zoneMeter.get(zone) : 0;
-    if (m > 0) want = THREE.MathUtils.clamp(METER_KEY / m, night ? 0.8 : 1, night ? 2 : 12);
+    if (m > 0) {
+      let ls = 0, ln = 0; for (const [zn, v] of zoneMeter) if (v > 0.01 && zn !== 'Attic') { ls += Math.log(v); ln++; }     // lit rooms only: closets and the attic would drag it down
+      const g = ln ? Math.exp(ls / ln) : m, mix = Math.pow(g, 0.7) * Math.pow(m, 0.3);
+      want = THREE.MathUtils.clamp(METER_KEY / mix, night ? 0.8 : 1, night ? 2 : 12);
+    }
     exposure += (want - exposure) * Math.min(1, dt / 1.0);
     return exposure;
   }
@@ -708,6 +864,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     get exposure() { return exposure; }, get probeZone() { return envZone; }, meterOf: (zn) => zoneMeter.get(zn),
     get pending() { return queue.length; },
     invalidate() { probeWhy = 'change'; dirty = true; },
+    // the walkthrough's doors (operables, by their pivot's name = the door op's id), for how far each opening passes light
+    setDoors(ops) { doorList = ops; },
+    portals,
     zoneAt: (x, y, z) => zoneOf(Z, x, y, z), _cube: cubeRT,
     skyColor: winSky,
     onChange: null,

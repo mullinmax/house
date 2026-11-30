@@ -1488,6 +1488,7 @@ $('gBounce').onchange = () => { lights.bounce = $('gBounce').checked; setLightPr
 $('gReflect').onchange = () => { lights.reflections = $('gReflect').checked; setLightPref('reflections', lights.reflections); syncGraphics(); };
 $('gLights').onchange = () => { const on = $('gLights').checked; for (const g of lights.groups.values()) lights.setGroup(g.key, on, true); syncGraphics(); };
 lights.onChange = () => syncGraphics();
+lights.setDoors(operables);      // open doors pass the next room's light
 syncGraphics();
 
 
@@ -1900,7 +1901,7 @@ renderer.setAnimationLoop(() => {
   const c = mode === 'walk' ? camera.position : orbit.target;
   snap.set(Math.round(c.x / 4) * 4, Math.round(c.y / 4) * 4, Math.round(c.z / 4) * 4);
   if (!snap.equals(lastSnap)) { lastSnap.copy(snap); shadowDirty = true; }
-  if (shadowDirty && !night) {
+  if (shadowDirty) {                 // the moon casts shadows too
     sun.target.position.copy(snap); sun.position.copy(snap).addScaledVector(sunDir, 150);
     sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
     renderer.shadowMap.needsUpdate = true;
