@@ -906,16 +906,57 @@ measured = "11/30/2026 by Maxwell: 39 1/2 in wide inside to inside, 82 1/2 in to
 confidence = "high"
 source = "Tape 11/30/2026 (Maxwell)"
 
-[[framing.headers]]             # S1, study door (Maxwell's photo 11/20/2026)
+[[framing.headers]]             # S1, study door (hall 2 north wall)
 at = [24.69, 10.80]
-size = "single deep 2x (photo), short studs above"
-plies = 1
-bottom_in = 83                  # MEASURED 11/20/2026: 83 in to the bottom of the header (all headers so far)
-jacks = 1                       # MEASURED 11/20/2026: one 2x4 under each end, a full height stud beside it (photo)
-kings = 1
-confidence = "medium"
-measured = "11/20/2026 by Maxwell: 83 in to the bottom of the header, one 2x4 under each end. Width still to confirm (he said 75 in; the photo shows a door width opening)"
-source = "Maxwell's photo 11/20/2026 from hall 2: door at the west end of the study wall, then a short bay and 16 in bays east"
+ro = [23.521, 26.188]           # MEASURED 11/30/2026 (Maxwell): 32 in inside to inside. West edge from his 11/20/2026 stud readings (275.75 in on the long wall reading)
+size = "(2) 2x9 with OSB sandwiched between"
+plies = 2
+depth_in = 8.25                 # ASSUMED: Maxwell said 2x9; 8 1/4 in drawn until the board depth is confirmed
+bottom_in = 82.5                # MEASURED 11/30/2026 (Maxwell): 82 1/2 in from the slab to the bottom of the header, the same for every door on this wall
+jacks = 1                       # MEASURED 11/30/2026: a single 2x4 each side
+kings = 1                       # MEASURED 11/30/2026: "in addition to the normal stud"
+measured = "11/30/2026 by Maxwell: 32 in wide inside to inside, 82 1/2 in to the bottom of the header, two 2x9s with OSB between on a single 2x4 jack plus the normal stud each side"
+confidence = "high"
+source = "Tape 11/30/2026 (Maxwell). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
+
+[[framing.headers]]             # S2, bath 2 (hall bath) door
+at = [18.0, 10.80]
+ro = [16.667, 19.333]           # MEASURED 11/30/2026 (Maxwell): 32 in inside to inside. Edges from his 11/20/2026 stud readings (193.5 to 225.5 in)
+size = "(2) 2x9 with OSB sandwiched between"
+plies = 2
+depth_in = 8.25                 # ASSUMED: Maxwell said 2x9; 8 1/4 in drawn until the board depth is confirmed
+bottom_in = 82.5                # MEASURED 11/30/2026 (Maxwell): 82 1/2 in from the slab to the bottom of the header, the same for every door on this wall
+jacks = 1                       # MEASURED 11/30/2026: a single 2x4 each side
+kings = 1                       # MEASURED 11/30/2026: "in addition to the normal stud"
+measured = "11/30/2026 by Maxwell: 32 in wide inside to inside, 82 1/2 in to the bottom of the header, two 2x9s with OSB between on a single 2x4 jack plus the normal stud each side"
+confidence = "high"
+source = "Tape 11/30/2026 (Maxwell). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
+
+[[framing.headers]]             # S3, bedroom 2 door
+at = [14.29, 10.80]
+ro = [12.938, 15.646]           # MEASURED 11/30/2026 (Maxwell): 32 in inside to inside. His 11/20/2026 stud readings give 148.75 to 181 in (32 1/4); drawn 32 1/2 so the A-11 door frame (to x 15.646) still fits
+size = "(2) 2x9 with OSB sandwiched between"
+plies = 2
+depth_in = 8.25                 # ASSUMED: Maxwell said 2x9; 8 1/4 in drawn until the board depth is confirmed
+bottom_in = 82.5                # MEASURED 11/30/2026 (Maxwell): 82 1/2 in from the slab to the bottom of the header, the same for every door on this wall
+jacks = 1                       # MEASURED 11/30/2026: a single 2x4 each side
+kings = 1                       # MEASURED 11/30/2026: "in addition to the normal stud"
+measured = "11/30/2026 by Maxwell: 32 in wide inside to inside, 82 1/2 in to the bottom of the header, two 2x9s with OSB between on a single 2x4 jack plus the normal stud each side"
+confidence = "high"
+source = "Tape 11/30/2026 (Maxwell). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
+
+[[framing.headers]]             # S4, closet 3 door (in bedroom 3, west end of the same wall)
+at = [3.04, 10.80]
+ro = [1.799, 4.278]           # MEASURED 11/30/2026 (Maxwell): 29 3/4 in inside to inside. Centre kept from A-11
+size = "(2) 2x9 with OSB sandwiched between"
+plies = 2
+depth_in = 8.25                 # ASSUMED: Maxwell said 2x9; 8 1/4 in drawn until the board depth is confirmed
+bottom_in = 82.5                # MEASURED 11/30/2026 (Maxwell): 82 1/2 in from the slab to the bottom of the header, the same for every door on this wall
+jacks = 1                       # MEASURED 11/30/2026: a single 2x4 each side
+kings = 1                       # MEASURED 11/30/2026: "in addition to the normal stud"
+measured = "11/30/2026 by Maxwell: 29 3/4 in wide inside to inside, 82 1/2 in to the bottom of the header, two 2x9s with OSB between on a single 2x4 jack plus the normal stud each side"
+confidence = "high"
+source = "Tape 11/30/2026 (Maxwell). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
 
 [closet1]                        # master closet shelving (Maxwell 11/21/2026: fill it with shelves and clothes). Layout follows A-11's
 # CLOTHES SHELVING: the west room's west wall, and a U in the east bay. rect = [x0, y0, x1, y1] plan ft, back = wall it stands on,
