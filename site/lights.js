@@ -732,7 +732,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   shRT.depthTexture.minFilter = shRT.depthTexture.magFilter = THREE.LinearFilter;
   shRT.scissorTest = true;
   U.uLsh.value = shRT.depthTexture;
-  const shScene = new THREE.Scene(), shMat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+  // (slope scaled depth offset: a wall the light only grazes is drawn a little deeper, or its near depths spill over the
+  // texels at an inside corner and notch the lit wall next to it)
+  const shScene = new THREE.Scene(), shMat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
   shMat.onBeforeCompile = () => {};
   const shCam = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(SH_G)), 1, SH_NEAR, SH_FAR);
   shCam.matrixAutoUpdate = false;
