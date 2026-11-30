@@ -102,6 +102,7 @@ uniform vec2 uZR[${NP}];           // per zone: first row, rows
 uniform int uNP;
 uniform vec2 uOut;                 // the outside lights' rows
 uniform vec4 uEnv[9];              // the house's shell: 3 boxes (min, max, roof plane)
+uniform vec2 uTune;               // x: indoor bounce saturation kept, y: env specular left on rough surfaces
 uniform vec4 uMix;                 // x: flat fill indoors, y: environment in the probe's room, z: elsewhere indoors, w: outdoors
 uniform int uProbe;                // the probe's zone, -1 for none
 bool lzIn(vec3 p, vec4 mn, vec4 mx, vec4 pl) {
@@ -124,6 +125,10 @@ void lShade(int i, vec3 lwp, inout IncidentLight lgt) {
   float ce = dot(-L, t2.xyz);
   if (t0.w > 1.5) att *= max(ce, 0.0);
   else if (t0.w > 0.5) att *= smoothstep(t2.w, t3.x, ce);
+  else {                                    // a drum shade: open top and bottom, only a little through the fabric
+    float sd = lTx(4, i).w;
+    if (sd > 0.0) att *= mix(sd, 1.0, smoothstep(0.3, 0.7, abs(L.y)));
+  }
   lgt.color = t1.rgb * att;
   lgt.direction = normalize((viewMatrix * vec4(L, 0.0)).xyz);
 }
@@ -170,9 +175,16 @@ const MIX = /* glsl */`
   #if defined( RE_IndirectDiffuse )
   irradiance *= lIndoor ? uMix.x : 1.0;
   iblIrradiance *= envK;
+  // a 128 px probe overstates colour bleed from one saturated surface (the red floor on a white ceiling), so indoor
+  // bounce keeps only part of its tint
+  if (lIndoor) iblIrradiance = mix(vec3(dot(iblIrradiance, vec3(0.2126, 0.7152, 0.0722))), iblIrradiance, uTune.x);
   #endif
   #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
   radiance *= envK;
+  #ifdef STANDARD
+  // matte paint and plaster: the probe's split sum still gives a grazing sheen, damp it on rough surfaces
+  radiance *= mix(1.0, uTune.y, smoothstep(0.55, 0.85, material.roughness));
+  #endif
   #endif
 }
 `;
@@ -186,6 +198,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     uNP: { value: 0 }, uOut: { value: new THREE.Vector2() }, uProbe: { value: -1 },
     uEnv: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) },
     uMix: { value: new THREE.Vector4(0, 0, 0, 1) },
+    uTune: { value: new THREE.Vector2(0.4, 0.15) },
   };
   const toWorldBox = (b) => [new THREE.Vector3(b[0] * F, b[2] * F, b[1] * F), new THREE.Vector3(b[3] * F, b[5] * F, b[4] * F)];
   // plan ceiling z <= z0 + s (y - y0) as a world plane n.p + d >= 0, a little above the ceiling
@@ -229,7 +242,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   function addLight(L) {
     const l = { id: L.id, kind: L.kind, type: L.type || 'point', pos: L.pos, dir: L.dir || new THREE.Vector3(0, -1, 0), u: L.u || new THREE.Vector3(1, 0, 0),
       half: L.half || [0, 0], lm: L.lm || 600, color: new THREE.Color(L.color || WARM), angle: L.angle || 60, inner: L.inner ?? 0.35, range: L.range || 0,
-      zone: makeZone(L.zone), zoneName: L.zone, key: L.key, level: 0, want: 0, window: !!L.window, shadeK: 1, area: L.area || 0, lum: 0.3, sun: 0, node: L.node || null };
+      zone: makeZone(L.zone), zoneName: L.zone, key: L.key, level: 0, want: 0, window: !!L.window, shadeK: 1, area: L.area || 0, lum: 0.3, sun: 0, node: L.node || null, drum: L.drum || 0 };
     // normalise the colour to unit luminance so lumens mean the same for any tint
     const lum = 0.2126 * l.color.r + 0.7152 * l.color.g + 0.0722 * l.color.b; l.color.multiplyScalar(1 / Math.max(lum, 1e-3));
     lights.push(l);
@@ -294,7 +307,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         addLight({ id: it.id, kind: 'under cabinet', type: 'rect', pos: P(x, y, z - 0.02), dir: new THREE.Vector3(0, -1, 0), u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, 0.025],
           lm: 550, color: 0xfff0dc, zone: zoneOf(Z, x, y, z), key: `${k} under cabinet`, room: k, label: 'Under cabinet lights' });
       } else if (it.builder === 'sconce') {
-        addLight({ id: it.id, kind: 'sconce', type: 'point', pos: P(x, y, z + 0.45).addScaledVector(fr, 0.4 * F), lm: 450, zone: zoneOf(Z, x + fr.x, y + fr.z, z), key: k, room: k, label: `${k} lights` });
+        addLight({ id: it.id, kind: 'sconce', type: 'point', drum: 0.3, pos: P(x, y, z + 0.45).addScaledVector(fr, 0.4 * F), lm: 450, zone: zoneOf(Z, x + fr.x, y + fr.z, z), key: k, room: k, label: `${k} lights` });
       } else if (it.builder === 'porch_lantern') {
         addLight({ id: it.id, kind: 'lantern', type: 'point', pos: P(x, y, z + 0.45).addScaledVector(fr, 0.35 * F), lm: 450, zone: 'Outside', key: 'Porch', room: 'Porch', label: 'Front door lights', outside: true });
       }
@@ -306,7 +319,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       const id = name.replace(/ bulb$/, '');
       if (lamp) {
         const pend = /pendant/.test(id), floor = /floor|nook/.test(id);
-        addLight({ id, kind: pend ? 'pendant' : 'lamp', type: 'point', pos: P(x, y, z), lm: pend ? 650 : floor ? 1100 : 550, zone,
+        addLight({ id, kind: pend ? 'pendant' : 'lamp', type: 'point', drum: pend ? 0 : 0.35, pos: P(x, y, z), lm: pend ? 650 : floor ? 1100 : 550, zone,
           key: pend ? (/island/.test(id) ? 'Kitchen pendants:island' : 'Dining') : `lamp:${id}`, room: zone, label: pend ? (/island/.test(id) ? 'Island pendants' : 'Dining lights') : 'Lamp', node: id });
       } else addLight({ id, kind: 'wall light', type: 'point', pos: P(x, y, z), lm: 500, zone: 'Outside', key: 'Outside lights', room: 'Outside', label: 'Outside wall lights', node: name });
     }
@@ -335,6 +348,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     }
     setupZones();
     built = true; dirty = true; probeDirty = true;
+    if (pendingNodes.length) { const p = pendingNodes; pendingNodes = []; adoptNodes(p); }
     console.log(`lights: ${lights.filter((l) => !l.window).length} fixtures in ${groups.size} switch groups, ${lights.filter((l) => l.window).length} windows`);
   }
 
@@ -393,8 +407,11 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     dirty = true; probeDirty = true;
   }
   // glTF nodes from the furniture export: lamps and pendants, by name
+  let pendingNodes = [];
   function adoptNodes(nodes) {
+    if (!built) { pendingNodes.push(...nodes); return; }      // parts that came in before the lights were built
     for (const node of nodes) {
+      if (node.userData._lightDone) continue;
       let l = null;
       for (let p = node; p && !l; p = p.parent) { const n = (p.name || '').replace(/_\d+$/, ''); l = lights.find((q) => q.node && (q.node === n || q.node === n.replace(/ bulb$/, ''))); }
       if (!l) {     // nearest lamp within 0.6 m of the node's middle
@@ -403,8 +420,75 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         let best = 0.6; for (const q of lights) if (q.node && q.pos.distanceTo(c) < best) { best = q.pos.distanceTo(c); l = q; }
       }
       if (!l || !l.group) continue;
-      node.traverse((o) => { if (o.isMesh) ownGlow(o, l, 2.2); });
+      node.traverse((o) => { o.userData._lightDone = true; });
+      if (l.kind === 'pendant') fixPendant(node, l);
+      else node.traverse((o) => { if (o.isMesh) ownGlow(o, l, 2.2); });
       if (!node.userData._op) { const op = lightOp(l.group); l.group.ops.push(op); node.userData._op = op; }
+    }
+  }
+  // The exported globe pendant is one "glass" mesh (globe, stem and canopy together, exported fully metallic, so it
+  // vanished in a dark room) and a small glowing bulb. The glass is split: the globe becomes frosted opal that glows
+  // softly when the light is on, the stem and canopy plain dark metal. Only the bulb is bright. Its stem stopped short
+  // of the vaulted ceiling, so a cord and a canopy run up to the ceiling (Maxwell, 11/30/2026: they floated in midair).
+  const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
+  function fixPendant(node, l) {
+    node.updateMatrixWorld(true);
+    const meshes = []; node.traverse((o) => { if (o.isMesh) meshes.push(o); });
+    const bulb = meshes.find((m) => m.material && m.material.emissive && m.material.emissive.getHex() !== 0);
+    const centre = bulb ? new THREE.Box3().setFromObject(bulb).getCenter(new THREE.Vector3()) : l.pos.clone();
+    if (bulb) ownGlow(bulb, l, 8);
+    const metal = new THREE.MeshStandardMaterial({ color: 0x1e1e1e, metalness: 0.7, roughness: 0.35, name: 'pendant stem' });
+    let top = centre.y, clip = null;
+    for (const m of meshes) {
+      if (m === bulb) continue;
+      const g = m.geometry, P = g.attributes.position, idx = g.index ? g.index.array : null, n = idx ? idx.length : P.count;
+      clip = clip || m.material.clippingPlanes;
+      // globe: everything below the neck, the first height above the widest point where the glass is thinner than a
+      // fifth of its width (a profile of the widest vertex in 1 cm slices)
+      const bb = new THREE.Box3().setFromObject(m), r = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2;
+      const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2, nb = Math.ceil((bb.max.y - bb.min.y) / 0.01) + 1;
+      const prof = new Float32Array(nb).fill(-1);
+      for (let i = 0; i < P.count; i++) {
+        _a.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld);
+        const k = Math.floor((_a.y - bb.min.y) / 0.01); prof[k] = Math.max(prof[k], Math.hypot(_a.x - cx, _a.z - cz));
+      }
+      let kw = 0; for (let k = 0; k < nb; k++) if (prof[k] > prof[kw]) kw = k;
+      let kn = nb; for (let k = kw; k < nb; k++) if (prof[k] >= 0 && prof[k] < r * 0.2) { kn = k; break; }
+      const neck = bb.min.y + kn * 0.01;
+      top = Math.max(top, bb.max.y);
+      const globe = [], rest = [];
+      for (let t = 0; t < n; t += 3) {
+        const a = idx ? idx[t] : t, b = idx ? idx[t + 1] : t + 1, c = idx ? idx[t + 2] : t + 2;
+        _a.fromBufferAttribute(P, a).applyMatrix4(m.matrixWorld); _b.fromBufferAttribute(P, b).applyMatrix4(m.matrixWorld); _c.fromBufferAttribute(P, c).applyMatrix4(m.matrixWorld);
+        _a.add(_b).add(_c).multiplyScalar(1 / 3);
+        (_a.y < neck ? globe : rest).push(a, b, c);
+      }
+      const opal = m.material.clone();
+      Object.assign(opal, { metalness: 0, roughness: 0.4, transparent: true, opacity: 0.82, depthWrite: false, name: 'pendant opal' });
+      opal.color.set(0xf4f1ea); opal.emissive.set(WARM); opal.emissiveIntensity = 0;
+      glow.push([opal, l, 0.9]);
+      if (rest.length) {
+        const g2 = g.clone(); g2.setIndex(rest); g.setIndex(globe); g.computeBoundingSphere(); g2.computeBoundingSphere();
+        const sm = new THREE.Mesh(g2, Object.assign(metal.clone(), { clippingPlanes: m.material.clippingPlanes, clipShadows: true }));
+        sm.name = m.name + ' stem'; sm.position.copy(m.position); sm.quaternion.copy(m.quaternion); sm.scale.copy(m.scale);
+        m.parent.add(sm); sm.updateMatrixWorld(true); sm.userData._lightDone = true;
+      }
+      m.material = opal; m.castShadow = false;
+    }
+    // cord and canopy up to the ceiling over it
+    const pz = l.pos;
+    const zone = Z[l.zoneName] && Z[l.zoneName][0];
+    if (zone) {
+      const pl = zone[1], yPlan = pz.z / F, ceil = (pl[0] + pl[2] * (yPlan - pl[1])) * F;
+      const len = ceil - top;
+      if (len > 0.02) {
+        const cm = Object.assign(metal.clone(), { clippingPlanes: clip, clipShadows: true });
+        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, len + 0.01, 8), cm);
+        cord.position.set(centre.x, top + len / 2, centre.z);
+        const can = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.025, 24), cm);
+        can.position.set(centre.x, ceil - 0.0125, centre.z);
+        for (const o of [cord, can]) { o.name = l.id + ' cord'; o.userData._lightDone = true; o.userData.pass = true; o.updateMatrixWorld(true); node.attach(o); }
+      }
     }
   }
 
@@ -458,7 +542,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         let I;
         if (l.type === 'spot') { const om = 2 * Math.PI * (1 - Math.cos(THREE.MathUtils.degToRad(l.angle * (1 - l.inner * 0.5)))); I = l.lm / om; }
         else if (l.type === 'rect') I = l.window ? l.lum * l.area : l.lm / Math.PI;
-        else I = l.lm / (4 * Math.PI);
+        else I = l.lm / (4 * Math.PI) * (l.drum ? 1.3 : 1);   // a drum sends the side light up and down
         I *= k * (l.window ? 1 : LUX);
         const type = l.type === 'spot' ? 1 : l.type === 'rect' ? 2 : 0;
         const cosO = Math.cos(THREE.MathUtils.degToRad(l.angle)), cosI = Math.cos(THREE.MathUtils.degToRad(l.angle * (1 - l.inner)));
@@ -467,7 +551,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         d.set([c.r * I, c.g * I, c.b * I, l.range], o + 4);
         d.set([l.dir.x, l.dir.y, l.dir.z, cosO], o + 8);
         d.set([cosI, l.half[0], l.half[1], soft], o + 12);
-        d.set([l.u.x, l.u.y, l.u.z, 0], o + 16);
+        d.set([l.u.x, l.u.y, l.u.z, l.type === 'point' ? (l.drum || 0) : 0], o + 16);
         n++;
       }
       if (out) U.uOut.value.set(start, n - start);
