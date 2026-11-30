@@ -43,8 +43,8 @@ function timeDraw(n = GPU ? 60 : 2) {
   const t = performance.now(); for (let i = 0; i < n; i++) one();
   return Math.round((performance.now() - t) / n * 100) / 100;
 }
-const TIMES = {};
-async function view(name, x, y, z, yaw, pitch = 0, time = false) { cam(x, y, z, yaw, pitch); await tick(3); await window.__save(PRE + name, await shot()); if (time) TIMES[name] = timeDraw(); }
+const TIMES = {}, EXPO = {};
+async function view(name, x, y, z, yaw, pitch = 0, time = false) { cam(x, y, z, yaw, pitch); await tick(3); await window.__save(PRE + name, await shot()); EXPO[name] = [+(L.exposure || 0).toFixed(3), +(L.frameLum || 0).toFixed(4)]; if (time) TIMES[name] = timeDraw(); }
 // what a change costs after the fact: wall clock and frames until the lighting has caught up, and the slowest frame
 async function costOf(change) {
   const gl = W.renderer.getContext(), px = new Uint8Array(4);

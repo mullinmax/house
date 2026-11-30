@@ -37,5 +37,5 @@ await view('d_off_kitchen', 30, 48, 5.6, 75, 0, true);
 await view('d_off_living', 24, 25, 5.6, 180);
 await view('d_off_barn_from_dining', 24, 46, 5.6, 0);
 await view('d_off_hall_from_kitchen', 13, 43, 5.6, 5);
-out.times = TIMES; out.exposure = L.exposure;
+out.times = TIMES; out.expo = EXPO; out.exposure = L.exposure;
 return out;

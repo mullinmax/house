@@ -36,6 +36,7 @@ const MAX = 160;                   // rows in the texture: lights in the house p
 const WARM = 0xffc690;             // about 3000 K: the Hue wafers and A19s at their evening setting
 const METER_KEY = 0.17;            // the frame's average brightness that comes out as a normally exposed room
 const METER_POWER = 0.8;           // how far the exposure follows the meter: 1 would make every room equally bright
+const METER_POWER_DAY = 0.92;      // by day eyes are wide awake to a room lit only through its windows: follow it nearly all the way
 const NZ = 32;                     // zones with a bounce (spherical harmonics) row pair in the texture
 const SHROW = MAX;                 // first of those rows
 const NPO = 80;                    // portals (door openings between rooms), one row each after the bounce rows
@@ -1016,7 +1017,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     // comes up. Not all the way (METER_POWER): a dark room should still read darker than a bright one. Eyes take about
     // half a second to stop down for something bright and a couple of seconds to open up in the dark.
     let want = night && !inside ? 1.6 : 1;
-    if (inside && frameLum > 0) want = THREE.MathUtils.clamp(METER_KEY / Math.pow(frameLum, METER_POWER), night ? 0.6 : 0.3, night ? 2.5 : 12);
+    if (inside && frameLum > 0) want = THREE.MathUtils.clamp(METER_KEY / Math.pow(frameLum, night ? METER_POWER : METER_POWER_DAY), night ? 0.6 : 0.3, night ? 2.5 : 12);
     else if (inside) want = exposure;          // no reading yet: hold
     exposure += (want - exposure) * Math.min(1, dt / (want < exposure ? 0.4 : 1.5));
     return exposure;
