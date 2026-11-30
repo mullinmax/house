@@ -1,6 +1,6 @@
 // Training views for a room's gaussian splat.
 //
-//   node tools/splat/bake.mjs <config.json> <out_dir> [--views N] [--seed S] [--gpu] [--photo SPP] [--first K]
+//   node tools/splat/bake.mjs <config.json> <out_dir> [--views N] [--seed S] [--gpu] [--photo SPP] [--first K] [--raw]
 //
 // Opens the walkthrough headless, samples camera spots inside the room (config "spots", plan feet), and for every spot
 // renders one linear light (HDR, before tone mapping) picture per light group in the config, plus a depth picture.
@@ -9,7 +9,8 @@
 //
 // Raster mode (default) uses the normal renderer: quick, exact shapes, but no bounced light and no shadows from the
 // room lights. It is for teaching the splat its shape. --photo SPP uses Photo mode's path tracer for SPP samples a
-// picture instead, for fine tuning the colours (slow: use it for a smaller set of spots).
+// picture instead, for fine tuning the colours (slow: use it for a smaller set of spots). Each photo goes through Photo
+// mode's denoiser before it is saved (the grain would otherwise be learned as glitter); --raw keeps the raw samples.
 //
 // Output: cameras.json (intrinsics, camera to world matrices in three.js world metres, y up, camera looks down -z)
 // and per view v####_<group>.f16 (RGB half floats, rows top to bottom) and v####_depth.f16 (metres along -z, 0 = sky).
@@ -21,7 +22,8 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : (args[i + 1] === undefined || args[i + 1].startsWith('--') ? true : args[i + 1]); };
 const cfgPath = path.resolve(args[0]), out = path.resolve(args[1]);
 const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-const N = +opt('--views', 300), SEED = +opt('--seed', 1), GPU = !!opt('--gpu', false), SPP = +opt('--photo', 0), FIRST = +opt('--first', 0);
+const N = +opt('--views', 300), SEED = +opt('--seed', 1), GPU = !!opt('--gpu', false), SPP = +opt('--photo', 0), FIRST = +opt('--first', 0), RAW = !!opt('--raw', false);
+cfg.__raw = RAW;
 fs.mkdirSync(out, { recursive: true });
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 
@@ -69,7 +71,7 @@ await page.evaluate(async (cfg) => {
   for (const id of cfg.layers_off || []) flip(id, false);
   if (window.__allLazy) await window.__allLazy;
   const plan = (p) => new T.Vector3(p[0] * F, p[2] * F, p[1] * F);
-  const S = (window.__bake = { groups: {}, plan }); window.__bakeFov = cfg.fov;
+  const S = (window.__bake = { groups: {}, plan }); window.__bakeFov = cfg.fov; window.__bakeRaw = !!cfg.__raw;
   for (const g of cfg.groups) {
     const ls = [];
     for (const L of g.lights || []) {
@@ -101,11 +103,14 @@ await page.evaluate(async (cfg) => {
       P.frame(); await new Promise((res) => setTimeout(res, 0));
       if (performance.now() - t0 > 30 * 60e3) throw new Error('photo timed out at ' + P.samples + ' samples');
     }
-    const rt = P.tracer.target, w = rt.width, h = rt.height, a = new Float32Array(w * h * 4);
+    const den = window.__bakeRaw ? null : P.denoised();
+    if (!window.__bakeRaw && !den) throw new Error('photo denoiser not available (no guides); use --raw to bake without it');
+    const rt = den || P.tracer.target, w = rt.width, h = rt.height, half = rt.texture.type === T.HalfFloatType;
+    const a = half ? new Uint16Array(w * h * 4) : new Float32Array(w * h * 4);
     r.readRenderTargetPixels(rt, 0, 0, w, h, a);
     P.close();
     const o = new Uint16Array(w * h * 3);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) o[(y * w + x) * 3 + c] = T.DataUtils.toHalfFloat(a[((h - 1 - y) * w + x) * 4 + c]);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) { const v = a[((h - 1 - y) * w + x) * 4 + c]; o[(y * w + x) * 3 + c] = half ? v : T.DataUtils.toHalfFloat(v); }
     if (w !== cfg.size[0] || h !== cfg.size[1]) throw new Error(`photo came out ${w}x${h}, not the bake size`);
     return o;
   };
@@ -137,7 +142,7 @@ for (let tries = 0; views.length < N && tries < N * 50; tries++) {
 console.log('spots', views.length);
 
 const fy = H / 2 / Math.tan(cfg.fov * Math.PI / 360);
-const cams = { w: W, h: H, fl_x: fy, fl_y: fy, cx: W / 2, cy: H / 2, units: 'm', axes: 'three.js world, y up, camera looks down -z', groups: cfg.groups.map((g) => ({ id: g.id, label: g.label })), bounds_ft: cfg.bounds, mode: SPP ? `photo ${SPP}` : 'raster', frames: [] };
+const cams = { w: W, h: H, fl_x: fy, fl_y: fy, cx: W / 2, cy: H / 2, units: 'm', axes: 'three.js world, y up, camera looks down -z', groups: cfg.groups.map((g) => ({ id: g.id, label: g.label })), bounds_ft: cfg.bounds, mode: SPP ? `photo ${SPP}${RAW ? ' raw' : ' denoised'}` : 'raster', frames: [] };
 const t0 = Date.now();
 for (let i = FIRST; i < views.length; i++) {
   const v = views[i];

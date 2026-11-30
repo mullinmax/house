@@ -1031,5 +1031,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
 
   return { open, close, frame, save, warm, start, get size() { return [W, H]; }, redraw() { dirty = true; showPass(); }, get active() { return active; }, get ready() { return ready; }, get started() { return go; },
     get samples() { return pt && ready ? pt.samples : 0; }, get info() { return { builds, tris, skipped, trimmed, meshes: pscene ? pscene.children.length : 0, panes: panes.length, portals, inside, exposure: renderer.toneMappingExposure, tiles: pt ? pt.tiles.x : 0, size: [W, H], textures: texInfo, gentle, gpu: gpuName, batch, gpuMs: Math.round(gpuMs * 10) / 10, timed, sps: speed.sps, inflight: inflight.length }; }, set cpuTextures(v) { forceCpuTex = !!v; }, set trim(v) { trim = !!v; }, set denoise(v) { denBox.checked = !!v; denBox.onchange(); },
-    get tracer() { return pt; } };
+    get tracer() { return pt; },
+    // the picture so far through the denoiser, as a linear half float render target (null without guides): for tools
+    denoised() { if (!pt || !ready || !(guideA && guideA.width === W && guideA.height === H)) return null; keepPass(); denoise(); return denOut; } };
 }

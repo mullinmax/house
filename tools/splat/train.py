@@ -37,6 +37,10 @@ p.add_argument('--strategy', choices=['default', 'mcmc'], default='default', hel
 p.add_argument('--cap', type=int, default=400000)
 p.add_argument('--aa', action='store_true', help="gsplat's antialiased rasteriser (fewer shimmering thin lines and less blur up close)")
 p.add_argument('--sh-day', type=int, default=0, choices=[0, 1], help='1: daylight gets view dependent colour (first order spherical harmonics) for shine')
+p.add_argument('--gain', action='store_true', help='with --colors-only: keep every colour from --init and learn only a brightness per light group '
+               '(one room-wide, plus a small, smooth one per gaussian). Path traced views are few and grainy; free colours learn the grain as glitter')
+p.add_argument('--gain-reg', type=float, default=0.05, help='--gain: pull of each gaussian toward the room-wide brightness')
+p.add_argument('--gain-smooth', type=float, default=0.5, help='--gain: pull of each gaussian toward its 8 nearest neighbours')
 a = p.parse_args()
 dev = torch.device('cpu' if a.cpu else 'cuda')
 os.makedirs(a.out, exist_ok=True)
@@ -134,7 +138,18 @@ params = torch.nn.ParameterDict({k: torch.nn.Parameter(v.to(dev).float()) for k,
 scene_scale = float((bmax - bmin).norm()) / 2
 LR = dict(means=1.6e-4 * scene_scale, scales=5e-3, quats=1e-3, opacities=5e-2, colors=1e-2, sh_day=2.5e-3 * float(scale_k[max(DAY, 0)]))
 if a.colors_only:
-    for k in params: params[k].requires_grad_(k in ('colors', 'sh_day'))
+    for k in params: params[k].requires_grad_(k in ('colors', 'sh_day') and not a.gain)
+nbr = None
+if a.gain:
+    assert a.colors_only and a.init, '--gain needs --colors-only and --init'
+    N_ = len(params['means'])
+    params['gain_room'] = torch.nn.Parameter(torch.zeros(K, device=dev))          # log brightness per group, the whole room
+    params['gain'] = torch.nn.Parameter(torch.zeros(N_, K, device=dev))           # per gaussian, on top of that
+    LR.update(gain_room=1e-2, gain=1e-2)
+    from scipy.spatial import cKDTree
+    _P = params['means'].detach().cpu().numpy()
+    nbr = torch.from_numpy(cKDTree(_P).query(_P, k=9)[1][:, 1:].astype('int64')).to(dev)   # N, 8
+    print(f'gain mode: {N_} gaussians, 8 neighbours each')
 optim = {k: torch.optim.Adam([params[k]], lr=LR[k], eps=1e-15) for k in params if params[k].requires_grad}
 strategy = None
 if not a.cpu and not a.colors_only:
@@ -176,7 +191,7 @@ else:
 
 def render(fr):
     vm = torch.linalg.inv(fr['c2w']).to(dev)[None]
-    cols = torch.exp(params['colors'])
+    cols = torch.exp(params['colors'] + (params['gain_room'][None, :, None] + params['gain'][..., None] if 'gain' in params else 0))
     if 'sh_day' in params:          # daylight's colour changes a little with the viewing direction (shine on the fridge, glass)
         d = Fn.normalize(params['means'] - fr['c2w'][:3, 3].to(dev), dim=-1); C1 = 0.4886025119029199
         Y = torch.stack([-C1 * d[:, 1], C1 * d[:, 2], -C1 * d[:, 0]], -1)      # gsplat's order and signs
@@ -229,6 +244,13 @@ def psnr_all_on(fr, rc):
     return float(-10 * torch.log10(((t(pred / sk[:, None, None, None]) - t(gt / sk[:, None, None, None])) ** 2).mean()))
 
 
+def folded():
+    """Parameters on the CPU, with --gain's brightness folded into the colours (so a checkpoint looks like any other)."""
+    out = {k: v.detach().cpu() for k, v in params.items() if k not in ('gain', 'gain_room')}
+    if 'gain' in params: out['colors'] = out['colors'] + (params['gain_room'][None, :, None] + params['gain'][..., None]).detach().cpu()
+    return out
+
+
 # hold out every 20th view to report honest quality
 test = frames[::20]; train = [f for i, f in enumerate(frames) if i % 20]
 if not train: train = frames
@@ -240,6 +262,9 @@ for it in range(a.steps):
     loss, l1, ls = step_loss(fr, rc, alpha)
     if a.strategy == 'mcmc' and not a.colors_only:
         loss = loss + 0.01 * torch.sigmoid(params['opacities']).mean() + 0.01 * torch.exp(params['scales']).mean()
+    if nbr is not None:
+        gl = params['gain']; j = torch.randint(0, len(gl), (200000,), device=dev)     # a random 200k each step keeps it cheap
+        loss = loss + a.gain_reg * (gl[j] ** 2).mean() + a.gain_smooth * ((gl[j][:, None, :] - gl[nbr[j]]) ** 2).mean()
     loss.backward()
     for o in optim.values(): o.step(); o.zero_grad(set_to_none=True)
     if strategy and a.strategy == 'mcmc': strategy.step_post_backward(params, optim, sstate, it, info, lr=optim['means'].param_groups[0]['lr'])
@@ -249,9 +274,9 @@ for it in range(a.steps):
     if it % a.log_every == 0 or it == a.steps - 1:
         with torch.no_grad():
             ps = np.mean([psnr_all_on(f, render(f)[0]) for f in test]) if test else float('nan')
-        print(f'it {it} loss {loss.item():.4f} l1 {l1.item():.4f} ssim {1 - ls.item():.3f} test psnr {ps:.2f} n {len(params["means"])} {time.time() - t0:.0f}s', flush=True)
+        print(f'it {it} loss {loss.item():.4f} l1 {l1.item():.4f} ssim {1 - ls.item():.3f} test psnr {ps:.2f} n {len(params["means"])} {time.time() - t0:.0f}s' + (f' room gain {[round(math.exp(x), 3) for x in params["gain_room"].tolist()]} spread {params["gain"].std().item():.3f}' if 'gain' in params else ''), flush=True)
     if (it + 1) % a.save_every == 0 or it == a.steps - 1:
-        torch.save(dict(params={k: v.detach().cpu() for k, v in params.items()}, scale_k=scale_k.cpu(), groups=G), os.path.join(a.out, 'ckpt.pt'))
+        torch.save(dict(params=folded(), scale_k=scale_k.cpu(), groups=G), os.path.join(a.out, 'ckpt.pt'))
 
 
 # ------------------------------------------------------------------ export
@@ -264,7 +289,7 @@ def export(path):
     Written gzipped too (<name>.hspl.gz), which the viewer prefers."""
     with torch.no_grad():
         m = params['means'].detach().cpu(); s = params['scales'].detach().cpu(); q = Fn.normalize(params['quats'].detach().cpu(), dim=-1)
-        o = torch.sigmoid(params['opacities'].detach().cpu()); c = torch.exp(params['colors'].detach().cpu())   # N,K,3
+        o = torch.sigmoid(params['opacities'].detach().cpu()); c = torch.exp(folded()['colors'])   # N,K,3 (with --gain folded in)
         keep = (o > 0.02) & (m >= bmin - 0.5).all(-1) & (m <= bmax + 0.5).all(-1)
         sh = params['sh_day'].detach().cpu() if 'sh_day' in params else None
         m, s, q, o, c = m[keep], s[keep], q[keep], o[keep], c[keep]
