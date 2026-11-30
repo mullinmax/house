@@ -284,12 +284,15 @@ wall_ends = [ { at = [8.0, 10.8], x1 = 12.938, note = "bedroom 2 door west edge 
               { at = [38.0, 15.26], x0 = 36.958, note = "closet 1 pocket door east edge" },
               { at = [37.5, 21.9], y1 = 22.408, note = "closet 1 south stub, moved 4 1/4 in east: it stops at the closet face of the bath 1 wall" },
               { at = [40.0, 22.6], x0 = 37.039, note = "the bath 1 / closet 1 wall runs on west to the closet 1 to bath 1 door's east edge, where the stub's corner was" },
+              # hall 2 to laundry pocket door as framed (Maxwell's tape 11/30/2026): opening x 20.066 to 25.504, a 32 in door at its west end, the pocket east of it
+              { at = [18.0, 15.26], x1 = 20.066, note = "laundry door west edge, 46 in east of wall C's west end (Maxwell 11/30/2026)" },
+              { at = [28.0, 15.26], x0 = 22.733, note = "laundry door east edge: a 32 in leaf from its west edge, the pocket runs on east inside the wall to the opening's east jacks (x 25.504)" },
               # hall 1 west wall doors as framed (Maxwell's tape 11/30/2026), measured north from the clerestory wall's framing at the hall corner. READ as the
-              # south (living room) face of that framing, y 35.116: from its north face the utility door's north jack would land inside wall B
+              # south (living room) face of that framing, y 35.116 (Maxwell confirmed 11/30/2026: the far side of the hall opening's 2x6 jacks). Chain 34 3/4 + 39 1/2 + 29 1/2 = 103 3/4 in closes
               { at = [11.89, 23.2], y1 = 23.303, note = "utility door north edge: 38 in north of its south edge (Maxwell 11/30/2026)" },
-              { at = [11.89, 27.8], y0 = 26.470, note = "utility door south edge 103 3/4 in and powder door north edge (35 + 39 1/2 in) north of the clerestory wall framing; he taped about 29 1/2 in between them (29 1/4 here)" },
-              { at = [11.89, 28.95], y1 = 28.907, note = "the same wall piece south of the utility / powder partition: it stops at the powder door's north edge" },
-              { at = [11.89, 33.5], y0 = 32.199, note = "powder door south edge, 35 in north of the clerestory wall framing (Maxwell 11/30/2026)" } ]
+              { at = [11.89, 27.8], y0 = 26.470, note = "utility door south edge 103 3/4 in and powder door north edge (35 + 39 1/2 in) north of the clerestory wall framing; he taped a hair over 29 1/2 in between them (29 1/2 here)" },
+              { at = [11.89, 28.95], y1 = 28.928, note = "the same wall piece south of the utility / powder partition: it stops at the powder door's north edge" },
+              { at = [11.89, 33.5], y0 = 32.220, note = "powder door south edge, 34 3/4 in north of the clerestory wall framing's living room face (Maxwell 11/30/2026, rechecked; first read 35 in)" } ]
 no_gap = [ [35.7, 22.64] ]          # the closet 1 to bath 1 door (door_add) now lines up wall to wall since the closet stub moved; it is hung once, by door_add
 wall_remove = [ { at = [39.31, 34.0], note = "that partition is gone: a 3/4 in panel of the coat cabinet divides it from the cubby ([entry_closet] divider, Maxwell 11/19/2026)" } ]
 
@@ -860,7 +863,7 @@ notes = ["A-11 shows this as an open gap under the loft; the framing has a door-
 
 [[framing.headers]]             # C1, hall 2 to laundry pocket door
 at = [22.08, 15.26]
-ro = [20.75, 26.188]            # 65 1/4 in between the jacks (Maxwell 11/20/2026: like the bedroom 1 closet door but about 1/4 in longer, a small gap left between header and studs), header about 71 1/2 in on two jacks each end. West end on the door opening's west edge (the pocket runs east)
+ro = [20.066, 25.504]           # MOVED 11/30/2026 (Maxwell's tape): west edge 46 in east of wall C's west end framing (x 16.206), east edge 72 1/8 in west of the master bedroom closet pocket door opening (x 31.542). Those two give 65.9 in; kept his 11/20 width of 65 1/4 in, centred between them. Was [20.75, 26.188]. 11/20 note: 65 1/4 in between the jacks (Maxwell 11/20/2026: like the bedroom 1 closet door but about 1/4 in longer, a small gap left between header and studs), header about 71 1/2 in on two jacks each end. West end on the door opening's west edge (the pocket runs east)
 type = "LVL"
 size = "LVL (dark brown, about 10 to 14 in)"
 depth_in = 12
@@ -900,7 +903,7 @@ source = "Tape 11/30/2026 (Maxwell)"
 
 [[framing.headers]]             # H2, powder room door (hall 1 west wall)
 at = [11.89, 30.6]
-ro = [28.907, 32.199]           # MEASURED 11/30/2026 (Maxwell): 39 1/2 in wide inside to inside, south edge 35 in north of the clerestory wall framing (its living room face, y 35.116)
+ro = [28.928, 32.220]           # MEASURED 11/30/2026 (Maxwell): 39 1/2 in wide inside to inside, south edge 34 3/4 in north of the living room face of the hall opening's 2x6 jacks (y 35.116); his first reading was 35 in
 size = "flat 2x6 on single 2x6 jacks"
 plies = 1
 depth_in = 1.5

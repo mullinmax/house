@@ -7735,7 +7735,7 @@
    ],
    "gangs": 1,
    "at": [
-    20.176,
+    19.6,
     15.491,
     3.479
    ],
@@ -7765,6 +7765,7 @@
      ]
     ],
     "notes": [
+     "11/30/2026: the laundry pocket door moved 8 in west to where it is framed (Maxwell's tape), so the switch moved west to stay beside the opening's west casing, on the laundry side.",
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 32).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
      "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
@@ -25652,7 +25653,7 @@
    [
     0.5,
     22.86,
-    12.12,
+    12.11,
     29.03
    ],
    [
