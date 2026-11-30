@@ -34,7 +34,7 @@ const LUX = 0.01;                  // 300 lux in a lit room reads as a bright wa
 const W = 6;                       // texels per light row (see pack)
 const MAX = 160;                   // rows in the texture: lights in the house plus every window
 const WARM = 0xffc690;             // about 3000 K: the Hue wafers and A19s at their evening setting
-const METER_KEY = 0.12;            // the frame's average brightness that comes out as a normally exposed room
+const METER_KEY = 0.17;            // the frame's average brightness that comes out as a normally exposed room
 const METER_POWER = 0.8;           // how far the exposure follows the meter: 1 would make every room equally bright
 const NZ = 32;                     // zones with a bounce (spherical harmonics) row pair in the texture
 const SHROW = MAX;                 // first of those rows
@@ -135,12 +135,15 @@ float lShadow(float base, vec3 v) {
   float t = base + f, row = floor(t / ${SH_COLS}.0), col = t - row * ${SH_COLS}.0;
   vec2 uv = (vec2(col, row) + (q / (m * ${SH_G}) * 0.5 + 0.5)) * ${(SH_TILE / SH_SIZE).toFixed(8)};
   float md = max(m - 0.02, ${SH_NEAR});                                    // 2 cm toward the light
-  float d = ${((SH_FAR + SH_NEAR) / (SH_FAR - SH_NEAR)).toFixed(8)} - ${((2 * SH_FAR * SH_NEAR) / (SH_FAR - SH_NEAR)).toFixed(8)} / md;
-  return texture(uLsh, vec3(uv, d * 0.5 + 0.5));
+  float d = (${((SH_FAR + SH_NEAR) / (SH_FAR - SH_NEAR)).toFixed(8)} - ${((2 * SH_FAR * SH_NEAR) / (SH_FAR - SH_NEAR)).toFixed(8)} / md) * 0.5 + 0.5;
+  // four soft compares half a texel apart: a three texel wide tent, so a shadow's edge is a soft band (about 10 cm at
+  // 3 m), nearer what a 6 in wafer or a lamp shade throws than a knife edge
+  const float e = ${(0.5 / SH_SIZE).toFixed(8)};
+  return 0.25 * (texture(uLsh, vec3(uv + vec2(e, e), d)) + texture(uLsh, vec3(uv + vec2(-e, e), d)) + texture(uLsh, vec3(uv + vec2(e, -e), d)) + texture(uLsh, vec3(uv + vec2(-e, -e), d)));
 }
 // One light on a surface point: its colour there (falloff, cone and shadow in), or false when nothing arrives. k scales
 // it (an opening that is partly open). L comes back pointing at the light.
-bool lEval(int i, float k, vec3 lwp, vec3 lwN, out vec3 col, out vec3 L) {
+bool lEval(int i, float k, bool own, vec3 lwp, vec3 lwN, out vec3 col, out vec3 L) {
   vec4 t0 = lTx(0, i), t2 = lTx(2, i), t3 = lTx(3, i);
   vec3 lp = t0.xyz;
   if (t0.w > 1.5) {                         // flat source: the nearest point of its rectangle
@@ -167,9 +170,14 @@ bool lEval(int i, float k, vec3 lwp, vec3 lwN, out vec3 col, out vec3 L) {
   if (att * max(t1.r, max(t1.g, t1.b)) < 2e-4) return false;     // outside the cone, or too far to matter
   float sb = lTx(5, i).x;
   if (sb >= 0.0) {
-    att *= lShadow(sb, lwp + lwN * 0.03 - t0.xyz);
+    // Step off the surface before asking: a shadow texel is about 1.6 cm wide per metre from the light, and on a wall
+    // the light grazes, one texel spans a lot of depth (stripes down the wall otherwise). So the step grows with the
+    // distance and with how much the light grazes.
+    vec3 sv = lwp - t0.xyz;
+    float sd = length(sv), sn = max(dot(lwN, -sv) / max(sd, 1e-4), 0.0);
+    att *= lShadow(sb, sv + lwN * (0.012 + sd * 0.028 * sqrt(1.0 - sn * sn)));
     if (att <= 0.0) return false;
-  }
+  } else if (!own) return false;            // no shadow map (a cove): its own room only
   col = t1.rgb * att;
   return true;
 }
@@ -216,10 +224,10 @@ vec3 lwN = inverseTransformDirection(geometryNormal, viewMatrix);
   vec3 lDiffuse = BRDF_Lambert(material.diffuseContribution);
   bool lGloss = material.roughness < 0.55;
   IncidentLight lgt; lgt.visible = true;
-  #define L_ONE(i, k, full) if (lEval(i, k, lwp, lwN, lCol, lL)) { if (full && lGloss) { lgt.color = lCol; lgt.direction = normalize((viewMatrix * vec4(lL, 0.0)).xyz); RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); } else reflectedLight.directDiffuse += lCol * dot(lwN, lL) * lDiffuse; }
+  #define L_ONE(i, k, full) if (lEval(i, k, full, lwp, lwN, lCol, lL)) { if (full && lGloss) { lgt.color = lCol; lgt.direction = normalize((viewMatrix * vec4(lL, 0.0)).xyz); RE_Direct(lgt, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); } else reflectedLight.directDiffuse += lCol * dot(lwN, lL) * lDiffuse; }
   #else
   vec3 lDiffuse = BRDF_Lambert(material.diffuseColor);
-  #define L_ONE(i, k, full) if (lEval(i, k, lwp, lwN, lCol, lL)) reflectedLight.directDiffuse += lCol * dot(lwN, lL) * lDiffuse;
+  #define L_ONE(i, k, full) if (lEval(i, k, full, lwp, lwN, lCol, lL)) reflectedLight.directDiffuse += lCol * dot(lwN, lL) * lDiffuse;
   #endif
   if (lZone >= 0) {
     int i0 = int(uZR[lZone].x), n = int(uZR[lZone].y);
@@ -456,9 +464,10 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
     // the next room's lights out of this room instead)
     doorNames = new Set();
     for (const r of records || []) if (r.kind === 'door') for (const o of r.ops || []) doorNames.add(o.id);
-    {   // a cube of six shadow tiles for every indoor light
+    {   // a cube of six shadow tiles for every indoor light. Not the coves: a 13 ft strip is no point, and from one point
+        // the window trim beside it threw long false shadows up the wall; high on the wall, nothing stands in their light
       let t = 0;
-      for (const l of lights) { if (l.zone.invert) continue; if (t + 6 > SH_COLS * SH_COLS) { console.warn('lights: no shadow tile left for', l.id); continue; } l.tile = t; t += 6; }
+      for (const l of lights) { if (l.zone.invert || l.kind === 'cove') continue; if (t + 6 > SH_COLS * SH_COLS) { console.warn('lights: no shadow tile left for', l.id); continue; } l.tile = t; t += 6; }
     }
     built = true; dirty = true; touchAll(); bakeShadows(0);
     if (pendingNodes.length) { const p = pendingNodes; pendingNodes = []; adoptNodes(p); }
@@ -788,15 +797,16 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   }
   // a few lights' cubes a frame until all are drawn; the rooms are lit again as each group lands
   function shadowStep() {
+    if (shFirst) {        // nothing drawn yet: every tile reads "lit"
+      shFirst = false;
+      const rt = renderer.getRenderTarget();
+      shRT.viewport.set(0, 0, SH_SIZE, SH_SIZE); shRT.scissor.copy(shRT.viewport);
+      renderer.setRenderTarget(shRT); renderer.clear(true, true, false); renderer.setRenderTarget(rt);
+    }
     if (shAt && performance.now() >= shAt) {
       shAt = 0; buildCasters();
+      if (!buildCasters.tris) return;      // nothing loaded yet
       shQueue = lights.filter((l) => l.tile >= 0);
-      if (shFirst) {      // nothing drawn yet: every tile reads "lit"
-        shFirst = false;
-        const rt = renderer.getRenderTarget();
-        shRT.viewport.set(0, 0, SH_SIZE, SH_SIZE); shRT.scissor.copy(shRT.viewport);
-        renderer.setRenderTarget(shRT); renderer.clear(true, true, false); renderer.setRenderTarget(rt);
-      }
     }
     if (!shQueue.length) return;
     // lights that are on first
