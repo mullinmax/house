@@ -1,0 +1,647 @@
+500 views, 4 groups ['day', 'cans', 'pendants', 'undercab'], 1024x768
+group scales {'day': 0.2827, 'cans': 3.6523, 'pendants': 2.2031, 'undercab': 0.4155}
+seeded 600000 gaussians from 37024440 depth samples
+it 0 loss 0.3520 l1 0.1278 ssim 0.544 test psnr 18.01 n 200000 2s
+it 200 loss 0.0960 l1 0.0513 ssim 0.872 test psnr 23.51 n 200000 29s
+it 400 loss 0.0611 l1 0.0300 ssim 0.920 test psnr 24.56 n 200000 55s
+Step 600: Relocated 233 GSs.
+Step 600: Added 10000 GSs. Now having 210000 GSs.
+it 600 loss 0.0961 l1 0.0457 ssim 0.783 test psnr 25.16 n 210000 82s
+Step 700: Relocated 2551 GSs.
+Step 700: Added 10500 GSs. Now having 220500 GSs.
+Step 800: Relocated 4690 GSs.
+Step 800: Added 11025 GSs. Now having 231525 GSs.
+it 800 loss 0.0239 l1 0.0082 ssim 0.974 test psnr 25.44 n 231525 109s
+Step 900: Relocated 6981 GSs.
+Step 900: Added 11576 GSs. Now having 243101 GSs.
+Step 1000: Relocated 9459 GSs.
+Step 1000: Added 12155 GSs. Now having 255256 GSs.
+it 1000 loss 0.0906 l1 0.0375 ssim 0.798 test psnr 25.61 n 255256 136s
+Step 1100: Relocated 14077 GSs.
+Step 1100: Added 12762 GSs. Now having 268018 GSs.
+Step 1200: Relocated 18044 GSs.
+Step 1200: Added 13400 GSs. Now having 281418 GSs.
+it 1200 loss 0.0760 l1 0.0406 ssim 0.866 test psnr 25.97 n 281418 163s
+Step 1300: Relocated 19665 GSs.
+Step 1300: Added 14070 GSs. Now having 295488 GSs.
+Step 1400: Relocated 23722 GSs.
+Step 1400: Added 14774 GSs. Now having 310262 GSs.
+it 1400 loss 0.0522 l1 0.0296 ssim 0.913 test psnr 25.17 n 310262 191s
+Step 1500: Relocated 26996 GSs.
+Step 1500: Added 15513 GSs. Now having 325775 GSs.
+Step 1600: Relocated 31222 GSs.
+Step 1600: Added 16288 GSs. Now having 342063 GSs.
+it 1600 loss 0.1252 l1 0.0904 ssim 0.827 test psnr 25.27 n 342063 219s
+Step 1700: Relocated 35071 GSs.
+Step 1700: Added 17103 GSs. Now having 359166 GSs.
+Step 1800: Relocated 39131 GSs.
+Step 1800: Added 17958 GSs. Now having 377124 GSs.
+it 1800 loss 0.0380 l1 0.0157 ssim 0.911 test psnr 25.19 n 377124 248s
+Step 1900: Relocated 42619 GSs.
+Step 1900: Added 18856 GSs. Now having 395980 GSs.
+Step 2000: Relocated 43733 GSs.
+Step 2000: Added 4020 GSs. Now having 400000 GSs.
+it 2000 loss 0.0350 l1 0.0062 ssim 0.899 test psnr 24.64 n 400000 277s
+Step 2100: Relocated 43313 GSs.
+Step 2100: Added 0 GSs. Now having 400000 GSs.
+Step 2200: Relocated 42326 GSs.
+Step 2200: Added 0 GSs. Now having 400000 GSs.
+it 2200 loss 0.0351 l1 0.0124 ssim 0.910 test psnr 24.98 n 400000 307s
+Step 2300: Relocated 38802 GSs.
+Step 2300: Added 0 GSs. Now having 400000 GSs.
+Step 2400: Relocated 38267 GSs.
+Step 2400: Added 0 GSs. Now having 400000 GSs.
+it 2400 loss 0.0595 l1 0.0215 ssim 0.836 test psnr 24.98 n 400000 338s
+Step 2500: Relocated 40555 GSs.
+Step 2500: Added 0 GSs. Now having 400000 GSs.
+Step 2600: Relocated 40026 GSs.
+Step 2600: Added 0 GSs. Now having 400000 GSs.
+it 2600 loss 0.0672 l1 0.0437 ssim 0.879 test psnr 24.96 n 400000 368s
+Step 2700: Relocated 43353 GSs.
+Step 2700: Added 0 GSs. Now having 400000 GSs.
+Step 2800: Relocated 43376 GSs.
+Step 2800: Added 0 GSs. Now having 400000 GSs.
+it 2800 loss 0.0797 l1 0.0396 ssim 0.817 test psnr 25.16 n 400000 399s
+Step 2900: Relocated 42505 GSs.
+Step 2900: Added 0 GSs. Now having 400000 GSs.
+Step 3000: Relocated 40321 GSs.
+Step 3000: Added 0 GSs. Now having 400000 GSs.
+it 3000 loss 0.0137 l1 0.0080 ssim 1.000 test psnr 24.44 n 400000 430s
+Step 3100: Relocated 41356 GSs.
+Step 3100: Added 0 GSs. Now having 400000 GSs.
+Step 3200: Relocated 40934 GSs.
+Step 3200: Added 0 GSs. Now having 400000 GSs.
+it 3200 loss 0.1282 l1 0.1141 ssim 0.861 test psnr 25.12 n 400000 462s
+Step 3300: Relocated 37172 GSs.
+Step 3300: Added 0 GSs. Now having 400000 GSs.
+Step 3400: Relocated 39517 GSs.
+Step 3400: Added 0 GSs. Now having 400000 GSs.
+it 3400 loss 0.0330 l1 0.0094 ssim 0.911 test psnr 25.07 n 400000 494s
+Step 3500: Relocated 36423 GSs.
+Step 3500: Added 0 GSs. Now having 400000 GSs.
+Step 3600: Relocated 40684 GSs.
+Step 3600: Added 0 GSs. Now having 400000 GSs.
+it 3600 loss 0.0654 l1 0.0341 ssim 0.838 test psnr 25.18 n 400000 526s
+Step 3700: Relocated 39792 GSs.
+Step 3700: Added 0 GSs. Now having 400000 GSs.
+Step 3800: Relocated 39918 GSs.
+Step 3800: Added 0 GSs. Now having 400000 GSs.
+it 3800 loss 0.0476 l1 0.0111 ssim 0.864 test psnr 25.47 n 400000 558s
+Step 3900: Relocated 39925 GSs.
+Step 3900: Added 0 GSs. Now having 400000 GSs.
+Step 4000: Relocated 40129 GSs.
+Step 4000: Added 0 GSs. Now having 400000 GSs.
+it 4000 loss 0.0496 l1 0.0214 ssim 0.872 test psnr 25.64 n 400000 590s
+Step 4100: Relocated 41255 GSs.
+Step 4100: Added 0 GSs. Now having 400000 GSs.
+Step 4200: Relocated 36936 GSs.
+Step 4200: Added 0 GSs. Now having 400000 GSs.
+it 4200 loss 0.0753 l1 0.0474 ssim 0.845 test psnr 25.96 n 400000 623s
+Step 4300: Relocated 34377 GSs.
+Step 4300: Added 0 GSs. Now having 400000 GSs.
+Step 4400: Relocated 32099 GSs.
+Step 4400: Added 0 GSs. Now having 400000 GSs.
+it 4400 loss 0.0831 l1 0.0469 ssim 0.832 test psnr 25.27 n 400000 656s
+Step 4500: Relocated 33634 GSs.
+Step 4500: Added 0 GSs. Now having 400000 GSs.
+Step 4600: Relocated 35339 GSs.
+Step 4600: Added 0 GSs. Now having 400000 GSs.
+it 4600 loss 0.0366 l1 0.0116 ssim 0.897 test psnr 25.42 n 400000 688s
+Step 4700: Relocated 35580 GSs.
+Step 4700: Added 0 GSs. Now having 400000 GSs.
+Step 4800: Relocated 37280 GSs.
+Step 4800: Added 0 GSs. Now having 400000 GSs.
+it 4800 loss 0.0421 l1 0.0253 ssim 0.913 test psnr 25.26 n 400000 721s
+Step 4900: Relocated 35139 GSs.
+Step 4900: Added 0 GSs. Now having 400000 GSs.
+Step 5000: Relocated 36915 GSs.
+Step 5000: Added 0 GSs. Now having 400000 GSs.
+it 5000 loss 0.0722 l1 0.0249 ssim 0.801 test psnr 25.75 n 400000 754s
+Step 5100: Relocated 32644 GSs.
+Step 5100: Added 0 GSs. Now having 400000 GSs.
+Step 5200: Relocated 35431 GSs.
+Step 5200: Added 0 GSs. Now having 400000 GSs.
+it 5200 loss 0.0772 l1 0.0461 ssim 0.858 test psnr 25.96 n 400000 787s
+Step 5300: Relocated 34427 GSs.
+Step 5300: Added 0 GSs. Now having 400000 GSs.
+Step 5400: Relocated 33236 GSs.
+Step 5400: Added 0 GSs. Now having 400000 GSs.
+it 5400 loss 0.0446 l1 0.0213 ssim 0.889 test psnr 25.67 n 400000 820s
+Step 5500: Relocated 34260 GSs.
+Step 5500: Added 0 GSs. Now having 400000 GSs.
+Step 5600: Relocated 33966 GSs.
+Step 5600: Added 0 GSs. Now having 400000 GSs.
+it 5600 loss 0.0518 l1 0.0335 ssim 0.900 test psnr 25.92 n 400000 853s
+Step 5700: Relocated 32266 GSs.
+Step 5700: Added 0 GSs. Now having 400000 GSs.
+Step 5800: Relocated 32877 GSs.
+Step 5800: Added 0 GSs. Now having 400000 GSs.
+it 5800 loss 0.1207 l1 0.0663 ssim 0.744 test psnr 26.06 n 400000 886s
+Step 5900: Relocated 31840 GSs.
+Step 5900: Added 0 GSs. Now having 400000 GSs.
+Step 6000: Relocated 31604 GSs.
+Step 6000: Added 0 GSs. Now having 400000 GSs.
+it 6000 loss 0.0656 l1 0.0401 ssim 0.863 test psnr 26.24 n 400000 920s
+Step 6100: Relocated 33589 GSs.
+Step 6100: Added 0 GSs. Now having 400000 GSs.
+Step 6200: Relocated 34618 GSs.
+Step 6200: Added 0 GSs. Now having 400000 GSs.
+it 6200 loss 0.0563 l1 0.0368 ssim 0.888 test psnr 26.31 n 400000 955s
+Step 6300: Relocated 32242 GSs.
+Step 6300: Added 0 GSs. Now having 400000 GSs.
+Step 6400: Relocated 33742 GSs.
+Step 6400: Added 0 GSs. Now having 400000 GSs.
+it 6400 loss 0.0769 l1 0.0341 ssim 0.792 test psnr 26.25 n 400000 990s
+Step 6500: Relocated 32930 GSs.
+Step 6500: Added 0 GSs. Now having 400000 GSs.
+Step 6600: Relocated 35898 GSs.
+Step 6600: Added 0 GSs. Now having 400000 GSs.
+it 6600 loss 0.0665 l1 0.0267 ssim 0.823 test psnr 26.79 n 400000 1024s
+Step 6700: Relocated 34913 GSs.
+Step 6700: Added 0 GSs. Now having 400000 GSs.
+Step 6800: Relocated 38035 GSs.
+Step 6800: Added 0 GSs. Now having 400000 GSs.
+it 6800 loss 0.0901 l1 0.0382 ssim 0.759 test psnr 26.28 n 400000 1058s
+Step 6900: Relocated 38347 GSs.
+Step 6900: Added 0 GSs. Now having 400000 GSs.
+Step 7000: Relocated 37024 GSs.
+Step 7000: Added 0 GSs. Now having 400000 GSs.
+it 7000 loss 0.0506 l1 0.0220 ssim 0.880 test psnr 26.20 n 400000 1091s
+Step 7100: Relocated 35286 GSs.
+Step 7100: Added 0 GSs. Now having 400000 GSs.
+Step 7200: Relocated 33017 GSs.
+Step 7200: Added 0 GSs. Now having 400000 GSs.
+it 7200 loss 0.0557 l1 0.0379 ssim 0.901 test psnr 26.79 n 400000 1124s
+Step 7300: Relocated 33195 GSs.
+Step 7300: Added 0 GSs. Now having 400000 GSs.
+Step 7400: Relocated 30922 GSs.
+Step 7400: Added 0 GSs. Now having 400000 GSs.
+it 7400 loss 0.0304 l1 0.0064 ssim 0.906 test psnr 26.94 n 400000 1157s
+Step 7500: Relocated 29821 GSs.
+Step 7500: Added 0 GSs. Now having 400000 GSs.
+Step 7600: Relocated 31831 GSs.
+Step 7600: Added 0 GSs. Now having 400000 GSs.
+it 7600 loss 0.0607 l1 0.0230 ssim 0.830 test psnr 26.92 n 400000 1189s
+Step 7700: Relocated 32679 GSs.
+Step 7700: Added 0 GSs. Now having 400000 GSs.
+Step 7800: Relocated 33061 GSs.
+Step 7800: Added 0 GSs. Now having 400000 GSs.
+it 7800 loss 0.0557 l1 0.0327 ssim 0.880 test psnr 27.19 n 400000 1222s
+Step 7900: Relocated 30565 GSs.
+Step 7900: Added 0 GSs. Now having 400000 GSs.
+Step 8000: Relocated 32588 GSs.
+Step 8000: Added 0 GSs. Now having 400000 GSs.
+it 8000 loss 0.0433 l1 0.0293 ssim 0.934 test psnr 27.08 n 400000 1254s
+Step 8100: Relocated 34761 GSs.
+Step 8100: Added 0 GSs. Now having 400000 GSs.
+Step 8200: Relocated 36745 GSs.
+Step 8200: Added 0 GSs. Now having 400000 GSs.
+it 8200 loss 0.0384 l1 0.0091 ssim 0.897 test psnr 27.49 n 400000 1286s
+Step 8300: Relocated 34636 GSs.
+Step 8300: Added 0 GSs. Now having 400000 GSs.
+Step 8400: Relocated 35102 GSs.
+Step 8400: Added 0 GSs. Now having 400000 GSs.
+it 8400 loss 0.0271 l1 0.0166 ssim 0.949 test psnr 26.95 n 400000 1318s
+Step 8500: Relocated 32448 GSs.
+Step 8500: Added 0 GSs. Now having 400000 GSs.
+Step 8600: Relocated 36645 GSs.
+Step 8600: Added 0 GSs. Now having 400000 GSs.
+it 8600 loss 0.0434 l1 0.0290 ssim 0.926 test psnr 27.01 n 400000 1350s
+Step 8700: Relocated 31435 GSs.
+Step 8700: Added 0 GSs. Now having 400000 GSs.
+Step 8800: Relocated 32525 GSs.
+Step 8800: Added 0 GSs. Now having 400000 GSs.
+it 8800 loss 0.0465 l1 0.0278 ssim 0.903 test psnr 27.24 n 400000 1383s
+Step 8900: Relocated 33047 GSs.
+Step 8900: Added 0 GSs. Now having 400000 GSs.
+Step 9000: Relocated 32419 GSs.
+Step 9000: Added 0 GSs. Now having 400000 GSs.
+it 9000 loss 0.0489 l1 0.0308 ssim 0.907 test psnr 26.91 n 400000 1415s
+Step 9100: Relocated 31049 GSs.
+Step 9100: Added 0 GSs. Now having 400000 GSs.
+Step 9200: Relocated 29015 GSs.
+Step 9200: Added 0 GSs. Now having 400000 GSs.
+it 9200 loss 0.0347 l1 0.0249 ssim 0.954 test psnr 27.52 n 400000 1448s
+Step 9300: Relocated 29141 GSs.
+Step 9300: Added 0 GSs. Now having 400000 GSs.
+Step 9400: Relocated 32026 GSs.
+Step 9400: Added 0 GSs. Now having 400000 GSs.
+it 9400 loss 0.0354 l1 0.0167 ssim 0.929 test psnr 27.49 n 400000 1480s
+Step 9500: Relocated 31295 GSs.
+Step 9500: Added 0 GSs. Now having 400000 GSs.
+Step 9600: Relocated 33074 GSs.
+Step 9600: Added 0 GSs. Now having 400000 GSs.
+it 9600 loss 0.0577 l1 0.0290 ssim 0.855 test psnr 27.49 n 400000 1512s
+Step 9700: Relocated 32134 GSs.
+Step 9700: Added 0 GSs. Now having 400000 GSs.
+Step 9800: Relocated 32061 GSs.
+Step 9800: Added 0 GSs. Now having 400000 GSs.
+it 9800 loss 0.0343 l1 0.0223 ssim 0.944 test psnr 27.37 n 400000 1545s
+Step 9900: Relocated 34219 GSs.
+Step 9900: Added 0 GSs. Now having 400000 GSs.
+Step 10000: Relocated 28527 GSs.
+Step 10000: Added 0 GSs. Now having 400000 GSs.
+it 10000 loss 0.0344 l1 0.0171 ssim 0.932 test psnr 27.40 n 400000 1581s
+Step 10100: Relocated 29312 GSs.
+Step 10100: Added 0 GSs. Now having 400000 GSs.
+Step 10200: Relocated 33309 GSs.
+Step 10200: Added 0 GSs. Now having 400000 GSs.
+it 10200 loss 0.0436 l1 0.0298 ssim 0.923 test psnr 27.94 n 400000 1614s
+Step 10300: Relocated 30304 GSs.
+Step 10300: Added 0 GSs. Now having 400000 GSs.
+Step 10400: Relocated 31796 GSs.
+Step 10400: Added 0 GSs. Now having 400000 GSs.
+it 10400 loss 0.1021 l1 0.0562 ssim 0.765 test psnr 27.35 n 400000 1646s
+Step 10500: Relocated 28531 GSs.
+Step 10500: Added 0 GSs. Now having 400000 GSs.
+Step 10600: Relocated 27660 GSs.
+Step 10600: Added 0 GSs. Now having 400000 GSs.
+it 10600 loss 0.0606 l1 0.0249 ssim 0.830 test psnr 27.47 n 400000 1679s
+Step 10700: Relocated 31659 GSs.
+Step 10700: Added 0 GSs. Now having 400000 GSs.
+Step 10800: Relocated 28807 GSs.
+Step 10800: Added 0 GSs. Now having 400000 GSs.
+it 10800 loss 0.0353 l1 0.0240 ssim 0.945 test psnr 27.83 n 400000 1711s
+Step 10900: Relocated 29840 GSs.
+Step 10900: Added 0 GSs. Now having 400000 GSs.
+Step 11000: Relocated 28006 GSs.
+Step 11000: Added 0 GSs. Now having 400000 GSs.
+it 11000 loss 0.0426 l1 0.0283 ssim 0.931 test psnr 27.79 n 400000 1744s
+Step 11100: Relocated 27268 GSs.
+Step 11100: Added 0 GSs. Now having 400000 GSs.
+Step 11200: Relocated 30003 GSs.
+Step 11200: Added 0 GSs. Now having 400000 GSs.
+it 11200 loss 0.0333 l1 0.0123 ssim 0.918 test psnr 28.12 n 400000 1776s
+Step 11300: Relocated 30713 GSs.
+Step 11300: Added 0 GSs. Now having 400000 GSs.
+Step 11400: Relocated 30708 GSs.
+Step 11400: Added 0 GSs. Now having 400000 GSs.
+it 11400 loss 0.0449 l1 0.0261 ssim 0.905 test psnr 28.16 n 400000 1809s
+Step 11500: Relocated 30707 GSs.
+Step 11500: Added 0 GSs. Now having 400000 GSs.
+Step 11600: Relocated 30508 GSs.
+Step 11600: Added 0 GSs. Now having 400000 GSs.
+it 11600 loss 0.0563 l1 0.0435 ssim 0.930 test psnr 28.34 n 400000 1841s
+Step 11700: Relocated 30406 GSs.
+Step 11700: Added 0 GSs. Now having 400000 GSs.
+Step 11800: Relocated 28228 GSs.
+Step 11800: Added 0 GSs. Now having 400000 GSs.
+it 11800 loss 0.0356 l1 0.0175 ssim 0.921 test psnr 28.26 n 400000 1874s
+Step 11900: Relocated 28843 GSs.
+Step 11900: Added 0 GSs. Now having 400000 GSs.
+Step 12000: Relocated 26336 GSs.
+Step 12000: Added 0 GSs. Now having 400000 GSs.
+it 12000 loss 0.0266 l1 0.0127 ssim 0.952 test psnr 28.30 n 400000 1907s
+Step 12100: Relocated 24983 GSs.
+Step 12100: Added 0 GSs. Now having 400000 GSs.
+Step 12200: Relocated 26874 GSs.
+Step 12200: Added 0 GSs. Now having 400000 GSs.
+it 12200 loss 0.0355 l1 0.0268 ssim 0.955 test psnr 28.79 n 400000 1940s
+Step 12300: Relocated 29183 GSs.
+Step 12300: Added 0 GSs. Now having 400000 GSs.
+Step 12400: Relocated 32696 GSs.
+Step 12400: Added 0 GSs. Now having 400000 GSs.
+it 12400 loss 0.0750 l1 0.0418 ssim 0.837 test psnr 28.91 n 400000 1973s
+Step 12500: Relocated 31066 GSs.
+Step 12500: Added 0 GSs. Now having 400000 GSs.
+Step 12600: Relocated 32289 GSs.
+Step 12600: Added 0 GSs. Now having 400000 GSs.
+it 12600 loss 0.0470 l1 0.0151 ssim 0.860 test psnr 28.67 n 400000 2006s
+Step 12700: Relocated 27861 GSs.
+Step 12700: Added 0 GSs. Now having 400000 GSs.
+Step 12800: Relocated 29375 GSs.
+Step 12800: Added 0 GSs. Now having 400000 GSs.
+it 12800 loss 0.0673 l1 0.0419 ssim 0.866 test psnr 28.47 n 400000 2039s
+Step 12900: Relocated 28685 GSs.
+Step 12900: Added 0 GSs. Now having 400000 GSs.
+Step 13000: Relocated 29955 GSs.
+Step 13000: Added 0 GSs. Now having 400000 GSs.
+it 13000 loss 0.0290 l1 0.0122 ssim 0.940 test psnr 28.21 n 400000 2072s
+Step 13100: Relocated 29706 GSs.
+Step 13100: Added 0 GSs. Now having 400000 GSs.
+Step 13200: Relocated 32546 GSs.
+Step 13200: Added 0 GSs. Now having 400000 GSs.
+it 13200 loss 0.0812 l1 0.0370 ssim 0.780 test psnr 28.68 n 400000 2106s
+Step 13300: Relocated 31870 GSs.
+Step 13300: Added 0 GSs. Now having 400000 GSs.
+Step 13400: Relocated 30615 GSs.
+Step 13400: Added 0 GSs. Now having 400000 GSs.
+it 13400 loss 0.0413 l1 0.0267 ssim 0.927 test psnr 28.61 n 400000 2139s
+Step 13500: Relocated 28464 GSs.
+Step 13500: Added 0 GSs. Now having 400000 GSs.
+Step 13600: Relocated 32021 GSs.
+Step 13600: Added 0 GSs. Now having 400000 GSs.
+it 13600 loss 0.0377 l1 0.0254 ssim 0.939 test psnr 28.82 n 400000 2172s
+Step 13700: Relocated 28093 GSs.
+Step 13700: Added 0 GSs. Now having 400000 GSs.
+Step 13800: Relocated 28228 GSs.
+Step 13800: Added 0 GSs. Now having 400000 GSs.
+it 13800 loss 0.0411 l1 0.0298 ssim 0.938 test psnr 28.93 n 400000 2205s
+Step 13900: Relocated 27970 GSs.
+Step 13900: Added 0 GSs. Now having 400000 GSs.
+Step 14000: Relocated 30961 GSs.
+Step 14000: Added 0 GSs. Now having 400000 GSs.
+it 14000 loss 0.0290 l1 0.0131 ssim 0.934 test psnr 28.96 n 400000 2237s
+Step 14100: Relocated 25094 GSs.
+Step 14100: Added 0 GSs. Now having 400000 GSs.
+Step 14200: Relocated 23467 GSs.
+Step 14200: Added 0 GSs. Now having 400000 GSs.
+it 14200 loss 0.0477 l1 0.0344 ssim 0.926 test psnr 28.94 n 400000 2270s
+Step 14300: Relocated 23900 GSs.
+Step 14300: Added 0 GSs. Now having 400000 GSs.
+Step 14400: Relocated 27817 GSs.
+Step 14400: Added 0 GSs. Now having 400000 GSs.
+it 14400 loss 0.0421 l1 0.0298 ssim 0.936 test psnr 29.17 n 400000 2303s
+Step 14500: Relocated 26194 GSs.
+Step 14500: Added 0 GSs. Now having 400000 GSs.
+Step 14600: Relocated 27016 GSs.
+Step 14600: Added 0 GSs. Now having 400000 GSs.
+it 14600 loss 0.0810 l1 0.0580 ssim 0.873 test psnr 28.94 n 400000 2336s
+Step 14700: Relocated 28037 GSs.
+Step 14700: Added 0 GSs. Now having 400000 GSs.
+Step 14800: Relocated 26581 GSs.
+Step 14800: Added 0 GSs. Now having 400000 GSs.
+it 14800 loss 0.0333 l1 0.0207 ssim 0.939 test psnr 28.95 n 400000 2368s
+Step 14900: Relocated 25121 GSs.
+Step 14900: Added 0 GSs. Now having 400000 GSs.
+Step 15000: Relocated 24849 GSs.
+Step 15000: Added 0 GSs. Now having 400000 GSs.
+it 15000 loss 0.0540 l1 0.0366 ssim 0.909 test psnr 29.03 n 400000 2401s
+Step 15100: Relocated 25844 GSs.
+Step 15100: Added 0 GSs. Now having 400000 GSs.
+Step 15200: Relocated 26137 GSs.
+Step 15200: Added 0 GSs. Now having 400000 GSs.
+it 15200 loss 0.0281 l1 0.0177 ssim 0.953 test psnr 29.03 n 400000 2434s
+Step 15300: Relocated 25799 GSs.
+Step 15300: Added 0 GSs. Now having 400000 GSs.
+Step 15400: Relocated 26238 GSs.
+Step 15400: Added 0 GSs. Now having 400000 GSs.
+it 15400 loss 0.0331 l1 0.0230 ssim 0.951 test psnr 29.42 n 400000 2467s
+Step 15500: Relocated 28353 GSs.
+Step 15500: Added 0 GSs. Now having 400000 GSs.
+Step 15600: Relocated 26774 GSs.
+Step 15600: Added 0 GSs. Now having 400000 GSs.
+it 15600 loss 0.0342 l1 0.0245 ssim 0.952 test psnr 29.47 n 400000 2500s
+Step 15700: Relocated 24103 GSs.
+Step 15700: Added 0 GSs. Now having 400000 GSs.
+Step 15800: Relocated 25145 GSs.
+Step 15800: Added 0 GSs. Now having 400000 GSs.
+it 15800 loss 0.2841 l1 0.1394 ssim 0.677 test psnr 29.09 n 400000 2532s
+Step 15900: Relocated 25751 GSs.
+Step 15900: Added 0 GSs. Now having 400000 GSs.
+Step 16000: Relocated 27096 GSs.
+Step 16000: Added 0 GSs. Now having 400000 GSs.
+it 16000 loss 0.0373 l1 0.0241 ssim 0.955 test psnr 29.17 n 400000 2565s
+Step 16100: Relocated 25170 GSs.
+Step 16100: Added 0 GSs. Now having 400000 GSs.
+Step 16200: Relocated 23340 GSs.
+Step 16200: Added 0 GSs. Now having 400000 GSs.
+it 16200 loss 0.0665 l1 0.0387 ssim 0.887 test psnr 29.77 n 400000 2598s
+Step 16300: Relocated 25951 GSs.
+Step 16300: Added 0 GSs. Now having 400000 GSs.
+Step 16400: Relocated 24507 GSs.
+Step 16400: Added 0 GSs. Now having 400000 GSs.
+it 16400 loss 0.0276 l1 0.0205 ssim 0.965 test psnr 29.73 n 400000 2632s
+Step 16500: Relocated 19890 GSs.
+Step 16500: Added 0 GSs. Now having 400000 GSs.
+Step 16600: Relocated 19716 GSs.
+Step 16600: Added 0 GSs. Now having 400000 GSs.
+it 16600 loss 0.0384 l1 0.0181 ssim 0.912 test psnr 29.76 n 400000 2665s
+Step 16700: Relocated 23707 GSs.
+Step 16700: Added 0 GSs. Now having 400000 GSs.
+Step 16800: Relocated 21973 GSs.
+Step 16800: Added 0 GSs. Now having 400000 GSs.
+it 16800 loss 0.0376 l1 0.0284 ssim 0.952 test psnr 29.72 n 400000 2698s
+Step 16900: Relocated 23987 GSs.
+Step 16900: Added 0 GSs. Now having 400000 GSs.
+Step 17000: Relocated 21445 GSs.
+Step 17000: Added 0 GSs. Now having 400000 GSs.
+it 17000 loss 0.0887 l1 0.0617 ssim 0.849 test psnr 29.84 n 400000 2731s
+Step 17100: Relocated 22948 GSs.
+Step 17100: Added 0 GSs. Now having 400000 GSs.
+Step 17200: Relocated 18699 GSs.
+Step 17200: Added 0 GSs. Now having 400000 GSs.
+it 17200 loss 0.0305 l1 0.0153 ssim 0.933 test psnr 29.73 n 400000 2764s
+Step 17300: Relocated 19560 GSs.
+Step 17300: Added 0 GSs. Now having 400000 GSs.
+Step 17400: Relocated 21200 GSs.
+Step 17400: Added 0 GSs. Now having 400000 GSs.
+it 17400 loss 0.0273 l1 0.0086 ssim 0.935 test psnr 30.03 n 400000 2797s
+Step 17500: Relocated 18977 GSs.
+Step 17500: Added 0 GSs. Now having 400000 GSs.
+Step 17600: Relocated 20382 GSs.
+Step 17600: Added 0 GSs. Now having 400000 GSs.
+it 17600 loss 0.0668 l1 0.0498 ssim 0.910 test psnr 29.93 n 400000 2830s
+Step 17700: Relocated 22616 GSs.
+Step 17700: Added 0 GSs. Now having 400000 GSs.
+Step 17800: Relocated 22486 GSs.
+Step 17800: Added 0 GSs. Now having 400000 GSs.
+it 17800 loss 0.0428 l1 0.0291 ssim 0.931 test psnr 30.06 n 400000 2863s
+Step 17900: Relocated 21485 GSs.
+Step 17900: Added 0 GSs. Now having 400000 GSs.
+Step 18000: Relocated 20802 GSs.
+Step 18000: Added 0 GSs. Now having 400000 GSs.
+it 18000 loss 0.0272 l1 0.0224 ssim 0.975 test psnr 29.81 n 400000 2896s
+Step 18100: Relocated 19320 GSs.
+Step 18100: Added 0 GSs. Now having 400000 GSs.
+Step 18200: Relocated 17744 GSs.
+Step 18200: Added 0 GSs. Now having 400000 GSs.
+it 18200 loss 0.0168 l1 0.0100 ssim 0.979 test psnr 30.22 n 400000 2929s
+Step 18300: Relocated 18742 GSs.
+Step 18300: Added 0 GSs. Now having 400000 GSs.
+Step 18400: Relocated 19717 GSs.
+Step 18400: Added 0 GSs. Now having 400000 GSs.
+it 18400 loss 0.0291 l1 0.0161 ssim 0.950 test psnr 29.83 n 400000 2962s
+Step 18500: Relocated 18412 GSs.
+Step 18500: Added 0 GSs. Now having 400000 GSs.
+Step 18600: Relocated 20643 GSs.
+Step 18600: Added 0 GSs. Now having 400000 GSs.
+it 18600 loss 0.0345 l1 0.0259 ssim 0.961 test psnr 29.99 n 400000 2995s
+Step 18700: Relocated 20266 GSs.
+Step 18700: Added 0 GSs. Now having 400000 GSs.
+Step 18800: Relocated 19335 GSs.
+Step 18800: Added 0 GSs. Now having 400000 GSs.
+it 18800 loss 0.0210 l1 0.0045 ssim 0.946 test psnr 30.27 n 400000 3029s
+Step 18900: Relocated 19456 GSs.
+Step 18900: Added 0 GSs. Now having 400000 GSs.
+Step 19000: Relocated 19043 GSs.
+Step 19000: Added 0 GSs. Now having 400000 GSs.
+it 19000 loss 0.0219 l1 0.0148 ssim 0.972 test psnr 29.88 n 400000 3061s
+Step 19100: Relocated 18722 GSs.
+Step 19100: Added 0 GSs. Now having 400000 GSs.
+Step 19200: Relocated 16242 GSs.
+Step 19200: Added 0 GSs. Now having 400000 GSs.
+it 19200 loss 0.0160 l1 0.0104 ssim 0.979 test psnr 30.48 n 400000 3095s
+Step 19300: Relocated 16070 GSs.
+Step 19300: Added 0 GSs. Now having 400000 GSs.
+Step 19400: Relocated 17678 GSs.
+Step 19400: Added 0 GSs. Now having 400000 GSs.
+it 19400 loss 0.0142 l1 0.0051 ssim 0.972 test psnr 30.31 n 400000 3130s
+Step 19500: Relocated 18752 GSs.
+Step 19500: Added 0 GSs. Now having 400000 GSs.
+Step 19600: Relocated 19305 GSs.
+Step 19600: Added 0 GSs. Now having 400000 GSs.
+it 19600 loss 0.0367 l1 0.0163 ssim 0.914 test psnr 29.98 n 400000 3165s
+Step 19700: Relocated 18378 GSs.
+Step 19700: Added 0 GSs. Now having 400000 GSs.
+Step 19800: Relocated 16835 GSs.
+Step 19800: Added 0 GSs. Now having 400000 GSs.
+it 19800 loss 0.0294 l1 0.0193 ssim 0.968 test psnr 30.11 n 400000 3200s
+Step 19900: Relocated 17312 GSs.
+Step 19900: Added 0 GSs. Now having 400000 GSs.
+Step 20000: Relocated 15979 GSs.
+Step 20000: Added 0 GSs. Now having 400000 GSs.
+it 20000 loss 0.0152 l1 0.0044 ssim 0.969 test psnr 30.23 n 400000 3234s
+Step 20100: Relocated 14628 GSs.
+Step 20100: Added 0 GSs. Now having 400000 GSs.
+Step 20200: Relocated 15308 GSs.
+Step 20200: Added 0 GSs. Now having 400000 GSs.
+it 20200 loss 0.0162 l1 0.0049 ssim 0.962 test psnr 30.61 n 400000 3268s
+Step 20300: Relocated 15045 GSs.
+Step 20300: Added 0 GSs. Now having 400000 GSs.
+Step 20400: Relocated 16839 GSs.
+Step 20400: Added 0 GSs. Now having 400000 GSs.
+it 20400 loss 0.0492 l1 0.0350 ssim 0.926 test psnr 30.42 n 400000 3302s
+Step 20500: Relocated 13197 GSs.
+Step 20500: Added 0 GSs. Now having 400000 GSs.
+Step 20600: Relocated 13317 GSs.
+Step 20600: Added 0 GSs. Now having 400000 GSs.
+it 20600 loss 0.0204 l1 0.0158 ssim 0.980 test psnr 30.47 n 400000 3334s
+Step 20700: Relocated 14857 GSs.
+Step 20700: Added 0 GSs. Now having 400000 GSs.
+Step 20800: Relocated 15231 GSs.
+Step 20800: Added 0 GSs. Now having 400000 GSs.
+it 20800 loss 0.0385 l1 0.0196 ssim 0.921 test psnr 30.31 n 400000 3367s
+Step 20900: Relocated 14028 GSs.
+Step 20900: Added 0 GSs. Now having 400000 GSs.
+Step 21000: Relocated 14975 GSs.
+Step 21000: Added 0 GSs. Now having 400000 GSs.
+it 21000 loss 0.0277 l1 0.0212 ssim 0.970 test psnr 30.35 n 400000 3400s
+Step 21100: Relocated 15950 GSs.
+Step 21100: Added 0 GSs. Now having 400000 GSs.
+Step 21200: Relocated 14808 GSs.
+Step 21200: Added 0 GSs. Now having 400000 GSs.
+it 21200 loss 0.0311 l1 0.0195 ssim 0.945 test psnr 30.49 n 400000 3433s
+Step 21300: Relocated 17113 GSs.
+Step 21300: Added 0 GSs. Now having 400000 GSs.
+Step 21400: Relocated 16786 GSs.
+Step 21400: Added 0 GSs. Now having 400000 GSs.
+it 21400 loss 0.0344 l1 0.0230 ssim 0.942 test psnr 30.44 n 400000 3466s
+Step 21500: Relocated 15299 GSs.
+Step 21500: Added 0 GSs. Now having 400000 GSs.
+Step 21600: Relocated 13697 GSs.
+Step 21600: Added 0 GSs. Now having 400000 GSs.
+it 21600 loss 0.0243 l1 0.0156 ssim 0.973 test psnr 30.55 n 400000 3499s
+Step 21700: Relocated 14792 GSs.
+Step 21700: Added 0 GSs. Now having 400000 GSs.
+Step 21800: Relocated 16088 GSs.
+Step 21800: Added 0 GSs. Now having 400000 GSs.
+it 21800 loss 0.0353 l1 0.0239 ssim 0.944 test psnr 30.48 n 400000 3532s
+Step 21900: Relocated 13647 GSs.
+Step 21900: Added 0 GSs. Now having 400000 GSs.
+Step 22000: Relocated 15316 GSs.
+Step 22000: Added 0 GSs. Now having 400000 GSs.
+it 22000 loss 0.0432 l1 0.0321 ssim 0.941 test psnr 30.63 n 400000 3565s
+Step 22100: Relocated 14691 GSs.
+Step 22100: Added 0 GSs. Now having 400000 GSs.
+Step 22200: Relocated 14044 GSs.
+Step 22200: Added 0 GSs. Now having 400000 GSs.
+it 22200 loss 0.0646 l1 0.0314 ssim 0.837 test psnr 30.86 n 400000 3597s
+Step 22300: Relocated 12816 GSs.
+Step 22300: Added 0 GSs. Now having 400000 GSs.
+Step 22400: Relocated 14848 GSs.
+Step 22400: Added 0 GSs. Now having 400000 GSs.
+it 22400 loss 0.0156 l1 0.0077 ssim 0.980 test psnr 30.29 n 400000 3630s
+Step 22500: Relocated 13760 GSs.
+Step 22500: Added 0 GSs. Now having 400000 GSs.
+Step 22600: Relocated 11588 GSs.
+Step 22600: Added 0 GSs. Now having 400000 GSs.
+it 22600 loss 0.0421 l1 0.0296 ssim 0.936 test psnr 30.86 n 400000 3663s
+Step 22700: Relocated 12474 GSs.
+Step 22700: Added 0 GSs. Now having 400000 GSs.
+Step 22800: Relocated 12025 GSs.
+Step 22800: Added 0 GSs. Now having 400000 GSs.
+it 22800 loss 0.0642 l1 0.0537 ssim 0.929 test psnr 30.48 n 400000 3696s
+Step 22900: Relocated 14842 GSs.
+Step 22900: Added 0 GSs. Now having 400000 GSs.
+Step 23000: Relocated 15236 GSs.
+Step 23000: Added 0 GSs. Now having 400000 GSs.
+it 23000 loss 0.1224 l1 0.1140 ssim 0.900 test psnr 30.65 n 400000 3728s
+Step 23100: Relocated 13798 GSs.
+Step 23100: Added 0 GSs. Now having 400000 GSs.
+Step 23200: Relocated 12918 GSs.
+Step 23200: Added 0 GSs. Now having 400000 GSs.
+it 23200 loss 0.0284 l1 0.0234 ssim 0.973 test psnr 30.84 n 400000 3760s
+Step 23300: Relocated 12478 GSs.
+Step 23300: Added 0 GSs. Now having 400000 GSs.
+Step 23400: Relocated 12924 GSs.
+Step 23400: Added 0 GSs. Now having 400000 GSs.
+it 23400 loss 0.0129 l1 0.0076 ssim 0.989 test psnr 30.66 n 400000 3792s
+Step 23500: Relocated 11364 GSs.
+Step 23500: Added 0 GSs. Now having 400000 GSs.
+Step 23600: Relocated 10892 GSs.
+Step 23600: Added 0 GSs. Now having 400000 GSs.
+it 23600 loss 0.0261 l1 0.0178 ssim 0.965 test psnr 30.81 n 400000 3825s
+Step 23700: Relocated 10058 GSs.
+Step 23700: Added 0 GSs. Now having 400000 GSs.
+Step 23800: Relocated 10257 GSs.
+Step 23800: Added 0 GSs. Now having 400000 GSs.
+it 23800 loss 0.0480 l1 0.0258 ssim 0.902 test psnr 30.87 n 400000 3858s
+Step 23900: Relocated 10290 GSs.
+Step 23900: Added 0 GSs. Now having 400000 GSs.
+it 24000 loss 0.1974 l1 0.1052 ssim 0.711 test psnr 31.02 n 400000 3892s
+it 24200 loss 0.0320 l1 0.0169 ssim 0.944 test psnr 30.84 n 400000 3925s
+it 24400 loss 0.3452 l1 0.1675 ssim 0.656 test psnr 31.24 n 400000 3957s
+it 24600 loss 0.0174 l1 0.0064 ssim 0.973 test psnr 31.41 n 400000 3990s
+it 24800 loss 0.0145 l1 0.0075 ssim 0.983 test psnr 31.36 n 400000 4022s
+it 25000 loss 0.0334 l1 0.0213 ssim 0.944 test psnr 31.25 n 400000 4054s
+it 25200 loss 0.0211 l1 0.0140 ssim 0.979 test psnr 31.47 n 400000 4086s
+it 25400 loss 0.0188 l1 0.0137 ssim 0.981 test psnr 31.58 n 400000 4118s
+it 25600 loss 0.0127 l1 0.0040 ssim 0.972 test psnr 31.42 n 400000 4150s
+it 25800 loss 0.0315 l1 0.0176 ssim 0.964 test psnr 31.45 n 400000 4181s
+it 26000 loss 0.0896 l1 0.0630 ssim 0.847 test psnr 31.53 n 400000 4213s
+it 26200 loss 0.0181 l1 0.0124 ssim 0.978 test psnr 31.56 n 400000 4245s
+it 26400 loss 0.2429 l1 0.1234 ssim 0.667 test psnr 31.67 n 400000 4276s
+it 26600 loss 0.0238 l1 0.0132 ssim 0.956 test psnr 31.69 n 400000 4307s
+it 26800 loss 0.0741 l1 0.0317 ssim 0.793 test psnr 31.56 n 400000 4338s
+it 27000 loss 0.0108 l1 0.0044 ssim 0.986 test psnr 31.68 n 400000 4369s
+it 27200 loss 0.0120 l1 0.0055 ssim 0.985 test psnr 31.76 n 400000 4401s
+it 27400 loss 0.0163 l1 0.0073 ssim 0.970 test psnr 31.67 n 400000 4432s
+it 27600 loss 0.0176 l1 0.0108 ssim 0.982 test psnr 31.64 n 400000 4463s
+it 27800 loss 0.0247 l1 0.0135 ssim 0.955 test psnr 31.82 n 400000 4494s
+it 28000 loss 0.0166 l1 0.0102 ssim 0.983 test psnr 31.60 n 400000 4525s
+it 28200 loss 0.0192 l1 0.0117 ssim 0.974 test psnr 31.53 n 400000 4556s
+it 28400 loss 0.0264 l1 0.0185 ssim 0.967 test psnr 31.54 n 400000 4587s
+it 28600 loss 0.0297 l1 0.0145 ssim 0.935 test psnr 31.67 n 400000 4618s
+it 28800 loss 0.0370 l1 0.0128 ssim 0.901 test psnr 31.87 n 400000 4649s
+it 29000 loss 0.0191 l1 0.0134 ssim 0.977 test psnr 31.82 n 400000 4680s
+it 29200 loss 0.0143 l1 0.0070 ssim 0.982 test psnr 31.83 n 400000 4710s
+it 29400 loss 0.0285 l1 0.0185 ssim 0.954 test psnr 31.79 n 400000 4741s
+it 29600 loss 0.0349 l1 0.0192 ssim 0.929 test psnr 31.69 n 400000 4771s
+it 29800 loss 0.0153 l1 0.0088 ssim 0.981 test psnr 31.78 n 400000 4802s
+it 29999 loss 0.0209 l1 0.0117 ssim 0.969 test psnr 31.90 n 400000 4832s
+wrote preview.png
+wrote /work/splat/hq1/kitchen.hspl: 292650 gaussians, 10.2 MB (7.2 MB gzipped)
+	Command being timed: "nice -n 10 gpu /cache/splat/env/bin/python tools/splat/train.py /work/splat/kitchen-hq-raster /work/splat/hq1 --steps 30000 --strategy mcmc --cap 400000 --aa --sh-day 1 --name kitchen"
+	User time (seconds): 6160.69
+	System time (seconds): 298.86
+	Percent of CPU this job got: 129%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:23:14
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 18727680
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 571
+	Minor (reclaiming a frame) page faults: 81353683
+	Voluntary context switches: 524200
+	Involuntary context switches: 40076
+	Swaps: 0
+	File system inputs: 2896
+	File system outputs: 651704
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

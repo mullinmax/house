@@ -1,0 +1,75 @@
+gpu: ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA NVIDIA GeForce GTX 1070 (0x00001B81)), NVIDIA)
+spots 500
+view 0/500 3.2 s each
+view 10/500 1.5 s each
+view 20/500 1.3 s each
+view 30/500 1.3 s each
+view 40/500 1.3 s each
+view 50/500 1.3 s each
+view 60/500 1.3 s each
+view 70/500 1.3 s each
+view 80/500 1.3 s each
+view 90/500 1.3 s each
+view 100/500 1.3 s each
+view 110/500 1.4 s each
+view 120/500 1.5 s each
+view 130/500 1.6 s each
+view 140/500 1.8 s each
+view 150/500 1.9 s each
+view 160/500 1.9 s each
+view 170/500 2.0 s each
+view 180/500 2.0 s each
+view 190/500 2.0 s each
+view 200/500 2.0 s each
+view 210/500 2.0 s each
+view 220/500 2.0 s each
+view 230/500 2.0 s each
+view 240/500 2.0 s each
+view 250/500 2.0 s each
+view 260/500 2.0 s each
+view 270/500 2.0 s each
+view 280/500 2.0 s each
+view 290/500 2.0 s each
+view 300/500 2.0 s each
+view 310/500 2.0 s each
+view 320/500 1.9 s each
+view 330/500 2.0 s each
+view 340/500 2.0 s each
+view 350/500 2.0 s each
+view 360/500 2.0 s each
+view 370/500 2.1 s each
+view 380/500 2.1 s each
+view 390/500 2.1 s each
+view 400/500 2.1 s each
+view 410/500 2.1 s each
+view 420/500 2.1 s each
+view 430/500 2.1 s each
+view 440/500 2.1 s each
+view 450/500 2.1 s each
+view 460/500 2.1 s each
+view 470/500 2.1 s each
+view 480/500 2.1 s each
+view 490/500 2.1 s each
+	Command being timed: "nice -n 10 gpu node tools/splat/bake.mjs tools/splat/kitchen_hq.json /work/splat/kitchen-hq-raster --views 500 --gpu"
+	User time (seconds): 176.10
+	System time (seconds): 100.93
+	Percent of CPU this job got: 26%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 17:40.21
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 427580
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 4468
+	Minor (reclaiming a frame) page faults: 31526840
+	Voluntary context switches: 68460
+	Involuntary context switches: 1933
+	Swaps: 0
+	File system inputs: 504
+	File system outputs: 20063216
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
