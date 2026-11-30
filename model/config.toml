@@ -44,7 +44,7 @@ flat_rooms = [
   [16.66, 15.03, 28.12, 22.86], # Laundry (mech platform above)
   [28.12, 15.49, 31.12, 22.86], # Laundry east end, south of bedroom 1's south wall (y 15.03-15.49)
   [31.12, 15.49, 42.5, 22.86],  # Closet 1. Starts at the attic side of bedroom 1's south wall: from 15.03 the deck showed through the bedroom's vaulted wall (Maxwell, 11/18/2026)
-  [0.5, 22.86, 12.12, 29.03],   # Utility
+  [0.5, 22.86, 12.11, 29.03],   # Utility. East edge 1/8 in inside the hall 1 west wall: at 12.12 its deck edge lay flush with the wall pieces over the measured utility door (11/30/2026) and flickered
   [0.5, 29.03, 12.12, 34.62],   # Pantry + Powder
 ]
 attic_floor = true              # walkable attic deck on top of every flat ceiling; decks bridge over walls between flat rooms (one attic). ASSUMED
@@ -283,7 +283,13 @@ wall_ends = [ { at = [8.0, 10.8], x1 = 12.938, note = "bedroom 2 door west edge 
               { at = [33.0, 15.26], x1 = 34.291, note = "closet 1 pocket door: a 32 in door against the east jacks, x 34.29 to 36.96 (Maxwell's stud readings 11/20/2026)" },
               { at = [38.0, 15.26], x0 = 36.958, note = "closet 1 pocket door east edge" },
               { at = [37.5, 21.9], y1 = 22.408, note = "closet 1 south stub, moved 4 1/4 in east: it stops at the closet face of the bath 1 wall" },
-              { at = [40.0, 22.6], x0 = 37.039, note = "the bath 1 / closet 1 wall runs on west to the closet 1 to bath 1 door's east edge, where the stub's corner was" } ]
+              { at = [40.0, 22.6], x0 = 37.039, note = "the bath 1 / closet 1 wall runs on west to the closet 1 to bath 1 door's east edge, where the stub's corner was" },
+              # hall 1 west wall doors as framed (Maxwell's tape 11/30/2026), measured north from the clerestory wall's framing at the hall corner. READ as the
+              # south (living room) face of that framing, y 35.116: from its north face the utility door's north jack would land inside wall B
+              { at = [11.89, 23.2], y1 = 23.303, note = "utility door north edge: 38 in north of its south edge (Maxwell 11/30/2026)" },
+              { at = [11.89, 27.8], y0 = 26.470, note = "utility door south edge 103 3/4 in and powder door north edge (35 + 39 1/2 in) north of the clerestory wall framing; he taped about 29 1/2 in between them (29 1/4 here)" },
+              { at = [11.89, 28.95], y1 = 28.907, note = "the same wall piece south of the utility / powder partition: it stops at the powder door's north edge" },
+              { at = [11.89, 33.5], y0 = 32.199, note = "powder door south edge, 35 in north of the clerestory wall framing (Maxwell 11/30/2026)" } ]
 no_gap = [ [35.7, 22.64] ]          # the closet 1 to bath 1 door (door_add) now lines up wall to wall since the closet stub moved; it is hung once, by door_add
 wall_remove = [ { at = [39.31, 34.0], note = "that partition is gone: a 3/4 in panel of the coat cabinet divides it from the cubby ([entry_closet] divider, Maxwell 11/19/2026)" } ]
 
@@ -340,9 +346,9 @@ roof_on_pockets = "both"        # the breezeway roof sits on the two beams in th
 measured = "11/30/2026 by Maxwell: both pockets 4 in wide and 12 in tall. South pocket bottom 97 1/2 in above the slab (about 1/2 in over the entry/family window head), its window side edge 5 1/2 in north of that window's north edge. North pocket bottom 131 1/2 in above the slab, centred north to south on the north edge of the loft window"
 width_in = 4.0
 height_in = 12.0
-depth = "skin_and_foam"         # ASSUMED: cut through the siding, the outer OSB skin and the EPS foam (6 1/16 in), the inner skin left as the bearing back. Not measured
+depth = "skin_and_foam"         # MEASURED 11/30/2026 (Maxwell): 6 in deep into the 6 1/2 in SIP, so through the outer skin and the foam (6 1/16 in drawn), the inner skin left as the bearing back
 beam_in = [3.5, 11.875]         # beam in each pocket, width x depth. ASSUMED: (2) 1 3/4 x 11 7/8 LVL, the size that fits a 4 x 12 pocket
-south = { bottom_in = 97.5, ref = "W60-50 Entry/Family", gap_in = 5.5 }   # the pocket's south edge (the side toward the window) 5 1/2 in north of the window's north rough opening edge. READING: Maxwell said "easternmost edge of the pocket"
+south = { bottom_in = 97.5, ref = "W60-50 Entry/Family", gap_in = 5.5 }   # the pocket's south edge (the side toward the window) 5 1/2 in north of the window's north rough opening edge in the SIP (window not installed). Confirmed by Maxwell 11/30/2026
 north = { bottom_in = 131.5, ref = "W40-40 Loft", centred = true }         # centred on the loft window's north rough opening edge
 
 [grade]                         # floor levels and finished grade, inches below the house slab top (Maxwell 11/22/2026)
@@ -880,7 +886,7 @@ source = "Drone photos 11/19/2026: about 5 1/2 ft opening (door plus pocket, wes
 
 [[framing.headers]]             # H1, utility room door (hall 1 west wall)
 at = [11.89, 25.1]
-ro = [23.512, 26.679]           # MEASURED 11/30/2026 (Maxwell): 38 in wide inside to inside. Centre kept from A-11 (y 25.10); his tape gave no edge to a wall
+ro = [23.303, 26.470]           # MEASURED 11/30/2026 (Maxwell): 38 in wide inside to inside, south edge 103 3/4 in north of the clerestory wall framing (its living room face, y 35.116)
 size = "flat 2x6 on single 2x6 jacks"
 plies = 1
 depth_in = 1.5
@@ -894,7 +900,7 @@ source = "Tape 11/30/2026 (Maxwell)"
 
 [[framing.headers]]             # H2, powder room door (hall 1 west wall)
 at = [11.89, 30.6]
-ro = [28.950, 32.241]           # MEASURED 11/30/2026 (Maxwell): 39 1/2 in wide inside to inside. Centre kept from A-11 (y 30.60); his tape gave no edge to a wall
+ro = [28.907, 32.199]           # MEASURED 11/30/2026 (Maxwell): 39 1/2 in wide inside to inside, south edge 35 in north of the clerestory wall framing (its living room face, y 35.116)
 size = "flat 2x6 on single 2x6 jacks"
 plies = 1
 depth_in = 1.5

@@ -551,7 +551,7 @@ for p_ in POCKETS:                      # the breezeway beam pockets, after the 
         info=dict(model=f"Beam pocket in the east SIP wall, {C['porch']['pockets']['width_in']:g} x {C['porch']['pockets']['height_in']:g} in",
                   specs=[["Bottom", f"{p_['z0'] * 12:g} in above the slab"], ["Top", f"{p_['z1'] * 12:g} in"],
                          ["Along the wall", f"plan y {p_['u0']:.3f} to {p_['u1']:.3f}"],
-                         ["Depth", "through the siding, outer skin and foam (ASSUMED, not measured)"], ["Status", "Measured"]],
+                         ["Depth", "6 in, through the outer skin and foam (Maxwell 11/30/2026)"], ["Status", "Measured"]],
                   notes=["MEASURED " + C["porch"]["pockets"]["measured"],
                          "The breezeway roof beam bears here. The soffit is not built yet (11/30/2026)."]))
     x_in = HW - (E0 + SIP_T - OSB)                      # back of the pocket: the inner skin's outside face
