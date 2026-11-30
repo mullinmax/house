@@ -18,14 +18,12 @@ import { buildEquipment, cullBaked, setDuctXray, infoHTML, equipMaterials } from
 import { buildHouse, houseRecordAt } from './house.js';
 import { createMeasure } from './measure.js';
 import { createPhoto } from './photo.js';
-import { createSplat } from './splat.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const F = 0.3048;
-let onNight = () => {};      // splat mode hooks Day and Night (set once splat.js is wired up below)
 const EYE = 5.58 * F;          // 5'-7" eyes, a 5'-10" person (Maxwell, 11/16/2026)
 const CROUCH = 3.2 * F;        // eye height crouched (C)
 const DUCK_MIN = 2.4 * F;      // lowest the eyes go when ducking under a sloped roof
@@ -259,7 +257,6 @@ async function loadAll() {
   await Promise.all(loads);
   await new Promise((r) => { const t = setInterval(() => { if (!queue.length && !busy) { clearInterval(t); r(); } }, 100); });
   window.__allLoaded = true;
-  if (/[?&]splat\b/.test(location.search)) setSplat(true);
   // Photo mode's path tracer compiles its GPU program ahead, a few seconds after everything is in and the page is idle,
   // so the first photo does not wait on it (photo.js warm). Not on Low: that setting is for devices with nothing to spare.
   if (quality !== 'low') setTimeout(() => (window.requestIdleCallback || ((f) => f()))(() => photo.warm(), { timeout: 10000 }), 4000);
@@ -1356,41 +1353,6 @@ for (const b of document.querySelectorAll('[data-act="measure"]')) b.onclick = (
 const photo = createPhoto({ renderer, scene, camera, sun, sky: () => daySky, draw, touch, toast, onClose: () => { shadowDirty = true; } });
 window.__photo = photo;
 for (const b of document.querySelectorAll('[data-act="photo"]')) b.onclick = () => { openSheet(null); photo.open(); };
-// ---------------------------------------------------------------- splat mode (test, see splat.js)
-// Off by default and only loaded when turned on. Walking, collisions and doors keep using the meshes; the splat is
-// drawn over them while the camera is inside the room it covers. Each light group gets a button that fades it.
-const SPLAT_URL = 'models/splat/kitchen.hspl';
-const splat = createSplat({ renderer, camera, toast });
-function splatButtons() {
-  const row = $('splatLights'); row.hidden = !splat.active || !splat.loaded; if (row.hidden) return;
-  if (!row.childElementCount) for (const [g, G] of splat.groups.entries()) {
-    const b = document.createElement('button'); b.textContent = G.label; b.dataset.group = g;
-    b.title = G.id === 'day' ? 'Daylight through the windows (follows Day and Night)' : `Fade the ${G.label.toLowerCase()} on or off`;
-    b.onclick = () => { splat.set(g, !splat.isOn(g)); splatButtons(); };
-    row.append(b);
-  }
-  for (const b of row.children) b.setAttribute('aria-pressed', splat.isOn(+b.dataset.group));
-}
-function splatDayNight() {
-  if (!splat.loaded) return;
-  const gs = splat.groups, day = gs.findIndex((G) => G.id === 'day');
-  if (day >= 0) splat.set(day, !night);
-  if (night && !gs.some((G, g) => g !== day && splat.isOn(g))) { const c = gs.findIndex((G) => G.id === 'cans'); if (c >= 0) splat.set(c, true); }
-  splatButtons();
-}
-async function setSplat(on) {
-  splat.active = on;
-  for (const b of document.querySelectorAll('[data-act="splat"]')) b.setAttribute('aria-pressed', on);
-  if (on) {
-    try { await splat.load(SPLAT_URL + '.gz').catch(() => { splat.loading = null; return splat.load(SPLAT_URL); }); } catch (e) { console.warn(e); toast('The splat could not be loaded'); splat.active = false; for (const b of document.querySelectorAll('[data-act="splat"]')) b.setAttribute('aria-pressed', false); return; }
-    splatDayNight();
-    const R = (houseMeta.rooms || []).find((r) => r.name === 'Kitchen');
-    if (!splat.inside() && R) goRoom(R, 'walk');           // it only covers the kitchen so far
-  }
-  splatButtons();
-}
-for (const b of document.querySelectorAll('[data-act="splat"]')) b.onclick = () => setSplat(!splat.active);
-onNight = splatDayNight;
 
 // ---------------------------------------------------------------- equipment, ducts, info card
 function addEquipment() {
@@ -1564,7 +1526,6 @@ function setNight(on) {
   setFixtureGlow(on);
   placeLights(true);
   shadowDirty = true;
-  onNight();
 }
 $('tDay').onclick = () => setNight(false);
 $('tNight').onclick = () => setNight(true);
@@ -1994,10 +1955,10 @@ renderer.setAnimationLoop(() => {
     $('prompt').hidden = !shown;
     if (shown) $('promptTxt').textContent = t.op ? (t.op.type === 'spin' ? (t.op.target ? 'Turn fan off' : 'Turn fan on') : t.op.target ? 'Close' : 'Open') : `About: ${t.equip.name}`;
   } else if (mode !== 'walk') $('prompt').hidden = true;
-  draw(); splat.draw();
+  draw();
   syncAddress(performance.now());
 });
 
 loadAll().catch((e) => { console.error(e); $('loadmsg').textContent = 'The model could not be loaded.'; });
 window.__B = THREE.Box3; window.__T = THREE; window.__walk = { orbit, resetView, setSlice, applyToggles, goRoom, closeModal,
-  simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, setQuality, render: () => { draw(); splat.draw(); }, post, splat, setSplat, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };
+  simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, setQuality, render: draw, post, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };
