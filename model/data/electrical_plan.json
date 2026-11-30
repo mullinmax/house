@@ -257,12 +257,13 @@
   },
   {
    "kind": "switch",
-   "x": 20.176,
+   "x": 19.6,
    "y": 15.458,
    "z_in": 44,
    "facing": 180,
    "level": "main",
-   "src": "U-11 #32"
+   "src": "U-11 #32",
+   "note": "11/30/2026: the laundry pocket door moved 8 in west to where it is framed (Maxwell's tape), so the switch moved west to stay beside the opening's west casing, on the laundry side."
   },
   {
    "kind": "switch",

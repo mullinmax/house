@@ -192,19 +192,19 @@ Estimated from the joint and length counts above.
 | Powder exhaust | Exhaust | Powder | 4 in round | 9.6 |  |  |  |  |
 | Range hood duct | Range hood | Kitchen | 10 x 3-1/4 in | 1.7 |  |  |  |  |
 | Range hood makeup air duct | Range hood makeup air | Kitchen | 10 in round | 15.4 | 600 |  |  |  |
-| Bedroom 1 return | Return |  | 10 in round | 52.4 |  |  |  | 2 |
+| Bedroom 1 return | Return |  | 10 in round | 52.5 |  |  |  | 2 |
 | Bedrooms 2 and 3 return | Return |  | 10 in round | 22.3 |  | yes | 2 | 3 |
 | Main return (M-10) | Return |  | 34 x 20 in | 8.3 |  |  |  |  |
 | Return plenum box | Return |  | 14 x 24 in | 3.2 |  |  |  |  |
 | Study return | Return |  | 6 in round | 34.9 |  | yes | 14 | 1 |
 | Study high return | Return | Bedroom 4 / study | 20 x 4 in | 1.4 |  |  |  |  |
 | Utility room transfer grille | Return |  | 12 x 12 in | 1.0 |  |  |  |  |
-| Supply to Bath 1 | Supply | Bath 1 | 6 in round | 11.4 | 49 |  |  |  |
+| Supply to Bath 1 | Supply | Bath 1 | 6 in round | 11.3 | 49 |  |  |  |
 | Supply to Bath 2 | Supply | Bath 2 | 6 in round | 2.0 | 37 |  |  | 1 |
-| Supply to Bedroom 1 | Supply | Bedroom 1 | 8 in round | 0.7 | 138 |  |  |  |
+| Supply to Bedroom 1 | Supply | Bedroom 1 | 8 in round | 0.8 | 138 |  |  |  |
 | Supply to Bedroom 2 | Supply | Bedroom 2 | 6 in round | 0.8 | 78 |  |  |  |
 | Supply to Bedroom 3 | Supply | Bedroom 3 | 8 in round | 4.1 | 127 |  |  |  |
-| Supply to Closet 1 | Supply | Closet 1 | 6 in round | 2.7 | 33 |  |  |  |
+| Supply to Closet 1 | Supply | Closet 1 | 6 in round | 2.6 | 33 |  |  |  |
 | Supply to Closet 2 | Supply | Closet 2 | 6 in round | 6.0 | 32 |  |  |  |
 | Supply to Closet 3 | Supply | Closet 3 | 6 in round | 0.8 | 26 |  |  |  |
 | Supply to Entry / family | Supply | Entry / family | 8 in round | 18.9 | 112 |  |  |  |
@@ -216,7 +216,7 @@ Estimated from the joint and length counts above.
 | Supply to Kitchen / dining | Supply | Kitchen / dining | 8 in round | 0.6 | 127 |  |  |  |
 | Supply to Laundry | Supply | Laundry | 6 in round | 4.5 | 40 |  |  |  |
 | Supply to Living | Supply | Living | 7 in round | 12.8 | 70 |  | 2 |  |
-| Supply to Living | Supply | Living | 7 in round | 6.4 | 70 |  |  |  |
+| Supply to Living | Supply | Living | 7 in round | 6.3 | 70 |  |  |  |
 | Supply to Loft | Supply | Loft | 8 in round | 8.9 | 88 |  |  |  |
 | Supply to Pantry | Supply | Pantry | 10 x 6 in | 0.4 | 22 |  |  |  |
 | Supply to Powder | Supply | Powder | 6 in round | 6.8 | 15 |  | 5 |  |

@@ -117,7 +117,7 @@ items += [
 # ------------------------------------------------------------------ laundry
 items += [
  dict(id="washer_dryer", name="GE Profile UltraFast Combo washer dryer", category="Laundry appliance", system="laundry", room="Laundry", layer="appliances",
-      builder="front_load_laundry", size=[28, 46.7, 32], at=[27.45, 22.36, 0], facing=0, finish="graphite", kind_ring="dark", replaces_nodes=["washer", "dryer"],
+      builder="front_load_laundry", size=[28, 46.7, 32], at=[27.45, round(built_face(22.408, "y", 27.45) - 0.048, 4), 0], facing=0, finish="graphite", kind_ring="dark", replaces_nodes=["washer", "dryer"],
       cull=[dict(box=[24.95, 19.7, 0.0, 29.95, 22.45, 3.3], materials=["Enamel White", "Plastic Grey", "Aluminum", "Black Glass", "Glass"])],   # the baked pair, merged into per material meshes
       info=dict(model="GE Profile PFQ97HSPVDS UltraFast Combo, 4.8 cu ft all in one washer dryer, Carbon Graphite", price="$2,099 at Lowe's on 11/17/2026 (list $2,999; $1,994.05 on Erin's list)",
         specs=[["Size", "28 W x 46 7/10 H x 32 D in"], ["Capacity", "4.8 cu ft, washes and dries in one drum"], ["Drying", "Ventless heat pump, no dryer vent"],
@@ -134,12 +134,12 @@ items += [
 # west wall of the alcove north of that closet (inside x 16.664 to 20.039, y 15.491 to 18.574). The sheet's fixture schedule
 # (item 9) names the sink: Steelton 36 in, 16 gauge stainless, one compartment utility sink #522US13621 with a 12 in swing spout
 # faucet #190FW812. Maxwell asked for open shelves of linens there instead of cabinets.
-LS_X0, LS_Y0, LS_Y1 = 16.664, 15.491, built_face(18.574, "y", 18.0)   # alcove west wall face, north wall face, closet north wall face
+LS_X0, LS_Y0, LS_Y1 = 16.664, built_face(15.491, "y", 18.0), built_face(18.574, "y", 18.0)   # alcove west wall face, north wall face, closet north wall face
 SINK_W, SINK_D, SINK_H = 40, 25.5, 44                    # overall, in (Steelton family size for the 36 x 21 x 14 bowl, ASSUMED)
 SINK_GAP = 2.5 / 12                                      # stands 2 1/2 in off the wall: supplies and the vent riser go up behind it
 SINK_X = built_face(20.039, "x", 21.0) + (SINK_W / 2 + 0.5) / 12   # west leg 1/2 in off the hall closet wall
-SINK_BACK = 22.408 - SINK_GAP                            # laundry south wall face is y 22.408
-SUP_Y = 22.408 - 1.25 / 12                               # supplies 1 1/4 in off the wall
+SINK_BACK = built_face(22.408, "y", 21.0) - SINK_GAP     # laundry south wall face, y 22.408 on A-11 (a 2x6 wall since 11/30/2026)
+SUP_Y = built_face(22.408, "y", 21.0) - 1.25 / 12                               # supplies 1 1/4 in off the wall
 items += [
  dict(id="laundry_sink", name="Laundry utility sink", category="Plumbing fixture", system="plumbing", room="Laundry", layer="appliances",
       builder="utility_sink", size=[SINK_W, SINK_H, SINK_D], at=[round(SINK_X, 3), round(SINK_BACK, 4), 0], facing=0,
@@ -156,7 +156,7 @@ items += [
         links=[["Steelton sink at WebstaurantStore", "https://www.webstaurantstore.com/steelton-36-16-gauge-stainless-steel-one-compartment-commercial-utility-sink-36-x-21-x-14-bowl/522US13621.html"]],
         placement="Laundry south wall at the west end, against the hall closet, where A-11 draws it. The faucet is on the backsplash, so nothing is in the wall the Dyson hangs on.")),
  dict(id="linen_shelves", name="Linen shelves", category="Storage", system="household", room="Laundry", layer="storage",
-      builder="linen_shelves", size=[round((LS_Y1 - LS_Y0) * 12 - 0.1, 2), 90, 24], at=[LS_X0, round((LS_Y0 + LS_Y1) / 2, 4), 0], facing=90,
+      builder="linen_shelves", size=[round((LS_Y1 - LS_Y0) * 12 - 1.6, 2), 90, 24], at=[LS_X0 + 0.01, round((LS_Y0 + LS_Y1) / 2, 4), 0], facing=90,
       shelves=[[7, 24, 0.75], [21, 24, 0.75], [37, 24, 1.25], [53, 15, 0.75], [68, 15, 0.75], [83, 15, 0.75]],
       info=dict(model="Open white oak shelves on cleats, wall to wall in the alcove (ASSUMED build)",
         specs=[["Width", "3 ft 1 in, wall to wall"], ["Shelves", "7, 21 and 37 in up at 24 in deep; 53, 68 and 83 in up at 15 in deep"],
@@ -240,7 +240,7 @@ items += [
 
 # ------------------------------------------------------------------ utility room: geothermal and hot water
 # The utility room's walls as traced from A-11 (the room list rounds the south one to 29.03, which is really the powder room side).
-UW, UN, US, UE = 0.497, 22.866, built_face(28.241, "y", 6.0), 11.664    # inside faces: west, north, south, east
+UW, UN, US, UE = 0.497, built_face(22.866, "y", 6.0), built_face(28.241, "y", 6.0), built_face(11.664, "x", 25.0)    # inside faces: west, north, south, east
 # Geothermal: the five loops come up through the slab in one sleeve at the north wall, about 1-1/2 ft east of the west wall
 # (Maxwell, 11/19/2026, measured on site; it was drawn at 2 ft), fan out to the manifolds on the west wall, and the flow center sits further south on the same wall,
 # right under the heat pump's water connections in the attic.
@@ -620,7 +620,7 @@ def supply(id, room, cfm, dia, points, grille=None, note=None, name=None, parent
     if grille: d["grilles"] = [grille]
     ducts.append(d)
 
-XW, YN, YE, XJ = HP_CX, 12.0, 16.26, 29.2        # west leg x, north leg y, east leg y, jog x (east leg 1/4 in clear of bedroom 1's south wall, attic face y 15.49: at 16.1 it ran 1 3/4 in into it, tools/clash_audit.mjs 11/27/2026): against bedroom 1's door wall (west face x 30.25), the attic's east wall there (Maxwell, 11/19/2026; it had stayed at 27.07 when that wall moved east from 28.12)
+XW, YN, YE, XJ = HP_CX, 12.0, round(built_face(15.491, "y", 30.0) + 0.77, 3), 29.2        # west leg x, north leg y, east leg y, jog x (east leg 1/4 in clear of bedroom 1's south wall, attic face y 15.49: at 16.1 it ran 1 3/4 in into it, tools/clash_audit.mjs 11/27/2026): against bedroom 1's door wall (west face x 30.25), the attic's east wall there (Maxwell, 11/19/2026; it had stayed at 27.07 when that wall moved east from 28.12)
 TRUNK_NOTE = ("Rerouted from M-10. Andy drew this trunk down the middle of the attic at y about 21.6 ft. Maxwell asked for it along the north wall of the attic, "
               "so it runs straight north from the heat pump with no turn (Maxwell, 11/18/2026), then along the north attic wall all the way to bedroom 1's west wall, follows that wall south, then runs east along bedroom 1's south wall (Maxwell, 11/17/2026: keep the middle of the attic free for storage). Size is Andy's 18 x 16 throughout, no reductions modelled.")
 ducts.append(dict(id="supply_trunk", name="Supply trunk", category="HVAC supply duct", system="hvac.supply", type="supply", shape="rect", size=[18, 16], parent="supply_plenum", el=20,
@@ -787,7 +787,7 @@ for k, x in enumerate([31.7, 37.7]):
 # Bedroom 1's supply sits high over the middle of its pocket door's header (Maxwell, 11/20/2026: good mixing with both returns
 # east of the header). Nudged 6 in east of the header's centre (x 34.8) to clear the attic outlet in the same wall at x 34.5.
 XB1S = 35.3
-supply("s_bed1", "Bedroom 1", 138, 8, [[XB1S, YE - 0.6, 11.0], [XB1S, 14.95, 11.0]], dict(at=[XB1S, 15.01, 11.0], size=[14, 8], wall=N),
+supply("s_bed1", "Bedroom 1", 138, 8, [[XB1S, YE - 0.6, 11.0], [XB1S, round(built_face(15.033, "y", 33.0) - 0.083, 4), 11.0]], dict(at=[XB1S, round(built_face(15.033, "y", 33.0) - 0.023, 4), 11.0], size=[14, 8], wall=N),
        "High sidewall register through the attic wall, over the closet 1 pocket door's header (Maxwell, 11/20/2026). The header and its "
        "flat 2x and cripples stop at the 9' 1\" top plates, so the register and its boot sit in the wall above them.")
 
@@ -1499,8 +1499,32 @@ items.append(dict(id="server_rack", name="Server rack", category="Network", syst
                "over the utility room, has standing room but means climbing over the 14 in tall main return duct to reach it.",
                "For Home Assistant later: a UPS with a network card or USB reports power and runtime, and a temperature sensor on the rack shows how warm the attic gets."],
         placement=_rs["where"])))
+# ------------------------------------------------------------------ breaker panel (Maxwell on site 11/30/2026)
+# Four 1 in conduits come up through the slab in the hall 2 south wall (wall C, 2x6), in the second stud bay west of the
+# master bedroom to closet pocket door's west edge (x 31.54); the panel goes above them. A-11 also labels the electrical
+# panel at the laundry's east end. Panel faces the laundry. Size and height ASSUMED.
+PNL_X, PNL_W, PNL_H, PNL_TOP = 29.6, 14.25, 35.5, 72.0
+PNL_FACE = built_face(15.491, "y", PNL_X)
+items.append(dict(id="breaker_panel", name="Breaker panel", category="Electrical", system="electrical", room="Laundry", layer="electrical",
+    builder="breaker_panel", size=[PNL_W, PNL_H, 0.9], at=[PNL_X, round(PNL_FACE, 4), round((PNL_TOP - PNL_H) / 12, 4)], facing=180,
+    info=dict(model="200 A main breaker load centre, flush in the wall (ASSUMED until the electrician picks it)",
+        specs=[["Where", "Laundry side of the hall 2 south wall, in the second stud bay west of the master bedroom closet pocket door (Maxwell 11/30/2026)"],
+               ["Size", f"{PNL_W:g} W x {PNL_H:g} H in, about 3 3/4 in deep in the 2x6 bay (ASSUMED)"],
+               ["Height", f"top at {PNL_TOP:g} in, under the 6 ft 7 in top breaker limit (ASSUMED)"],
+               ["Conduits", "Four 1 in conduits up through the slab under it: one to the island, two to the range and wall ovens, one not found yet"]],
+        notes=["Maxwell 11/30/2026: the conduits are already in the slab. The fourth one's far end has not been found (not at the east exterior wall); it is left undrawn past the panel.",
+               "A-11 labels the electrical panel at the laundry's east end and shows a meter and disconnect; the service feed is not drawn yet."])))
+for k, (to, note) in enumerate([("kitchen island", "Runs under the slab to the island (Maxwell 11/30/2026). Far end not drawn yet."),
+                                ("range", "Runs under the slab to the range and wall ovens (Maxwell 11/30/2026). Far end not drawn yet."),
+                                ("wall ovens", "Runs under the slab to the range and wall ovens (Maxwell 11/30/2026). Far end not drawn yet."),
+                                ("unknown", "Where this one comes up is not known yet (Maxwell 11/30/2026). Find it on the next visit.")]):
+    xk = round(PNL_X + (k - 1.5) * 0.14, 3)
+    runs.append(dict(id=f"panel_conduit_{k + 1}", name=f"Panel conduit {k + 1} ({to})", category="Electrical", system="electrical", dia=1.315, mat="condensate",
+        in_wall=True, points=[[xk, 15.262, -0.33], [xk, 15.262, round((PNL_TOP - PNL_H) / 12, 3)]],
+        info=dict(model="1 in PVC conduit up through the slab into the panel", specs=[["Goes to", to]], notes=[note])))
+
 items.append(dict(id="server_rack_outlet", name="Rack receptacle", category="Outlet", system="electrical", room="Attic", layer="electrical",
-    builder="wall_box", size=[2.75, 4.5, 0.3], at=[11.64, 23.1, DECK + 1.5], facing=270,
+    builder="wall_box", size=[2.75, 4.5, 0.3], at=[round(built_face(11.664, "x", 23.1) - 0.024, 4), 23.1, DECK + 1.5], facing=270,
     info=dict(model="20 A duplex receptacle on its own circuit (ASSUMED)",
         specs=[["Height", "18 in above the attic deck"], ["Circuit", "Dedicated 20 A, 120 V"]],
         notes=["Not on U-12: added for the server rack (Maxwell, 11/20/2026). On the attic side of the wall east of the rack, just north of the main return grille. "
@@ -1710,7 +1734,7 @@ for _id, _y, _role in (("study_panel_key", 1.6, "Key"), ("study_panel_fill", 5.4
 
 # living room ceiling coves: two runs facing each other, both about 15 ft up, washing the sloped ceiling (Maxwell 11/29/2026: both)
 _cove_specs = [["Strip", "Yuji CRI 95 strip, white channels, 2700 to 6500 K"], ["Driver", "BTF-Lighting LM052 Zigbee, one per run"], ["Length", "About 13 ft 5 in"]]
-light("cove_living_north", "Ceiling cove, living room north wall", "Living", "cove", [161, 6, 6], [23.9, 22.866, 14.5], 180,
+light("cove_living_north", "Ceiling cove, living room north wall", "Living", "cove", [161, 6, 6], [23.9, built_face(22.866, "y", 23.9), 14.5], 180,
       "Painted wood valance, open on top, CRI 95 LED strip inside aimed up the slope", _cove_specs + [["Height", "Top at 15 ft, about 15 in under the ceiling (16.3 ft here)"]],
       ["Lights the sloped ceiling from its low side, so the whole ceiling becomes one big soft source. Needs the same tall ladder as the wafers.",
        "Faces the clerestory ledge run, so the slope glows evenly from both ends."], glow=[[20.5, 23.3, 15.4], [27.3, 23.3, 15.4]], lm=1000, links=[YUJI, LM052])
@@ -1728,8 +1752,8 @@ light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_
 _sc = ("Wall sconce, black arm and linen drum shade, E26 socket (style to pick)", [["Bulb", "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"], ["Control", "Bound to the room switch with the wafers"]],
        ["Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall."])
 for _id, _rm, _x, _y, _z, _f, _note in (
-        ("sconce_living_w", "Living", 24.2, 22.866, 5.25, 180, "Over the couch, west of the picture."),
-        ("sconce_living_e", "Living", 28.6, 22.866, 5.25, 180, "Over the couch, east of the picture."),
+        ("sconce_living_w", "Living", 24.2, built_face(22.866, "y", 24.2), 5.25, 180, "Over the couch, west of the picture."),
+        ("sconce_living_e", "Living", 28.6, built_face(22.866, "y", 28.6), 5.25, 180, "Over the couch, east of the picture."),
         ("sconce_bed1_n", "Bedroom 1", 42.542, 2.55, 4.75, 270, "Bedside, over the north nightstand, reading height."),
         ("sconce_bed1_s", "Bedroom 1", 42.542, 9.45, 4.75, 270, "Bedside, over the south nightstand, reading height."),
         ("sconce_bed2", "Bedroom 2", 15.904, 6.6, 4.75, 270, "Bedside, over the nightstand."),
@@ -2206,6 +2230,8 @@ def _strap_return_stacks():
                 if abs(gr["at"][0] - x) < 0.02 and abs(gr["at"][2] - LOW) < 0.05 and abs(gr["at"][1] - y) < 0.5: gr["at"][0] = x2
         L = round(w2 + 12)
         hall = abs(y - 10.8) < 0.1
+        if not hall and any(abs(ln["at"] - 15.262) < 0.1 for ln in CFG.get("framing", {}).get("two_by_six", [])):
+            continue                               # wall C is 2x6 (Maxwell 11/30/2026): a 2 1/2 in cut is under half its 5 1/2 in plate, no strap needed
         face = 10.8 + 1.75 / 12 + 0.01 if hall else 15.26 - 1.75 / 12 - 0.01   # the hall 2 face, or the closet 1 face
         for k, z in enumerate([CEIL - 1.5 / 12, CEIL - 3.0 / 12]):
             items.append(dict(id=f"plate_strap_{sid}_{k}", name="Top plate strap", category="Framing", system="framing", layer="ducts", builder="plate_strap",

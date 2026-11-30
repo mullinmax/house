@@ -347,7 +347,7 @@
    {
     "at": [
      24.2,
-     23.37,
+     23.42,
      5.75
     ],
     "lm": 400,
@@ -356,7 +356,7 @@
    {
     "at": [
      28.6,
-     23.37,
+     23.42,
      5.75
     ],
     "lm": 400,
@@ -900,7 +900,7 @@
    ],
    "at": [
     27.45,
-    22.36,
+    22.3078,
     0
    ],
    "facing": 0,
@@ -990,7 +990,7 @@
    ],
    "at": [
     21.799,
-    22.1997,
+    22.1475,
     0
    ],
    "facing": 0,
@@ -1045,13 +1045,13 @@
    "layer": "storage",
    "builder": "linen_shelves",
    "size": [
-    36.27,
+    34.15,
     90,
     24
    ],
    "at": [
-    16.664,
-    17.0065,
+    16.674000000000003,
+    17.0327,
     0
    ],
    "facing": 90,
@@ -1696,7 +1696,7 @@
    ],
    "at": [
     3.53,
-    23.195999999999998,
+    23.248299999999997,
     6.75
    ],
    "facing": 180,
@@ -1797,7 +1797,7 @@
    ],
    "at": [
     5.95,
-    22.886,
+    22.938299999999998,
     0
    ],
    "facing": 180,
@@ -1851,7 +1851,7 @@
    ],
    "at": [
     5.11,
-    23.296,
+    23.3483,
     1.0
    ],
    "facing": 180,
@@ -1884,7 +1884,7 @@
    ],
    "at": [
     4.8,
-    22.866,
+    22.9183,
     3.441666666666667
    ],
    "facing": 180,
@@ -1917,7 +1917,7 @@
    ],
    "at": [
     4.2,
-    22.866,
+    22.9183,
     2.458333333333334
    ],
    "facing": 180,
@@ -1954,7 +1954,7 @@
    ],
    "at": [
     3.5,
-    22.866,
+    22.9183,
     2.458333333333334
    ],
    "facing": 180,
@@ -1992,7 +1992,7 @@
    ],
    "at": [
     2.78,
-    22.866,
+    22.9183,
     2.55
    ],
    "facing": 180,
@@ -2347,7 +2347,7 @@
    ],
    "at": [
     7.92,
-    23.032666666666668,
+    23.084966666666666,
     0
    ],
    "facing": 180,
@@ -2981,6 +2981,51 @@
    }
   },
   {
+   "id": "breaker_panel",
+   "name": "Breaker panel",
+   "category": "Electrical",
+   "system": "electrical",
+   "room": "Laundry",
+   "layer": "electrical",
+   "builder": "breaker_panel",
+   "size": [
+    14.25,
+    35.5,
+    0.9
+   ],
+   "at": [
+    29.6,
+    15.5433,
+    3.0417
+   ],
+   "facing": 180,
+   "info": {
+    "model": "200 A main breaker load centre, flush in the wall (ASSUMED until the electrician picks it)",
+    "specs": [
+     [
+      "Where",
+      "Laundry side of the hall 2 south wall, in the second stud bay west of the master bedroom closet pocket door (Maxwell 11/30/2026)"
+     ],
+     [
+      "Size",
+      "14.25 W x 35.5 H in, about 3 3/4 in deep in the 2x6 bay (ASSUMED)"
+     ],
+     [
+      "Height",
+      "top at 72 in, under the 6 ft 7 in top breaker limit (ASSUMED)"
+     ],
+     [
+      "Conduits",
+      "Four 1 in conduits up through the slab under it: one to the island, two to the range and wall ovens, one not found yet"
+     ]
+    ],
+    "notes": [
+     "Maxwell 11/30/2026: the conduits are already in the slab. The fourth one's far end has not been found (not at the east exterior wall); it is left undrawn past the panel.",
+     "A-11 labels the electrical panel at the laundry's east end and shows a meter and disconnect; the service feed is not drawn yet."
+    ]
+   }
+  },
+  {
    "id": "server_rack_outlet",
    "name": "Rack receptacle",
    "category": "Outlet",
@@ -2994,7 +3039,7 @@
     0.3
    ],
    "at": [
-    11.64,
+    11.5879,
     23.1,
     11.552083333333334
    ],
@@ -5202,7 +5247,7 @@
    ],
    "at": [
     23.9,
-    22.866,
+    22.9183,
     14.5
    ],
    "facing": 180,
@@ -5370,7 +5415,7 @@
    ],
    "at": [
     24.2,
-    22.866,
+    22.9183,
     5.25
    ],
    "facing": 180,
@@ -5416,7 +5461,7 @@
    ],
    "at": [
     28.6,
-    22.866,
+    22.9183,
     5.25
    ],
    "facing": 180,
@@ -7411,7 +7456,7 @@
    ],
    "gangs": 1,
    "at": [
-    12.122,
+    12.174,
     34.02,
     3.479
    ],
@@ -7465,7 +7510,7 @@
    ],
    "gangs": 1,
    "at": [
-    11.664,
+    11.612,
     32.725,
     3.479
    ],
@@ -7520,7 +7565,7 @@
    "gangs": 1,
    "at": [
     37.658,
-    22.866,
+    22.918,
     3.479
    ],
    "facing": 180,
@@ -7735,8 +7780,8 @@
    ],
    "gangs": 1,
    "at": [
-    20.176,
-    15.491,
+    19.6,
+    15.543,
     3.479
    ],
    "facing": 180,
@@ -7765,6 +7810,7 @@
      ]
     ],
     "notes": [
+     "11/30/2026: the laundry pocket door moved 8 in west to where it is framed (Maxwell's tape), so the switch moved west to stay beside the opening's west casing, on the laundry side.",
      "Andy Roehl's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 32).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this.",
      "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
@@ -7790,7 +7836,7 @@
    "gangs": 1,
    "at": [
     30.404,
-    15.491,
+    15.543,
     3.479
    ],
    "facing": 180,
@@ -7897,7 +7943,7 @@
    ],
    "gangs": 1,
    "at": [
-    12.122,
+    12.174,
     33.269,
     3.479
    ],
@@ -8331,7 +8377,7 @@
    ],
    "gangs": 1,
    "at": [
-    11.664,
+    11.612,
     27.449,
     3.479
    ],
@@ -8881,7 +8927,7 @@
     0.3
    ],
    "at": [
-    31.581,
+    31.633,
     25.405,
     3.479
    ],
@@ -9087,7 +9133,7 @@
    ],
    "at": [
     28.31,
-    22.866,
+    22.918,
     1.146
    ],
    "facing": 180,
@@ -9128,7 +9174,7 @@
    ],
    "at": [
     21.487,
-    22.866,
+    22.918,
     1.146
    ],
    "facing": 180,
@@ -9665,7 +9711,7 @@
    ],
    "at": [
     24.487,
-    22.408,
+    22.356,
     3.479
    ],
    "facing": 0,
@@ -9706,7 +9752,7 @@
    ],
    "at": [
     29.539,
-    22.408,
+    22.356,
     3.479
    ],
    "facing": 0,
@@ -9828,7 +9874,7 @@
    ],
    "at": [
     6.696,
-    22.408,
+    22.356,
     1.146
    ],
    "facing": 0,
@@ -10444,7 +10490,7 @@
    ],
    "at": [
     39.637,
-    15.033,
+    14.981,
     1.146
    ],
    "facing": 0,
@@ -10935,7 +10981,7 @@
    ],
    "at": [
     6.696,
-    22.866,
+    22.918,
     1.146
    ],
    "facing": 180,
@@ -10977,7 +11023,7 @@
    ],
    "at": [
     27.369,
-    15.491,
+    15.543,
     1.146
    ],
    "facing": 180,
@@ -11018,7 +11064,7 @@
    ],
    "at": [
     20.987,
-    22.408,
+    22.356,
     11.198
    ],
    "facing": 0,
@@ -11060,7 +11106,7 @@
    ],
    "at": [
     28.767,
-    22.408,
+    22.356,
     11.198
    ],
    "facing": 0,
@@ -11156,7 +11202,7 @@
    ],
    "at": [
     32.3,
-    22.832,
+    22.918,
     11.198
    ],
    "facing": 180,
@@ -11188,7 +11234,7 @@
    "name": "Outlet, 100 in",
    "category": "Electrical",
    "system": "electrical.power",
-   "room": "Bath 1",
+   "room": "Living",
    "layer": "electrical",
    "builder": "outlet",
    "size": [
@@ -11197,7 +11243,7 @@
     0.3
    ],
    "at": [
-    31.583,
+    31.07,
     29.8,
     8.146
    ],
@@ -11238,7 +11284,7 @@
    ],
    "at": [
     37.05,
-    22.866,
+    22.918,
     11.198
    ],
    "facing": 180,
@@ -11362,7 +11408,7 @@
    ],
    "at": [
     34.491,
-    15.491,
+    15.543,
     12.365
    ],
    "facing": 180,
@@ -11404,7 +11450,7 @@
    ],
    "at": [
     29.644,
-    22.408,
+    22.356,
     11.198
    ],
    "facing": 0,
@@ -11445,7 +11491,7 @@
    ],
    "at": [
     17.553,
-    22.408,
+    22.356,
     11.198
    ],
    "facing": 0,
@@ -11528,7 +11574,7 @@
    "gangs": 1,
    "at": [
     37.25,
-    22.408,
+    22.356,
     13.531
    ],
    "facing": 0,
@@ -11739,7 +11785,7 @@
     0.3
    ],
    "at": [
-    11.664,
+    11.612,
     28.932,
     11.198
    ],
@@ -11869,7 +11915,7 @@
     0.3
    ],
    "at": [
-    11.664,
+    11.612,
     33.038,
     3.479
    ],
@@ -11919,7 +11965,7 @@
    ],
    "at": [
     37.971,
-    22.866,
+    22.918,
     3.479
    ],
    "facing": 180,
@@ -20555,106 +20601,6 @@
    }
   },
   {
-   "id": "plate_strap_return_bed1_stack_0",
-   "name": "Top plate strap",
-   "category": "Framing",
-   "system": "framing",
-   "layer": "ducts",
-   "builder": "plate_strap",
-   "size": [
-    24,
-    1.5,
-    0.06
-   ],
-   "at": [
-    38.604,
-    15.104166666666666,
-    8.875
-   ],
-   "facing": 0,
-   "info": {
-    "model": "16 ga x 1-1/2 x 24 in galvanized strap, eight 10d nails each side",
-    "notes": [
-     "The 11.75 in return stack cuts about 70% of the plate's 3 1/2 in width where the attic trusses bear, so IRC R602.6.1 asks for a 16 ga strap 1 1/2 in wide across the cut, at least 6 in past it each side, with eight 10d nails each side. One on the upper plate and one on the lower. The stack is narrowed from 14 in so it stays between the two trusses over it. If this wall turns out to be a 2x6, the cut is under half the plate and the straps are not required."
-    ]
-   }
-  },
-  {
-   "id": "plate_strap_return_bed1_stack_1",
-   "name": "Top plate strap",
-   "category": "Framing",
-   "system": "framing",
-   "layer": "ducts",
-   "builder": "plate_strap",
-   "size": [
-    24,
-    1.5,
-    0.06
-   ],
-   "at": [
-    38.604,
-    15.104166666666666,
-    8.75
-   ],
-   "facing": 0,
-   "info": {
-    "model": "16 ga x 1-1/2 x 24 in galvanized strap, eight 10d nails each side",
-    "notes": [
-     "The 11.75 in return stack cuts about 70% of the plate's 3 1/2 in width where the attic trusses bear, so IRC R602.6.1 asks for a 16 ga strap 1 1/2 in wide across the cut, at least 6 in past it each side, with eight 10d nails each side. One on the upper plate and one on the lower. The stack is narrowed from 14 in so it stays between the two trusses over it. If this wall turns out to be a 2x6, the cut is under half the plate and the straps are not required."
-    ]
-   }
-  },
-  {
-   "id": "plate_strap_return_bed1_stack2_0",
-   "name": "Top plate strap",
-   "category": "Framing",
-   "system": "framing",
-   "layer": "ducts",
-   "builder": "plate_strap",
-   "size": [
-    24,
-    1.5,
-    0.06
-   ],
-   "at": [
-    41.271,
-    15.104166666666666,
-    8.875
-   ],
-   "facing": 0,
-   "info": {
-    "model": "16 ga x 1-1/2 x 24 in galvanized strap, eight 10d nails each side",
-    "notes": [
-     "The 11.75 in return stack cuts about 70% of the plate's 3 1/2 in width where the attic trusses bear, so IRC R602.6.1 asks for a 16 ga strap 1 1/2 in wide across the cut, at least 6 in past it each side, with eight 10d nails each side. One on the upper plate and one on the lower. The stack is narrowed from 14 in so it stays between the two trusses over it. If this wall turns out to be a 2x6, the cut is under half the plate and the straps are not required."
-    ]
-   }
-  },
-  {
-   "id": "plate_strap_return_bed1_stack2_1",
-   "name": "Top plate strap",
-   "category": "Framing",
-   "system": "framing",
-   "layer": "ducts",
-   "builder": "plate_strap",
-   "size": [
-    24,
-    1.5,
-    0.06
-   ],
-   "at": [
-    41.271,
-    15.104166666666666,
-    8.75
-   ],
-   "facing": 0,
-   "info": {
-    "model": "16 ga x 1-1/2 x 24 in galvanized strap, eight 10d nails each side",
-    "notes": [
-     "The 11.75 in return stack cuts about 70% of the plate's 3 1/2 in width where the attic trusses bear, so IRC R602.6.1 asks for a 16 ga strap 1 1/2 in wide across the cut, at least 6 in past it each side, with eight 10d nails each side. One on the upper plate and one on the lower. The stack is narrowed from 14 in so it stays between the two trusses over it. If this wall turns out to be a 2x6, the cut is under half the plate and the straps are not required."
-    ]
-   }
-  },
-  {
    "id": "plate_strap_s_bath2_stack_0",
    "name": "Top plate strap",
    "category": "Framing",
@@ -20716,12 +20662,12 @@
    "points": [
     [
      1.9969999999999999,
-     23.186,
+     23.2383,
      0.0
     ],
     [
      1.9969999999999999,
-     23.186,
+     23.2383,
      0.5
     ]
    ],
@@ -20765,12 +20711,12 @@
     ],
     [
      1.797,
-     23.126,
+     23.1783,
      1.35
     ],
     [
      1.797,
-     23.126,
+     23.1783,
      0.3
     ]
    ]
@@ -20798,12 +20744,12 @@
     ],
     [
      1.797,
-     23.246,
+     23.298299999999998,
      0.9
     ],
     [
      1.797,
-     23.246,
+     23.298299999999998,
      0.3
     ]
    ]
@@ -20831,12 +20777,12 @@
     ],
     [
      1.8969999999999998,
-     23.126,
+     23.1783,
      1.35
     ],
     [
      1.8969999999999998,
-     23.126,
+     23.1783,
      0.3
     ]
    ]
@@ -20864,12 +20810,12 @@
     ],
     [
      1.8969999999999998,
-     23.246,
+     23.298299999999998,
      0.9
     ],
     [
      1.8969999999999998,
-     23.246,
+     23.298299999999998,
      0.3
     ]
    ]
@@ -20897,12 +20843,12 @@
     ],
     [
      1.9969999999999999,
-     23.126,
+     23.1783,
      1.35
     ],
     [
      1.9969999999999999,
-     23.126,
+     23.1783,
      0.3
     ]
    ]
@@ -20930,12 +20876,12 @@
     ],
     [
      1.9969999999999999,
-     23.246,
+     23.298299999999998,
      0.9
     ],
     [
      1.9969999999999999,
-     23.246,
+     23.298299999999998,
      0.3
     ]
    ]
@@ -20963,12 +20909,12 @@
     ],
     [
      2.097,
-     23.126,
+     23.1783,
      1.35
     ],
     [
      2.097,
-     23.126,
+     23.1783,
      0.3
     ]
    ]
@@ -20996,12 +20942,12 @@
     ],
     [
      2.097,
-     23.246,
+     23.298299999999998,
      0.9
     ],
     [
      2.097,
-     23.246,
+     23.298299999999998,
      0.3
     ]
    ]
@@ -21029,12 +20975,12 @@
     ],
     [
      2.197,
-     23.126,
+     23.1783,
      1.35
     ],
     [
      2.197,
-     23.126,
+     23.1783,
      0.3
     ]
    ]
@@ -21062,12 +21008,12 @@
     ],
     [
      2.197,
-     23.246,
+     23.298299999999998,
      0.9
     ],
     [
      2.197,
-     23.246,
+     23.298299999999998,
      0.3
     ]
    ]
@@ -21283,17 +21229,17 @@
     ],
     [
      1.9969999999999999,
-     23.395999999999997,
+     23.448299999999996,
      7.9
     ],
     [
      5.15,
-     23.395999999999997,
+     23.448299999999996,
      7.9
     ],
     [
      5.15,
-     23.395999999999997,
+     23.448299999999996,
      1.0
     ]
    ],
@@ -21323,22 +21269,22 @@
    "points": [
     [
      5.11,
-     23.296,
+     23.3483,
      1.0
     ],
     [
      5.11,
-     23.296,
+     23.3483,
      0.25
     ],
     [
      5.11,
-     23.616,
+     23.6683,
      0.25
     ],
     [
      5.5,
-     23.616,
+     23.6683,
      0.25
     ]
    ],
@@ -21354,17 +21300,17 @@
    "points": [
     [
      5.07,
-     23.195999999999998,
+     23.248299999999997,
      1.0
     ],
     [
      5.07,
-     23.195999999999998,
+     23.248299999999997,
      4.4
     ],
     [
      4.8,
-     23.195999999999998,
+     23.248299999999997,
      4.4
     ]
    ],
@@ -21385,12 +21331,12 @@
    "points": [
     [
      4.8,
-     23.195999999999998,
+     23.248299999999997,
      4.4
     ],
     [
      4.2,
-     23.195999999999998,
+     23.248299999999997,
      4.4
     ]
    ],
@@ -21405,12 +21351,12 @@
    "points": [
     [
      4.2,
-     23.195999999999998,
+     23.248299999999997,
      4.4
     ],
     [
      3.5,
-     23.195999999999998,
+     23.248299999999997,
      4.4
     ]
    ],
@@ -21425,22 +21371,22 @@
    "points": [
     [
      3.5,
-     23.195999999999998,
+     23.248299999999997,
      4.4
     ],
     [
      3.12,
-     23.195999999999998,
+     23.248299999999997,
      4.4
     ],
     [
      3.12,
-     23.195999999999998,
+     23.248299999999997,
      2.925
     ],
     [
      2.98,
-     23.195999999999998,
+     23.248299999999997,
      2.925
     ]
    ],
@@ -21456,12 +21402,12 @@
    "points": [
     [
      2.78,
-     23.195999999999998,
+     23.248299999999997,
      5.95
     ],
     [
      2.78,
-     23.195999999999998,
+     23.248299999999997,
      7.4
     ],
     [
@@ -21543,12 +21489,12 @@
    "points": [
     [
      2.78,
-     23.195999999999998,
+     23.248299999999997,
      6.75
     ],
     [
      3.53,
-     23.195999999999998,
+     23.248299999999997,
      6.75
     ]
    ],
@@ -21788,12 +21734,12 @@
    "points": [
     [
      21.466,
-     22.3038,
+     22.2516,
      0
     ],
     [
      21.466,
-     22.3038,
+     22.2516,
      3.375
     ]
    ],
@@ -21814,12 +21760,12 @@
    "points": [
     [
      22.133,
-     22.3038,
+     22.2516,
      0
     ],
     [
      22.133,
-     22.3038,
+     22.2516,
      3.375
     ]
    ],
@@ -21835,32 +21781,32 @@
    "points": [
     [
      21.799,
-     21.1163,
+     21.0641,
      1.4166666666666667
     ],
     [
      21.799,
-     21.1163,
+     21.0641,
      1.0
     ],
     [
      21.799,
-     21.2463,
+     21.1941,
      0.9
     ],
     [
      21.799,
-     21.3963,
+     21.3441,
      1.0
     ],
     [
      21.799,
-     21.3963,
+     21.3441,
      1.16
     ],
     [
      21.799,
-     22.1997,
+     22.1475,
      1.14
     ]
    ],
@@ -21881,12 +21827,12 @@
    "points": [
     [
      21.799,
-     22.1997,
+     22.1475,
      0
     ],
     [
      21.799,
-     22.1997,
+     22.1475,
      2.0
     ]
    ],
@@ -22025,6 +21971,138 @@
    }
   },
   {
+   "id": "panel_conduit_1",
+   "name": "Panel conduit 1 (kitchen island)",
+   "category": "Electrical",
+   "system": "electrical",
+   "dia": 1.315,
+   "mat": "condensate",
+   "in_wall": true,
+   "points": [
+    [
+     29.39,
+     15.262,
+     -0.33
+    ],
+    [
+     29.39,
+     15.262,
+     3.042
+    ]
+   ],
+   "info": {
+    "model": "1 in PVC conduit up through the slab into the panel",
+    "specs": [
+     [
+      "Goes to",
+      "kitchen island"
+     ]
+    ],
+    "notes": [
+     "Runs under the slab to the island (Maxwell 11/30/2026). Far end not drawn yet."
+    ]
+   }
+  },
+  {
+   "id": "panel_conduit_2",
+   "name": "Panel conduit 2 (range)",
+   "category": "Electrical",
+   "system": "electrical",
+   "dia": 1.315,
+   "mat": "condensate",
+   "in_wall": true,
+   "points": [
+    [
+     29.53,
+     15.262,
+     -0.33
+    ],
+    [
+     29.53,
+     15.262,
+     3.042
+    ]
+   ],
+   "info": {
+    "model": "1 in PVC conduit up through the slab into the panel",
+    "specs": [
+     [
+      "Goes to",
+      "range"
+     ]
+    ],
+    "notes": [
+     "Runs under the slab to the range and wall ovens (Maxwell 11/30/2026). Far end not drawn yet."
+    ]
+   }
+  },
+  {
+   "id": "panel_conduit_3",
+   "name": "Panel conduit 3 (wall ovens)",
+   "category": "Electrical",
+   "system": "electrical",
+   "dia": 1.315,
+   "mat": "condensate",
+   "in_wall": true,
+   "points": [
+    [
+     29.67,
+     15.262,
+     -0.33
+    ],
+    [
+     29.67,
+     15.262,
+     3.042
+    ]
+   ],
+   "info": {
+    "model": "1 in PVC conduit up through the slab into the panel",
+    "specs": [
+     [
+      "Goes to",
+      "wall ovens"
+     ]
+    ],
+    "notes": [
+     "Runs under the slab to the range and wall ovens (Maxwell 11/30/2026). Far end not drawn yet."
+    ]
+   }
+  },
+  {
+   "id": "panel_conduit_4",
+   "name": "Panel conduit 4 (unknown)",
+   "category": "Electrical",
+   "system": "electrical",
+   "dia": 1.315,
+   "mat": "condensate",
+   "in_wall": true,
+   "points": [
+    [
+     29.81,
+     15.262,
+     -0.33
+    ],
+    [
+     29.81,
+     15.262,
+     3.042
+    ]
+   ],
+   "info": {
+    "model": "1 in PVC conduit up through the slab into the panel",
+    "specs": [
+     [
+      "Goes to",
+      "unknown"
+     ]
+    ],
+    "notes": [
+     "Where this one comes up is not known yet (Maxwell 11/30/2026). Find it on the next visit."
+    ]
+   }
+  },
+  {
    "id": "study_pc_conduit",
    "name": "Desktop cable conduit",
    "category": "Low voltage",
@@ -22136,12 +22214,12 @@
     ],
     [
      29.2,
-     16.26,
+     16.313,
      10.73875
     ],
     [
      41.2,
-     16.26,
+     16.313,
      10.73875
     ]
    ],
@@ -23215,7 +23293,7 @@
     {
      "at": [
       23.989,
-      22.9,
+      22.9523,
       9.494791666666666
      ],
      "size": [
@@ -23248,12 +23326,12 @@
    "points": [
     [
      29.323,
-     17.01,
+     17.063,
      10.502083333333333
     ],
     [
      29.323,
-     17.26,
+     17.313,
      9.494791666666666
     ],
     [
@@ -23289,7 +23367,7 @@
     {
      "at": [
       29.323,
-      22.9,
+      22.9523,
       9.494791666666666
      ],
      "size": [
@@ -23312,12 +23390,12 @@
    "points": [
     [
      33.323,
-     17.01,
+     17.063,
      10.502083333333333
     ],
     [
      33.323,
-     17.26,
+     17.313,
      9.494791666666666
     ],
     [
@@ -23373,12 +23451,12 @@
    "points": [
     [
      34.656,
-     17.01,
+     17.063,
      10.502083333333333
     ],
     [
      34.656,
-     17.26,
+     17.313,
      9.494791666666666
     ],
     [
@@ -23436,12 +23514,12 @@
    "points": [
     [
      35.989,
-     17.01,
+     17.063,
      10.502083333333333
     ],
     [
      35.989,
-     17.26,
+     17.313,
      9.494791666666666
     ],
     [
@@ -23504,12 +23582,12 @@
    "points": [
     [
      31.989,
-     17.01,
+     17.063,
      10.502083333333333
     ],
     [
      31.989,
-     17.26,
+     17.313,
      9.494791666666666
     ],
     [
@@ -23568,12 +23646,12 @@
    "points": [
     [
      37.323,
-     17.01,
+     17.063,
      10.502083333333333
     ],
     [
      37.323,
-     17.26,
+     17.313,
      9.494791666666666
     ],
     [
@@ -23632,12 +23710,12 @@
    "points": [
     [
      35.3,
-     15.660000000000002,
+     15.713,
      11.0
     ],
     [
      35.3,
-     14.95,
+     14.8978,
      11.0
     ]
    ],
@@ -23668,7 +23746,7 @@
     {
      "at": [
       35.3,
-      15.01,
+      14.9578,
       11.0
      ],
      "size": [
@@ -24633,17 +24711,17 @@
     ],
     [
      39.8435,
-     16.57,
+     16.622999999999998,
      12.402083333333332
     ],
     [
      39.8435,
-     16.57,
+     16.622999999999998,
      11.842083333333331
     ],
     [
      28.89,
-     16.57,
+     16.622999999999998,
      11.842083333333331
     ],
     [
@@ -24706,7 +24784,7 @@
     {
      "at": [
       38.604,
-      15.01,
+      14.9578,
       1.0
      ],
      "size": [
@@ -24718,7 +24796,7 @@
     {
      "at": [
       41.271,
-      15.01,
+      14.9578,
       1.0
      ],
      "size": [
@@ -25148,12 +25226,12 @@
     ],
     [
      39.989,
-     15.780000000000001,
+     15.832999999999998,
      11.675416666666665
     ],
     [
      29.68,
-     15.780000000000001,
+     15.832999999999998,
      11.675416666666665
     ],
     [
@@ -25652,7 +25730,7 @@
    [
     0.5,
     22.86,
-    12.12,
+    12.11,
     29.03
    ],
    [

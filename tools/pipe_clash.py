@@ -132,6 +132,8 @@ for r in RUNS:
     for a, b in segs(r["points"]):
         # walls
         for name, bx in WALLS:
+            if r.get("in_wall"):                       # runs inside a stud bay on purpose (the panel's conduits)
+                break
             if bx[5] - bx[2] > 1.0 and seg_hits_box(a, b, rad, bx):
                 bad.append(f"{r['id']}: passes through {name} near x {a[0]:.2f}, y {a[1]:.2f}"); break
         # equipment: allowed where the run starts or ends at the item
