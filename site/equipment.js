@@ -500,15 +500,14 @@ const BUILD = {
   },
   sconce(s, it = {}) {             // wall sconce: small black back plate, short arm, linen drum shade over an E26 smart bulb
     const [w, h, d] = s, g = new THREE.Group(), blk = mat('sconce black', 0x1d1f21, 0.5, 0.4);
-    if (it.style === 'bath' || it.style === 'bath_bar') {
+    if (it.style === 'bath') {
       // bathroom vanity light: satin brass (the bath hardware's brass), opal glass cylinders standing in cups on short arms.
       // The glass centre sits about 5 1/2 in up and 5 in out, where lights.js puts the sconce's light.
       const brass = mat('bath brass', 0xc9a465, 0.32, 1.0);
       const opal = mat('sconce opal glass', 0xf7f4ee, 0.25, 0, { emissive: 0xfff0d8, emissiveIntensity: 0.45 });
       const GZ = 4.8, GR = 1.9;
-      const shades = it.style === 'bath_bar' ? [-(w / 2 - 3.2), 0, w / 2 - 3.2] : [0];
-      if (it.style === 'bath_bar') box(g, w - 2, 1.4, 0.6, brass, 0, 2.9, 0.3);                     // slim back bar
-      else cyl(g, 2.4, 0.5, brass, 0, 2.9, 0.25, 'z', 32);                                          // round plate over the box
+      const shades = [0];
+      cyl(g, 2.4, 0.5, brass, 0, 2.9, 0.25, 'z', 32);                                          // round plate over the box
       for (const sx of shades) {
         cyl(g, 0.32, GZ - 0.5, brass, sx, 2.2, 0.5 + (GZ - 0.5) / 2, 'z', 16);                     // arm out from the wall
         cyl(g, 1.35, 0.8, brass, sx, 2.4, GZ, 'y', 28, 1.05);                                       // cup the glass stands in

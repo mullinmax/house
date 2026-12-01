@@ -420,9 +420,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         addLight({ id: it.id, kind: 'under cabinet', type: 'rect', pos: P(x, y, z - 0.02), dir: new THREE.Vector3(0, -1, 0), u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, 0.025],
           lm: 550, color: 0xfff0dc, zone: zoneOf(Z, x, y, z), key: `${k} under cabinet`, room: k, label: 'Under cabinet lights' });
       } else if (it.builder === 'sconce') {
-        // bathroom vanity sconces and the bar are bare opal glass, so they glow all round (no drum); the bar has three bulbs
-        const bath = /^bath/.test(it.style || ''), bar = it.style === 'bath_bar';
-        addLight({ id: it.id, kind: 'sconce', type: 'point', drum: bath ? 0 : 0.3, pos: P(x, y, z + (bath ? 0.5 : 0.45)).addScaledVector(fr, 0.4 * F), lm: bar ? 1200 : bath ? 500 : 450, zone: zoneOf(Z, x + fr.x, y + fr.z, z), key: k, room: k, label: `${k} lights` });
+        // bathroom vanity sconces are bare opal glass, so they glow all round (no drum)
+        const bath = it.style === 'bath';
+        addLight({ id: it.id, kind: 'sconce', type: 'point', drum: bath ? 0 : 0.3, pos: P(x, y, z + (bath ? 0.5 : 0.45)).addScaledVector(fr, 0.4 * F), lm: bath ? 500 : 450, zone: zoneOf(Z, x + fr.x, y + fr.z, z), key: k, room: k, label: `${k} lights` });
       } else if (it.builder === 'porch_lantern') {
         addLight({ id: it.id, kind: 'lantern', type: 'point', pos: P(x, y, z + 0.45).addScaledVector(fr, 0.35 * F), lm: 450, zone: 'Outside', key: 'Porch', room: 'Porch', label: 'Front door lights', outside: true });
       }
