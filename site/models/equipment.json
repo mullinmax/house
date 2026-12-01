@@ -400,6 +400,69 @@
    },
    {
     "at": [
+     6.36,
+     29.25,
+     5.4
+    ],
+    "lm": 400,
+    "room": "Powder"
+   },
+   {
+    "at": [
+     6.36,
+     31.45,
+     5.4
+    ],
+    "lm": 400,
+    "room": "Powder"
+   },
+   {
+    "at": [
+     22.13,
+     7.67,
+     5.4
+    ],
+    "lm": 400,
+    "room": "Bath 2"
+   },
+   {
+    "at": [
+     22.13,
+     10.04,
+     5.4
+    ],
+    "lm": 400,
+    "room": "Bath 2"
+   },
+   {
+    "at": [
+     32.03,
+     23.49,
+     5.45
+    ],
+    "lm": 400,
+    "room": "Bath 1"
+   },
+   {
+    "at": [
+     32.03,
+     25.91,
+     5.45
+    ],
+    "lm": 400,
+    "room": "Bath 1"
+   },
+   {
+    "at": [
+     32.03,
+     28.32,
+     5.45
+    ],
+    "lm": 400,
+    "room": "Bath 1"
+   },
+   {
+    "at": [
      43.7,
      42.05,
      6.0
@@ -5740,6 +5803,391 @@
      "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
     ],
     "placement": "Bedroom 3, x 11.8 ft, y 16.4 ft."
+   }
+  },
+  {
+   "id": "sconce_powder_n",
+   "name": "Vanity sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Powder",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    5,
+    11,
+    6
+   ],
+   "at": [
+    5.914,
+    29.245,
+    4.95
+   ],
+   "facing": 90,
+   "style": "bath",
+   "info": {
+    "model": "Bathroom wall sconce, satin brass, opal glass cylinder, E26 socket, damp rated (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Finish",
+      "Satin brass, to match the bathroom hardware"
+     ],
+     [
+      "Height",
+      "Glass centre about 5 ft 5 in, near eye level"
+     ],
+     [
+      "Control",
+      "Bound to the bathroom's switch with the ceiling light"
+     ]
+    ],
+    "notes": [
+     "Guest bath, north of the mirror over the vanity.",
+     "Side light at face height either side of the mirror, so no shadows under the eyes and chin like a ceiling light alone gives. Boxes go in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Powder, x 5.9 ft, y 29.2 ft."
+   }
+  },
+  {
+   "id": "sconce_powder_s",
+   "name": "Vanity sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Powder",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    5,
+    11,
+    6
+   ],
+   "at": [
+    5.914,
+    31.445,
+    4.95
+   ],
+   "facing": 90,
+   "style": "bath",
+   "info": {
+    "model": "Bathroom wall sconce, satin brass, opal glass cylinder, E26 socket, damp rated (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Finish",
+      "Satin brass, to match the bathroom hardware"
+     ],
+     [
+      "Height",
+      "Glass centre about 5 ft 5 in, near eye level"
+     ],
+     [
+      "Control",
+      "Bound to the bathroom's switch with the ceiling light"
+     ]
+    ],
+    "notes": [
+     "Guest bath, south of the mirror, toward the toilet.",
+     "Side light at face height either side of the mirror, so no shadows under the eyes and chin like a ceiling light alone gives. Boxes go in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Powder, x 5.9 ft, y 31.4 ft."
+   }
+  },
+  {
+   "id": "sconce_bath2_n",
+   "name": "Vanity sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 2",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    5,
+    11,
+    6
+   ],
+   "at": [
+    22.581,
+    7.67,
+    4.95
+   ],
+   "facing": 270,
+   "style": "bath",
+   "info": {
+    "model": "Bathroom wall sconce, satin brass, opal glass cylinder, E26 socket, damp rated (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Finish",
+      "Satin brass, to match the bathroom hardware"
+     ],
+     [
+      "Height",
+      "Glass centre about 5 ft 5 in, near eye level"
+     ],
+     [
+      "Control",
+      "Bound to the bathroom's switch with the ceiling light"
+     ]
+    ],
+    "notes": [
+     "Hall bath, north of the mirror over the vanity.",
+     "Side light at face height either side of the mirror, so no shadows under the eyes and chin like a ceiling light alone gives. Boxes go in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bath 2, x 22.6 ft, y 7.7 ft."
+   }
+  },
+  {
+   "id": "sconce_bath2_s",
+   "name": "Vanity sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 2",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    5,
+    11,
+    6
+   ],
+   "at": [
+    22.581,
+    10.04,
+    4.95
+   ],
+   "facing": 270,
+   "style": "bath",
+   "info": {
+    "model": "Bathroom wall sconce, satin brass, opal glass cylinder, E26 socket, damp rated (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Finish",
+      "Satin brass, to match the bathroom hardware"
+     ],
+     [
+      "Height",
+      "Glass centre about 5 ft 5 in, near eye level"
+     ],
+     [
+      "Control",
+      "Bound to the bathroom's switch with the ceiling light"
+     ]
+    ],
+    "notes": [
+     "Hall bath, south of the mirror. The vanity runs into the south wall, so the mirror is 20 in wide to leave this one about 7 in off the corner (Maxwell 12/1/2026: sconces at the sides, not a bar over the top).",
+     "Side light at face height either side of the mirror, so no shadows under the eyes and chin like a ceiling light alone gives. Boxes go in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bath 2, x 22.6 ft, y 10.0 ft."
+   }
+  },
+  {
+   "id": "sconce_bath1_n",
+   "name": "Vanity sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    5,
+    11,
+    6
+   ],
+   "at": [
+    31.581,
+    23.49,
+    5.0
+   ],
+   "facing": 90,
+   "style": "bath",
+   "info": {
+    "model": "Bathroom wall sconce, satin brass, opal glass cylinder, E26 socket, damp rated (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Finish",
+      "Satin brass, to match the bathroom hardware"
+     ],
+     [
+      "Height",
+      "Glass centre about 5 ft 5 in, near eye level"
+     ],
+     [
+      "Control",
+      "Bound to the bathroom's switch with the ceiling light"
+     ]
+    ],
+    "notes": [
+     "Master bath, north end of the vanity, outside the north mirror.",
+     "Side light at face height either side of the mirror, so no shadows under the eyes and chin like a ceiling light alone gives. Boxes go in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bath 1, x 31.6 ft, y 23.5 ft."
+   }
+  },
+  {
+   "id": "sconce_bath1_m",
+   "name": "Vanity sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    5,
+    11,
+    6
+   ],
+   "at": [
+    31.581,
+    25.9075,
+    5.0
+   ],
+   "facing": 90,
+   "style": "bath",
+   "info": {
+    "model": "Bathroom wall sconce, satin brass, opal glass cylinder, E26 socket, damp rated (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Finish",
+      "Satin brass, to match the bathroom hardware"
+     ],
+     [
+      "Height",
+      "Glass centre about 5 ft 5 in, near eye level"
+     ],
+     [
+      "Control",
+      "Bound to the bathroom's switch with the ceiling light"
+     ]
+    ],
+    "notes": [
+     "Master bath, between the two mirrors (they are 21 in wide to make room).",
+     "Side light at face height either side of the mirror, so no shadows under the eyes and chin like a ceiling light alone gives. Boxes go in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bath 1, x 31.6 ft, y 25.9 ft."
+   }
+  },
+  {
+   "id": "sconce_bath1_s",
+   "name": "Vanity sconce",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1",
+   "layer": "lighting",
+   "builder": "sconce",
+   "size": [
+    5,
+    11,
+    6
+   ],
+   "at": [
+    31.581,
+    28.32,
+    5.0
+   ],
+   "facing": 90,
+   "style": "bath",
+   "info": {
+    "model": "Bathroom wall sconce, satin brass, opal glass cylinder, E26 socket, damp rated (style to pick)",
+    "price": "Bulbs $48.99 for 2 (Hue); fixture style to pick",
+    "links": [
+     [
+      "Hue White Ambiance A19 2 pack",
+      "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"
+     ]
+    ],
+    "specs": [
+     [
+      "Bulb",
+      "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"
+     ],
+     [
+      "Finish",
+      "Satin brass, to match the bathroom hardware"
+     ],
+     [
+      "Height",
+      "Glass centre about 5 ft 5 in, near eye level"
+     ],
+     [
+      "Control",
+      "Bound to the bathroom's switch with the ceiling light"
+     ]
+    ],
+    "notes": [
+     "Master bath, south end of the vanity, outside the south mirror.",
+     "Side light at face height either side of the mirror, so no shadows under the eyes and chin like a ceiling light alone gives. Boxes go in before drywall.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bath 1, x 31.6 ft, y 28.3 ft."
    }
   },
   {

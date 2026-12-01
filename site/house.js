@@ -299,6 +299,8 @@ function bucketMesh(bk, name) {
 // hood's drywall box all go off with the Drywall layer, whatever record they belong to (Maxwell, 11/27/2026: the
 // clerestory wall's drywall stayed up around the barn doors). tools/layer_check.mjs fails a PR if any slips out.
 export const DRYWALL_MATS = new Set(['Drywall', 'Hood Plaster']);
+// painted walls ([room_paint] in config.toml, e.g. the guest bath's sage) are drywall too: "Wall Paint <room>"
+DRYWALL_MATS.has = function (m) { return Set.prototype.has.call(this, m) || /^Wall Paint /.test(m || ''); };
 export const partToggle = (m, tog) => (DRYWALL_MATS.has(m) ? 'drywall' : tog);
 
 export function toggleOf(r) {
