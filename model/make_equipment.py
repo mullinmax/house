@@ -1734,12 +1734,16 @@ for _id, _y, _role in (("study_panel_key", 1.6, "Key"), ("study_panel_fill", 5.4
 
 # living room ceiling coves: two runs facing each other, both about 15 ft up, washing the sloped ceiling (Maxwell 11/29/2026: both)
 _cove_specs = [["Strip", "Yuji CRI 95 strip, white channels, 2700 to 6500 K"], ["Driver", "BTF-Lighting LM052 Zigbee, one per run"], ["Length", "About 13 ft 5 in"]]
-light("cove_living_north", "Ceiling cove, living room north wall", "Living", "cove", [161, 6, 6], [23.9, built_face(22.866, "y", 23.9), 14.5], 180,
-      "Painted wood valance, open on top, CRI 95 LED strip inside aimed up the slope", _cove_specs + [["Height", "Top at 15 ft, about 15 in under the ceiling (16.3 ft here)"]],
+# Slim ledge (Maxwell 11/30/2026: the 6 x 6 in trough read as a bulky crown): a 3 1/2 in shelf with a 3/4 in upstand at its front
+# edge, 1 1/2 in tall in all, on a small cleat. The strip sits in a 45 degree corner channel where the shelf meets the wall, so the
+# upstand hides it from anyone below while the light clears it from about 10 degrees above level and reaches the whole slope.
+_cove_profile = ["Profile", "3 1/2 in deep, 1 1/2 in tall: 1x4 shelf, 3/4 in upstand at the front, 3/4 in cleat under it (ASSUMED build)"]
+light("cove_living_north", "Ceiling cove, living room north wall", "Living", "cove", [161, 1.5, 3.5], [23.9, built_face(22.866, "y", 23.9), 14.875], 180,
+      "Slim painted wood ledge, open on top, CRI 95 LED strip in a corner channel aimed up the slope", _cove_specs + [_cove_profile, ["Height", "Top at 15 ft, about 15 in under the ceiling (16.3 ft here)"]],
       ["Lights the sloped ceiling from its low side, so the whole ceiling becomes one big soft source. Needs the same tall ladder as the wafers.",
        "Faces the clerestory ledge run, so the slope glows evenly from both ends."], glow=[[20.5, 23.3, 15.4], [27.3, 23.3, 15.4]], lm=1000, links=[YUJI, LM052])
-light("cove_living_clerestory", "Ceiling cove, living room clerestory wall", "Living", "cove", [161, 4, 6], [23.9, 34.616, 15.0], 0,
-      "Painted wood ledge just under the clerestory sills, CRI 95 LED strip on it aimed up and north", _cove_specs + [["Height", "Top at 15 ft 4 in, 8 in under the 16 ft window sills"]],
+light("cove_living_clerestory", "Ceiling cove, living room clerestory wall", "Living", "cove", [161, 1.5, 3.5], [23.9, 34.616, 15.208], 0,
+      "Slim painted wood ledge just under the clerestory sills, CRI 95 LED strip in a corner channel aimed up and north", _cove_specs + [_cove_profile, ["Height", "Top at 15 ft 4 in, 8 in under the 16 ft window sills"]],
       ["Washes the high side of the slope back toward the north wall run."], glow=[[20.5, 34.1, 15.6], [27.3, 34.1, 15.6]], lm=1000, links=[YUJI, LM052])
 
 # kitchen task strip under the fridge wall uppers

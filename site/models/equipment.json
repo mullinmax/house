@@ -5242,17 +5242,17 @@
    "builder": "cove",
    "size": [
     161,
-    6,
-    6
+    1.5,
+    3.5
    ],
    "at": [
     23.9,
     22.9183,
-    14.5
+    14.875
    ],
    "facing": 180,
    "info": {
-    "model": "Painted wood valance, open on top, CRI 95 LED strip inside aimed up the slope",
+    "model": "Slim painted wood ledge, open on top, CRI 95 LED strip in a corner channel aimed up the slope",
     "price": null,
     "links": [
      [
@@ -5276,6 +5276,10 @@
      [
       "Length",
       "About 13 ft 5 in"
+     ],
+     [
+      "Profile",
+      "3 1/2 in deep, 1 1/2 in tall: 1x4 shelf, 3/4 in upstand at the front, 3/4 in cleat under it (ASSUMED build)"
      ],
      [
       "Height",
@@ -5300,17 +5304,17 @@
    "builder": "cove",
    "size": [
     161,
-    4,
-    6
+    1.5,
+    3.5
    ],
    "at": [
     23.9,
     34.616,
-    15.0
+    15.208
    ],
    "facing": 0,
    "info": {
-    "model": "Painted wood ledge just under the clerestory sills, CRI 95 LED strip on it aimed up and north",
+    "model": "Slim painted wood ledge just under the clerestory sills, CRI 95 LED strip in a corner channel aimed up and north",
     "price": null,
     "links": [
      [
@@ -5334,6 +5338,10 @@
      [
       "Length",
       "About 13 ft 5 in"
+     ],
+     [
+      "Profile",
+      "3 1/2 in deep, 1 1/2 in tall: 1x4 shelf, 3/4 in upstand at the front, 3/4 in cleat under it (ASSUMED build)"
      ],
      [
       "Height",

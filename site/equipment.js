@@ -482,12 +482,14 @@ const BUILD = {
     box(g, w - 1.5, h - 1.5, 0.12, opal, 0, h / 2, d - 0.2);                                       // diffuser, set back from the frame face
     return g;
   },
-  cove(s, it = {}) {               // indirect light: a white trough on the wall, open on top, the LED strip glowing inside it
+  cove(s, it = {}) {               // indirect light: a slim white ledge on the wall with a low upstand at its front edge, the LED strip in a corner channel behind it
     const [L, h, d] = s, g = new THREE.Group(), wht = mat('cove white', 0xf2efe8, 0.7, 0);
     const led = mat('cove led', 0xfff6e6, 0.4, 0, { emissive: 0xffe9c4, emissiveIntensity: 0.9 });
-    box(g, L, h, 0.75, wht, 0, h / 2, d - 0.375);                                                  // front fascia
-    box(g, L, 0.75, d - 0.75, wht, 0, 0.375, (d - 0.75) / 2);                                      // bottom
-    box(g, L - 1, 0.25, 0.5, led, 0, 1.0, d * 0.45);                                               // strip on its bracket, aimed up and out
+    box(g, L, 0.75, d, wht, 0, 0.375, d / 2);                                                      // shelf
+    box(g, L, h - 0.75, 0.75, wht, 0, 0.75 + (h - 0.75) / 2, d - 0.375);                           // upstand at the front edge: hides the strip from below
+    box(g, L, 0.75, 0.75, wht, 0, -0.375, 0.375);                                                  // cleat under the shelf, on the wall
+    const ch = new THREE.Group(); ch.position.set(0, 0.75 + 0.3, 0.42); ch.rotation.x = Math.PI / 4; g.add(ch);
+    box(ch, L - 1, 0.12, 0.6, led, 0, 0, 0);                                                       // strip in its corner channel, aimed up and out at 45 degrees
     return g;
   },
   strip_light(s) {                 // under cabinet LED channel: aluminium with an opal lens on its underside
