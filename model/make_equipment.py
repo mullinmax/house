@@ -1812,12 +1812,14 @@ _sh_notes = ["Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16
 for _k in range(_CLR["count"]):
     _cx = round(_CLR["first_center_x"] + _k * _CLR["spacing"], 3)
     _over = "Living" if 16.66 <= _cx <= 31.12 else ("Loft" if _cx > 31.12 else ("Hall 1" if _cx > 12.12 else "Attic"))
+    if _over == "Attic":                         # Maxwell 12/1/2026: no shades on the windows that light the attic
+        continue
     items.append(dict(id=f"shade_clerestory_{_k + 1}", name=f"Clerestory shade {_k + 1}", category="Window shade", system="electrical.shades", room=_over, layer="lighting",
         builder="roller_shade", size=[_CLR["width"] * 12 + 3, 3.5, 3.75], at=[_cx, 34.616, _CLR["head"] + 0.32], facing=0, drop_in=8, full_drop=round((_CLR["head"] - _CLR["sill"]) * 12 + 1.5, 2),
         info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric", price="from $179.99 listed; about $250 to $400 by size (estimate)",
                   links=[SMARTWINGS], specs=[["Window", f"W30-30 awning, sill {_CLR['sill']:.0f} ft, head {_CLR['head']:.0f} ft"], ["Fabric", "Light filtering or 5% solar screen (south facing)"],
-                                             ["Group", "All 8 move together on a sun and temperature schedule"]],
-                  notes=_sh_notes + (["This window lights the attic over the pantry and utility rooms."] if _over == "Attic" else []) + [
+                                             ["Group", "The clerestory shades move together on a sun and temperature schedule (none on the attic windows)"]],
+                  notes=_sh_notes + [
                       "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."],
                   placement=f"Clerestory wall, window centred at x {_cx:.2f} ft.")))
 for _id, _nm, _rm, _o, _w in (("shade_study", "Study window shade", "Bedroom 4 / study", "W30-46 Study", 40), ("shade_bed1", "Master window shade", "Bedroom 1", "W60-60 Bed 1", 76)):

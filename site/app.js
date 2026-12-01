@@ -416,6 +416,22 @@ function mergeEquipEdits() {
   if (em.lights_added) houseMeta.lights_added = [...(houseMeta.lights_added || []), ...em.lights_added];
 }
 
+// White oak in the baked furniture GLBs (Maxwell 12/1/2026: plain sawn, clear satin everywhere): the same texture
+// as the house's White Oak and Cabinet Wood (tools/make_white_oak.py), keeping each GLB texture's own transform.
+const OAK_GLB = /^(White Oak|Cabinet Wood)$/, oakImg = {};
+function oakGlb(m) {
+  if (m.userData.oakPlain || (m.map && /white_oak_plain/.test((m.map.image && m.map.image.src) || ''))) return;   // the house's own, or done
+  m.userData.oakPlain = true;
+  const swap = (t, file) => {
+    if (!t) return t;
+    const n = t.clone(), img = (oakImg[file] ||= new Image());
+    const set = () => { n.source = new THREE.Source(img); n.needsUpdate = true; };
+    if (img.complete && img.naturalWidth) set(); else { img.addEventListener('load', set); if (!img.src) img.src = `models/textures/${file}`; }
+    return n;
+  };
+  m.map = swap(m.map, 'white_oak_plain.jpg'); m.normalMap = swap(m.normalMap, 'white_oak_plain_normal.jpg');
+  m.roughness = 0.48; m.normalScale.multiplyScalar(0.9); m.needsUpdate = true;
+}
 function prepare(roots, first) {
   if (house) applyHouseEdits(roots);
   for (const r of roots) r.updateMatrixWorld(true);
@@ -442,6 +458,7 @@ function prepare(roots, first) {
     // into a texture each frame, doubling the draw calls with Belongings on. Plain see-through looks the same here.
     for (const m of mats) if (m && m.transmission > 0) { m.opacity = Math.min(m.opacity, 1 - m.transmission * 0.6); m.transmission = 0; m.transparent = true; m.depthWrite = false; m.needsUpdate = true; }
     if (mats.some((m) => m && m.transparent && m.opacity < 0.99)) o.castShadow = false;
+    for (const m of mats) if (m && OAK_GLB.test(m.name || '')) oakGlb(m);
     const part = partOf(o);
     if (part && !/^(site|trees)$/i.test(part.name)) for (const m of mats) if (m) { m.clippingPlanes = [upperPlane]; m.clipShadows = true; houseMats.add(m); capSection(m); }
     if (((part && /^furniture/i.test(part.name)) || o.userData.layer === 'furniture') && !o.userData.tog) furnitureMeshes.push(o);
