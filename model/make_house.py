@@ -992,6 +992,36 @@ for k, ((x0, x1, y0, y1), top) in enumerate(WALL_PIECES):
     for c_ in caps:
         quad("Drywall", c_)
 
+# Attic corners: where a wall running north/south meets one running east/west and both rise above the attic deck, the
+# corner square they share has to be solid too. A wall that stops at the deck on one side of the corner (wall B west of
+# the hall 1 wall) can leave that square open above the deck, and the attic side then shows two corners a few inches
+# apart instead of one (Maxwell 12/01/2026, by the server rack). Fill what the two pieces leave of it, from the deck up.
+_DECK = FH + FLOOR_T - DECK_T
+_hi = [(r_, t_) for (r_, t_) in WALL_PIECES if t_((r_[0] + r_[1]) / 2, (r_[2] + r_[3]) / 2) > _DECK + 0.2]
+_done = set()
+for i_, (ra, ta) in enumerate(_hi):
+    for rb, tb in _hi[i_ + 1:]:
+        if not (rb[0] < ra[1] - 0.01 and rb[1] > ra[0] + 0.01 and rb[2] < ra[3] - 0.01 and rb[3] > ra[2] + 0.01):
+            continue                                          # the two pieces do not overlap at a corner
+        xs, ys = sorted({ra[0], ra[1], rb[0], rb[1]}), sorted({ra[2], ra[3], rb[2], rb[3]})
+        for cx0, cx1 in zip(xs[:-1], xs[1:]):
+            for cy0, cy1 in zip(ys[:-1], ys[1:]):
+                if not (0.02 < cx1 - cx0 < 0.7 and 0.02 < cy1 - cy0 < 0.7):
+                    continue
+                mx, my = (cx0 + cx1) / 2, (cy0 + cy1) / 2
+                if any(r_[0] <= mx <= r_[1] and r_[2] <= my <= r_[3] for (r_, _) in _hi):
+                    continue                                  # already wall above the deck
+                ox = cx0 - 0.3 if abs(cx0 - xs[0]) < 1e-6 else cx1 + 0.3   # just past the cell's outer corner
+                oy = cy0 - 0.3 if abs(cy0 - ys[0]) < 1e-6 else cy1 + 0.3
+                if not ((abs(cx0 - xs[0]) < 1e-6 or abs(cx1 - xs[-1]) < 1e-6) and (abs(cy0 - ys[0]) < 1e-6 or abs(cy1 - ys[-1]) < 1e-6)) or not in_flat(ox, oy):
+                    continue                                  # not a corner cell, or the inside of the corner (the vaulted room)
+                key = (round(cx0, 3), round(cy0, 3))
+                if key in _done:
+                    continue
+                _done.add(key)
+                FIXES.append(("sliver", cx0, cx1, cy0, cy1, (lambda tA, tB: (lambda x, y: min(tA(x, y), tB(x, y))))(ta, tb), _DECK))
+                print(f"attic corner filled: x {cx0:.3f}-{cx1:.3f}, y {cy0:.3f}-{cy1:.3f}")
+
 nh = 0
 for f_ in FIXES:
     if f_[0] == "sliver":
