@@ -6289,114 +6289,6 @@
    }
   },
   {
-   "id": "shade_clerestory_1",
-   "name": "Clerestory shade 1",
-   "category": "Window shade",
-   "system": "electrical.shades",
-   "room": "Attic",
-   "layer": "lighting",
-   "builder": "roller_shade",
-   "size": [
-    39.0,
-    3.5,
-    3.75
-   ],
-   "at": [
-    4.5,
-    34.616,
-    19.32
-   ],
-   "facing": 0,
-   "drop_in": 8,
-   "full_drop": 37.5,
-   "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
-    "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
-    "links": [
-     [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
-     ]
-    ],
-    "specs": [
-     [
-      "Window",
-      "W30-30 awning, sill 16 ft, head 19 ft"
-     ],
-     [
-      "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
-     ],
-     [
-      "Group",
-      "All 8 move together on a sun and temperature schedule"
-     ]
-    ],
-    "notes": [
-     "Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
-     "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
-     "This window lights the attic over the pantry and utility rooms.",
-     "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
-    ],
-    "placement": "Clerestory wall, window centred at x 4.50 ft."
-   }
-  },
-  {
-   "id": "shade_clerestory_2",
-   "name": "Clerestory shade 2",
-   "category": "Window shade",
-   "system": "electrical.shades",
-   "room": "Attic",
-   "layer": "lighting",
-   "builder": "roller_shade",
-   "size": [
-    39.0,
-    3.5,
-    3.75
-   ],
-   "at": [
-    9.375,
-    34.616,
-    19.32
-   ],
-   "facing": 0,
-   "drop_in": 8,
-   "full_drop": 37.5,
-   "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
-    "price": "from $179.99 listed; about $250 to $400 by size (estimate)",
-    "links": [
-     [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
-     ]
-    ],
-    "specs": [
-     [
-      "Window",
-      "W30-30 awning, sill 16 ft, head 19 ft"
-     ],
-     [
-      "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
-     ],
-     [
-      "Group",
-      "All 8 move together on a sun and temperature schedule"
-     ]
-    ],
-    "notes": [
-     "Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
-     "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
-     "This window lights the attic over the pantry and utility rooms.",
-     "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
-    ],
-    "placement": "Clerestory wall, window centred at x 9.38 ft."
-   }
-  },
-  {
    "id": "shade_clerestory_3",
    "name": "Clerestory shade 3",
    "category": "Window shade",
@@ -6437,7 +6329,7 @@
      ],
      [
       "Group",
-      "All 8 move together on a sun and temperature schedule"
+      "The clerestory shades move together on a sun and temperature schedule (none on the attic windows)"
      ]
     ],
     "notes": [
@@ -6490,7 +6382,7 @@
      ],
      [
       "Group",
-      "All 8 move together on a sun and temperature schedule"
+      "The clerestory shades move together on a sun and temperature schedule (none on the attic windows)"
      ]
     ],
     "notes": [
@@ -6543,7 +6435,7 @@
      ],
      [
       "Group",
-      "All 8 move together on a sun and temperature schedule"
+      "The clerestory shades move together on a sun and temperature schedule (none on the attic windows)"
      ]
     ],
     "notes": [
@@ -6596,7 +6488,7 @@
      ],
      [
       "Group",
-      "All 8 move together on a sun and temperature schedule"
+      "The clerestory shades move together on a sun and temperature schedule (none on the attic windows)"
      ]
     ],
     "notes": [
@@ -6649,7 +6541,7 @@
      ],
      [
       "Group",
-      "All 8 move together on a sun and temperature schedule"
+      "The clerestory shades move together on a sun and temperature schedule (none on the attic windows)"
      ]
     ],
     "notes": [
@@ -6702,7 +6594,7 @@
      ],
      [
       "Group",
-      "All 8 move together on a sun and temperature schedule"
+      "The clerestory shades move together on a sun and temperature schedule (none on the attic windows)"
      ]
     ],
     "notes": [

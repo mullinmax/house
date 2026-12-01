@@ -4340,9 +4340,10 @@ def web_bar_stool(it):
 MATERIALS.update({
     "Vanity Mirror": dict(color="#DCE3E6", rough=0.03, metal=1.0),
     "Sink Porcelain": dict(color="#F4F3F0", rough=0.15),
-    # Moreno Bath Carla 72 in the master (Maxwell 11/29/2026): its White Oak finish sampled from the listing photo
-    # (tools/make_cabinet_texture.py makes carla_white_oak.jpg), and its white reinforced acrylic top
-    "Carla White Oak": dict(color="#FFFFFF", rough=0.45, map="carla_white_oak.jpg", normal="oak_normal.jpg", normal_scale=0.5, tile=0.8, grain="long"),
+    # Moreno Bath Carla 72 in the master (Maxwell 11/29/2026) and its white reinforced acrylic top. Its White Oak was first
+    # sampled from the listing photo (carla_white_oak.jpg, tools/make_cabinet_texture.py)
+    # (Maxwell 12/1/2026: matched to the house white oak, plain sawn clear satin, instead of the sampled factory colour)
+    "Carla White Oak": dict(color="#FFFFFF", rough=0.48, map="white_oak_plain.jpg", normal="white_oak_plain_normal.jpg", normal_scale=0.45, tile=0.8, grain="long"),
     "Vanity Acrylic": dict(color="#F5F5F2", rough=0.12),
 })
 VAN_IN = 1 / 12
