@@ -1776,6 +1776,31 @@ for _id, _rm, _x, _y, _z, _f, _note in (
     light(_id, "Wall sconce", _rm, "sconce", [6, 10, 7], [_x, _y, _z], _f, _sc[0], _sc[1], [_note] + _sc[2],
           glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.5, 2)]], lm=400, price="Bulbs $48.99 for 2 (Hue); fixture style to pick", links=[HUE_A19])
 
+# bathroom vanity lights (Maxwell 12/1/2026: sconces at every vanity, brass hardware in the bathrooms). Satin brass with an opal
+# glass cylinder, same family in all three. They flank the mirrors in the master and the guest bath; the hall bath vanity
+# runs into its south wall, so a sconce cannot go on that side and it gets a matching three light bar over the mirror.
+# at = the back of the fixture on the wall, z its bottom; the glass centre is about 5 1/2 in up and 5 in out.
+_bsc = ("Bathroom wall sconce, satin brass, opal glass cylinder, E26 socket, damp rated (style to pick)",
+        [["Bulb", "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"], ["Finish", "Satin brass, to match the bathroom hardware"], ["Height", "Glass centre about 5 ft 5 in, near eye level"],
+         ["Control", "Bound to the bathroom's switch with the ceiling light"]],
+        ["Side light at face height either side of the mirror, so no shadows under the eyes and chin like a ceiling light alone gives. Boxes go in before drywall."])
+for _id, _rm, _x, _y, _z, _f, _note in (
+        ("sconce_powder_n", "Powder", 5.914, 29.245, 4.95, 90, "Guest bath, north of the mirror over the vanity."),
+        ("sconce_powder_s", "Powder", 5.914, 31.445, 4.95, 90, "Guest bath, south of the mirror, toward the toilet."),
+        ("sconce_bath1_n", "Bath 1", 31.581, 23.49, 5.0, 90, "Master bath, north end of the vanity, outside the north mirror."),
+        ("sconce_bath1_m", "Bath 1", 31.581, 25.9075, 5.0, 90, "Master bath, between the two mirrors (they are 21 in wide to make room)."),
+        ("sconce_bath1_s", "Bath 1", 31.581, 28.32, 5.0, 90, "Master bath, south end of the vanity, outside the south mirror.")):
+    _fx, _fy = {90: (0.45, 0), 180: (0, 0.45), 270: (-0.45, 0)}[_f]
+    light(_id, "Vanity sconce", _rm, "sconce", [5, 11, 6], [_x, _y, _z], _f, _bsc[0], _bsc[1], [_note] + _bsc[2], style="bath",
+          glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.45, 2)]], lm=400, price="Bulbs $48.99 for 2 (Hue); fixture style to pick", links=[HUE_A19])
+light("vanity_bar_bath2", "Vanity light bar", "Bath 2", "sconce", [26, 9, 6], [22.581, 8.856, 6.85], 270,
+      "Three light vanity bar, satin brass, opal glass cylinders, E26 sockets, damp rated (style to pick)",
+      [["Bulbs", "Three Hue White Ambiance A19, tunable, 810 lm each"], ["Finish", "Satin brass, to match the bathroom hardware"], ["Size", "About 26 in wide, centred over the mirror and sink"],
+       ["Control", "Bound to the hall bath switch with the ceiling light"]],
+      ["Over the mirror rather than sconces either side: the vanity runs right into the south wall, so a sconce on that side would sit about 2 in off the corner.",
+       "Box goes in before drywall, centred on the sink."], style="bath_bar",
+      glow=[[22.13, 8.856, 7.3]], lm=900, price="Bulbs $48.99 for 2 (Hue); fixture style to pick", links=[HUE_A19])
+
 # front door lantern, south of the entry door on the east wall
 # matched pair either side of the front door (Maxwell 11/29/2026: two of the same kind or one, never two kinds)
 for _id, _y, _side in (("porch_lantern", 42.05, "south"), ("porch_lantern_n", 36.85, "north")):

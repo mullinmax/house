@@ -381,10 +381,10 @@ south_height = 6.3              # ASSUMED
 [kitchen]
 island = [6.0, 42.52, 14.0, 46.27]      # 96" top (A-11), deepened to 45" for a 15" seating overhang (redline)
 island_overhang = 1.25                   # 15" seating overhang on the north side (Erin asked for 12" or more)
-island_color = "#56614A"                 # olive green as rendered by Carter. Erin's note said "soft green"
+island_color = "#7B8770"                 # Sherwin-Williams Dried Thyme SW 6186, the same sage as inside the sink window (Maxwell 12/1/2026: island, window and guest bath walls all match). Was #56614A, the olive Carter rendered
 cabinet_wood = "#B29373"                 # white oak, same texture as the windows and trim (Maxwell 11/19/2026: Danielle's lighter tone read too bright). Species/stain TBD
 cabinet_map = "white_oak.jpg"            # white_oak.jpg = windows and trim | cabinet_natural.jpg = Danielle's 11/19/2026 rendering (tools/make_cabinet_texture.py)
-island_finish = "paint"                  # paint (olive green, island_color) | wood (same wood as the other cabinets)
+island_finish = "paint"                  # paint (Dried Thyme sage, island_color) | wood (same wood as the other cabinets)
 counter_color = "#ECE8E0"                # ASSUMED light quartz
 hardware_color = "#B8B8B4"               # brushed nickel: faucet, lever handles and appliance handles
 pull_color = "#C9A465"                   # satin brass bar pulls on every kitchen cabinet (Maxwell 11/20/2026; was matte black #1A1A1A from Danielle's 11/19/2026 rendering)
@@ -726,7 +726,7 @@ items = [
   # Master: the west wall alcove is 73 in (closet wall face y 22.866 to the water closet wall face y 28.949). Moreno Bath Carla 72
   # in White Oak (Maxwell 11/29/2026): 71 in top on two 36 in bases, freestanding, centred with about 1 in open at each end.
   # Replaced the VIV 72 picked 11/28/2026, which had replaced the 72 in navy Shaker from 11/26/2026.
-  { id = "vanity1", type = "vanity", web = true, style = "carla", x = 32.4, y = 25.91, back = 31.581, span = [22.866, 28.949], facing = 90, mirror = { w = 2.0, h = 2.75, bottom = 3.85 }, cull = [[31.55, 22.9, 0.02, 33.45, 28.92, 7.6]], notes = ["Moreno Bath Carla 72 in White Oak, from Maxwell's link (11/29/2026). The spec sheet makes it two 36 in bases (894 mm each) under a 71 in top.", "The alcove is 73 in, so it fits with about 1 in open at each end, left open (Maxwell 11/29/2026: no filler strips). Mirrors and lighting over it are not decided yet; the two mirrors are placeholders.", "Sinks are about 21 in in from each end of the top (measured off the listing photo), about 28 3/4 in apart and about 22 1/4 in from each alcove wall. The 72 in Shaker had them about 21 3/8 in from each wall, so each drain and its supplies sit about 3/4 in further toward the middle.", "Counter is 35 1/2 in high (the Shaker was 34 1/2 in) and the vanity is 19 3/4 in deep (was 22 in)."] },
+  { id = "vanity1", type = "vanity", web = true, style = "carla", x = 32.4, y = 25.91, back = 31.581, span = [22.866, 28.949], facing = 90, mirror = { w = 1.75, h = 2.75, bottom = 3.85 }, cull = [[31.55, 22.9, 0.02, 33.45, 28.92, 7.6]], notes = ["Moreno Bath Carla 72 in White Oak, from Maxwell's link (11/29/2026). The spec sheet makes it two 36 in bases (894 mm each) under a 71 in top.", "The alcove is 73 in, so it fits with about 1 in open at each end, left open (Maxwell 11/29/2026: no filler strips). Mirrors and lighting over it are not decided yet; the two mirrors are placeholders.", "Sinks are about 21 in in from each end of the top (measured off the listing photo), about 28 3/4 in apart and about 22 1/4 in from each alcove wall. The 72 in Shaker had them about 21 3/8 in from each wall, so each drain and its supplies sit about 3/4 in further toward the middle.", "Counter is 35 1/2 in high (the Shaker was 34 1/2 in) and the vanity is 19 3/4 in deep (was 22 in)."] },
   { id = "mirror1", type = "mirror", x = 31.62, y = 26.0, z = 3.9, w = 4.8, h = 3.0, facing = 90 },   # baked; the vanity builds its own now
   { id = "toilet1", type = "toilet", web = true, x = 32.75, y = 31.1, back = 31.581, facing = 90, cull = [[31.58, 30.0, 0.0, 34.3, 32.2, 3.2]] },   # elongated (Maxwell 11/27/2026); toilet room south of the D28-68 door (A-11 position)
   { id = "wetroom1", type = "wetroom", x0 = 38.41, x1 = 42.5, y0 = 22.87, y1 = 32.82, drain_y = 27.1, wet_from = 22.87, head_x = 40.45, bench = "north", bench_h = 1.5, bench_d = 1.083, head_y = 29.82, valves_y = [28.1, 28.6, 29.1], slide_y = [29.75, 30.95], ceiling = 9.0, entry_tile = false, walk_in = [23.95, 26.95], walk_in_head = 9.0 },   # Maxwell 11/13: open doorway (A-11 D28-68 gap x 34.37-37.04 at y 29.4), linear drain E-W at its south edge, tiled wet zone south of it with shower on the south wall + tiled bench. ASSUMED
@@ -734,13 +734,27 @@ items = [
   { id = "warmer1", type = "towel_warmer", web = true, x = 42.5, y0 = 24.15, y1 = 26.25, z0 = 2.0, z1 = 4.9, facing = 270 },   # A-11 towel warmer on the bath 1 east wall (ASSUMED model); its old bar in the WC doorway is culled
   # ---- powder room
   # Powder: on the west wall facing east (Maxwell 11/27/2026), north of the toilet. 30 in leaves 18 in from its side to the
-  # toilet's centre (a 36 in would need the toilet drain moved; Maxwell picked 30 in 11/27/2026). Island olive green, sink offset south (Maxwell 11/27/2026) toward
+  # toilet's centre (a 36 in would need the toilet drain moved; Maxwell picked 30 in 11/27/2026). Sink offset south (Maxwell 11/27/2026) toward
   # the toilet with the drawer stack and open counter in the north corner. The door's swing no longer reaches it.
-  { id = "vanity_p", type = "vanity", web = true, x = 6.83, y = 29.835, back = 5.914, span = [28.595, 31.095], facing = 90, sections = ["sink", "drawers"], widths_in = [18.0, 12.0], color = "#56614A", color_name = "olive green to match the kitchen island", mirror = { w = 1.5, h = 2.5, bottom = 3.85 }, cull = [[5.9, 28.55, 0.02, 9.05, 30.5, 7.6]], notes = ["Same design as the master vanity with two sections, in the kitchen island's olive green, sink offset for counter space beside it (Maxwell 11/26/2026). Turned to face east on the west wall (Maxwell 11/27/2026).", "The sink drain and supplies move from the north wall to the west wall (check the rough-in)."] },
+  { id = "vanity_p", type = "vanity", web = true, x = 6.83, y = 29.835, back = 5.914, span = [28.595, 31.095], facing = 90, sections = ["sink", "drawers"], widths_in = [18.0, 12.0], finish = "white_oak", color_name = "white oak", mirror = { w = 1.5, h = 2.5, bottom = 3.85 }, cull = [[5.9, 28.55, 0.02, 9.05, 30.5, 7.6]], notes = ["Same Shaker design as the hall bath vanity with two sections, sink offset for counter space beside it (Maxwell 11/26/2026). Turned to face east on the west wall (Maxwell 11/27/2026).", "White oak, the same as the kitchen cabinets and trim, against Dried Thyme sage walls (Maxwell 12/1/2026; it was the island's olive green).", "The sink drain and supplies move from the north wall to the west wall (check the rough-in)."] },
   { id = "mirror_p", type = "mirror", x = 7.6, y = 28.57, z = 3.9, w = 2.2, h = 2.8, facing = 180 },   # baked; the vanity builds its own now
   { id = "toilet_p", type = "toilet", web = true, x = 7.1, y = 32.6, back = 5.914, facing = 90, cull = [[5.914, 31.5, 0.0, 8.6, 33.7, 3.2]] },   # elongated (Maxwell 11/27/2026)
   { id = "towel_p", type = "towel", x = 9.6, y = 28.57, z = 4.2, w = 1.2, facing = 180, color = "#D9CFBF" },
 ]
+# Bathroom hardware in satin brass (Maxwell 12/1/2026: all the bathroom hardware brass, the faucets brushed nickel). Built by
+# make_house.py (bath hardware). wall = [axis, face, side]: axis "x" = a wall running north-south at x = face, "y" = one running
+# east-west at y = face; side = +1 if the room is on the + side of it. at = the centre along the wall, z = height in ft.
+# replaces = baked towel nodes the new ones stand in for; cull_old = box [x0, y0, z0, x1, y1, z1] round the old baked nickel bar. Positions ASSUMED (typical heights: towel bars 4 ft, paper 26 in, hooks 5 1/2 ft).
+bath_hardware = [
+  { id = "towel_bar_bath2", kind = "towel_bar", room = "Bath 2", wall = ["x", 16.299, 1], at = 6.4, z = 4.0, len_in = 24, towel = "#E9E4DA", replaces = ["towel", "towel2"], cull_old = [16.25, 5.2, 3.7, 16.8, 7.6, 4.3], note = "Hall bath west wall, where the towel always hung, between the tub and the door." },
+  { id = "tp_bath2", kind = "tp_holder", room = "Bath 2", wall = ["y", 7.106, -1], at = 21.25, z = 2.17, note = "On the north side of the hall vanity, 18 in from the toilet's centre: the nearest wall, the tub's pipe chase, is 27 in away." },
+  { id = "tp_bath1", kind = "tp_holder", room = "Bath 1", wall = ["y", 32.772, -1], at = 33.65, z = 2.17, note = "Master toilet room, on its south wall about 20 in from the toilet's centre, just ahead of the bowl." },
+  { id = "hook_bath1_a", kind = "robe_hook", room = "Bath 1", wall = ["x", 38.07, -1], at = 27.6, z = 5.5, note = "Robe hooks beside the shower opening, on the wall south of it." },
+  { id = "hook_bath1_b", kind = "robe_hook", room = "Bath 1", wall = ["x", 38.07, -1], at = 28.4, z = 5.5, note = "Robe hooks beside the shower opening, on the wall south of it." },
+  { id = "tp_powder", kind = "tp_holder", room = "Powder", wall = ["y", 34.616, -1], at = 8.05, z = 2.17, note = "Guest bath, on the clerestory wall beside the toilet, about 24 in from its centre." },
+  { id = "towel_ring_powder", kind = "towel_ring", room = "Powder", wall = ["y", 28.585, 1], at = 7.1, z = 4.4, towel = "#D9CFBF", replaces = ["towel002", "towel_p"], cull_old = [8.9, 28.55, 3.8, 10.3, 29.0, 4.5], note = "Hand towel ring on the north wall above the end of the vanity. The old towel spot further east was in the door's swing (it opens back against this wall)." },
+]
+
 # window treatments: opening id -> kind (roller shade drop fraction, or curtain panels)
 shades = []                       # none for now (Maxwell 11/13); v2 list in git history
 curtains = []
@@ -985,3 +999,15 @@ units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18
 [study]                          # Maxwell 11/29/2026: his desktop moves to a rack mount case in the attic server rack, with fiber cables to the study desk
 pc_in_attic = true               # true: one study supply register, the high return and one low return, and a 2 in cable conduit in the freed stack bay.
                                  # false: the 11/19/2026 layout for about 1 kW of computers in the room (two registers, three returns)
+
+# Painted walls (everything else is the default white drywall). faces = [axis, face, side, from, to] like bath_hardware's
+# walls; holes = [axis, face, from, to, z0, z1] left bare (door openings). A thin skin of the paint 1/32 in off the drywall.
+[room_paint.powder]
+room = "Powder"
+name = "Sherwin-Williams Dried Thyme SW 6186"
+color = "#7B8770"
+note = "Guest bath walls in the same sage as the kitchen sink window and the island (Maxwell 12/1/2026). Ceiling stays white."
+faces = [ ["x", 5.914, 1, 28.585, 34.616], ["y", 28.585, 1, 5.914, 11.612], ["x", 11.612, -1, 28.585, 34.616], ["y", 34.616, -1, 5.914, 11.612] ]
+z = [0.0, 9.0]
+holes = [ ["x", 11.612, 28.928, 32.22, 0.0, 6.802] ]
+

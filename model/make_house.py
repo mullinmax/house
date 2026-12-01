@@ -229,7 +229,8 @@ MATERIALS = {
     "Mug Blue": dict(color="#2F5A8A", rough=0.25), "Mug Mustard": dict(color="#C9952B", rough=0.25), "Mug Sage": dict(color="#8FA285", rough=0.25),
     "Mug Terracotta": dict(color="#B4583A", rough=0.25), "Mug Cream": dict(color="#EFE6D2", rough=0.25),
     "Dishware": dict(color="#F2F0EA", rough=0.2),                                                 # plates and mugs in the glass door upper
-    "Cabinet Pull": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),        # satin brass bar pulls on every kitchen cabinet (Maxwell 11/20/2026)
+    "Cabinet Pull": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),
+    "Bath Brass": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),       # satin brass bathroom hardware (Maxwell 12/1/2026), same as the pulls        # satin brass bar pulls on every kitchen cabinet (Maxwell 11/20/2026)
     "Butcher Block": dict(color="#FFFFFF", rough=0.5, map=K.get("island_top_map", "butcher_block.jpg"), tile=0.8, grain="long"),   # island top (Maxwell 11/20/2026)
     "Black Metal": dict(color="#151515", rough=0.4, metal=0.6),
     "Aluminum": dict(color="#B9BCBE", rough=0.35, metal=1.0),
@@ -1589,7 +1590,7 @@ ISLAND_TOP = "Butcher Block" if K.get("island_top", "butcher") == "butcher" else
 ISLAND_TOP_NAME = ("Edge grain butcher block, 1 1/2 in staves, oiled (species TBD)" if ISLAND_TOP == "Butcher Block"
                    else f"Quartz {K['counter_color']} (ASSUMED light quartz)")
 ISLAND_MAT = "Cabinet Wood" if K.get("island_finish", "paint") == "wood" else "Island"
-FINISH = lambda m: "Olive green, painted shaker" if m == "Island" else f"KraftMaid natural wood shaker, same white oak as the windows and trim (species and stain TBD)"
+FINISH = lambda m: "Painted shaker, Sherwin-Williams Dried Thyme SW 6186 sage (matches the sink window)" if m == "Island" else f"KraftMaid natural wood shaker, same white oak as the windows and trim (species and stain TBD)"
 RUN_NAMES = {"south": "sink wall", "west": "cooktop wall", "north": "fridge wall", "island": "island", "island_east": "island, dining side"}
 
 
@@ -3748,7 +3749,8 @@ def _wet_faces(it):
 
 
 WET = []
-MATERIALS.update({"Shower Chrome": dict(color="#D6D8DA", rough=0.12, metal=1.0), "Hose": dict(color="#C9CBCD", rough=0.25, metal=0.9)})
+# "Shower Chrome" is now brushed nickel like the faucets (Maxwell 12/1/2026); it was polished chrome
+MATERIALS.update({"Shower Chrome": dict(color=K.get("hardware_color", "#B8B8B4"), rough=0.3, metal=1.0), "Hose": dict(color="#C9CBCD", rough=0.25, metal=0.9)})
 for it in FURN:
     if it.get("type") != "wetroom":
         continue
@@ -3780,7 +3782,7 @@ for it in FURN:
     # rain head flush with the ceiling over the south half (A-11 RAIN HEAD), on a short ceiling arm
     hx, hy = it.get("head_x", (fx0 + fx1) / 2), it.get("head_y", 29.82)
     rec(f"furniture.{it['id']}.rain", "furniture", "Rain shower head", "furniture", tog="finish", room=room,
-        info=dict(model="12 in round ceiling mount rain head, polished chrome (A-11 RAIN HEAD; model ASSUMED)",
+        info=dict(model="12 in round ceiling mount rain head, brushed nickel (A-11 RAIN HEAD; finish per Maxwell 12/1/2026, model ASSUMED)",
                   notes=["Where A-11 draws it, over the south half of the shower. It replaces the wall arm head on the south wall."]))
     cyl("Shower Chrome", hx, hy, ztop - 0.6, ztop, 0.035)
     cyl("Shower Chrome", hx, hy, ztop - 0.62, ztop - 0.58, 0.5, 0.48)
@@ -3831,12 +3833,12 @@ for it in FURN:
     fab = paint(cu.get("color", "#DCD6C8"))
     MATERIALS[fab].update(rough=0.92)
     rec(f"furniture.{it['id']}.curtain", "furniture", "Shower curtain", "furniture", tog="finish", room=room_at((x0c + x1c) / 2, yr),
-        info=dict(model="Fabric shower curtain (cotton or linen look, 72 x 72 in class, colour ASSUMED) on a straight brushed nickel rod, wall to wall",
+        info=dict(model="Fabric shower curtain (cotton or linen look, 72 x 72 in class, colour ASSUMED) on a straight satin brass rod, wall to wall (brass, Maxwell 12/1/2026)",
                   notes=["Fabric curtain instead of the fixed glass panel (Maxwell, 11/21/2026). Shown drawn most of the way, open at the faucet end."]))
-    box("Brushed Nickel", x0c, x1c, yr - 0.035, yr + 0.035, zr - 0.035, zr + 0.035)
+    box("Bath Brass", x0c, x1c, yr - 0.035, yr + 0.035, zr - 0.035, zr + 0.035)
     for xe in (x0c, x1c):                                                           # wall flanges
         cx_ = xe + (0.02 if xe == x0c else -0.02)
-        box("Brushed Nickel", min(xe, cx_), max(xe, cx_), yr - 0.1, yr + 0.1, zr - 0.1, zr + 0.1)
+        box("Bath Brass", min(xe, cx_), max(xe, cx_), yr - 0.1, yr + 0.1, zr - 0.1, zr + 0.1)
     span = cu.get("drawn", 0.7) * (x1c - x0c)                                       # the curtain bunches toward the west end
     n = max(4, int(span / 0.3))
     amp = 0.11
@@ -3846,7 +3848,7 @@ for it in FURN:
     for k in range(n):
         thin_panel(fab, pts[k], pts[k + 1], zb, zr - 0.12)
     for k in range(0, n + 1, 1):                                                    # rings on the rod
-        box("Brushed Nickel", xs[k] - 0.02, xs[k] + 0.02, yr - 0.05, yr + 0.05, zr - 0.13, zr + 0.06)
+        box("Bath Brass", xs[k] - 0.02, xs[k] + 0.02, yr - 0.05, yr + 0.05, zr - 0.13, zr + 0.06)
 
 
 # ------------------------------------------------------------------ closet 1: shelves, rods and clothes (Maxwell, 11/21/2026)
@@ -4034,12 +4036,12 @@ def web_towel_warmer(it):
     xw, y0, y1, z0, z1 = it["x"], it["y0"], it["y1"], it["z0"], it["z1"]
     xr = xw - 0.17
     for y in (y0, y1):
-        box("Brushed Nickel", xr - 0.03, xr + 0.03, y - 0.03, y + 0.03, z0, z1)
+        box("Bath Brass", xr - 0.03, xr + 0.03, y - 0.03, y + 0.03, z0, z1)
         for z in (z0 + 0.3, z1 - 0.3):
-            box("Brushed Nickel", xr, xw - 0.03, y - 0.02, y + 0.02, z - 0.02, z + 0.02)
+            box("Bath Brass", xr, xw - 0.03, y - 0.02, y + 0.02, z - 0.02, z + 0.02)
     for k in range(5):
         z = z0 + 0.25 + k * (z1 - z0 - 0.4) / 4
-        box("Brushed Nickel", xr - 0.025, xr + 0.025, y0, y1, z - 0.025, z + 0.025)
+        box("Bath Brass", xr - 0.025, xr + 0.025, y0, y1, z - 0.025, z + 0.025)
 
 
 # the old towel bar (merged into the baked Brushed Nickel mesh) hung in the WC pocket door opening
@@ -4318,7 +4320,7 @@ def web_vanity_carla(it):
     W0 = (WT - 2 * BW) / 2                        # top overhang past each end of the pair
     gap = ((s1 - s0) - WT) / 2                    # alcove left over at each end (open, it is freestanding)
     oak = "Carla White Oak"
-    PULL = "Black Metal"                          # matte black bar pulls (listing)
+    PULL = "Cabinet Pull"                         # satin brass bar pulls in place of the matte black ones it ships with (Maxwell 12/1/2026)
 
     def P(u, v):
         if fc == 90: return back + v, s1 - gap - u
@@ -4443,13 +4445,13 @@ def web_vanity_carla(it):
             vb("Stainless", su - 0.35 * I, su + 0.35 * I, CT, 2.75 * I, zs_, zs_ + 0.7 * I)
             vc("Stainless", su, 2.5 * I, zs_ + 0.7 * I, ZC, 0.2 * I)
             vb("Plastic Grey", su - 0.4 * I, su + 0.4 * I, 2.75 * I, 3.4 * I, zs_ - 0.1 * I, zs_ + 0.8 * I)
-        # single hole faucet, matte black like the listing photo (faucets are not included: ASSUMED)
-        fu, fv = hc, 1.8 * I
-        vc("Black Metal", fu, fv, ZT, ZT + 0.3 * I, 1.0 * I)
-        vc("Black Metal", fu, fv, ZT, ZT + 11.5 * I, 0.6 * I)
-        vb("Black Metal", fu - 0.45 * I, fu + 0.45 * I, fv, fv + 5.5 * I, ZT + 10.6 * I, ZT + 11.5 * I)
-        vb("Black Metal", fu - 0.45 * I, fu + 0.45 * I, fv + 4.6 * I, fv + 5.5 * I, ZT + 9.6 * I, ZT + 10.6 * I)
-        vb("Black Metal", fu + 0.6 * I, fu + 3.0 * I, fv - 0.25 * I, fv + 0.25 * I, ZT + 8.0 * I, ZT + 8.5 * I)
+        # single hole faucet, brushed nickel (Maxwell 12/1/2026; faucets are not included, model ASSUMED)
+        fu, fv, FN = hc, 1.8 * I, "Brushed Nickel"
+        vc(FN, fu, fv, ZT, ZT + 0.3 * I, 1.0 * I)
+        vc(FN, fu, fv, ZT, ZT + 11.5 * I, 0.6 * I)
+        vb(FN, fu - 0.45 * I, fu + 0.45 * I, fv, fv + 5.5 * I, ZT + 10.6 * I, ZT + 11.5 * I)
+        vb(FN, fu - 0.45 * I, fu + 0.45 * I, fv + 4.6 * I, fv + 5.5 * I, ZT + 9.6 * I, ZT + 10.6 * I)
+        vb(FN, fu + 0.6 * I, fu + 3.0 * I, fv - 0.25 * I, fv + 0.25 * I, ZT + 8.0 * I, ZT + 8.5 * I)
     # black framed mirror(s): one over each sink, or one wide one when centre_in is set (not included: ASSUMED)
     mr = it.get("mirror")
     if mr:
@@ -4473,8 +4475,9 @@ def web_vanity(it):
     secs, wid = it["sections"], [w * I for w in it["widths_in"]]
     W = sum(wid)
     gap = ((s1 - s0) - W) / 2                     # side splashes fill what is left of the alcove, if anything
-    paintc = paint(it.get("color", "#2B3A55"))
-    PULL, TOP = "Cabinet Pull", "Counter"
+    paintc = "Cabinet Wood" if it.get("finish") == "white_oak" else paint(it.get("color", "#2B3A55"))
+    PULL, TOP = "Cabinet Pull", "Counter"        # satin brass pulls (bath hardware is brass, Maxwell 12/1/2026)
+    FAU = "Brushed Nickel"                       # faucets brushed nickel (Maxwell 12/1/2026)
 
     def P(u, v):                                  # u from your left as you face the vanity, v out from the wall
         if fc == 90: return back + v, s1 - gap - u
@@ -4559,12 +4562,12 @@ def web_vanity(it):
         vb("Sink Porcelain", h0 - 0.3 * I, h0, bv0, bv1, zb, ZC); vb("Sink Porcelain", h1, h1 + 0.3 * I, bv0, bv1, zb, ZC)
         vb("Sink Porcelain", h0, h1, bv0 - 0.3 * I, bv0, zb, ZC); vb("Sink Porcelain", h0, h1, bv1, bv1 + 0.3 * I, zb, ZC)
         vc("Black Metal", (h0 + h1) / 2, (bv0 + bv1) / 2 + 2 * I, zb, zb + 0.05 * I, 0.75 * I)   # drain
-        fu, fv = (h0 + h1) / 2, 2.4 * I            # single hole faucet, brushed gold: deck plate, riser, spout, lever
-        vc(PULL, fu, fv, ZT, ZT + 0.4 * I, 1.1 * I)
-        vc(PULL, fu, fv, ZT, ZT + 10.5 * I, 0.55 * I)
-        vb(PULL, fu - 0.5 * I, fu + 0.5 * I, fv - 0.5 * I, fv + 5.5 * I, ZT + 9.6 * I, ZT + 10.6 * I)
-        vb(PULL, fu - 0.5 * I, fu + 0.5 * I, fv + 4.6 * I, fv + 5.5 * I, ZT + 8.4 * I, ZT + 9.6 * I)
-        vb(PULL, fu + 0.5 * I, fu + 3.2 * I, fv - 0.3 * I, fv + 0.3 * I, ZT + 6.0 * I, ZT + 6.6 * I)
+        fu, fv = (h0 + h1) / 2, 2.4 * I            # single hole faucet, brushed nickel: deck plate, riser, spout, lever
+        vc(FAU, fu, fv, ZT, ZT + 0.4 * I, 1.1 * I)
+        vc(FAU, fu, fv, ZT, ZT + 10.5 * I, 0.55 * I)
+        vb(FAU, fu - 0.5 * I, fu + 0.5 * I, fv - 0.5 * I, fv + 5.5 * I, ZT + 9.6 * I, ZT + 10.6 * I)
+        vb(FAU, fu - 0.5 * I, fu + 0.5 * I, fv + 4.6 * I, fv + 5.5 * I, ZT + 8.4 * I, ZT + 9.6 * I)
+        vb(FAU, fu + 0.5 * I, fu + 3.2 * I, fv - 0.3 * I, fv + 0.3 * I, ZT + 6.0 * I, ZT + 6.6 * I)
     vb(TOP, -gap, W + gap, 0, 0.75 * I, ZT, ZT + 4 * I)
     if gap > 0.001:                                # side splashes against both walls
         for u0 in (-gap, W):
@@ -4665,7 +4668,7 @@ def web_toilet(it):
     # tank and lid
     tb(PC, -10 * I, 10 * I, 1.0 * I, 8.5 * I, 15 * I, 29.5 * I)
     tb(PC, -10.4 * I, 10.4 * I, 0.7 * I, 8.9 * I, 29.5 * I, 30.6 * I)
-    tb("Brushed Nickel", -8.5 * I, -6.3 * I, 8.5 * I, 9.1 * I, 26.5 * I, 27.3 * I)   # flush lever
+    tb("Bath Brass", -8.5 * I, -6.3 * I, 8.5 * I, 9.1 * I, 26.5 * I, 27.3 * I)   # flush lever, satin brass like the rest of the bath hardware
     def tc(mat, v, z0, z1, r0, r1=None):
         x, y = P(0, v)
         cyl(mat, x, y, z0, z1, r0, r1)
@@ -4678,7 +4681,7 @@ def web_toilet(it):
     tb(PC, -7.4 * I, 7.4 * I, 9.0 * I, VC, 15.5 * I, 16.3 * I)
     tc(PC, VC, 16.3 * I, 16.9 * I, 7.1 * I)                            # lid, closed
     tb(PC, -7.1 * I, 7.1 * I, 9.3 * I, VC, 16.3 * I, 16.9 * I)
-    tb("Brushed Nickel", -7.6 * I, 7.6 * I, 9.0 * I, 10.0 * I, 16.3 * I, 17.1 * I)   # seat hinge bar
+    tb("Bath Brass", -7.6 * I, 7.6 * I, 9.0 * I, 10.0 * I, 16.3 * I, 17.1 * I)   # seat hinge bar
     # pedestal, narrower at the floor
     tc(PC, 16 * I, 0, 9 * I, 4.6 * I, 5.0 * I)
     tb(PC, -4.6 * I, 4.6 * I, 7.5 * I, 16 * I, 0, 9 * I)
@@ -4699,8 +4702,8 @@ def vanity_info(it):
                            ["Each base, outside in", "four drawers (320 mm wide), then two doors (284 x 514 mm) over a wide drawer (570 mm)"],
                            ["Fronts", "flat slab, White Oak, on a recessed toe kick plinth 120 mm high"],
                            ["Sinks", "two rectangular acrylic bowls about 28 3/4 in apart, centre to centre (from the listing photo; bowl size ASSUMED)"],
-                           ["Pulls", "matte black bars, 10 1/16 in and 6 1/4 in hole spacing"],
-                           ["Not included", "faucets, drains, mirrors (black single hole faucets and mirrors shown, ASSUMED)"]],
+                           ["Pulls", "satin brass bars in place of the matte black ones it ships with (Maxwell 12/1/2026): 256 mm (10 1/16 in) and 160 mm (6 5/16 in) hole spacing to reuse the holes"],
+                           ["Not included", "faucets, drains, mirrors (brushed nickel single hole faucets and black framed mirrors shown, ASSUMED)"]],
                     notes=list(it.get("notes", [])))
     secs, wid = it["sections"], it["widths_in"]
     W = sum(wid)
@@ -4708,12 +4711,110 @@ def vanity_info(it):
     lay = ", ".join(f"{'4 drawers' if s == 'drawers' else 'sink doors'} {w:g} in" for s, w in zip(secs, wid))
     colour = it.get("color_name", "navy")
     notes = list(it.get("notes", []))
-    return dict(model=f"{W:g} in {'double' if sinks > 1 else 'single'} sink Shaker vanity, {colour}, brushed gold pulls, white quartz top (style of the Wyndham Beckett; maker ASSUMED)",
+    return dict(model=f"{W:g} in {'double' if sinks > 1 else 'single'} sink Shaker vanity, {colour}, satin brass pulls, white quartz top (style of the Wyndham Beckett; maker ASSUMED)",
                 specs=[["Size", f"{W:g} in wide, 22 in deep, 34 1/2 in to the counter"], ["Layout, left to right", lay],
                        ["Basin", f"{sinks} undermount rectangle, 16 x 12 in" if sinks > 1 else "undermount rectangle, 16 x 12 in"],
-                       ["Faucet", "single hole, brushed gold (ASSUMED)"]],
+                       ["Faucet", "single hole, brushed nickel (Maxwell 12/1/2026; model ASSUMED)"]],
                 notes=notes)
 
+
+# ------------------------------------------------------------------ bathroom hardware and painted walls (Maxwell 12/1/2026)
+# Brass for every piece of bathroom hardware (towel bars and rings, paper holders, robe hooks, the towel warmer, the curtain
+# rod, pulls, toilet levers); faucets and shower trim brushed nickel. Config [furnishings] bath_hardware and [room_paint].
+def _wp(wall, a, v):
+    """a point on a wall: a along it, v out from its face into the room (plan ft)"""
+    ax, f, sg = wall
+    return (f + sg * v, a) if ax == "x" else (a, f + sg * v)
+
+
+def _hb(mat, wall, a0, a1, v0, v1, z0, z1):
+    p, q = _wp(wall, a0, v0), _wp(wall, a1, v1)
+    box(mat, p[0], q[0], p[1], q[1], z0, z1)
+
+
+def _ring_seg(mat, wall, pts_az, v0, v1):
+    """a flat piece in the wall's plane (points [a, z]) pushed from v0 to v1 out from the wall"""
+    p0 = [(*_wp(wall, a, v0), z) for a, z in pts_az]
+    q = _wp(wall, 0, v1); o = _wp(wall, 0, v0)
+    prism(mat, p0, (q[0] - o[0], q[1] - o[1], 0.0))
+
+
+def _towel_mat(hexc):
+    nm = "Towel " + hexc
+    MATERIALS.setdefault(nm, dict(color=hexc, rough=0.95))
+    return nm
+
+
+BB_ = "Bath Brass"
+HW_NAMES = {"towel_bar": "Towel bar", "towel_ring": "Towel ring", "tp_holder": "Toilet paper holder", "robe_hook": "Robe hook"}
+HW_MODEL = {"towel_bar": "24 in towel bar, satin brass, round posts", "towel_ring": "Towel ring, satin brass", "tp_holder": "Toilet paper holder, satin brass, single post",
+            "robe_hook": "Robe hook, satin brass"}
+for hw in FU.get("bath_hardware", []):
+    W_, a, z, k_ = hw["wall"], hw["at"], hw["z"], hw["kind"]
+    rec(f"bath.hw.{hw['id']}", "furniture", HW_NAMES[k_], "furniture", room=hw.get("room") or room_at(*_wp(W_, a, 0.5)), tog="finish",
+        info=dict(model=HW_MODEL[k_] + " (maker ASSUMED; brass per Maxwell 12/1/2026)", notes=[hw.get("note", "")] if hw.get("note") else []))
+    if k_ == "towel_bar":
+        L = hw.get("len_in", 24) / 12
+        for e in (-1, 1):
+            ap = a + e * (L / 2 - 0.05)
+            _hb(BB_, W_, ap - 0.09, ap + 0.09, 0.0, 0.04, z - 0.09, z + 0.09)          # rosette
+            _hb(BB_, W_, ap - 0.03, ap + 0.03, 0.04, 0.25, z - 0.03, z + 0.03)          # post
+        _hb(BB_, W_, a - L / 2, a + L / 2, 0.2, 0.25, z - 0.025, z + 0.025)              # 5/8 in bar
+    elif k_ == "towel_ring":
+        _hb(BB_, W_, a - 0.09, a + 0.09, 0.0, 0.04, z - 0.09, z + 0.09)
+        _hb(BB_, W_, a - 0.03, a + 0.03, 0.04, 0.17, z - 0.03, z + 0.03)
+        _hb(BB_, W_, a - 0.03, a + 0.03, 0.13, 0.17, z - 0.08, z + 0.03)                 # drop to the ring's top
+        R0, R1, cz, N = 0.255, 0.29, z - 0.36, 18                                      # about 7 in across
+        for j in range(N):
+            t0, t1 = 2 * math.pi * j / N, 2 * math.pi * (j + 1) / N
+            _ring_seg(BB_, W_, [(a + R0 * math.cos(t0), cz + R0 * math.sin(t0)), (a + R1 * math.cos(t0), cz + R1 * math.sin(t0)),
+                               (a + R1 * math.cos(t1), cz + R1 * math.sin(t1)), (a + R0 * math.cos(t1), cz + R0 * math.sin(t1))], 0.13, 0.17)
+    elif k_ == "tp_holder":
+        _hb(BB_, W_, a - 0.28, a - 0.12, 0.0, 0.04, z - 0.08, z + 0.08)                 # rosette, beside the roll
+        _hb(BB_, W_, a - 0.23, a - 0.17, 0.04, 0.27, z - 0.03, z + 0.03)                # arm out from the wall
+        _hb(BB_, W_, a - 0.23, a + 0.22, 0.24, 0.3, z - 0.03, z + 0.03)                 # spindle along the wall
+        rr, N = 0.19, 16                                                               # a 4 1/2 in roll on it
+        pts = [(*_wp(W_, a - 0.18, 0.27 + rr * math.cos(2 * math.pi * j / N)), z + rr * math.sin(2 * math.pi * j / N)) for j in range(N)]
+        e_ = _wp(W_, a + 0.2, 0)[0] - _wp(W_, a - 0.18, 0)[0], _wp(W_, a + 0.2, 0)[1] - _wp(W_, a - 0.18, 0)[1]
+        MATERIALS.setdefault("Toilet Paper", dict(color="#F4F2EE", rough=0.95))
+        prism("Toilet Paper", pts, (e_[0], e_[1], 0.0), True)
+    elif k_ == "robe_hook":
+        _hb(BB_, W_, a - 0.06, a + 0.06, 0.0, 0.035, z - 0.09, z + 0.09)
+        _hb(BB_, W_, a - 0.025, a + 0.025, 0.035, 0.2, z - 0.025, z + 0.025)
+        _hb(BB_, W_, a - 0.025, a + 0.025, 0.16, 0.2, z - 0.025, z + 0.09)               # tip turned up
+    for nd in hw.get("replaces", []):
+        WEB_META["replace_nodes"].append(nd)
+    if hw.get("cull_old"):                                                              # the old bar was merged into the baked nickel
+        WEB_META["cull"].append(dict(box=hw["cull_old"], materials=["Brushed Nickel"]))
+    if hw.get("towel"):                                                                 # the towel on it: a belonging
+        tm = _towel_mat(hw["towel"])
+        rec(f"bath.towel.{hw['id']}", "furniture", "Towel", "furniture", room=hw.get("room"), info=dict(model="Towel"))
+        if k_ == "towel_bar":
+            w_ = hw.get("len_in", 24) / 12 - 0.35
+            _hb(tm, W_, a - w_ / 2, a + w_ / 2, 0.16, 0.195, z - 1.55, z + 0.03)          # back half, longer
+            _hb(tm, W_, a - w_ / 2, a + w_ / 2, 0.255, 0.29, z - 1.25, z + 0.03)          # front half
+            _hb(tm, W_, a - w_ / 2, a + w_ / 2, 0.16, 0.29, z + 0.025, z + 0.06)          # fold over the bar
+        else:
+            zb = z - 0.36 - 0.255 + 0.02                                                # resting on the inside of the ring's bottom
+            _hb(tm, W_, a - 0.3, a + 0.3, 0.095, 0.125, zb - 0.5, zb + 0.03)              # hand towel, both halves clear of the counter
+            _hb(tm, W_, a - 0.3, a + 0.3, 0.175, 0.205, zb - 0.45, zb + 0.03)
+            _hb(tm, W_, a - 0.09, a + 0.09, 0.095, 0.205, zb - 0.02, zb + 0.03)          # bunched through the ring
+
+for pk, pt in C.get("room_paint", {}).items():
+    pm = "Wall Paint " + pk
+    MATERIALS[pm] = dict(color=pt["color"], rough=0.84, map="plaster.jpg", tile=1.5)
+    rec(f"paint.{pk}", "wall", f"{pt.get('room', pk)} wall paint", "interior", room=pt.get("room"),
+        info=dict(model=f"Walls painted {pt['name']} ({pt['color']})", notes=[pt.get("note", "")]))
+    pz0, pz1 = pt.get("z", [0.0, 9.0])
+    for ax, f, sg, a0, a1 in pt["faces"]:
+        W_ = (ax, f, sg)
+        holes = sorted([h for h in pt.get("holes", []) if h[0] == ax and abs(h[1] - f) < 1e-3], key=lambda h: h[2])
+        # the skin stops 1/8 in short of each opening, under the casing, so it never meets the jambs
+        cuts = [a0] + [c for h in holes for c in (h[2] - 0.01, h[3] + 0.01)] + [a1]
+        for i in range(0, len(cuts), 2):                                                # full height between the openings
+            _hb(pm, W_, cuts[i], cuts[i + 1], 0.0003, 0.0029, pz0, pz1)
+        for h in holes:                                                                 # over each opening
+            _hb(pm, W_, h[2] - 0.01, h[3] + 0.01, 0.0003, 0.0029, h[5] + 0.01, pz1)
 
 WEB_BUILD = {"bed": web_bed, "nightstand": web_nightstand, "table_lamp": web_table_lamp, "desk_lamp": web_desk_lamp,
              "l_desk": web_l_desk, "office_chair": web_office_chair, "towel_warmer": web_towel_warmer, "bench": web_bench,
@@ -4763,7 +4864,7 @@ WEB_INFO = {
                                     ["Left side", "base cabinet with a drawer and stone counter, tall cabinet above"],
                                     ["Above the bench", f"paneled back, {int(it.get('hooks', 5))} black coat hooks, {int(it.get('cubbies', 2))} open cubbies, glass door cabinets across the top"]],
                              notes=["Rubber boot trays with dividers instead of shoe cubbies, and the mudroom layout from his reference photo (Maxwell, 11/17/2026)."]),
-    "towel_warmer": lambda it: dict(model="Wall mounted towel warmer (A-11, model ASSUMED)", notes=["Moved here from the WC doorway, where it hung in the air (Maxwell, 11/17/2026)."]),
+    "towel_warmer": lambda it: dict(model="Wall mounted towel warmer, satin brass (A-11; brass per Maxwell 12/1/2026, model ASSUMED)", notes=["Moved here from the WC doorway, where it hung in the air (Maxwell, 11/17/2026)."]),
 }
 # Bolted down pieces show with the cabinets and trim, not with Belongings (Maxwell, 11/20/2026: anything bolted down is
 # not a belonging).
