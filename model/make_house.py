@@ -634,6 +634,20 @@ def wall_between_flats(x0, x1, y0, y1, alongx=None):
     def flat_or_out(x, y):
         return in_flat(x, y) or not (T < x < HW - T and T < y < HD - T)
     if alongx is None:
+        if max(x1 - x0, y1 - y0) < 1.0 and abs((x1 - x0) - (y1 - y0)) < 0.3:
+            # A short, nearly square block (a wall stub between a corner and a door, once a 2x6 wall grows to 6 3/4 in)
+            # has no clear direction: going by its longer side tested the wrong pair of rooms, and the hall 1 west wall's
+            # stub north of the utility opening stopped at the deck and left a slot above it by the server rack
+            # (Maxwell 12/01/2026). It stops at the deck only when every side that is not buried in another wall
+            # faces a flat room (or the outside).
+            def buried(px, py):                               # another wall covers the middle of this side, just outside it
+                return any(o != (x0, x1, y0, y1) and o[0] <= px <= o[1] and o[2] <= py <= o[3] for o in INT_RECTS)
+            xm, ym, e_ = (x0 + x1) / 2, (y0 + y1) / 2, 0.03
+            sides = (((x0 - e_, ym), lambda t: (x0 - 0.6, y0 + (y1 - y0) * t)),
+                     ((x1 + e_, ym), lambda t: (x1 + 0.6, y0 + (y1 - y0) * t)),
+                     ((xm, y0 - e_), lambda t: (x0 + (x1 - x0) * t, y0 - 0.6)),
+                     ((xm, y1 + e_), lambda t: (x0 + (x1 - x0) * t, y1 + 0.6)))
+            return all(buried(*mid) or all(flat_or_out(*probe((k + 0.5) / 5)) for k in range(5)) for mid, probe in sides)
         alongx = (x1 - x0) >= (y1 - y0)
     for k in range(5):
         t = (k + 0.5) / 5
