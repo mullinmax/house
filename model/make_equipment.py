@@ -1793,8 +1793,9 @@ if "corner" in _HL:
     # it shines down at about 45 degrees, lighting the curved side and the face together so the side does not fall into shadow.
     import math as _mm
     _tz, _tx = 6.4, 0.5417 + 1.281 + 0.125                    # mid height of the box, its front (draft face, half way up)
-    for _id, _ty, _sg in (("can_light_corner_n", 45.984, -1), ("can_light_corner_s", 48.016, 1)):
-        _x, _y = _tx + 4.0, _ty + _sg * 4.0
+    # the south one stops 8 in short of the sink wall, so it comes in about 35 degrees off square instead of 45
+    for _id, _ty, _sg, _off in (("can_light_corner_n", 45.984, -1, 4.0), ("can_light_corner_s", 48.016, 1, 2.8)):
+        _x, _y = _tx + 4.0, _ty + _sg * _off
         _z = round(11.99 - (_y - 46.0) * 0.1667 - 0.01, 3)
         _a = [_tx - _x, _ty - _y, _tz - _z]; _n = _mm.sqrt(sum(v * v for v in _a)); _a = [round(v / _n, 4) for v in _a]
         items.append(dict(id=_id, name="Adjustable spot wafer, 4 in", category="Lighting", system="electrical.lighting", room="Kitchen", layer="lighting",
