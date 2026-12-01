@@ -397,7 +397,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         // A slim wafer is fixed flat on the drywall with no gimbal, so on a vaulted ceiling it shines square off the slope
         // (9.5 degrees off plumb under the south vault, 17.7 under the north), not straight down (Maxwell, 11/30/2026).
         const zone = zoneOf(Z, x, y, z - 1), sl = it.slope || 0;       // rise per foot toward north
-        addLight({ id: it.id, kind: 'wafer', type: 'spot', pos: P(x, y, z - 0.08), dir: new THREE.Vector3(0, -1, -sl).normalize(), angle: 60, inner: 0.25, lm: lm * 0.85, zone, key: zone === 'Outside' ? 'Porch' : k, room: k, label: `${k} ceiling lights` });
+        addLight({ id: it.id, kind: 'wafer', type: 'spot', pos: P(x, y, z - 0.08), dir: it.aim ? new THREE.Vector3(it.aim[0], it.aim[2], it.aim[1]).normalize() : new THREE.Vector3(0, -1, -sl).normalize(), angle: it.beam || 60, inner: 0.25, lm: it.lumens || lm * 0.85, zone, key: zone === 'Outside' ? 'Porch' : k, room: k, label: `${k} ceiling lights` });
       } else if (it.builder === 'ceiling_fan' && it.light) {
         const m = near(x, y, 1.5); if (m) used.add(m[0]);
         const zk = m ? m[1].p[2] : z - 2.6;
@@ -418,7 +418,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
           zone: zoneOf(Z, x + fr.x * 1.5, y + fr.z * 1.5, z), key: k, room: k, label: `${k} lights` });
       } else if (it.builder === 'strip_light') {
         addLight({ id: it.id, kind: 'under cabinet', type: 'rect', pos: P(x, y, z - 0.02), dir: new THREE.Vector3(0, -1, 0), u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, 0.025],
-          lm: 550, color: 0xfff0dc, zone: zoneOf(Z, x, y, z), key: `${k} under cabinet`, room: k, label: 'Under cabinet lights' });
+          lm: it.lumens || 550, color: 0xfff0dc, zone: zoneOf(Z, x, y, z), key: `${k} under cabinet`, room: k, label: 'Under cabinet lights' });
       } else if (it.builder === 'sconce') {
         // bathroom vanity sconces are bare opal glass, so they glow all round (no drum)
         const bath = it.style === 'bath';

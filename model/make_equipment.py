@@ -1761,6 +1761,34 @@ light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_
       "CRI 95 tunable LED strip in an aluminium channel with an opal lens, under the upper cabinets", [["Strip", "Yuji CRI 95 strip, 2700 to 6500 K"], ["Driver", "BTF-Lighting LM052 Zigbee"], ["Length", "About 4 ft 6 in, under both uppers"]],
       ["High CRI where food color matters. On the kitchen switch's config button, or its own paddle."], glow=[[9.2, 36.3, 4.3]], lm=500, links=[YUJI, LM052])
 
+# Hood box blend mockups (Maxwell, 12/1/2026): lights that even out the wall round the drywall box over the cooktop, which
+# catches the pendants and stands out. HOOD_LIGHTS env or [kitchen.hood] lights, a comma list of:
+#   shelf  LED strip under the open shelves, routed into the solid oak 2 in off the wall, the wire through the shelf's back edge into
+#          the wall behind it, so the wall between the shelves gets as much light as the box face
+#   wash   two adjustable gimbal wafers about 2-1/2 ft off the cooktop wall, tipped 35 degrees toward it
+_HL = set(filter(None, (os.environ.get("HOOD_LIGHTS") or CFG["kitchen"].get("hood", {}).get("lights", "")).replace(" ", "").split(",")))
+if "shelf" in _HL:
+    _SU, _SL, _WX, _SY = 7.15, 5.535, 0.5417 + 2 / 12, 51.458 - 2 / 12      # upper and lower shelf undersides, strip line off each wall
+    for _id, _fc, _a, _b, _z, _note in (("shelf_led_up_n", 90, 44.55, 45.15, _SU, "Under the upper shelf, between the oven tower and the hood box."),
+                                         ("shelf_led_up_s", 90, 48.8, 50.5, _SU, "Under the upper shelf, between the hood box and the corner."),
+                                         ("shelf_led_up_sink", 180, 0.62, 6.62, _SU, "Under the upper shelf on the sink wall."),
+                                         ("shelf_led_lo_s", 90, 48.9, 50.5, _SL, "Under the lower shelf, south of the hood."),
+                                         ("shelf_led_lo_sink", 180, 0.62, 6.62, _SL, "Under the lower shelf on the sink wall.")):
+        _len = _b - _a
+        _at = [_WX, (_a + _b) / 2, _z] if _fc == 90 else [(_a + _b) / 2, _SY, _z]
+        light(_id, "Under shelf LED strip", "Kitchen", "strip_light", [round(_len * 12, 1), 0.5, 0.5], [round(v, 3) for v in _at], _fc,
+              "CRI 95 LED strip in a shallow aluminium channel routed into the underside of the solid oak shelf, opal lens flush", [["Strip", "Yuji CRI 95 strip, 2700 to 6500 K"], ["Where", "2 in off the wall, so it washes the wall below the shelf"],
+              ["Wiring", "A 1/4 in slot in the shelf's back edge carries the wire straight into the wall behind it; nothing shows"], ["Driver", "BTF-Lighting LM052 Zigbee, shared with the fridge wall strip"]],
+              [_note, "Mockup (Maxwell, 12/1/2026): lifts the wall between the shelves so the hood box does not stand out."], lm=0, lumens=round(160 * _len), links=[YUJI, LM052])
+if "wash" in _HL:
+    for _id, _y in (("can_light_wash_n", 45.4), ("can_light_wash_s", 48.6)):
+        _z = round(11.99 - (_y - 46.0) * 0.1667 - 0.01, 3)
+        items.append(dict(id=_id, name="Adjustable wall wash wafer, 4 in", category="Lighting", system="electrical.lighting", room="Kitchen", layer="lighting",
+            builder="can_light", size=[5.0, 0.6], at=[3.0, _y, _z], facing=0, slope=0.1667, aim=[-0.574, 0, -0.819], beam=50, lumens=700,
+            info=dict(model="4 in canless gimbal wafer, tilts up to 35 degrees (ASSUMED model)", price="about $35 (estimate)", links=[], specs=[["Aim", "35 degrees toward the cooktop wall"]],
+                notes=["Mockup (Maxwell, 12/1/2026): washes the cooktop wall so the hood box is not the brightest thing on it.", LIGHT_PLAN_NOTE],
+                placement=f"Kitchen ceiling, x 3.0 ft, y {_y} ft.")))
+
 # wall sconces with E26 smart bulbs, on the room's always hot circuit, bound to the room switch. None on the dining side of the clerestory
 # wall: the barn door leaves slide over that wall when open. Bedside ones sit above the table lamps (centre about 5 ft 3 in).
 _sc = ("Wall sconce, black arm and linen drum shade, E26 socket (style to pick)", [["Bulb", "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"], ["Control", "Bound to the room switch with the wafers"]],
