@@ -12,6 +12,6 @@ for v in $VS; do
   HOOD_BLEND="${BL[$v]}" python3 model/make_house.py >/dev/null
   HOOD_LIGHTS="${LI[$v]}" python3 model/make_equipment.py >/dev/null
   cp site/models/house.json site/models/equipment.json /tmp/hoodsite_$v/models/
-  node tools/lightshots/shots.mjs --site /tmp/hoodsite_$v --out "$OUT" --prefix "${v}_" --views tools/hoodshots/views.js ${GPU_FLAG---gpu} --size ${SIZE:-1280x960}
+  node tools/lightshots/shots.mjs --site /tmp/hoodsite_$v --out "$OUT" --prefix "${v}_" --views ${VIEWS:-tools/hoodshots/views.js} ${GPU_FLAG---gpu} --size ${SIZE:-1280x960}
 done
 git checkout -- site/models/house.json site/models/equipment.json
