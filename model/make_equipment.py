@@ -1788,6 +1788,21 @@ if "wash" in _HL:
             info=dict(model="4 in canless gimbal wafer, tilts up to 35 degrees (ASSUMED model)", price="about $35 (estimate)", links=[], specs=[["Aim", "35 degrees toward the cooktop wall"]],
                 notes=["Mockup (Maxwell, 12/1/2026): washes the cooktop wall so the hood box is not the brightest thing on it.", LIGHT_PLAN_NOTE],
                 placement=f"Kitchen ceiling, x 3.0 ft, y {_y} ft.")))
+if "corner" in _HL:
+    # Maxwell, 12/1/2026: a spot for each front corner of the box, out on the 45 degree line from the wall and up on the ceiling so
+    # it shines down at about 45 degrees, lighting the curved side and the face together so the side does not fall into shadow.
+    import math as _mm
+    _tz, _tx = 6.4, 0.5417 + 1.281 + 0.125                    # mid height of the box, its front (draft face, half way up)
+    for _id, _ty, _sg in (("can_light_corner_n", 45.984, -1), ("can_light_corner_s", 48.016, 1)):
+        _x, _y = _tx + 4.0, _ty + _sg * 4.0
+        _z = round(11.99 - (_y - 46.0) * 0.1667 - 0.01, 3)
+        _a = [_tx - _x, _ty - _y, _tz - _z]; _n = _mm.sqrt(sum(v * v for v in _a)); _a = [round(v / _n, 4) for v in _a]
+        items.append(dict(id=_id, name="Adjustable spot wafer, 4 in", category="Lighting", system="electrical.lighting", room="Kitchen", layer="lighting",
+            builder="can_light", size=[5.0, 0.6], at=[round(_x, 3), round(_y, 3), _z], facing=0, slope=0.1667, aim=_a, beam=36, lumens=450,
+            info=dict(model="4 in canless gimbal wafer, 35 to 40 degree beam, tilts up to 45 degrees (ASSUMED model)", price="about $35 (estimate)", links=[],
+                specs=[["Aim", "At the hood box's front corner, about 45 degrees down and 45 degrees off the wall"]],
+                notes=["Mockup (Maxwell, 12/1/2026): lights the side and the face of the hood box evenly so its curved side does not go dark.", LIGHT_PLAN_NOTE],
+                placement=f"Kitchen ceiling, x {_x:.1f} ft, y {_y:.1f} ft.")))
 
 # wall sconces with E26 smart bulbs, on the room's always hot circuit, bound to the room switch. None on the dining side of the clerestory
 # wall: the barn door leaves slide over that wall when open. Bedside ones sit above the table lamps (centre about 5 ft 3 in).

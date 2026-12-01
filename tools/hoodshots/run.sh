@@ -3,8 +3,8 @@
 #   tools/hoodshots/run.sh OUT_DIR [variant ...]      (run from the repo root; needs node + Playwright, see tools/lightshots)
 set -e
 OUT=${1:-/tmp/hoodshots}; shift || true
-declare -A BL=( [before]="" [deep]="deep" [draft]="draft" [deepdraft]="deep,draft" [wide]="wide" [oak]="oak" [shelfled]="" [wash]="" [combo]="deep,draft" )
-declare -A LI=( [before]="" [deep]="" [draft]="" [deepdraft]="" [wide]="" [oak]="" [shelfled]="shelf" [wash]="wash" [combo]="shelf" )
+declare -A BL=( [before]="" [deep]="deep" [draft]="draft" [deepdraft]="deep,draft" [wide]="wide" [oak]="oak" [shelfled]="" [wash]="" [combo]="deep,draft" [cornerC]="deep,draft" [corner]="" )
+declare -A LI=( [before]="" [deep]="" [draft]="" [deepdraft]="" [wide]="" [oak]="" [shelfled]="shelf" [wash]="wash" [combo]="shelf" [cornerC]="corner" [corner]="corner" )
 VS=${@:-before deep draft deepdraft wide oak shelfled wash combo}
 mkdir -p "$OUT"
 for v in $VS; do
