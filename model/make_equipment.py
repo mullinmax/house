@@ -1645,6 +1645,12 @@ _CL_ROOM = {"Bath1": "Bath 1", "Bath1 shower": "Bath 1 shower", "Bath1 toilet": 
 # lights moved off things the clash audit found them on (11/27/2026), plan ft [dx, dy]: the shower light sat on the rain
 # head's ceiling arm, the closet 1 light lapped over the closet supply grille
 LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 0.0]}
+# Hood box mockup (Maxwell, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
+# centred on the hood box about 2-1/2 ft off the wall, so the deep upper shelf's edge shadows the whole box face. The ceiling there
+# slopes down to the south, so the wafer drops with it (1 ft south is 0.1667 ft lower).
+_HOOD_CAN = "can" in (os.environ.get("HOOD_LIGHTS") or CFG["kitchen"].get("hood", {}).get("lights", "")).replace(" ", "").split(",")
+if _HOOD_CAN:
+    LIGHT_SHIFT = dict(LIGHT_SHIFT, **{"Light Kitchen 0": [-1.0, 1.0]})
 # The lighting plan (Maxwell, 11/29/2026; doc "House lighting and clerestory blinds plan"): Zigbee on Home Assistant, every wall
 # switch an Inovelli Blue 2-1 bound straight to its lights (smart bulb mode) so the paddles work with HA down. Smart rooms get the
 # Hue Slim 6 in wafer (CRI 90+); closets, pantry, utility and laundry a plain wafer on a switch that cuts real power; anything over
@@ -1686,6 +1692,8 @@ for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
     if _nm in LIGHT_SHIFT:
         _x, _y = round(_x + LIGHT_SHIFT[_nm][0], 3), round(_y + LIGHT_SHIFT[_nm][1], 3)
     _z, _sl = _CL[_nm]
+    if _HOOD_CAN and _nm == "Light Kitchen 0":
+        _z = round(_z - LIGHT_SHIFT[_nm][1] * _sl, 3)
     if _L["room"] == "Garage":       # pole barn (Maxwell 11/22/2026): no ceiling, the lights hang flat under the truss bottom chords
         _PB = CFG["garage"].get("pole_barn", {}); _PV1 = (_PB.get("siding_in", 0.75) + 1.5 + _PB.get("post_in", 5.5)) / 12
         _z, _sl = round(G_FLOOR + CFG["garage"]["south_wall_height"] + _PV1 * CFG["garage"]["pitch"] / 12 - 0.05 - 3.5 / 12, 3), 0.0
