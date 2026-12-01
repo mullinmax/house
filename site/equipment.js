@@ -474,7 +474,7 @@ const BUILD = {
   },
   // ---- lighting plan (Maxwell, 11/29/2026)
   soft_panel(s) {                  // built in camera soft light: oak frame, deep opal diffuser glowing white (strip rows behind it)
-    const [w, h, d] = s, g = new THREE.Group(), oak = mat('panel oak frame', 0xc9a77c, 0.6, 0);
+    const [w, h, d] = s, g = new THREE.Group(), oak = mat('panel oak frame', 0xcbac84, 0.6, 0);
     const opal = mat('panel diffuser', 0xfbfaf6, 0.35, 0, { emissive: 0xfff8ee, emissiveIntensity: 0.55 });
     box(g, w - 0.3, h - 0.3, d - 0.25, darkPlastic(), 0, h / 2, (d - 0.25) / 2);                  // aluminium box on the wall, inside the oak
     for (const sx of [-1, 1]) box(g, 0.75, h, d, oak, sx * (w / 2 - 0.375), h / 2, d / 2);           // oak sides
@@ -1207,7 +1207,7 @@ const BUILD = {
     // s = [width wall to wall, top shelf height, deep shelf depth]. it.shelves = [[top of shelf, depth, thickness]] in inches.
     // Stocked for scale: blankets in baskets and stacks low, the 37 in shelf left clear to fold on, bath towels, sheet sets, pillows up top.
     const [W, , ] = s, g = new THREE.Group();
-    const oak = mat('shelf oak', 0xd2b386, 0.5, 0, { map: grain('oak', true) });
+    const oak = mat('shelf oak', 0xd8b78c, 0.5, 0, { map: grain('oak', true) });
     for (const [top, d, t] of it.shelves) {
       box(g, W, t, d, oak, 0, top - t / 2, 0.06 + d / 2);
       for (const sx of [-1, 1]) box(g, 0.75, 1.5, d - 1, oak, sx * (W / 2 - 0.375), top - t - 0.75, 0.06 + (d - 1) / 2);   // cleats
@@ -1580,7 +1580,7 @@ function buildTrusses(t) {
     m4.makeTranslation(...plan((x0 + x1) / 2, (y0 + y1) / 2, z0 + D + dt / 2).toArray());
     const geo = new THREE.BoxGeometry((x1 - x0) * F, dt * F, (y1 - y0) * F); geo.applyMatrix4(m4); lofts.push(geo);
   }
-  if (lofts.length) { const me = new THREE.Mesh(mergeGeometries(lofts), mat('loft floor oak', 0xc8a57a, 0.6)); me.name = 'Loft floor on trusses'; me.userData.equipId = t.id; me.userData.deckOverlay = true; g.add(me); }
+  if (lofts.length) { const me = new THREE.Mesh(mergeGeometries(lofts), mat('loft floor oak', 0xcbac84, 0.6)); me.name = 'Loft floor on trusses'; me.userData.equipId = t.id; me.userData.deckOverlay = true; g.add(me); }
   return g;
 }
 

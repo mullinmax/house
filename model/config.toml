@@ -383,8 +383,8 @@ south_height = 6.3              # ASSUMED
 island = [6.0, 42.52, 14.0, 46.27]      # 96" top (A-11), deepened to 45" for a 15" seating overhang (redline)
 island_overhang = 1.25                   # 15" seating overhang on the north side (Erin asked for 12" or more)
 island_color = "#7B8770"                 # Sherwin-Williams Dried Thyme SW 6186, the same sage as inside the sink window (Maxwell 12/1/2026: island, window and guest bath walls all match). Was #56614A, the olive Carter rendered
-cabinet_wood = "#B29373"                 # white oak, same texture as the windows and trim (Maxwell 11/19/2026: Danielle's lighter tone read too bright). Species/stain TBD
-cabinet_map = "white_oak.jpg"            # white_oak.jpg = windows and trim | cabinet_natural.jpg = Danielle's 11/19/2026 rendering (tools/make_cabinet_texture.py)
+cabinet_wood = "#B29373"                 # white oak, same texture as the windows and trim (Maxwell 11/19/2026: Danielle's lighter tone read too bright). Plain sawn white oak, clear satin (Maxwell 12/1/2026). Unused: the texture carries the colour
+cabinet_map = "white_oak_plain.jpg"      # white_oak_plain.jpg = plain sawn white oak, clear satin, same as the windows and trim (Maxwell 12/1/2026, tools/make_white_oak.py) | white_oak.jpg = the old texture | cabinet_natural.jpg = Danielle's 11/19/2026 rendering
 island_finish = "paint"                  # paint (Dried Thyme sage, island_color) | wood (same wood as the other cabinets)
 counter_color = "#ECE8E0"                # ASSUMED light quartz
 hardware_color = "#B8B8B4"               # brushed nickel: faucet, lever handles and appliance handles
