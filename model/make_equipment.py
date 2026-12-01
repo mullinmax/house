@@ -1703,6 +1703,16 @@ for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
     FAN_META["replace_nodes"] += [f"{_nm} {p_}".replace(" ", "_") for p_ in ("base", "lens", "trim")]
     FAN_META["lights_moved"][_nm] = [_x, _y, round(_z - 0.3, 2)]
 
+# Hall, between the pocket door and the corner (Maxwell, 11/30/2026): that stretch had no light of its own and the corner
+# wafer does not reach round into it. One more Hue Slim on the hall switch, centred in the stretch on the flat 9 ft ceiling.
+_P = LIGHT_PRODUCT["hue"]
+items.append(dict(id="can_light_hall_mid", name=_P["name"], category="Lighting",
+    system="electrical.lighting", room="Hall 2", layer="lighting", builder="can_light", size=[_P["dia"], 0.5],
+    at=[14.4, 19.0, 9.0], facing=0, slope=0.0,
+    info=dict(model=_P["model"], price=_P.get("price"), links=_P.get("links", []), specs=_P["specs"] + [["Ceiling", "9.00 ft, flat"]],
+        notes=_P["notes"] + [LIGHT_PLAN_NOTE, "Added 11/30/2026 (Maxwell): the hall between the pocket door and the corner was dark. On the hall switch with the other three hall wafers. Position ASSUMED, not on U-11."],
+        placement="Ceiling of the hall between the pocket door and the corner, x 14.4 ft, y 19.0 ft.")))
+
 # ------------------------------------------------------------------ lighting plan fixtures (Maxwell, 11/29/2026)
 # Soft bounced layers, the study camera panels and the motorized shades from the plan doc. All on the Lighting layer.
 # Positions are the plan's, ASSUMED until the electrician marks the boxes. Wall faces: study east 31.07, living north

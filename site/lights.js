@@ -505,6 +505,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         addPortal(b, [o.id], o.id);
       }
     }
+    // the hall turns its corner with no door or header: the east west leg and the leg down to the pocket door are two
+    // zones but one space, so each must get the other's lights (the stretch by the linen shelves was dark, Maxwell 11/30/2026)
+    addPortal([12.12, 16.2, 14.93, 15.13, 0, 9], [], 'hall corner');
     for (const [x0, x1, head] of PASSAGES) {
       // a passage with a door in it or just in front of it (the barn doors, the pantry's Murphy door) passes light as far
       // as that door is open; when the door's own leaf already made a portal through it, the passage adds nothing
