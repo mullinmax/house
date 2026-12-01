@@ -1777,9 +1777,9 @@ if "shelf" in _HL:
         _len = _b - _a
         _at = [_WX, (_a + _b) / 2, _z] if _fc == 90 else [(_a + _b) / 2, _SY, _z]
         light(_id, "Under shelf LED strip", "Kitchen", "strip_light", [round(_len * 12, 1), 0.5, 0.5], [round(v, 3) for v in _at], _fc,
-              "CRI 95 LED strip in a shallow aluminium channel routed into the underside of the solid oak shelf, opal lens flush", [["Strip", "Yuji CRI 95 strip, 2700 to 6500 K"], ["Where", "2 in off the wall, so it washes the wall below the shelf"],
+              "CRI 95 LED strip in a shallow aluminium channel routed into the underside of the solid oak shelf, opal lens flush", [["Strip", "Yuji CRI 95 strip, 2700 to 6500 K, dimmed to about 50 lm per foot"], ["Where", "2 in off the wall, so it washes the wall below the shelf"],
               ["Wiring", "A 1/4 in slot in the shelf's back edge carries the wire straight into the wall behind it; nothing shows"], ["Driver", "BTF-Lighting LM052 Zigbee, shared with the fridge wall strip"]],
-              [_note, "Mockup (Maxwell, 12/1/2026): lifts the wall between the shelves so the hood box does not stand out."], lm=0, lumens=round(160 * _len), links=[YUJI, LM052])
+              [_note, "Mockup (Maxwell, 12/1/2026): lifts the wall between the shelves so the hood box does not stand out."], lm=0, lumens=round(50 * _len), links=[YUJI, LM052])
 if "wash" in _HL:
     for _id, _y in (("can_light_wash_n", 45.4), ("can_light_wash_s", 48.6)):
         _z = round(11.99 - (_y - 46.0) * 0.1667 - 0.01, 3)
