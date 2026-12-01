@@ -5107,6 +5107,64 @@
    }
   },
   {
+   "id": "can_light_hall_mid",
+   "name": "Hue Slim downlight, 6 in",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Hall 2",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    6.69,
+    0.5
+   ],
+   "at": [
+    14.4,
+    19.0,
+    9.0
+   ],
+   "facing": 0,
+   "slope": 0.0,
+   "info": {
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
+     ],
+     [
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
+     ],
+     [
+      "Ceiling",
+      "9.00 ft, flat"
+     ]
+    ],
+    "notes": [
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "Added 11/30/2026 (Maxwell): the hall between the pocket door and the corner was dark. On the hall switch with the other three hall wafers. Position ASSUMED, not on U-11."
+    ],
+    "placement": "Ceiling of the hall between the pocket door and the corner, x 14.4 ft, y 19.0 ft."
+   }
+  },
+  {
    "id": "study_panel_key",
    "name": "Camera soft panel, key",
    "category": "Lighting",
