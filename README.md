@@ -2,6 +2,8 @@
 
 An interactive, walkable 3D model of the house, built in the browser from the house plans in `model/config.toml` and hosted with GitHub Pages.
 
+The reasons behind the design, contractor contacts, quotes and call logs are kept in a separate private repo, [mullinmax/house-notes](https://github.com/mullinmax/house-notes), so they stay off the public site. This repo holds the model and what the walkthrough needs.
+
 Open the site, then:
 
 - **Orbit mode** (the default): drag to rotate, scroll to zoom, W A S D (or the arrow keys) to slide the orbit centre around the site. Click a door to open it.
