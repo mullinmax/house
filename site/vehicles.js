@@ -20,7 +20,7 @@ function squeezeU(c) {
     windshield: c.windshield.map((u) => u * k), mirror: { ...c.mirror, u: c.mirror.u * k } };
 }
 const CARS = {
-  // Tesla Model Y, 2020 to 2024 (Maxwell, 11/17/2026). 187.0 L x 75.6 W x 63.9 H, 113.8 wheelbase, 64.4 track, 255/45 R19.
+  // Tesla Model Y, 2020 to 2024 (owner, 11/17/2026). 187.0 L x 75.6 W x 63.9 H, 113.8 wheelbase, 64.4 track, 255/45 R19.
   // The side profile tables were first drawn at the refresh's 188.6 in and are squeezed to 187.0 in by squeezeU().
   model_y: squeezeU({
     L: 187.0, W: 75.6, H: 63.9, wb: 113.8, rear: 37.6, track: [64.4, 64.4],

@@ -349,7 +349,7 @@ function printMat(key, w, h, draw, rough = 0.12, metal = 0.3) {      // a printe
 // ---------------------------------------------------------------- builders
 // Each returns a THREE.Group in inches (local frame above). s = item.size = [w, h, d].
 // Proportions, handles, controls and finishes follow the makers' product photos; overall sizes are the spec sheet sizes.
-// Ceiling fan (Maxwell, 11/19/2026). Local inches: origin at the canopy on the ceiling, everything hangs below it
+// Ceiling fan (owner, 11/19/2026). Local inches: origin at the canopy on the ceiling, everything hangs below it
 // (negative y). size = [blade sweep, canopy to blade plane]; it.slope = ceiling rise per foot toward local +z (north).
 // The blades are a separate "rotor" that buildEquipment keeps apart from the bake, so the walkthrough can spin them.
 function ceilingFan(s, it) {
@@ -472,7 +472,7 @@ const BUILD = {
     }
     return g;
   },
-  // ---- lighting plan (Maxwell, 11/29/2026)
+  // ---- lighting plan (owner, 11/29/2026)
   soft_panel(s) {                  // built in camera soft light: oak frame, deep opal diffuser glowing white (strip rows behind it)
     const [w, h, d] = s, g = new THREE.Group(), oak = mat('panel oak frame', 0xcbac84, 0.6, 0);
     const opal = mat('panel diffuser', 0xfbfaf6, 0.35, 0, { emissive: 0xfff8ee, emissiveIntensity: 0.55 });
@@ -552,7 +552,7 @@ const BUILD = {
     for (const x of [-0.45, 0, 0.45]) cyl(g, 0.12, 0.12, led, x, h / 2 + 1.0, d + 0.06, 'z', 10);
     return g;
   },
-  data_jack(s) {                   // two network keystones, no coax: the house has none (Maxwell, 11/19/2026)
+  data_jack(s) {                   // two network keystones, no coax: the house has none (owner, 11/19/2026)
     const [w, h, d] = s, g = new THREE.Group();
     box(g, w, h, d, whitePlastic(), 0, h / 2, d / 2);
     for (const y of [h / 2 + 0.7, h / 2 - 0.7]) box(g, 0.62, 0.5, 0.15, darkPlastic(), 0, y, d + 0.07);
@@ -1550,7 +1550,7 @@ function buildTrusses(t) {
       }
       const WL = w1 - w0, lo = z0 + zb + CH, hi = z0 + D - zt - CH;
       // webs zigzag between the chords. With a measured pitch and a first peak (web_y0) they sit on one grid per bearing wall,
-      // so the triangles line up from truss to truss as built (Maxwell, 11/20/2026); otherwise they are spread evenly
+      // so the triangles line up from truss to truss as built (owner, 11/20/2026); otherwise they are spread evenly
       const own = (t.web_y0 || []).find((w) => Math.abs(w[0] - x) < 0.01 && w[2] < ry1), rg = (t.web_y0_region || [])[ri];
       const o = PITCH && (own || (rg != null ? [x, rg] : null));
       const nodes = [];
@@ -1666,7 +1666,7 @@ export function setDuctXray(on, ducts) {
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // The card leads with what matters day to day: what it is, the model, the price, sizes and specs, and a way to the
 // product. Where a fact came from, what was assumed and why it sits where it does are kept, folded away under
-// "Notes and sources" (Maxwell, 11/17/2026).
+// "Notes and sources" (owner, 11/17/2026).
 export function infoHTML(it) {
   const inf = it.info || {};
   const specs = (inf.specs || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
@@ -1679,7 +1679,7 @@ export function infoHTML(it) {
   return `<div class="eyebrow">${esc(it.category || it.system || '')}</div>
     <h2>${esc(it.name)}</h2>
     ${inf.model ? `<p class="model">${esc(inf.model)}</p>` : ''}
-    ${inf.price ? `<p class="price">${esc(inf.price)}</p>` : ''}
+    ${inf.price === 'private' ? `<p class="price"><a href="https://github.com/mullinmax/house-notes/blob/main/costs.md" target="_blank" rel="noopener">Price in the private notes</a></p>` : inf.price ? `<p class="price">${esc(inf.price)}</p>` : ''}
     ${specs ? `<dl>${specs}</dl>` : ''}
     ${links ? `<p class="links">${links}</p>` : ''}
     ${notes || place ? `<details><summary>Notes and sources</summary>${place}${notes ? `<ul>${notes}</ul>` : ''}</details>` : ''}`;

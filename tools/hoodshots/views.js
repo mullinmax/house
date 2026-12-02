@@ -1,4 +1,4 @@
-// Hood box blend mockups (12/1/2026): the cooktop wall at night with every light on, from Maxwell's screenshot angle and two closer.
+// Hood box blend mockups (12/1/2026): the cooktop wall at night with every light on, from the owner's screenshot angle and two closer.
 night(true);
 await settle();
 await view('main', 16, 46.8, 5.6, 90, 6);

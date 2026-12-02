@@ -62,7 +62,7 @@ class BVHWorker {
 }
 const BVH_WORKER_URL = new URL('./vendor/three-mesh-bvh/generateMeshBVH.worker.js', import.meta.url);
 
-// Fixed picture sizes (Maxwell, 11/28/2026): the picture keeps its size when the window changes, and Save gives it at
+// Fixed picture sizes (owner, 11/28/2026): the picture keeps its size when the window changes, and Save gives it at
 // exactly that size. Screen is the window's own size when the photo starts (capped as below).
 const SIZES = { screen: null, '720p': [1280, 720], '1080p': [1920, 1080], '1440p': [2560, 1440], '4k': [3840, 2160] };
 
@@ -112,7 +112,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   const stat = panel.querySelector('.pstat'), slider = panel.querySelector('input[type=range]'), sizeSel = panel.querySelector('select');
   try { const v = localStorage.getItem('photoSize'); if (v && v in SIZES && [...sizeSel.options].some((o) => o.value === v)) size = v; } catch (err) { /* private window */ }
   sizeSel.value = size;
-  // Nothing renders until Render is pressed, so the menu is never fighting the path tracer for the page (Maxwell,
+  // Nothing renders until Render is pressed, so the menu is never fighting the path tracer for the page (owner,
   // 11/28/2026: the open menu lagged while samples came in). A new size picked mid picture stops it and waits for Render
   // again, and while the menu has focus the tracer stands still, so it opens and scrolls at full speed.
   const goBtn = panel.querySelector('[data-p="go"]');
@@ -142,7 +142,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   })();
   panel.querySelector('.pgpu').textContent = `GPU: ${gpuName}`;
   console.info('photo: GPU in use:', gpuName);
-  // Gentle is remembered per GPU: a reset on a laptop's Intel chip says nothing about its NVIDIA one (Maxwell,
+  // Gentle is remembered per GPU: a reset on a laptop's Intel chip says nothing about its NVIDIA one (owner,
   // 11/28/2026: the flag set on Intel kept the NVIDIA GPU on tiny tiles and 4 bounces).
   try { gentle = localStorage.getItem('photoGentle') === gpuName; } catch (err) { /* private window */ }
   const speedEl = panel.querySelector('.pspeed');
@@ -600,7 +600,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   }
   // Material textures. The path tracer copies every texture into one layered texture by drawing each into a layer,
   // and on some GPUs that copy comes out empty: every textured surface (cabinets, counters, floors) then renders black
-  // while plain coloured ones keep their colour (Maxwell's kitchen, 11/28/2026). So after the copy each layer is read
+  // while plain coloured ones keep their colour (owner's kitchen, 11/28/2026). So after the copy each layer is read
   // back at a grid of points: a layer that is all zero, alpha included, was never written (a real texture is opaque
   // somewhere). If too many are, the layers are made on the CPU instead: each image is drawn to a 2D canvas at the
   // layer size and its pixels uploaded as plain data, which every device supports.
@@ -773,7 +773,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     if (!restart) return;
     pt._pathTracer.setSize(W, H); pt._lowResPathTracer.setSize(Math.max(1, Math.floor(W * 0.25)), Math.max(1, Math.floor(H * 0.25)));
     // Windows resets a GPU that spends about 2 s on one draw, and Chrome blocks WebGL for a page that causes that
-    // twice (Erin's laptop, 11/28/2026: textures came back black after the first reset, then the site would not load).
+    // twice (a laptop, 11/28/2026: textures came back black after the first reset, then the site would not load).
     // So the first pass starts in small pieces, and frame() joins them while frames come back quickly.
     const per = touch ? 70e3 : gentle ? 20e3 : 60e3, n = Math.min(MAX_TILES, Math.max(2, Math.ceil(Math.sqrt(W * H / per)))); pt.tiles.set(n, n);
     minTiles = n; gpuMs = 0; timed = false; batch = 1; dropFence(); speed = { t: 0, s: 0, sps: 0 };
@@ -781,7 +781,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     pt.setCamera(pcam);
   }
   // Sun jitter: one direction per whole pass, not per tile. Changed per tile, each square of the first pass got its own
-  // hard shadow edge and its own sun, and those squares stood out until enough passes had averaged them (Maxwell on his
+  // hard shadow edge and its own sun, and those squares stood out until enough passes had averaged them (owner on his
   // phone, 11/28/2026). The directions follow a Halton sequence, which covers the sun's disc more evenly than random.
   const halton = (i, b) => { let f = 1, r = 0; for (; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; };
   // Failed squares. A tile that the GPU dropped (a phone can give up on a long draw) comes back pure black. After the
@@ -804,7 +804,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
   }
   // What the canvas shows. The path tracer would put its picture on the canvas after every tile, half way through a
   // pass. Where the GPU cannot blend float pictures (many phones) it then keeps a second copy, and the half done copy
-  // mixes the new tiles with stale ones: squares that look wrong until enough passes have gone by (Maxwell, 11/28/2026).
+  // mixes the new tiles with stale ones: squares that look wrong until enough passes have gone by (owner, 11/28/2026).
   // So only whole passes are shown: when a pass completes its picture is copied aside, and the canvas is drawn from that
   // copy, once per pass or when Brightness moves (a canvas nobody draws on keeps its picture, so idle frames cost nothing).
 
@@ -937,7 +937,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     if ([2, 8, 24, 64, 160, 400].some((k) => n >= k && expAt < k)) { expAt = n; meter(); }      // meter early, then again as the noise settles (specks read as brightness at first)
     if (n >= MAX_SAMPLES) done = true;
     // Tile size from the GPU's own time per tile (the fences above), never from frame times: joining tiles on quick
-    // frames is what crashed Erin's laptop a few passes in (11/28/2026), since a draw returns before the GPU works.
+    // frames is what crashed a laptop a few passes in (11/28/2026), since a draw returns before the GPU works.
     // A tile is joined up only while the bigger one would still take well under TILE_MS; Windows resets at about
     // 2000 ms, so that is a wide margin. A browser that has lost the GPU before (gentle) never goes past its first size.
     if (!done && n >= 1 && timed) {
@@ -959,7 +959,7 @@ body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold {
     // how long the GPU really takes per tile. That time comes from a GPU timer query where the browser has one
     // (EXT_disjoint_timer_query_webgl2); a fence only says a batch is done, and Chrome reports that a few frames
     // late whatever the GPU did, so timing by fences alone kept a fast NVIDIA GPU at one tile per three frames and
-    // 2% busy (Maxwell, 11/28/2026). Without a timer the tiles keep their first size (safe on any GPU) and the batch
+    // 2% busy (owner, 11/28/2026). Without a timer the tiles keep their first size (safe on any GPU) and the batch
     // follows the fences: it grows while fewer than MAX_INFLIGHT batches are waiting and shrinks when they pile up.
     if (timer === undefined) timer = gl.getExtension('EXT_disjoint_timer_query_webgl2') || null;
     while (inflight.length && gl.getSyncParameter(inflight[0].fence, gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(inflight.shift().fence);

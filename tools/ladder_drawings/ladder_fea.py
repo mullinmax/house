@@ -51,8 +51,8 @@ if G.MONO:                                          # round 3: the corner landin
     SEC["LN43"] = ("steel",) + rect_hss(4.0, 3.0, G.FT_L)
 else:
     SEC["TUBEL"] = SEC["LN43"] = SEC["TUBE"]
-# cost study (Maxwell 11/24/2026): thinner walls by env, inches: stringer, posts, rails, balcony frame
-if G.MONO:                                          # cost pass (Maxwell 11/24/2026): 11 ga posts, rails and balcony frame
+# cost study (owner 11/24/2026): thinner walls by env, inches: stringer, posts, rails, balcony frame
+if G.MONO:                                          # cost pass (owner 11/24/2026): 11 ga posts, rails and balcony frame
     SEC["POST"] = ("steel",) + rect_hss(2.0, 2.0, G.POST_T)
     SEC["RAIL"] = ("steel",) + rect_hss(1.5, 1.5, G.RAIL_T)
     SEC["TUBE"] = ("steel",) + rect_hss(2.0, 3.0, G.FT_B)
@@ -74,7 +74,7 @@ if G.RAIL_STYLE == "pipe":                          # round 13 option B: round p
     SEC["PPOST"] = ("steel",) + pipe_sec(*G.PIPE_POST)
     SEC["PPOST80"] = ("steel",) + pipe_sec(*G.PIPE_POST80)     # round 17: loft railing posts, 1 1/2 schedule 80
 ISEC = dict(W4x13=(3.83, 3.86, 11.3, 0.151, 1.90, 5.46), S4x7_7=(2.26, 0.764, 6.08, 0.0438, 0.505, 3.04), W5x16=(4.71, 6.32, 21.4, 0.192, 3.11, 8.55),
-            W6x15=(4.43, 9.32, 29.1, 0.101, 3.11, 9.72))      # I-beam study (Maxwell 11/24/2026): A, Iy weak, Iz strong, J, Sy, Sz (AISC)
+            W6x15=(4.43, 9.32, 29.1, 0.101, 3.11, 9.72))      # I-beam study (owner 11/24/2026): A, Iy weak, Iz strong, J, Sy, Sz (AISC)
 if os.environ.get("LADDER_STR_SEC"):
     SEC["STR"] = ("steel",) + ISEC[os.environ["LADDER_STR_SEC"]]
 if G.OAK_TOP:                                       # white oak top rail, CAP_W wide x CAP_T deep
@@ -425,7 +425,7 @@ else:
     mid_gw = (PC, (bsw + corner[1]) / 2, zg)
     mid_gn = ((corner[0] + ne[2][0]) / 2, (corner[1] + G.GP_B) / 2, zg) if G.MONO else (12.6, G.GP_B, zg)
     N(*mid_gw); N(*mid_gn)
-    if G.OAK_TOP:                                       # round 16 (Maxwell 11/27/2026): oak top rail, pickets straight into it, flanges on the post tops; both rails screwed to the north west post's flange, taken as fixed there and pinned at the other posts
+    if G.OAK_TOP:                                       # round 16 (owner 11/27/2026): oak top rail, pickets straight into it, flanges on the post tops; both rails screwed to the north west post's flange, taken as fixed there and pinned at the other posts
         M("grail_w", gs[3], corner, "OAKRAIL", "i")
         M("grail_n", corner, ne[2], "OAKRAIL", "j")
     else:

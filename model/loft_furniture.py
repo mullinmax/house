@@ -1,4 +1,4 @@
-# Loft furniture (Maxwell 11/21/2026), run by make_house.py after the loft is built. [loft] furniture = "chest" | "sleeper" | "none";
+# Loft furniture (owner 11/21/2026), run by make_house.py after the loft is built. [loft] furniture = "chest" | "sleeper" | "none";
 # [loft] bed_open = true draws the bed down (LOFT_BED_OPEN for mockups).
 # (LOFT_LAYOUT overrides it for mockups). Everything is ASSUMED placement, in the Belongings layer, heights from the loft floor.
 def _loft_furniture():
@@ -75,7 +75,7 @@ def _loft_furniture():
         px1 = px0 + 4.55
         D = lambda d: Y1 - d
         piece("piano", "Digital piano", "Compact console digital piano in a wood cabinet, 88 weighted keys (ASSUMED, model not picked)",
-              [["Size", "54 1/2 in wide, 17 in deep, 36 in high"], ["Wall", "South wall (Maxwell 11/21/2026)"]],
+              [["Size", "54 1/2 in wide, 17 in deep, 36 in high"], ["Wall", "South wall (owner 11/21/2026)"]],
               ["Similar to an upright in looks, about a third of the depth. Examples of the type: Yamaha Arius YDP, Kawai CN, Roland RP.", "Needs an outlet on the south wall; the loft has only its code required outlets so far."])
         b(PW, px0, px0 + 0.12, D(1.42), D(0), 0.0, 2.45); b(PW, px1 - 0.12, px1, D(1.42), D(0), 0.0, 2.45)
         b(PW, px0, px1, D(0.1), D(0), 0.5, 3.0); b(PW, px0, px1, D(0.75), D(0), 2.45, 3.0); b(PW, px0, px1, D(1.42), D(0), 2.0, 2.3)
@@ -142,13 +142,13 @@ def _loft_furniture():
             fy = (y0, y0 + 2.2) if head == "S" else (y1 - 2.2, y1)
             b(paint("#6F7F74"), x0, x1, fy[0], fy[1], z + 0.04, z + 0.14)
 
-    # Maxwell 11/21/2026: no big table. Loveseat on the north wall, piano on the south wall, a full size cabinet bed in the
+    # The owner 11/21/2026: no big table. Loveseat on the north wall, piano on the south wall, a full size cabinet bed in the
     # south east corner, and bookshelves along the east wall that frame the window, deep enough to sit on under it.
     CW, CD, CH, CL = 58 / 12, 23 / 12, 39 / 12, 76 / 12        # Arason Creden-ZzZ full: 58 W x 23 D x 39 H in, opens to 76 in
     SILL = 13.67 - FL                                         # east window sill above the loft floor (A-21)
     WY0, WY1 = 26.71, 30.71                                   # east window rough opening
     if lay == "sleeper":
-        # Mockup for Maxwell 11/21/2026: one sleeper sofa does the couch and the bed. IKEA FRIHETEN: 88 5/8 x 41 3/8 x 32 5/8 in,
+        # Mockup for the owner 11/21/2026: one sleeper sofa does the couch and the bed. IKEA FRIHETEN: 88 5/8 x 41 3/8 x 32 5/8 in,
         # the seat pulls forward into a 56 3/4 x 78 3/8 in bed that lies along the sofa, so it only comes 56 3/4 in off the wall.
         SW_, SD_, SH_, SO_ = 88.625 / 12, 41.375 / 12, 32.625 / 12, 56.75 / 12
         wc = (WY0 + WY1) / 2
@@ -220,7 +220,7 @@ def _loft_furniture():
     shelf_unit(sx0, X1, WY0 - 0.1, cy0 - 0.05, seat_h, 3, "W", BOOKS)
     b(fab, sx0 + 0.05, X1 - 0.05, WY0, cy0 - 0.15, seat_h, seat_h + 0.17)
     piece("bookcase", "Bookcase north of the window", "White oak bookcase from the floor to 6 ft, in the north east corner",
-          [["Size", f"{ftin(WY0 - 0.15 - Y0)} wide, 23 in deep, 6' high"], ["Behind it", "Solid north wall: the attic entrance moved west to clear it (Maxwell 11/21/2026)"], ["Roof above", ftin(north_roof_z(Y0) - FL) + " at the north wall"]])
+          [["Size", f"{ftin(WY0 - 0.15 - Y0)} wide, 23 in deep, 6' high"], ["Behind it", "Solid north wall: the attic entrance moved west to clear it (owner 11/21/2026)"], ["Roof above", ftin(north_roof_z(Y0) - FL) + " at the north wall"]])
     shelf_unit(sx0, X1, Y0, WY0 - 0.15, 6.0, 5, "W", GAMES)
     piece("wall_shelves", "Shelves south of the window", "Three white oak wall shelves over the cabinet bed, matching the bookcase across the window",
           [["Size", f"{ftin(cy1 - (WY1 + 0.15))} long, 10 in deep"], ["Heights", "4' 6\", 5' 6\" and 6' 6\""]])

@@ -60,7 +60,7 @@ for dc in D["ducts"]:
                     bad.append(f"{dc['id']}: {'round ' if rnd else 'rect '}{dc['size']} crosses {len(crossed)} trusses at y {a[1]:.1f} (max {MAX_CROSS} in round)")
 
 # The web triangles as site/equipment.js draws them (measured 21 in triangles, lined up from web_y0): a round run that
-# crosses the trusses must clear every chord and web it passes (Maxwell, 11/27/2026: the ducts follow the trusses).
+# crosses the trusses must clear every chord and web it passes (owner, 11/27/2026: the ducts follow the trusses).
 import math
 def planes():
     t = T; D_, CH_, WW_ = t["depth_in"] / 12, 1.5 / 12, t.get("web_in", 1.5) / 12

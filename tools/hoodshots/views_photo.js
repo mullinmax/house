@@ -1,4 +1,4 @@
-// Path traced (Photo mode) pictures of the hood box at night, every light on: Maxwell's screenshot angle and the close view.
+// Path traced (Photo mode) pictures of the hood box at night, every light on: the owner's screenshot angle and the close view.
 // Shadow maps do not exist here, so this is the fair check for the corner spots.
 night(true);
 await settle();

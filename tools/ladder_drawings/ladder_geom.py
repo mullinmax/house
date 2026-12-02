@@ -8,11 +8,11 @@ import math, os, tomllib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 L = tomllib.load(open(os.path.join(HERE, "..", "..", "model", "config.toml"), "rb"))["loft"]
-MONO = L.get("ladder_stringer") == "mono"         # one centre stringer (Maxwell 11/22/2026) instead of a tube under each side
+MONO = L.get("ladder_stringer") == "mono"         # one centre stringer (owner 11/22/2026) instead of a tube under each side
 assert L.get("ladder_stringer") in ("tube", "mono")
 NR, N_LO = L["ladder_risers"], int(L.get("ladder_lower_risers", 5))
 N_UP = NR - N_LO
-# Round 8 (Maxwell 11/24/2026): two tread options. ladder_tread_strips = true is the 2 in steel strip under each tread (round 3 on);
+# Round 8 (owner 11/24/2026): two tread options. ladder_tread_strips = true is the 2 in steel strip under each tread (round 3 on);
 # false drops the strips and their bracket flanges: the bracket seat runs the web's whole top edge, the oak is ladder_tread_thick_in
 # thick and the riser lips grow so the riser opening stays under the 4 in sphere. Env LADDER_TREAD_STRIPS=0/1 and
 # LADDER_TREAD_THICK_IN override the config (the exploded view builds both).
@@ -20,7 +20,7 @@ _env = os.environ.get
 _strip_cfg = L.get("ladder_tread_strips", True)
 _strip_opt = _env("LADDER_TREAD_STRIPS", "decor" if _strip_cfg == "decor" else ("1" if _strip_cfg else "0"))
 STRIPS = (_strip_opt == "1") if MONO else True
-# Round 10 (Maxwell 11/24/2026): a third option, LADDER_TREAD_STRIPS=decor (config ladder_tread_strips = "decor"): the no strip structure
+# Round 10 (owner 11/24/2026): a third option, LADDER_TREAD_STRIPS=decor (config ladder_tread_strips = "decor"): the no strip structure
 # (thick oak, long bracket seats) plus a strip under each tread for its look only. It is a piece of stock L 2 x 1 x 1/8 angle: the 2 in leg
 # hangs where the structural strip was (just in front of the bracket webs), the 1 in leg points to the nosing under the oak and takes three
 # wood screws up into the tread. It carries nothing and touches no steel.
@@ -33,19 +33,19 @@ TW, TDp = L.get("ladder_mono_in", [4.0, 4.0]) if MONO else L.get("ladder_tube_in
 WT = float(os.environ.get("LADDER_STR_T", L.get("ladder_stringer_wall_in", 0.25))) if MONO else 0.1875   # nominal stringer wall (cost study 11/24/2026: env LADDER_STR_T)
 FW, FD = 2.0, 3.0                                 # landing and balcony frame tube, on edge
 GA11 = 0.1196                                     # 11 gauge tube wall
-FT_L, FT_B = (GA11, GA11) if MONO else (0.1875, 0.1875)   # frame tube walls (cost pass, Maxwell 11/24/2026: 3 x 2 x 11 ga for both platforms)
-CONT_RAIL = MONO and bool(L.get("ladder_rail_continuous", False))   # round 3's one curved rail; Maxwell 11/24/2026: back to straight rails between posts
-WALL_RAIL = bool(L.get("ladder_wall_rail", True))   # wall side handrails; code wants rails on both sides of a ships ladder, Maxwell asked to hide them for now
+FT_L, FT_B = (GA11, GA11) if MONO else (0.1875, 0.1875)   # frame tube walls (cost pass, the owner 11/24/2026: 3 x 2 x 11 ga for both platforms)
+CONT_RAIL = MONO and bool(L.get("ladder_rail_continuous", False))   # round 3's one curved rail; the owner 11/24/2026: back to straight rails between posts
+WALL_RAIL = bool(L.get("ladder_wall_rail", True))   # wall side handrails; code wants rails on both sides of a ships ladder, the owner asked to hide them for now
 SPHERE_GAP = 3.875                               # no strip option: riser lip top to the next tread's underside, under the 4 in sphere
-RT, RH = ((0.75, 2.0) if STRIPS else (0.75, RI - TT - SPHERE_GAP - (DECOR_ANG[0] if DECOR else 0.0))) if MONO else (0.0, 0.0)   # round 11: the decor angle's 2 in leg closes the top of the riser, so its lip is that much shorter      # mono: an oak riser lip behind every tread; the 2 in steel strip under the tread above closes the rest (Maxwell 11/22/2026 round 3)
+RT, RH = ((0.75, 2.0) if STRIPS else (0.75, RI - TT - SPHERE_GAP - (DECOR_ANG[0] if DECOR else 0.0))) if MONO else (0.0, 0.0)   # round 11: the decor angle's 2 in leg closes the top of the riser, so its lip is that much shorter      # mono: an oak riser lip behind every tread; the 2 in steel strip under the tread above closes the rest (owner 11/22/2026 round 3)
 WEB0, BOLT_N, LAP, SEAT_W = (4.5, 1.5, 3.0, 3.5) if MONO else (3.75, 1.25, 2.25, 2.5)   # tread bracket: web start behind the nosing, bolt line below the tube top, lap, seat width
-# Mono tread support (Maxwell 11/22/2026 PM): a flat plate ARM on edge crosses over the stringer under each tread and reaches near both tread ends.
+# Mono tread support (owner 11/22/2026 PM): a flat plate ARM on edge crosses over the stringer under each tread and reaches near both tread ends.
 # Each bracket web has a flange folded off its vertical front edge that bolts to the arm, so the load goes into the webs in their own plane.
 # The earlier seat only bracket (SEAT_W wide bent seat) bent like a diving board: tools/ladder_drawings/bracket_solid_fea.py has that study.
-# Round 3 (Maxwell 11/22/2026 night): the arm is now a narrow STRIP of constant depth, one bolt through each bracket flange, a screw tab at each
+# Round 3 (owner 11/22/2026 night): the arm is now a narrow STRIP of constant depth, one bolt through each bracket flange, a screw tab at each
 # end into the tread. It hangs just behind the riser lip of the tread below, so it is also the top of the riser and the lip can be shorter.
 BRKT_T = 0.25                                     # strip, shoe, saddle and clip plate
-WEB_T = float(L.get("ladder_bracket_plate_in", 0.1875)) if (MONO and not STRIPS) else BRKT_T   # tread bracket plate (cost pass, Maxwell 11/24/2026: 3/16, solid FEA 10 to 12 ksi away from corners)
+WEB_T = float(L.get("ladder_bracket_plate_in", 0.1875)) if (MONO and not STRIPS) else BRKT_T   # tread bracket plate (cost pass, the owner 11/24/2026: 3/16, solid FEA 10 to 12 ksi away from corners)
 ARM_D, ARM_END = 2.0, 1.2                         # strip depth; its ends stop this far inside the tread ends
 ARM_FL, SEAT_TAB, FOOT_W = 1.75, (1.5 if STRIPS else float(L.get("ladder_seat_tab_in", 2.5))), 3.5         # web's bolting flange, the small seat tab behind it, first bracket's foot flange
 SEAT_S = WEB0 + (1.0 if STRIPS else 0.0)
@@ -60,7 +60,7 @@ def seat_lags(uk):
     u0, u1 = uk + SEAT_S + 0.75, uk + SEAT_E - 0.75   # round 10: the seat stops where the web's riser corner starts to round
     return (u0, (u0 + u1) / 2, u1)          # seat tab starts 1 in behind the flange fold, so the two bends are not on top of each other
 FLANGE_BOLT = 1.0                                 # the one flange bolt, this far below the tread
-STRIP_TAB = 1.4                                   # screw tabs at the strip ends: this far in from each end, to the screw; they fold toward the back of the tread (Maxwell 11/23/2026)
+STRIP_TAB = 1.4                                   # screw tabs at the strip ends: this far in from each end, to the screw; they fold toward the back of the tread (owner 11/23/2026)
 WN, GAP = L["ladder_width_in"], L["ladder_wall_gap_in"]
 HR = L.get("ladder_handrail_in", 32.0)
 SL = RI / GO
@@ -69,7 +69,7 @@ PL = TDp / math.cos(ANG)                          # tube depth measured plumb
 ZP, FL = N_LO * RI, NR * RI                       # corner landing top, loft floor
 TK = L.get("ladder_platform_in", TTD + FD)        # platform build up: oak deck on a tube frame
 XL = WN + GAP                                     # open (west) edge of the upper flight and of both platforms
-NOSE = L.get("ladder_landing_nosing_in", TD - GO)  # oak nosing past each platform's frame; 0 = the platform's own edge is the top nosing (Maxwell 11/22/2026)
+NOSE = L.get("ladder_landing_nosing_in", TD - GO)  # oak nosing past each platform's frame; 0 = the platform's own edge is the top nosing (owner 11/22/2026)
 UL = (N_LO - 1) * GO + NOSE                       # lower flight, first nosing to the landing edge
 UU = (N_UP - 1) * GO + NOSE
 B0 = XL + 1.2                                     # upper flight's first nosing
@@ -79,7 +79,7 @@ POST, RAIL, RAIL_T = 2.0, 1.5, (GA11 if MONO else 0.1875)   # square tube posts 
 POST_T = GA11 if MONO else 0.1875                 # 2 x 2 posts, knee braces and knee posts
 GUARD_H = 36.0
 PICKET = 0.5
-# Round 10 (Maxwell 11/24/2026): the balcony grows out to its rail lines: north to the outer face of the north guard posts, which stay put,
+# Round 10 (owner 11/24/2026): the balcony grows out to its rail lines: north to the outer face of the north guard posts, which stay put,
 # and west to the outer face of the west posts. The posts stand at the corners: the north east one is the north knee frame's wall post run
 # up in one piece to the guard rail; the west two hold the frame through a corner plate on their inside face (nothing on the stair side).
 if MONO:
@@ -119,10 +119,10 @@ FLIGHTS = (LOWER, UPPER)
 
 ZLF, ZBF = ZP - TTD - FD / 2, FL - TTD - FD / 2    # frame centre heights: landing, balcony
 A_LH = XL + UL - LOWER.uhc                        # landing header, over the lower tubes' heads (round 6 moves it, below)
-# Round 4 (Maxwell 11/23/2026): the upper stringer leans like a ladder. Its top runs past the plumb cut line and is notched: the part above the
+# Round 4 (owner 11/23/2026): the upper stringer leans like a ladder. Its top runs past the plumb cut line and is notched: the part above the
 # balcony frame's underside stops against the head beam's south face (U_BEAR), the rest passes under the beam to its north face (U_END).
 # Its foot is cut plumb against the landing's north beam and stands on one 3 x 3 post. Angle clips lock both ends.
-# Round 5 (Maxwell 11/23/2026): the head beam moves north by its width and the stringer ends in ONE plumb cut against its south face, the
+# Round 5 (owner 11/23/2026): the head beam moves north by its width and the stringer ends in ONE plumb cut against its south face, the
 # tube's top trimmed level at the balcony frame's top (the oak's underside), so the beam's full depth bears on the full tube wall: no tongue
 # under the beam, no relief hole. The foot is cut level and sits flat on a level saddle on the post (direct bearing, no wedge); a short
 # plumb face stays against the landing's north beam.
@@ -136,7 +136,7 @@ FOOT_GAP = 0.125                                  # round 14 (fine mesh FEA 11/2
                                                   # the saddle cheeks and tabs carry the thrust (no bearing case: tube 55%, saddle 56%, converged)
 L_SEAT = 3.75                                      # level bearing cut at the foot, this long from the plumb face (covers the saddle)
 Z_SEAT = UPPER.zl(U_FOOT) - PL + L_SEAT * SL if MONO else None   # level foot cut = top of the saddle seat
-# Round 6 (Maxwell 11/24/2026): the lower stringer's top copies the upper one: plumb cut bearing on the landing header (moved along the
+# Round 6 (owner 11/24/2026): the lower stringer's top copies the upper one: plumb cut bearing on the landing header (moved along the
 # flight by the same amount), top trimmed level at the landing frame's top, the SAME head clips (4 identical parts). The saddle's cheeks
 # come up both sides of the upper stringer under the (now rounded) first bracket and bolt through it; the foot clip is a tab bent out of
 # each cheek onto the landing's north beam. Tread bracket corners are rounded.
@@ -190,7 +190,7 @@ WEB_R_FRONT, WEB_R_BACK = 0.4, 1.0                 # and its other two corners o
 
 WEB_EDGE = 1.0                                     # round 7: web edge this far round each stringer bolt (2.3 bolt diameters)
 WEB_DROP = 1.0                                     # and its front edge runs this far below the flange's foot before it rounds away
-WEB_R_DROP = 2.0                                   # round 10 (Maxwell 11/24/2026): the front edge's bottom corner and the
+WEB_R_DROP = 2.0                                   # round 10 (owner 11/24/2026): the front edge's bottom corner and the
 WEB_R_RISER = WEB_EDGE                             # corner by the riser rounded to the bolt margin radius
 
 
@@ -220,7 +220,7 @@ def bracket_bolts(f, k):
 
 def bracket_web(f, k):
     """tread k's bracket web outline in its flight's (u, z). Corners at the tread (A, B) stay square: the flange and the seat tab fold
-    off them. Round 7 (Maxwell 11/24/2026): every web but the lower flight's foot bracket is the smooth hull of the flange edge and a
+    off them. Round 7 (owner 11/24/2026): every web but the lower flight's foot bracket is the smooth hull of the flange edge and a
     1 in margin round its two stringer bolts, so nothing hangs down past the bolts (the saddle's cheeks under the first upper bracket
     are flat topped). The foot bracket keeps the round 6 outline down to its slab flange."""
     uk, zk = f.uk(k), f.z0 + k * RI - TT
@@ -249,7 +249,7 @@ def bracket_web(f, k):
 SEAT_E = (bracket_web(UPPER, 2)[-1][0] - UPPER.uk(2)) if MONO else TD + RT   # round 10: seat tab's back end, where the rounded riser corner starts
 
 
-STRIP_R = 1.5                                      # round 7: the tread strips' bottom end corners rounded this much (Maxwell 11/24/2026)
+STRIP_R = 1.5                                      # round 7: the tread strips' bottom end corners rounded this much (owner 11/24/2026)
 
 
 def decor_strip(f, k):
@@ -291,20 +291,20 @@ B_BH = B0 + U_BEAR + FW / 2 if MONO else B0 + UPPER.uhc   # balcony head beam
 B_UF = B0 + UPPER.ufc                             # upper tubes' feet on the landing
 LN_W = 2.0                                        # landing north beam width
 LAND_N = B0 + 8.0 if not MONO else B0 + U_FOOT    # corner landing frame's north edge (mono round 4: at the back of the landing's riser lip, so no steel shows past the oak)
-LAND_DECK_N = B0 + TD - GO if MONO else LAND_N    # mono: the landing's oak ends like a tread, at the front of the riser lip under the upper flight's first tread (Maxwell 11/22/2026)
+LAND_DECK_N = B0 + TD - GO if MONO else LAND_N    # mono: the landing's oak ends like a tread, at the front of the riser lip under the upper flight's first tread (owner 11/22/2026)
 B_LN = LAND_N - 1                                 # landing north beam, at the edge
 VC = WN / 2
 PC = XL + POST / 2                                # posts stand outside the open edge, lapped onto the tubes and frames
 FOOT_U = 4.0 if MONO else 12.0                   # lower flight foot post (mono: beside the first tread on a 4 anchor moment base plate)
 A_FOOT = XL + UL - FOOT_U
-A_BR = XL - POST / math.sqrt(2) if MONO else 17.0   # round 11 (Maxwell 11/24/2026: both knee braces the same size): the south brace's level top cut ends at
-                                                  # the balcony's west edge, so it spans the same 23.2 in from the wall post as the north one. Before: XL - 4.5                 # knee brace: where it meets the balcony frame (mono: 45 degree braces to the wall, Maxwell 11/22/2026;
+A_BR = XL - POST / math.sqrt(2) if MONO else 17.0   # round 11 (owner 11/24/2026: both knee braces the same size): the south brace's level top cut ends at
+                                                  # the balcony's west edge, so it spans the same 23.2 in from the wall post as the north one. Before: XL - 4.5                 # knee brace: where it meets the balcony frame (mono: 45 degree braces to the wall, the owner 11/22/2026;
                                                   # round 7: 2 1/2 in further east so its gusset clears the west beam)
 BRACE = A_BR - 1.0 if MONO else 16.0              # its rise, to the wall post's centreline
 
 
-# round 8 floor shoe (Maxwell 11/24/2026): the lower stringer's level foot stands on a 1/4 in base plate.
-# Round 10 (Maxwell 11/24/2026): the shoe no longer shares the first bracket's bolt. Its west end bends up into a WALL that lies flat on the
+# round 8 floor shoe (owner 11/24/2026): the lower stringer's level foot stands on a 1/4 in base plate.
+# Round 10 (owner 11/24/2026): the shoe no longer shares the first bracket's bolt. Its west end bends up into a WALL that lies flat on the
 # tube's sloped top face, so the foot sits in a pocket and cannot slide west (the way the stringer's thrust pushes it). One through bolt of
 # its own goes square through the wall and the tube (crush sleeve inside), nut on the tube's underside. Two anchors in wings beside the
 # tube at the west end, one on the centreline in a tab past the east end. The side cheeks are gone.
@@ -345,7 +345,7 @@ def shoe_anchors():
     f = LOWER
     return [(f.u0 + 1.0, VC - SHOE_ANC_V), (f.u0 + 1.0, VC + SHOE_ANC_V), (f.u1 + SHOE_TAB / 2, VC)]
 
-# round 11 standard post base (Maxwell 11/24/2026: the round 10 stock angle bases looked overbuilt; back to a small square plate like the
+# round 11 standard post base (owner 11/24/2026: the round 10 stock angle bases looked overbuilt; back to a small square plate like the
 # round 3 ones, corners rounded, one part for every slab post, no welding). Every slab post (foot post, corner newel, upper stringer post)
 # stands ON a 7 x 7 x 1/2 in laser cut plate held by four slab anchors at its corners. Two short clip angles cut from stock L 2 x 2 x 3/8
 # (3 in long) stand against two opposite faces of the post: one 3/8 through bolt crosses the post and both clips, and each clip's flat leg
@@ -387,7 +387,7 @@ def post_base(a0, a1, b0, b1, axis):
     return dict(plate=plate, anchors=anchors, clips=clips, bolts=list(zip(ends[1], ends[0])), screws=screws)
 
 
-# round 12 rail post base (Maxwell 11/25/2026): the two 2 x 2 rail posts on the slab (foot post, corner newel) stand on ONE bent 3/8 in plate
+# round 12 rail post base (owner 11/25/2026): the two 2 x 2 rail posts on the slab (foot post, corner newel) stand on ONE bent 3/8 in plate
 # instead of a plate plus two clips. The frame model tips both posts north and west (foot post up to 4810 in-lb, about 500 the other way), so
 # their south and east edges lift: the plate's anchor flanges run along the post's SOUTH and EAST sides (three 3/8 wedge anchors: the SE corner
 # and one beside each lifting corner) and two tabs bend up 90 deg against its NORTH and WEST faces, two 3/8 through bolts in each (crush sleeve
@@ -428,7 +428,7 @@ DECK_SCREWS = dict(landing=[(1.0, 8.0), (1.0, 22.0), (8.0, 1.0), (18.0, 1.0), (X
                             (6.0, BAL_N - 1.0), (14.0, BAL_N - 1.0)])   # clear of the corner plates' flange bolts at XL - 7 and XL - 1
 
 
-# round 7 knee frames (Maxwell 11/24/2026): each 45 degree brace closes a full triangle with a 2 x 2 post down the bath 1 wall from the
+# round 7 knee frames (owner 11/24/2026): each 45 degree brace closes a full triangle with a 2 x 2 post down the bath 1 wall from the
 # balcony ledger, so the brace no longer leans on its bite into the wall. One 1/4 in gusset plate per joint (brace top to the beam,
 # brace foot to the post, post top to the beam end), on the face toward the middle of the balcony, through bolts with crush sleeves.
 KB_ZU = FL - TK                                    # balcony frame underside
@@ -441,7 +441,7 @@ KG = dict(top=[(A_BR - 4.75, KB_ZU + 1.5), (A_BR - 1.75, KB_ZU + 1.5), (A_BR - 3
 KB_LAGS = (KB_BOT + 6.0, KB_ZU - 6.0)            # two lags through each post into the wall framing (round 11: upper one below the corner plate)
 
 
-KB_MITER = KB_BOT - POST / math.sqrt(2) - 2.0      # round 10 (Maxwell 11/24/2026): the post's foot is cut at 45 degrees, flush with the brace's
+KB_MITER = KB_BOT - POST / math.sqrt(2) - 2.0      # round 10 (owner 11/24/2026): the post's foot is cut at 45 degrees, flush with the brace's
                                                   # underside, along the line z = KB_MITER + a; the foot gusset is a triangle on the same line
 
 
@@ -465,10 +465,10 @@ def knee_frames():
     return [("south", B_BH, 1)]
 
 
-# round 10 north knee frame (Maxwell 11/24/2026): the north east guard post runs down the wall in one piece as the frame's wall post, and the
+# round 10 north knee frame (owner 11/24/2026): the north east guard post runs down the wall in one piece as the frame's wall post, and the
 # 45 degree brace runs from it up to the north west guard post's foot (the railing corner) instead of to the frame. Gussets on the north face.
 CP_T, CP_DROP, CP_BAND = 0.375, 4.5, 8.0          # west corner plates: thickness, how far the west posts and plates run below the frame, band along the beam
-# round 11 (Maxwell 11/24/2026: the two 45 degree braces should be the same size): the north brace is now the SAME PART as the south one,
+# round 11 (owner 11/24/2026: the two 45 degree braces should be the same size): the north brace is now the SAME PART as the south one,
 # a level top cut bearing under the north arm and ending at the west edge (beside the north west post), a plumb foot cut on the north east
 # post at the same height as the south brace's foot. Its top gusset still takes the corner plate's two post bolts.
 NK_ZT = FL - TK - 3.0                              # the north west post's lower gusset bolt (a frame model node)
@@ -480,12 +480,12 @@ NKG = dict(foot=[(1.0, NK_ZB + 2.5), (1.0, NK_ZB - 1.0), (4.25, NK_ZB + 2.25)],
            top=[(XL + 1.0, FL - TK + 1.5), (XL + 1.0, FL - TK - 3.0), (A_BR - 3.5, KB_ZU - CP_T - 3.5)])   # top: the two post bolts are the corner plate's
 
 
-# round 11 (Maxwell 11/25/2026: how is the west beam attached?): the balcony's west beam is held at each end, and the head arm at its west
+# round 11 (owner 11/25/2026: how is the west beam attached?): the balcony's west beam is held at each end, and the head arm at its west
 # end, by the standard 2 in clip angle (1/4 in, 1 3/4 legs) on the inside of the frame: one leg against the west beam with a 3/8 through
 # bolt across it, the other against the corner plate (or the head arm) with a 3/8 through bolt across the end beam. At the north west and
 # head arm joints that bolt also passes through the knee frame's top gusset on the beam's far face (the head arm's is the gusset's own
 # east beam bolt). Clip angle joints are taken as pinned in the frame model.
-NO_WEST_BEAM = MONO and _env("LADDER_NO_WEST_BEAM", "1") == "1"   # round 11b (Maxwell 11/25/2026 "do we even need the beam?"): no. The frame model
+NO_WEST_BEAM = MONO and _env("LADDER_NO_WEST_BEAM", "1") == "1"   # round 11b (owner 11/25/2026 "do we even need the beam?"): no. The frame model
 # with and without it: everything passes either way; without it the oak's west edge board works hardest (0.53 of allowable, 0.07 in under the
 # 300 lb corner load). So the west beam and its clips are gone and the head arm runs out to the west edge under the brace top.
 FC_T, FC_L, FC_HOLE = 0.25, 1.75, 1.1             # clip thickness, leg, hole from the heel (outside corner)
@@ -539,7 +539,7 @@ BAL_FRAME = dict(BE=((1, BAL_S), (1, BAL_N)), BS=((1, BAL_S + 1), (XL - 1, BAL_S
                  BN=((1, BAL_N - 1), (XL, BAL_N - 1)), BW=((XL - 1, BAL_S), (XL - 1, BAL_N - 1)))   # (round 9 layout; drawings only)
 LAND_LAGS = dict(LE=(4.0, 16.0, 27.0) if MONO else (4.0, 20.0, 32.0), LS=(8.0, 22.0))          # along each ledger, assumed stud or blocking positions
 BAL_LAGS = (BAL_S + 3, B_BH - 3.5, B_BH + 2.0, BAL_N0 - 3) if MONO else (BAL_S + 3, (BAL_S + BAL_N) / 2, BAL_N - 3)   # round 8: a 4th bolt beside the head beam, holes drilled tight (round 11b: north of the head arm's corner plate)
-# round 8 (Maxwell 11/24/2026): the upper stringer's head pushes the balcony north along the wall, carried by these bolts in shear. A flat
+# round 8 (owner 11/24/2026): the upper stringer's head pushes the balcony north along the wall, carried by these bolts in shear. A flat
 # bar diagonal under the frame was tried in the frame model and changed nothing (the frame does not rack; what moves is the bolts' give),
 # so the fix is a 4th bolt by the head beam and tight holes.
 LAND_STRIPS = (4.0, 9.5, 15.0, 20.5, 26.0) if MONO else (4.0, 9.5, 15.0, 20.5, 26.0, 30.5)                # deck boards run east to west on the landing: analysis strips at these b
@@ -549,7 +549,7 @@ NEWEL_TOP = UPPER.zn(XL + POST - B0) + HR + 1.5                 # corner newel, 
 GSW_TOP_OLD = max(UPPER.zn(BAL_S - B0) + HR + 1.5, FL + GUARD_H)                       # top newel at the balcony's south west corner
 G_TOP = FL + GUARD_H                                            # top of the balcony guard rail
 GP_B = BAL_N - POST / 2 if MONO else BAL_N + POST / 2  # north guard posts (mono round 10: at the balcony's north edge, which grew out to them)
-# corner landing posts (Maxwell 11/22/2026 round 3): 2 x 2 posts from the slab to the two ends of the north beam, which carries the upper stringer's foot
+# corner landing posts (owner 11/22/2026 round 3): 2 x 2 posts from the slab to the two ends of the north beam, which carries the upper stringer's foot
 LAND_POSTS = {}                                   # round 3's corner posts, dropped in round 4 for the one stringer post
 UP_POST_W = 3.0                                   # round 4: 3 x 3 x 3/16 post under the upper stringer's foot, on a 4 anchor plate
 UP_POST = (XL - VC - UP_POST_W / 2, XL - VC + UP_POST_W / 2, LAND_N + BRKT_T, LAND_N + BRKT_T + UP_POST_W) if MONO else None   # round 6: behind the saddle's front leg, which touches the beam
@@ -560,14 +560,14 @@ if MONO:
     _cu = [SAD_U0 + i * (CHEEK_U1 - SAD_U0) / 34 for i in range(35)]
     _wb = [web_bottom(UPPER, 1, u) for u in _cu]
     assert min(z for z in _wb if z is not None) - SAD_GAP >= Z_SEAT + CHEEK_H, "first upper bracket web hits the saddle cheek"
-    SAD_R = 0.6                                       # round 10 (Maxwell 11/24/2026): the saddle's free corners rounded
+    SAD_R = 0.6                                       # round 10 (owner 11/24/2026): the saddle's free corners rounded
     _ck = [(SAD_U0, Z_SEAT - BRKT_T), (SAD_U0, Z_SEAT + CHEEK_H), (CHEEK_U1, Z_SEAT + CHEEK_H), (CHEEK_U1, Z_SEAT - BRKT_T)]
     CHEEK = _ck[:2] + _fillet(_ck, 2, SAD_R) + _fillet(_ck, 3, SAD_R)
     SAD_BOLT = (SAD_U1 - 0.15, Z_SEAT + 0.85)         # cheek bolt toward the back, where the cheek is taller
     TAB_Z = (Z_SEAT + 0.2, Z_SEAT + CHEEK_H)          # foot tab against the landing north beam's north face (north of the oak riser lip); starts above
                                                       # the cheek's bend so it folds off flat cheek (flat pattern: 0.26 in clear of the bend line).
                                                       # Round 10: its top runs up to the cheek's top so the tab is as tall as the cheek (it stood
-                                                      # 0.6 in lower before for no good reason, Maxwell 11/24/2026)
+                                                      # 0.6 in lower before for no good reason, the owner 11/24/2026)
     TAB_W = 2.0                                       # tab reaches this far out from the cheek
     TAB_BOLT_Z = Z_SEAT + 0.79                        # bolt stays where it was: 0.68 in below the beam's top
     def tab_outline():
@@ -717,7 +717,7 @@ def rail_plane(a0, a1, b0, b1, gap=0.12):
 
 
 def straight_rails():
-    """straight rails (Maxwell 11/24/2026): (name, a0, a1, b0, b1, z top at the a0 or b0 end, z top at the other end, axis) for 1 1/2 in square tubes.
+    """straight rails (owner 11/24/2026): (name, a0, a1, b0, b1, z top at the a0 or b0 end, z top at the other end, axis) for 1 1/2 in square tubes.
     The lower and upper open side rails die into the corner newel's west and north faces, the upper one into the balcony's south west newel;
     the level guard top rails run over the guard posts."""
     h = RAIL / 2
@@ -731,7 +731,7 @@ def straight_rails():
             ("guard_north_top_rail", 0.0, ra[0], *rb, G_TOP, G_TOP, "a")]
 
 
-# round 16 (Maxwell 11/27/2026, IRC R312.1.1 to R312.1.3): the ladder's open sides get a guard. Its top is the open side handrail
+# round 16 (owner 11/27/2026, IRC R312.1.1 to R312.1.3): the ladder's open sides get a guard. Its top is the open side handrail
 # (ladder_handrail_in 34: a stair guard is 34 in min above the nosing line, a ships ladder handrail 30 to 34), a bottom rail runs parallel to
 # the nosing line with its underside SG_BOT above it (the triangle under it, tread and riser, passes 5.3 in, under the 6 in sphere), and 1/2 in
 # plumb pickets between them leave at most SG_CLEAR clear (4 3/8 in sphere on stairs). Pipe railing only.
@@ -763,11 +763,11 @@ def stair_guards():
     return out
 
 
-# round 16 (Maxwell 11/27/2026): a white oak cap on the balcony guard's two level top rails (not the sloped stair rails). CAP_W x CAP_T with
+# round 16 (owner 11/27/2026): a white oak cap on the balcony guard's two level top rails (not the sloped stair rails). CAP_W x CAP_T with
 # a groove CAP_G deep under it that sits on the 1 1/4 pipe; mitred at the north west corner, 1/8 in off the bath 1 wall, and running on
 # over the south west newel's top. #10 screws up through the pipe's top wall into the oak, put in through a 1/2 in access hole in the
 # pipe's underside, between the pickets. The cap's top is CAP_T - CAP_G above the pipe's top, so the guard grows to about 37 in.
-OAK_TOP = os.environ.get("LADDER_RAIL_STYLE", L.get("ladder_rail_style", "straps")) == "pipe" and L.get("ladder_guard_top", "cap") == "oak"   # round 16b (Maxwell 11/27/2026): no top pipe, the pickets go into the oak
+OAK_TOP = os.environ.get("LADDER_RAIL_STYLE", L.get("ladder_rail_style", "straps")) == "pipe" and L.get("ladder_guard_top", "cap") == "oak"   # round 16b (owner 11/27/2026): no top pipe, the pickets go into the oak
 CAP_W, CAP_T, CAP_G = (3.5, 2.0, 0.0) if OAK_TOP else (2.5, 1.25, 0.4)
 if OAK_TOP:            # round 16b: guard top 36 3/4, so the north west and south west floor flanges' 1 in hubs clear the upper stair rail's collar on the
     G_TOP = FL + 36.75  # newel (its top is about 1/4 in under a 36 in rail's oak). Code wants at least 36, so the extra 3/4 is fine
@@ -808,7 +808,7 @@ FF_D, FF_T, FF_H, FF_HUB, FF_BC = 4.5625, 0.3, 1.0, 2.6, 3.56     # floor flange
 OT_CLIP = (2.0, 0.25, 1.75)                                      # leg, thickness, length along the rail
 OT_PK = 0.75                                                     # the balcony pickets' depth up into the oak
 
-# round 17 (Maxwell 11/27/2026): the loft railing matches the balcony guard (same oak top at the same height, 1/2 in pickets, a 1 1/4 pipe
+# round 17 (owner 11/27/2026): the loft railing matches the balcony guard (same oak top at the same height, 1/2 in pickets, a 1 1/4 pipe
 # bottom rail on kit fittings, 1 1/2 pipe posts) and the balcony's north east post goes: the balcony's north rails run straight on to a
 # loft corner post, flush and level with the loft railing. The NE post stays below the deck as the north knee frame's wall post.
 # Loft posts: 1 1/2 schedule 80 (same 1.90 OD, so the same fittings; a lone post with 200 lb at its top is 85% in schedule 80, 107% in 40),
@@ -945,17 +945,17 @@ def rail_straps():
     return out
 
 
-# round 13 railing options (Maxwell 11/25/2026: the post top straps look clumsy, is there a kit? show both alternatives side by side).
+# round 13 railing options (owner 11/25/2026: the post top straps look clumsy, is there a kit? show both alternatives side by side).
 # LADDER_RAIL_STYLE: "straps" (round 11b, default), "hidden" (A: same square tubes, a flat 1/4 in tongue plate inside the rail and the post at
 # every joint, through slots, two 1/4-20 bolts across each tube, nothing on the outside but bolt heads) or "pipe" (B: round black pipe posts and
 # rails with slip on kit fittings in the Kee Klamp style, two set screws per socket, stock railing flanges under the two rail posts).
-RAIL_STYLE = os.environ.get("LADDER_RAIL_STYLE", L.get("ladder_rail_style", "straps"))   # round 15 (Maxwell 11/27/2026): config picks "pipe"
+RAIL_STYLE = os.environ.get("LADDER_RAIL_STYLE", L.get("ladder_rail_style", "straps"))   # round 15 (owner 11/27/2026): config picks "pipe"
 assert RAIL_STYLE in ("straps", "hidden", "pipe"), RAIL_STYLE
 PIPE_POST = (1.900, 0.145)                         # 1 1/2 NPS schedule 40: OD, wall
 PIPE_RAIL = (1.660, 0.140)                         # 1 1/4 NPS schedule 40 (a 1.66 in round handrail is graspable, R311.7.8.5)
 RAIL_POSTS = ("foot_post", "corner_newel", "balcony_sw_newel", "guard_post_nw") + (() if LOFT_RAIL else ("guard_post_ne",)) + tuple(p_[0] for p_ in loft_rail()["posts"])   # round 18: the NE post stays square
 
-# round 18 (Maxwell 11/27/2026: the NE post "is still round", square it and let the balcony cover it): with the loft railing the north east
+# round 18 (owner 11/27/2026: the NE post "is still round", square it and let the balcony cover it): with the loft railing the north east
 # post is the plain 2 x 2 tube of the north knee frame, its top cut level at the frame's underside. The north arm runs east to the wall
 # over it (bearing on the post top) and the ledger stops against the arm's south face. A strap of flat bar 4 x 1/4 on the coplanar north
 # faces ties them: one 3/8 through bolt across the post, one across the arm east of the ledger.

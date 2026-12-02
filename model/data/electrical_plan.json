@@ -2,7 +2,7 @@
  "source": "Sealed plan set 06/14/2026 (Moonlight Architecture), sheets U-11 main level and U-12 upper level utility plans. Positions read from the PDF's vector symbols at 1/4 in = 1 ft, plan feet from the outside NW slab corner. facing = compass direction the device faces. z_in = inches above that level's floor to the centre.",
  "heights": {
   "outlet_default_in": 16,
-  "note": "Plain outlets 16 in per the U-11 legend (Maxwell's pick 11/19/2026). U-11 note 27 says 24 in and the G sheet notes say 18 in."
+  "note": "Plain outlets 16 in per the U-11 legend (owner's pick 11/19/2026). U-11 note 27 says 24 in and the G sheet notes say 18 in."
  },
  "devices": [
   {
@@ -14,7 +14,7 @@
    "facing": 0,
    "level": "main",
    "src": "U-11 #8-11",
-   "note": "U-11 draws four switches (two of them 3-way, for the loft) side by side on the clerestory wall, right where the ships ladder stands. Combined into one 4 gang plate (Maxwell, 11/19/2026). The code ships ladder (11/21/2026) is 1' 10\" longer and covers the short wall west of it, so the plate moved to the bath 1 west wall just north of the ladder, facing the living room. ASSUMED, confirm. 11/22/2026 (Maxwell): moved off the wall by the ladder's corner landing to the clerestory wall on the far (west) side of the living room opening, 44 in up, facing the living room."
+   "note": "U-11 draws four switches (two of them 3-way, for the loft) side by side on the clerestory wall, right where the ships ladder stands. Combined into one 4 gang plate (owner, 11/19/2026). The code ships ladder (11/21/2026) is 1' 10\" longer and covers the short wall west of it, so the plate moved to the bath 1 west wall just north of the ladder, facing the living room. ASSUMED, confirm. 11/22/2026 (owner): moved off the wall by the ladder's corner landing to the clerestory wall on the far (west) side of the living room opening, 44 in up, facing the living room."
   },
   {
    "kind": "switch",
@@ -80,7 +80,7 @@
    "level": "main",
    "src": "U-11 #6",
    "gangs": 2,
-   "note": "Bedroom 1's two switches (U-11 #6 and #7) as one 2 gang plate on the latch side of its door, which moved east (Maxwell, 11/19/2026)."
+   "note": "Bedroom 1's two switches (U-11 #6 and #7) as one 2 gang plate on the latch side of its door, which moved east (owner, 11/19/2026)."
   },
   {
    "kind": "tv_data",
@@ -101,7 +101,7 @@
    "level": "main",
    "src": "U-11 #13",
    "tv": false,
-   "note": "Behind the living room TV. U-11 draws it on the east wall; moved to the west wall facing the couch (Maxwell, 11/19/2026). U-11: 72 in to the TV, confirm with the owner."
+   "note": "Behind the living room TV. U-11 draws it on the east wall; moved to the west wall facing the couch (owner, 11/19/2026). U-11: 72 in to the TV, confirm with the owner."
   },
   {
    "kind": "data",
@@ -111,7 +111,7 @@
    "facing": 270,
    "level": "main",
    "src": "U-11 #14",
-   "note": "U-11 draws a TV network outlet and optional TV mount here at 72 in. No TV in this corner: mount removed and the jack dropped to 16 in (Maxwell 11/21/2026)."
+   "note": "U-11 draws a TV network outlet and optional TV mount here at 72 in. No TV in this corner: mount removed and the jack dropped to 16 in (owner 11/21/2026)."
   },
   {
    "kind": "outlet",
@@ -121,7 +121,7 @@
    "facing": 270,
    "level": "main",
    "src": "U-11 #15",
-   "note": "U-11 draws this at 72 in behind a TV. No TV in this corner, so it drops to the standard 16 in (Maxwell 11/21/2026)."
+   "note": "U-11 draws this at 72 in behind a TV. No TV in this corner, so it drops to the standard 16 in (owner 11/21/2026)."
   },
   {
    "kind": "smoke",
@@ -263,7 +263,7 @@
    "facing": 180,
    "level": "main",
    "src": "U-11 #32",
-   "note": "11/30/2026: the laundry pocket door moved 8 in west to where it is framed (Maxwell's tape), so the switch moved west to stay beside the opening's west casing, on the laundry side."
+   "note": "11/30/2026: the laundry pocket door moved 8 in west to where it is framed (owner's tape), so the switch moved west to stay beside the opening's west casing, on the laundry side."
   },
   {
    "kind": "switch",
@@ -846,7 +846,7 @@
    "facing": 0,
    "level": "main",
    "src": "U-11 #95",
-   "note": "Moved west of the study's low return grille (U-11 has it at x 28.0, where the grille now is): Maxwell, 11/19/2026."
+   "note": "Moved west of the study's low return grille (U-11 has it at x 28.0, where the grille now is): the owner, 11/19/2026."
   },
   {
    "kind": "outlet",
@@ -1020,7 +1020,7 @@
    "facing": 180,
    "level": "upper",
    "src": "U-12 #4",
-   "note": "U-12 draws this on a 36 in pony wall along the loft's west edge; the model has an open railing there, and NEC 210.52(A) counts a railing as wall space. It was a flush loft floor box at (31.85, 27.4) (11/21/2026); Maxwell 11/27/2026 moved it to the loft north wall, at its west end just past the railing, where it covers the railing's north run (about 4.3 ft) end to end. It sits behind the loveseat's west arm."
+   "note": "U-12 draws this on a 36 in pony wall along the loft's west edge; the model has an open railing there, and NEC 210.52(A) counts a railing as wall space. It was a flush loft floor box at (31.85, 27.4) (11/21/2026); the owner 11/27/2026 moved it to the loft north wall, at its west end just past the railing, where it covers the railing's north run (about 4.3 ft) end to end. It sits behind the loveseat's west arm."
   },
   {
    "kind": "outlet",
@@ -1030,7 +1030,7 @@
    "facing": 270,
    "level": "main",
    "src": "added 11/28/2026",
-   "note": "Maxwell 11/28/2026: high on the living room face of the bath 1 wall, just south of the balcony, so nothing comes up through the loft floor. Note: it is below the loft floor, so it does not count as a loft receptacle under NEC 210.52(A); the loft railing's south run (about 4.9 ft) still has none within 6 ft. Put first on the loft south wall at x 32.45 (PR 130), moved here at his ask."
+   "note": "The owner 11/28/2026: high on the living room face of the bath 1 wall, just south of the balcony, so nothing comes up through the loft floor. Note: it is below the loft floor, so it does not count as a loft receptacle under NEC 210.52(A); the loft railing's south run (about 4.9 ft) still has none within 6 ft. Put first on the loft south wall at x 32.45 (PR 130), moved here at his ask."
   },
   {
    "kind": "outlet",
@@ -1040,7 +1040,7 @@
    "facing": 180,
    "level": "upper",
    "src": "U-12 #5",
-   "note": "Moved west out of the attic access twice: it opened 1 ft off the east wall (U-12 has it at x 39.0, Maxwell 11/19/2026), then the opening moved west again and left it floating in the doorway (11/21/2026). Now on the wall just west of the attic door casing, past the end of the loveseat (Maxwell 11/21/2026)."
+   "note": "Moved west out of the attic access twice: it opened 1 ft off the east wall (U-12 has it at x 39.0, the owner 11/19/2026), then the opening moved west again and left it floating in the doorway (11/21/2026). Now on the wall just west of the attic door casing, past the end of the loveseat (owner 11/21/2026)."
   },
   {
    "kind": "outlet",
@@ -1105,7 +1105,7 @@
    "facing": 0,
    "level": "upper",
    "src": "U-12 #12",
-   "note": "Attic light switch, on the attic side of the loft north wall. It floated in the attic opening after the opening moved west (11/21/2026); now on the wall just west of the opening, the latch side of the attic door (Maxwell 11/21/2026)."
+   "note": "Attic light switch, on the attic side of the loft north wall. It floated in the attic opening after the opening moved west (11/21/2026); now on the wall just west of the opening, the latch side of the attic door (owner 11/21/2026)."
   },
   {
    "kind": "smoke",
@@ -1153,14 +1153,14 @@
    "kind": "floor_box",
    "x": 31.434,
    "y": 43.899,
-   "why": "No outlets were put in the slab (Maxwell, 11/20/2026). U-11 draws this floor outlet in the dining / common area; it was not installed."
+   "why": "No outlets were put in the slab (owner, 11/20/2026). U-11 draws this floor outlet in the dining / common area; it was not installed."
   },
   {
    "src": "U-12 #3",
    "kind": "data",
    "x": 31.29,
    "y": 28.293,
-   "why": "Drawn on the U-12 loft west pony wall, which became an open railing. Not needed by code; dropped (Maxwell 11/21/2026: loft only needs the code outlets)."
+   "why": "Drawn on the U-12 loft west pony wall, which became an open railing. Not needed by code; dropped (owner 11/21/2026: loft only needs the code outlets)."
   }
  ]
 }

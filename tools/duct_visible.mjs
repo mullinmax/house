@@ -16,7 +16,7 @@ globalThis.document = { createElement: el, createElementNS: el };
 const { buildHouse } = await import('../site/house.js');
 const { plan, buildEquipment } = await import('../site/equipment.js');
 
-// Exposed by design: the study's supply along its sloped ceiling (Maxwell picked it, 11/18/2026), closet 2's run along
+// Exposed by design: the study's supply along its sloped ceiling (owner picked it, 11/18/2026), closet 2's run along
 // closet 3's ceiling, the range hood duct in its chase, the water heater's intake and exhaust above the tank.
 const EXPOSED = new Set(['s_study', 's_closet2', 'ex_hood', 'hpwh_intake', 'hpwh_exhaust']);
 const ALL = process.argv.includes('--all');

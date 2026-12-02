@@ -39,7 +39,7 @@ export function createMeasure({ scene, camera, renderer, pickables, cutY, F, onC
   band.renderOrder = 51; band.frustumCulled = false; band.visible = false; group.add(band);
 
   // faint edges of the model that meet at each picked corner (orange) and at the corner under the pointer (white),
-  // so turning the view shows exactly which corner was taken (Maxwell, 11/21/2026)
+  // so turning the view shows exactly which corner was taken (owner, 11/21/2026)
   const edgeMat = (c, o) => new THREE.LineBasicMaterial({ color: c, opacity: o, depthTest: false, depthWrite: false, transparent: true, toneMapped: false });
   const pinEdges = new THREE.LineSegments(new THREE.BufferGeometry(), edgeMat(0xffc94d, 0.7));
   const hoverEdges = new THREE.LineSegments(new THREE.BufferGeometry(), edgeMat(0xffffff, 0.45));

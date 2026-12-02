@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Writes site/models/textures/cabinet_natural.jpg: the light natural wood of the kitchen cabinets in Danielle Gross's
+"""Writes site/models/textures/cabinet_natural.jpg: the light natural wood of the kitchen cabinets in the kitchen designer's
 11/19/2026 north wall rendering (Carter Lumber). It reuses the grain of white_oak.jpg, recoloured to that wood.
 
     python tools/make_cabinet_texture.py [R G B [name contrast]]   (mean colour, default 250 190 136)
 
-Also makes carla_white_oak.jpg, the White Oak of the Moreno Bath Carla 72 master vanity (Maxwell 11/29/2026), sampled
+Also makes carla_white_oak.jpg, the White Oak of the Moreno Bath Carla 72 master vanity (owner 11/29/2026), sampled
 from the listing photos:  python tools/make_cabinet_texture.py 218 168 124 carla_white_oak.jpg 0.10
 """
 import os, sys

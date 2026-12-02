@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Solid element check of the upper stringer joints, round 6 (Maxwell 11/24/2026): the foot on its one post, and the plumb cut top.
+"""Solid element check of the upper stringer joints, round 6 (owner 11/24/2026): the foot on its one post, and the plumb cut top.
 
 Pieces (ladder_geom.py / ladder_cad.py, mono), each cut out of the frame model (ladder_fea.py) at a station on the HSS 4 x 4 x 1/4
 stringer mid way between two tread bracket bolt groups, so the only loads are the frame's forces across the cut, the forces from the

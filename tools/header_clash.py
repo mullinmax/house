@@ -166,7 +166,7 @@ for dc in D["ducts"]:
             if ovl(u - w / 2, u + w / 2, wu0, wu1, -1e-3) and (abs(wc0 - c) < 0.35 or abs(wc1 - c) < 0.35 or wc0 <= c <= wc1):
                 add("CLASH", dc["id"], None, f"{dc['id']} stack at {'x' if ax else 'y'} {u:.2f} sits where a wall meets its wall ({'built' if wl['built'] else 'not framed yet'}, {wu0:.2f} to {wu1:.2f}): corner studs fill that bay")
 
-# wall stacks against the studs Maxwell measured ([framing] stud_lines in config.toml)
+# wall stacks against the studs the owner measured ([framing] stud_lines in config.toml)
 import tomllib
 CFGT = tomllib.load(open(os.path.join(HERE, "..", "model", "config.toml"), "rb"))
 for sl in CFGT.get("framing", {}).get("stud_lines", []):

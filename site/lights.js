@@ -4,7 +4,7 @@
 // Why not three.js lights: each one is compiled into every shader (60 lights unrolled 60 times, in every material,
 // every time one turns on or off), and a light without a shadow map shines straight through walls and ceilings. The
 // old view kept six point lights and moved them to the six fixtures nearest the camera, so lights faded in and out as
-// you walked and lit the attic through the ceiling (Maxwell, 11/30/2026).
+// you walked and lit the attic through the ceiling (owner, 11/30/2026).
 //
 // Here the lights live in a small float texture, one row per light, and one shader loop (not unrolled) walks only the
 // lights that are on. Each light carries a fence: one or two boxes (its room, or the open rooms it shares, like the
@@ -22,7 +22,7 @@
 // Bounce: every room gets a small cube picture taken from its middle (a probe), boiled down to nine numbers of
 // spherical harmonics in the light texture: the light its own walls throw back (a downlit room gets a lit ceiling).
 // Every room keeps its own, so a room looks the same seen through a doorway as from inside it. They are retaken only
-// when a light, a shade or the time of day changes, never because the camera moved (Maxwell, 11/30/2026: the old probe
+// when a light, a shade or the time of day changes, never because the camera moved (owner, 11/30/2026: the old probe
 // followed the camera and the light shifted as he walked). Reflections (their own toggle): the probe of the room you
 // are in becomes the environment map that floors, counters and glass reflect. The probe also meters the room like a
 // camera for the exposure indoors, which eases over a second when you change rooms.
@@ -395,7 +395,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         const m = near(x, y); if (m) used.add(m[0]);
         const lm = m ? Math.min(m[1].lm || 800, 2500) : 800;
         // A slim wafer is fixed flat on the drywall with no gimbal, so on a vaulted ceiling it shines square off the slope
-        // (9.5 degrees off plumb under the south vault, 17.7 under the north), not straight down (Maxwell, 11/30/2026).
+        // (9.5 degrees off plumb under the south vault, 17.7 under the north), not straight down (owner, 11/30/2026).
         const zone = zoneOf(Z, x, y, z - 1), sl = it.slope || 0;       // rise per foot toward north
         addLight({ id: it.id, kind: 'wafer', type: 'spot', pos: P(x, y, z - 0.08), dir: it.aim ? new THREE.Vector3(it.aim[0], it.aim[2], it.aim[1]).normalize() : new THREE.Vector3(0, -1, -sl).normalize(), angle: it.beam || 60, inner: 0.25, lm: it.lumens || lm * 0.85, zone, key: zone === 'Outside' ? 'Porch' : k, room: k, label: `${k} ceiling lights` });
       } else if (it.builder === 'ceiling_fan' && it.light) {
@@ -411,7 +411,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         // The strip sits in the corner of a slim ledge, aimed up and out at 45 degrees; the ledge's upstand cuts the light
         // off a little above level (the shader's cove type), so it washes the wall above and the whole sloped ceiling and
         // nothing below the ledge. The old one was a flat source tipped mostly up with no cut off: it lit the far wall
-        // below its own height and little of the slope (Maxwell, 11/30/2026: the light did not come out as expected).
+        // below its own height and little of the slope (owner, 11/30/2026: the light did not come out as expected).
         const dir = new THREE.Vector3(0, 1, 0).add(fr).normalize();
         const u = new THREE.Vector3(0, 1, 0).cross(fr).normalize();
         addLight({ id: it.id, kind: 'cove', type: 'rect', pos: P(x, y, z + 0.1).addScaledVector(fr, 0.02), dir, u, half: [it.size[0] / 24 * F, 0.01], lm: 2200, color: 0xffd2a6,
@@ -479,7 +479,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
 
   // ---- portals: the openings between rooms. A surface sees the next room's lights only along lines through the
   // opening, so kitchen light spills through the hall opening onto the hall floor and walls in the opening's shape
-  // instead of stopping at the room's edge (Maxwell, 11/30/2026: a sharp cutoff, like a screen over the hall). Doors
+  // instead of stopping at the room's edge (owner, 11/30/2026: a sharp cutoff, like a screen over the hall). Doors
   // pass light as far as they are open.
   // Openings through the clerestory wall (model/config.toml passages: x0, x1, head): the pantry, hall 1 and the living
   // room (barn doors). The mudroom cubby and coat cabinet openings are left out: they are alcoves, not ways into Bath 1
@@ -508,7 +508,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       }
     }
     // the hall turns its corner with no door or header: the east west leg and the leg down to the pocket door are two
-    // zones but one space, so each must get the other's lights (the stretch by the linen shelves was dark, Maxwell 11/30/2026)
+    // zones but one space, so each must get the other's lights (the stretch by the linen shelves was dark, the owner 11/30/2026)
     addPortal([12.12, 16.2, 14.93, 15.13, 0, 9], [], 'hall corner');
     for (const [x0, x1, head] of PASSAGES) {
       // a passage with a door in it or just in front of it (the barn doors, the pantry's Murphy door) passes light as far
@@ -621,7 +621,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   }
   // Globe pendants (island and dining) are built here, not taken from the furniture export: the exported model was one
   // metallic mesh for globe, stem and canopy, shared by every copy, sat in the Belongings layer and stopped short of
-  // the ceiling (Maxwell, 11/30/2026: invisible when off, glowing all over when on, the west one only a wire). This one
+  // the ceiling (owner, 11/30/2026: invisible when off, glowing all over when on, the west one only a wire). This one
   // is an opal glass globe that glows when the light is on and stays white when off, a black cap, a cord and a canopy
   // on the ceiling. The furniture export's copies are dropped by app.js.
   const GLOBE = 0.14;              // globe radius, m (about an 11 in globe)
@@ -688,7 +688,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   }
   // Every light that is on, in view or not: a pixel only walks its own room's rows, so lights out of view cost nothing,
   // and packing only what was in view when something last changed left rooms dark until the next change (the window
-  // that lit up as Maxwell walked toward it, 11/30/2026).
+  // that lit up as the owner walked toward it, 11/30/2026).
   function pack() {
     const d = tex.image.data; let n = 0;
     const order = [...zoneIdx.keys(), 'Outside'];
@@ -924,7 +924,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
   // ---- the meter: the exposure follows the picture itself, like eyes or a camera on auto. A tiny copy of each frame's
   // linear image (before tone mapping) is read back without waiting on the GPU and its median brightness, weighted to the
   // middle, sets the exposure.
-  // Lights on in daylight used to wash out (Maxwell, 11/30/2026): the old meter read the room's probe and never went
+  // Lights on in daylight used to wash out (owner, 11/30/2026): the old meter read the room's probe and never went
   // below the daylight exposure.
   const MW = 32, MH = 18;
   const meterRT = new THREE.WebGLRenderTarget(MW, MH, { type: THREE.UnsignedByteType, depthBuffer: false, generateMipmaps: false });
