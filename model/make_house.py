@@ -2432,35 +2432,50 @@ elif HSTYLE == "shelf_wrap":
         if WV == "2":
             # Maxwell, 11/21/2026: curve the box to match the shelves. Its sides flare back to the wall in the same S curve as the
             # shelf transitions, outside the fan's clearance, so the box reads as a soft bump between the two shelves.
+            # Blend mockups (Maxwell, 12/1/2026: the box catches the pendant light and stands out from the wall; it cannot get
+            # smaller, so try growing it or the shelf). [kitchen.hood] blend or HOOD_BLEND, a comma list of:
+            #   deep   the upper shelf reaches 4 in past the box face instead of 1 in, so the face sits in its shadow
+            #   draft  the face leans out: the top is 3 in further out than the bottom, so it faces a little down
+            #   wide   the box runs full depth from the oven tower to the same distance south of the cooktop, then curves back
+            #   oak    the box is white oak like the shelves instead of drywall painted like the wall
+            BLEND = set(filter(None, (_os.environ.get("HOOD_BLEND") or HOOD.get("blend", "")).replace(" ", "").split(",")))
             BL = 0.75
-            def depb(u):
-                x = abs(u - _cc) - ((B1 - B0) / 2 - q)
-                if x <= 0: return BD
-                t = min(1.0, x / BL); return max(0.002, BD * (1 + _m.cos(_m.pi * t)) / 2)
-            wr.box("Drywall", B0 + q, B1 - q, BD - q, BD, SB + ST, BT)
-            for sgn in (-1, 1):
-                us = [_cc + sgn * ((B1 - B0) / 2 - q + BL * k / 10) for k in range(11)]
-                for ua, ub in zip(us, us[1:]):
-                    a, b = (ua, ub) if sgn > 0 else (ub, ua)
-                    seg("Drywall", a, b, 0, SB + ST, BT, dep=depb)
+            DR = 3 / 12 if "draft" in BLEND else 0.0
+            BMAT = "White Oak" if "oak" in BLEND else "Drywall"
+            hin = (B1 - B0) / 2 - q
+            bL, bR = (_cc - hin, _cc + hin) if "wide" not in BLEND else (HU0 - 0.01, 2 * _cc - HU0)
+            if "wide" in BLEND: BL = 0.5
+            def flare(u, full, bl=BL, a=None, b=None):
+                a = bL if a is None else a; b = bR if b is None else b
+                x = (a - u) if u < a else (u - b) if u > b else 0
+                if x <= 0: return full
+                t = min(1.0, x / bl); return max(0.002, full * (1 + _m.cos(_m.pi * t)) / 2)
+            depb = lambda u: flare(u, BD)
+            dept = lambda u: flare(u, BD + DR)
+            def segt(mat, ua, ub, d0, z0, z1, db, dt, shell=0):    # like seg, but the front can lean: depth db at z0, dt at z1; shell: only that thick a skin
+                b0, t0 = (lambda u: db(u) - shell, lambda u: dt(u) - shell) if shell else (lambda u: d0, lambda u: d0)
+                hexa(mat, [_P(ua, b0(ua), z0), _P(ua, db(ua), z0), _P(ua, dt(ua), z1), _P(ua, t0(ua), z1),
+                           _P(ub, b0(ub), z0), _P(ub, db(ub), z0), _P(ub, dt(ub), z1), _P(ub, t0(ub), z1)])
+            us = sorted(set([round(bL - BL * k / 10, 4) for k in range(11)] + [round(bL, 4), round(bR, 4)] + [round(bR + BL * k / 10, 4) for k in range(11)]))
+            us = [u for u in us if u >= HU0 - 0.011]
+            for ua, ub in zip(us, us[1:]):
+                segt(BMAT, ua, ub, 0, SB + ST, BT, depb, dept, shell=q if bL - 1e-4 <= ua and ub <= bR + 1e-4 else 0)
+            # Maxwell, 11/21/2026: the upper shelf comes down onto the box and runs right over it, so the box hides between the two
+            # shelves. Over the box the upper shelf gets 1 in deeper than the box (4 in with "deep"), with the same S curves as the lower shelf.
+            UP = BT
+            DU = BD + DR + (4 if "deep" in BLEND else 1) / 12
+            ha, hb2 = bL - 1 / 12, bR + 1 / 12
+            dep2 = lambda u: max(D0, flare(u, DU, 0.75, ha, hb2)) if u >= ha and u <= hb2 else D0 + (DU - D0) * (flare(u, 1.0, 0.75, ha, hb2))
+            k2 = sorted(set([HU0, UC, max(HU0, ha), hb2, max(HU0, ha - 0.75), hb2 + 0.75]
+                            + [ha - 0.75 * k / 8 for k in range(1, 8) if ha - 0.75 * k / 8 > HU0] + [hb2 + 0.75 * k / 8 for k in range(1, 8)]))
+            for ua, ub in zip(k2, k2[1:]):
+                seg(K_WOOD, ua, ub, 0, UP, UP + ST, dep=dep2)
+            print(f"hood blend {sorted(BLEND)}: box u {bL:.3f}..{bR:.3f} depth {BD:.3f}+{DR:.3f}, z {SB + ST:.3f}..{BT:.3f}, upper shelf depth {DU:.3f}, wall x {WX0}", file=__import__('sys').stderr)
         else:
             wr.box("Drywall", B0, B0 + q, 0, BD, SB + ST, BT)
             wr.box("Drywall", B1 - q, B1, 0, BD, SB + ST, BT)
             wr.box("Drywall", B0 + q, B1 - q, BD - q, BD, SB + ST, BT)
-        if WV == "2":
-            # Maxwell, 11/21/2026: the upper shelf comes down onto the box and runs right over it, so the box hides between the two
-            # shelves. Over the box the upper shelf gets 1 in deeper than the box, with the same S curves as the lower shelf.
-            UP = BT
-            hb, DU = (B1 - B0) / 2 + 1 / 12, BD + 1 / 12
-            def dep2(u):
-                x = abs(u - _cc)
-                if x <= hb: return DU
-                t = min(1.0, (x - hb) / 0.75); return D0 + (DU - D0) * (1 + _m.cos(_m.pi * t)) / 2
-            k2 = sorted(set([HU0, _cc - hb - 0.75, _cc - hb, _cc + hb, _cc + hb + 0.75, UC]
-                            + [_cc - hb - 0.75 * k / 8 for k in range(1, 8)] + [_cc + hb + 0.75 * k / 8 for k in range(1, 8)]))
-            for ua, ub in zip(k2, k2[1:]):
-                seg(K_WOOD, ua, ub, 0, UP, UP + ST, dep=dep2)
-        else:
+        if WV != "2":
             wr.box("Drywall", B0, B1, 0, BD, BT, BT + q)
     else:
         to_ceiling("Drywall", B0, B0 + q, 0, BD, SB + ST)

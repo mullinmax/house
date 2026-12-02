@@ -1645,6 +1645,12 @@ _CL_ROOM = {"Bath1": "Bath 1", "Bath1 shower": "Bath 1 shower", "Bath1 toilet": 
 # lights moved off things the clash audit found them on (11/27/2026), plan ft [dx, dy]: the shower light sat on the rain
 # head's ceiling arm, the closet 1 light lapped over the closet supply grille
 LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 0.0]}
+# Hood box mockup (Maxwell, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
+# centred on the hood box about 2-1/2 ft off the wall, so the deep upper shelf's edge shadows the whole box face. The ceiling there
+# slopes down to the south, so the wafer drops with it (1 ft south is 0.1667 ft lower).
+_HOOD_CAN = "can" in (os.environ.get("HOOD_LIGHTS") or CFG["kitchen"].get("hood", {}).get("lights", "")).replace(" ", "").split(",")
+if _HOOD_CAN:
+    LIGHT_SHIFT = dict(LIGHT_SHIFT, **{"Light Kitchen 0": [-1.0, 1.0]})
 # The lighting plan (Maxwell, 11/29/2026; doc "House lighting and clerestory blinds plan"): Zigbee on Home Assistant, every wall
 # switch an Inovelli Blue 2-1 bound straight to its lights (smart bulb mode) so the paddles work with HA down. Smart rooms get the
 # Hue Slim 6 in wafer (CRI 90+); closets, pantry, utility and laundry a plain wafer on a switch that cuts real power; anything over
@@ -1686,6 +1692,8 @@ for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
     if _nm in LIGHT_SHIFT:
         _x, _y = round(_x + LIGHT_SHIFT[_nm][0], 3), round(_y + LIGHT_SHIFT[_nm][1], 3)
     _z, _sl = _CL[_nm]
+    if _HOOD_CAN and _nm == "Light Kitchen 0":
+        _z = round(_z - LIGHT_SHIFT[_nm][1] * _sl, 3)
     if _L["room"] == "Garage":       # pole barn (Maxwell 11/22/2026): no ceiling, the lights hang flat under the truss bottom chords
         _PB = CFG["garage"].get("pole_barn", {}); _PV1 = (_PB.get("siding_in", 0.75) + 1.5 + _PB.get("post_in", 5.5)) / 12
         _z, _sl = round(G_FLOOR + CFG["garage"]["south_wall_height"] + _PV1 * CFG["garage"]["pitch"] / 12 - 0.05 - 3.5 / 12, 3), 0.0
@@ -1760,6 +1768,50 @@ light("cove_living_clerestory", "Ceiling cove, living room clerestory wall", "Li
 light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_light", [54.4, 0.5, 0.7], [9.225, 35.96, 4.56], 180,
       "CRI 95 tunable LED strip in an aluminium channel with an opal lens, under the upper cabinets", [["Strip", "Yuji CRI 95 strip, 2700 to 6500 K"], ["Driver", "BTF-Lighting LM052 Zigbee"], ["Length", "About 4 ft 6 in, under both uppers"]],
       ["High CRI where food color matters. On the kitchen switch's config button, or its own paddle."], glow=[[9.2, 36.3, 4.3]], lm=500, links=[YUJI, LM052])
+
+# Hood box blend mockups (Maxwell, 12/1/2026): lights that even out the wall round the drywall box over the cooktop, which
+# catches the pendants and stands out. HOOD_LIGHTS env or [kitchen.hood] lights, a comma list of:
+#   shelf  LED strip under the open shelves, routed into the solid oak 2 in off the wall, the wire through the shelf's back edge into
+#          the wall behind it, so the wall between the shelves gets as much light as the box face
+#   wash   two adjustable gimbal wafers about 2-1/2 ft off the cooktop wall, tipped 35 degrees toward it
+_HL = set(filter(None, (os.environ.get("HOOD_LIGHTS") or CFG["kitchen"].get("hood", {}).get("lights", "")).replace(" ", "").split(",")))
+if "shelf" in _HL:
+    _SU, _SL, _WX, _SY = 7.15, 5.535, 0.5417 + 2 / 12, 51.458 - 2 / 12      # upper and lower shelf undersides, strip line off each wall
+    for _id, _fc, _a, _b, _z, _note in (("shelf_led_up_n", 90, 44.55, 45.15, _SU, "Under the upper shelf, between the oven tower and the hood box."),
+                                         ("shelf_led_up_s", 90, 48.8, 50.5, _SU, "Under the upper shelf, between the hood box and the corner."),
+                                         ("shelf_led_up_sink", 180, 0.62, 6.62, _SU, "Under the upper shelf on the sink wall."),
+                                         ("shelf_led_lo_s", 90, 48.9, 50.5, _SL, "Under the lower shelf, south of the hood."),
+                                         ("shelf_led_lo_sink", 180, 0.62, 6.62, _SL, "Under the lower shelf on the sink wall.")):
+        _len = _b - _a
+        _at = [_WX, (_a + _b) / 2, _z] if _fc == 90 else [(_a + _b) / 2, _SY, _z]
+        light(_id, "Under shelf LED strip", "Kitchen", "strip_light", [round(_len * 12, 1), 0.5, 0.5], [round(v, 3) for v in _at], _fc,
+              "CRI 95 LED strip in a shallow aluminium channel routed into the underside of the solid oak shelf, opal lens flush", [["Strip", "Yuji CRI 95 strip, 2700 to 6500 K, dimmed to about 50 lm per foot"], ["Where", "2 in off the wall, so it washes the wall below the shelf"],
+              ["Wiring", "A 1/4 in slot in the shelf's back edge carries the wire straight into the wall behind it; nothing shows"], ["Driver", "BTF-Lighting LM052 Zigbee, shared with the fridge wall strip"]],
+              [_note, "Mockup (Maxwell, 12/1/2026): lifts the wall between the shelves so the hood box does not stand out."], lm=0, lumens=round(50 * _len), links=[YUJI, LM052])
+if "wash" in _HL:
+    for _id, _y in (("can_light_wash_n", 45.4), ("can_light_wash_s", 48.6)):
+        _z = round(11.99 - (_y - 46.0) * 0.1667 - 0.01, 3)
+        items.append(dict(id=_id, name="Adjustable wall wash wafer, 4 in", category="Lighting", system="electrical.lighting", room="Kitchen", layer="lighting",
+            builder="can_light", size=[5.0, 0.6], at=[3.0, _y, _z], facing=0, slope=0.1667, aim=[-0.574, 0, -0.819], beam=50, lumens=700,
+            info=dict(model="4 in canless gimbal wafer, tilts up to 35 degrees (ASSUMED model)", price="about $35 (estimate)", links=[], specs=[["Aim", "35 degrees toward the cooktop wall"]],
+                notes=["Mockup (Maxwell, 12/1/2026): washes the cooktop wall so the hood box is not the brightest thing on it.", LIGHT_PLAN_NOTE],
+                placement=f"Kitchen ceiling, x 3.0 ft, y {_y} ft.")))
+if "corner" in _HL:
+    # Maxwell, 12/1/2026: a spot for each front corner of the box, out on the 45 degree line from the wall and up on the ceiling so
+    # it shines down at about 45 degrees, lighting the curved side and the face together so the side does not fall into shadow.
+    import math as _mm
+    _tz, _tx = 6.4, 0.5417 + 1.281 + 0.125                    # mid height of the box, its front (draft face, half way up)
+    # the south one stops 8 in short of the sink wall, so it comes in about 35 degrees off square instead of 45
+    for _id, _ty, _sg, _off in (("can_light_corner_n", 45.984, -1, 4.0), ("can_light_corner_s", 48.016, 1, 2.8)):
+        _x, _y = _tx + 4.0, _ty + _sg * _off
+        _z = round(11.99 - (_y - 46.0) * 0.1667 - 0.01, 3)
+        _a = [_tx - _x, _ty - _y, _tz - _z]; _n = _mm.sqrt(sum(v * v for v in _a)); _a = [round(v / _n, 4) for v in _a]
+        items.append(dict(id=_id, name="Adjustable spot wafer, 4 in", category="Lighting", system="electrical.lighting", room="Kitchen", layer="lighting",
+            builder="can_light", size=[5.0, 0.6], at=[round(_x, 3), round(_y, 3), _z], facing=0, slope=0.1667, aim=_a, beam=36, lumens=450,
+            info=dict(model="4 in canless gimbal wafer, 35 to 40 degree beam, tilts up to 45 degrees (ASSUMED model)", price="about $35 (estimate)", links=[],
+                specs=[["Aim", "At the hood box's front corner, about 45 degrees down and 45 degrees off the wall"]],
+                notes=["Mockup (Maxwell, 12/1/2026): lights the side and the face of the hood box evenly so its curved side does not go dark.", LIGHT_PLAN_NOTE],
+                placement=f"Kitchen ceiling, x {_x:.1f} ft, y {_y:.1f} ft.")))
 
 # wall sconces with E26 smart bulbs, on the room's always hot circuit, bound to the room switch. None on the dining side of the clerestory
 # wall: the barn door leaves slide over that wall when open. Bedside ones sit above the table lamps (centre about 5 ft 3 in).

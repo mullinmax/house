@@ -409,6 +409,7 @@ style = "shelf_wrap"                     # shelf_wrap (Maxwell 11/21/2026: the d
 lip_in = 3                               # doors_flush (Maxwell 11/20/2026: prefers the 3 in lip): a level oak lip under the doors, in (3 brings the fan to 26.6 in over the cooktop)
 insert_setback_in = 6.25                 # doors_flush: back of the power pack off the wall. 6-1/4 in centres it front to back over the cooktop (Maxwell 11/20/2026 asked; Broan leaves depth to local code)
 wrap_variant = 2                         # shelf_wrap: 1 deep to the oven tower, S curve south | 2 centred, S curves, low box on a 3-1/4 x 10 duct | 3 centred, straight tapers, chase to the ceiling. Maxwell 11/21/2026 picked 2, upper shelf raised onto the box
+blend = "deep"                          # Maxwell 12/1/2026: upper shelf reaches 4 in past the hood box face so the box sits in its shadow (mockups: deep, draft, wide, oak; HOOD_BLEND overrides)
 [kitchen.runs.south]                     # sink wall, elevation 1
 axis = "x"
 back = 51.458
