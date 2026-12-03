@@ -580,13 +580,13 @@ items += [
                ["Part load", "38,000 Btuh at EER 24.4, 29,300 Btuh at COP 4.1"], ["Airflow", "1,368 CFM design (M-10)"], ["Load", "Manual J: 35,394 Btuh heating, 41,028 Btuh cooling"],
                ["With it", "AXCH151MB 15 kW heater, AFR1836A filter rack, two MERV 13 18 x 36 filters, EZ-Trap, Sensi Touch thermostat"]],
         notes=["The architect's plan names a ClimateMaster Tranquility 30 as the basis of design and assumes a downflow unit. This is the unit the supplier quoted and the owner sent the architect on 8/14/2026.",
-               "The supplier's the quote is for GZT048J11LM1CCS, which is a left hand return. This layout needs the right hand return version: standing at the "
-               "water connection end, the return and filter are on the right. The unit is not ordered yet, so ask the supplier to quote the right hand model and confirm which side the service panels are on.",
+               "Ordered 11/25/2026 as the right hand return version (the first quote was a left hand return): standing at the water connection end, the return and filter are on the right. "
+               "The supplier confirms the discharge can be changed in the field, out the end or out the side opposite the return. This layout uses the end.",
                "Service access from the GZT manual (p.17): 2 ft clear in front of the controls and compressor panel, which is the south (connection) end; 2 ft beside the blower door, "
                "which with end discharge is on the west side at the north end; working room for the reversing valve and heat exchanger on the west side and for the TXV and filter drier "
                "on the east side, both near the south end. The west aisle is 2 ft, the return plenum stops at the coil so the TXV corner is open, and the insulated ERV exhaust duct runs along the west wall "
                "about 4-1/2 ft above the deck, so the aisle is clear below that. The ERV hangs 2 ft south of the controls end.",
-               "Condensate: the drain is at the north end, the EZ-Trap needs 6-1/2 in of height so the unit sits on a 6-1/2 in pad, and the unit tilts 1/4 to 1/2 in toward the drain (p.19, p.35). "
+               "Condensate goes to the washer drain in the laundry south wall (owner, 12/3/2026). The line is not drawn yet: the straight way east through the truss space is blocked by the 10 in bedroom return and the 7 in living room supply, so the route needs working out. The drain is at the north end, the EZ-Trap needs 6-1/2 in of height so the unit sits on a 6-1/2 in pad, and the unit tilts 1/4 to 1/2 in toward the drain (p.19, p.35). "
                "Over a finished ceiling a secondary drain pan under the unit is the usual code answer; the manual shows it as optional.",
                "Turned 90 degrees (owner, 11/18/2026): supply out the north end toward the trunk, water and desuperheater connections on the south end right above the flow center, "
                "return and filter on the east side, service panels facing a 2 ft aisle along the west wall."],
@@ -890,16 +890,9 @@ RPX = bay(7.7)                                     # the bedroom flex runs come 
 XMR = 11.06                                        # the drop box, tight against the attic side of the hall 1 wall
 ret("return_main_riser", None, [14, 36], [[XMR, RY, RG_Z + RG_H / 24], [XMR, RY, DECK + 0.02]], info_of="return_main", parent="return_main_deck", k=1.0)
 ret("return_main_deck", None, [34, RT_H], [[XMR - 7 / 12, RY, DKM], [RP_E, RY, DKM]], info_of="return_main", k=1.0)
-# Utility room (owner, 11/18/2026): the door is solid, so the room gets a transfer grille straight up into the attic.
-UTX, UTY = bay(9.7), 27.3
-ret("transfer_utility", "Utility room transfer grille", [12, 12], [[UTX, UTY, CEIL], [UTX, UTY, DECK - 0.03]], parent=None, calc=False,
-    grilles=[dict(at=[UTX, UTY, CEIL - 0.02], size=[12, 12]), dict(at=[UTX, UTY, DECK + 0.02], size=[12, 12])],
-    model="12 x 12 in ceiling grille and lined sleeve up through the trusses to a grille in the attic deck",
-    note="The utility room has a solid door (to keep equipment noise out of the hall), a supply register and no return, so the air it is given had no way out. "
-         "The owner, 11/18/2026: give it a transfer grille to the attic. The sleeve sits in one truss bay between the water heater and the door. "
-         "Lining the sleeve keeps light and tank noise from carrying. The attic is inside the SIP roof and has no return opening of its own, so the architect should confirm "
-         "how air gets from the attic back to the heat pump. ASSUMED size and position. "
-         "Since the litter box exhaust (11/20/2026) pulls 20 CFM from the room against its 18 CFM supply, air now comes DOWN this grille, a little, instead of going up, so the litter smell does not reach the attic.")
+# Utility room: no transfer grille (owner, 12/3/2026). The room gets about 18 CFM of supply and the litter box exhaust takes 20 out,
+# so it runs slightly under suction and the difference comes in under the door and through the cat flap, which carries the smell
+# away from the door. The 12 x 12 grille and lined sleeve to the attic (11/18/2026) are gone.
 ret("return_plenum", "Return plenum box", [14, 24], [[RP_E - 7 / 12, RP_S, PZ], [RP_E - 7 / 12, RP_N, PZ]], parent=None,
     model="14 x 24 in return plenum box on the deck, along the heat pump's filter rack",
     note="The return trunk comes straight into its east face. The bedroom flex runs come up through collars in the bottom of the trunk just east of it. "
@@ -1064,8 +1057,7 @@ PWX, PWY = bay(7.2), 32.2                               # powder room exhaust gr
 exhaust("ex_powder", "Powder exhaust", 4, [[PWX, PWY, ZT], [PWX, PWY, EX - 0.08], [4.9, PWY, EX - 0.08], [4.9, HP_S + 1.0, EX - 0.08], [4.9, HP_S + 1.0, ERV_Z], [ERV_XS + 0.1, HP_S + 1.0, ERV_Z]], room="Powder",
         grilles=[dict(at=[PWX, PWY, CEIL - 0.02], size=[6, 6], valve=4)], note=ENOTE + " Comes up through the deck, runs along it and rises into the main just before the ERV.")
 # Litter box exhaust (owner, 11/20/2026): the cat's litter box lives in the utility room, so a small duct off the ERV's stale air side pulls
-# a slow, steady 20 CFM out of the room, and the smell goes outdoors instead of through the transfer grille into the attic (and from there
-# back into the return). Kept as short as it can be (owner, 11/20/2026: the grille can sit at the back of the room, the box can go
+# a slow, steady 20 CFM out of the room, and the smell goes outdoors. Kept as short as it can be (owner, 11/20/2026: the grille can sit at the back of the room, the box can go
 # anywhere near it, the make up air comes under the door and through a cat flap): a 4 in tee off the side of the bath exhaust main where
 # it crosses the heat pump, 2 ft east through the flow limiter, then straight down through the deck and one truss bay to a ceiling grille
 # at the north end of the room, beside the pressure tank. The litter box sits just east of it against the north wall.
@@ -1075,8 +1067,7 @@ LIT_CFM = 20
 LNOTE = (f"A slow, steady {LIT_CFM} CFM pulled out of the utility room, all the time, from a ceiling grille next to the litter box, so the smell goes outdoors with the bath air "
          "(owner, 11/20/2026, after a video where a small ERV pickup at a litter box kept the room from ever smelling). "
          "The utility room is given about 18 CFM of supply (M-10) and has a solid door with a cat flap, so pulling 20 out keeps it slightly under suction: a little air comes in "
-         "under the door, through the flap and down the transfer grille, and none leaves the room any other way. Before this the room's air, litter smell and all, went up "
-         "the transfer grille into the attic and from there back into the return.")
+         "under the door and through the flap, and none leaves the room any other way. The room has no transfer grille (owner, 12/3/2026).")
 LTX = ERV_XS + 4 / 12 + 0.02                      # the side of the 8 in bath exhaust main where it crosses over the heat pump
 exhaust("ex_litter", "Litter box exhaust", 4, [[LGX, LRY, CEIL], [LGX, LRY, ERV_Z], [LTX, LRY, ERV_Z]], room="Utility", note=LNOTE,
         grilles=[dict(at=[LGX, LRY, CEIL - 0.02], size=[6, 6])])

@@ -829,16 +829,6 @@
      "status": ""
     },
     {
-     "item": "12 x 12 in utility room transfer sleeve",
-     "spec": "Fabricated",
-     "qty": 1,
-     "unit": "piece",
-     "where": "1.0 ft, 0 turns",
-     "note": "1 in acoustic liner",
-     "price": "",
-     "status": ""
-    },
-    {
      "item": "14 x 24 in return plenum box",
      "spec": "Fabricated",
      "qty": 1,
@@ -1117,16 +1107,6 @@
      "status": ""
     },
     {
-     "item": "12 x 12 in ceiling transfer grille",
-     "spec": "Return",
-     "qty": 2,
-     "unit": "ea",
-     "where": "",
-     "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
      "item": "14 x 8 in sidewall return grille",
      "spec": "Return",
      "qty": 6,
@@ -1249,7 +1229,7 @@
      "spec": "",
      "qty": 6,
      "unit": "gal",
-     "where": "About 229 joints",
+     "where": "About 227 joints",
      "note": "",
      "price": "",
      "status": ""
@@ -1469,18 +1449,6 @@
    "room": "Bedroom 4 / study",
    "size": "20 x 4 in",
    "ft": 1.4100000000000001,
-   "cfm": null,
-   "flex": false,
-   "crosses": 0,
-   "stacks": 0
-  },
-  {
-   "id": "transfer_utility",
-   "name": "Utility room transfer grille",
-   "system": "Return",
-   "room": "",
-   "size": "12 x 12 in",
-   "ft": 1.0220833333333346,
    "cfm": null,
    "flex": false,
    "crosses": 0,
