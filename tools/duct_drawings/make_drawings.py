@@ -20,7 +20,7 @@ H = json.load(open(os.path.join(ROOT, "site", "models", "house.json")))
 B = json.load(open(os.path.join(ROOT, "site", "models", "bom.json")))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out")
 DATE = os.environ.get("SET_DATE", "December 3, 2026")
-REV = os.environ.get("SET_REV", "F")
+REV = os.environ.get("SET_REV", "G")
 
 DU = {d["id"]: d for d in E["ducts"]}
 IT = {i["id"]: i for i in E["items"]}
@@ -358,6 +358,40 @@ def sheet_erv():
 <p>You know this work better than these drawings do. If you would connect, place or set up the ERV differently, please go ahead and tell us what you changed.</p>"""
     body = f'<div class="plan">{cv.svg()}</div><div class="side">{notes}</div>'
     sheet("M-10", "ERV: what we are trying to do", body, "Diagram")
+
+# ============================================================ M-11 equipment
+def sheet_equipment():
+    geo = [["Heat pump", "GeoComfort GZT048J11RM1CCS", "4 ton nominal, two stage, compact horizontal water to air unit. Right hand return, discharge can be changed on site (end, or side opposite the return). R-454B. Factory desuperheater with pump. 208-230 V single phase. Cabinet 21.7 W x 21.2 H x 56 L in", "Ordered 11/25/2026, about 2 weeks to ship"],
+           ["Electric heater", "AXCH151MB", "15 kW, bolts onto the discharge", "Ordered with the unit"],
+           ["Filter rack", "AFR1836A", "18 x 36 in, for 2 in filters, on the return (east) side", "Ordered with the unit"],
+           ["Filters", "AHEF1836C", "18 x 36 x 2 in, MERV 13, two", "Ordered with the unit"],
+           ["Condensate trap", "ACDT1A (EZ-Trap)", "Needs 6-1/2 in of height, so the unit sits on a pad", "Ordered with the unit"],
+           ["Thermostat", "Sensi Touch, ATSWE42D", "Wi-Fi, black", "Ordered with the unit"],
+           ["Flow center", "Geo-Flo NP2, GF-1272", "Non pressurized. In the utility room on the west wall, about 9 ft below the heat pump (the supplier confirmed that height is fine)", "On site"],
+           ["Ground loop", "3/4 in HDPE", "Five loops of 600 ft each, closed loop", "On site, installed by the owner"],
+           ["Mains and manifolds", "1-1/4 in mains, MPE532PS manifolds", "Manifolds piped reverse return, on the utility room west wall", "On site"],
+           ["Hose kit, unit to piping", "1 in, to be confirmed", "Between the heat pump and the 1-1/4 in risers from the flow center", "Not settled yet"]]
+    perf = [["Cooling, full load", "48,700 Btuh"], ["Heating, full load", "36,900 Btuh"], ["Cooling, part load", "38,000 Btuh"], ["Heating, part load", "29,300 Btuh"],
+            ["Design airflow", "1,368 CFM"], ["Supply opening", "11.6 x 12.5 in"]]
+    vent = [["ERV", "Broan AI Series 210, top ports, B210E75RT", "65 to 210 CFM, four 6 in ports on top, self balancing, digital control on the unit", "NOT PURCHASED YET"],
+            ["Bath boost timers", "Broan VBATHW (3)", "20/40/60 minute, one per bathroom", "Not purchased yet"],
+            ["Makeup air damper", "Broan MD10TU", "10 in motorized, with a pressure switch kit for the hood", "Not purchased yet"],
+            ["Makeup air fan", "10 in inline mixed flow", "About 600 CFM at 0.4 in w.c., with a speed control", "Not purchased yet"],
+            ["Airflow regulator", "4 in, 20 CFM constant airflow", "Litter box exhaust", "Not purchased yet"]]
+    body = f"""<div class="cols2"><div><h3>Geothermal equipment: ordered or on site</h3>
+<p class="cap">The owner bought all of this and is installing it. It is listed so you know what the ductwork connects to, and for the geothermal permit if you are willing to pull it.</p>
+{tbl(["Item", "Model", "What it is", "Status"], geo, "sched")}
+<h3>Heat pump ratings (maker's ground loop figures)</h3>{tbl(["Rating", "Value"], perf, "sched")}</div>
+<div><h3>Ventilation equipment: chosen, not purchased yet</h3>
+<p class="cap"><b style="color:{COL['hl']}">The ERV has not been purchased.</b> The model below is what the drawings are based on. If you can supply it, or prefer an equal you know well, price it either way and say which.</p>
+{tbl(["Item", "Model", "What it is", "Status"], vent, "sched")}
+<h3>Who does what</h3><ul class="plain">
+<li><b>Owner:</b> ground loop, flow center, piping to the heat pump, setting the heat pump on its pad, condensate line, electrical.</li>
+<li><b>Ductwork bid:</b> supply and return plenums at the heat pump, all ductwork, hanging and connecting the ERV, the makeup air fan and damper.</li>
+<li><b>Open to either:</b> buying the ERV and the other ventilation parts. Tell us which you prefer.</li></ul>
+<h3>Permits</h3>
+<p>We would like you to pull the mechanical permit. If you are willing to pull the geothermal permit as well, we can send the loop field layout and the supplier's design summary.</p></div></div>"""
+    sheet("M-11", "Equipment: what is ordered and what is not", body)
 
 # ------------------------------------------------------------------ sheets
 SHEETS = []
@@ -1052,7 +1086,7 @@ def sheet_bom():
     half = (len(reg) + 1) // 2
     seal = [[r["item"], f'{r["qty"]} {r["unit"]}', rename(r.get("spec", "") or r.get("where", ""))] for r in bom_rows("Buy separately: sealing, hanging and insulation")]
     acc = [["Canvas (flexible) duct connectors at the heat pump", 2, "Supply and return"],
-           ["ERV, 65 to 210 CFM class, top port model, four 6 in ports", 1, "Owner furnished. Hung level on chains. Port map on M-10"],
+           ["ERV, 65 to 210 CFM class, top port model, four 6 in ports", 1, "Not purchased yet, see M-11. Hung level on chains. What it does: M-10"],
            ["6 to 8 in increasers at the ERV ports", 4, "Taped, no screws into the ports"],
            ["12 in flex connectors at the ERV ports", 4, "Two insulated (outdoor side), two plain"],
            ["8 in round top takeoff on rectangular duct", 1, "ERV fresh air into the top of the supply trunk"],
@@ -1167,7 +1201,7 @@ def sheet_cover():
     north_arrow(cv, 47.5, 0.5)
     key = f'<div class="key"><span style="background:#5b8fd6"></span>Supply <span style="background:#e08a2e"></span>Return <span style="background:#4f9f45"></span>Exhaust and fresh air <span style="background:#9a5fc4"></span>Outdoor air</div>'
     idx = [["M-0", "Cover, system summary, key plan"], ["M-1", "Supply air plan"], ["M-2", "Return air plan"], ["M-3", "Ventilation plan: ERV, bath exhaust, makeup air"], ["M-4", "Enlarged plan: heat pump, ERV and makeup air"],
-           ["M-5", "Section A, truss and return stack details"], ["M-6", "Sections B, C and D"], ["M-7", "Schedules"], ["M-8", "Bill of materials, quantities only"], ["M-9", "Labor notes: scope, access, penetrations"], ["M-10", "ERV: what we are trying to do"]]
+           ["M-5", "Section A, truss and return stack details"], ["M-6", "Sections B, C and D"], ["M-7", "Schedules"], ["M-8", "Bill of materials, quantities only"], ["M-9", "Labor notes: scope, access, penetrations"], ["M-10", "ERV: what we are trying to do"], ["M-11", "Equipment: what is ordered and what is not"]]
     n8 = sum(1 for i in S_TAG if DU[i]["size"] == 8); n7 = sum(1 for i in S_TAG if DU[i]["size"] == 7); n6 = sum(1 for i in S_TAG if DU[i]["size"] == 6)
     body = f'''<div class="cover"><div class="cl"><h1>Ductwork estimate set</h1>
 <p class="lead">Heating, cooling and ventilation ductwork for a new single story house on a slab, about 2,240 sq ft plus a loft. SIP walls and roof. Every duct is inside the insulated shell, in a conditioned attic and in open web floor trusses.</p>
@@ -1244,7 +1278,7 @@ def compare():
 
 def main():
     if os.environ.get("COMPARE"): return compare()
-    sheet_cover(); sheet_supply(); sheet_return(); sheet_vent(); sheet_mech(); sheet_sections(); sheet_schedules(); sheet_bom(); sheet_labor(); sheet_erv()
+    sheet_cover(); sheet_supply(); sheet_return(); sheet_vent(); sheet_mech(); sheet_sections(); sheet_schedules(); sheet_bom(); sheet_labor(); sheet_erv(); sheet_equipment()
     os.makedirs(OUT, exist_ok=True)
     doc = "<!doctype html><html><head><meta charset='utf-8'><title>Ductwork estimate set</title><style>" + CSS + "</style></head><body>" + "".join(frame(*s) for s in SHEETS) + "</body></html>"
     assert "—" not in doc and "–" not in doc, "no long dashes in the set"
