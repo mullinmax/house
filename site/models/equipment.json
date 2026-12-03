@@ -2704,7 +2704,7 @@
      ],
      [
       "Also starts",
-      "The makeup air fan, through a 24 V relay wired across the damper (ASSUMED: Functional Devices RIB2401B or similar). Not the heat pump blower (owner, 11/21/2026)"
+      "The makeup air fan, through a 24 V relay wired across the damper (ASSUMED: Functional Devices RIB2401B or similar). No wire from the hood to the heat pump blower. The blower already runs with the ERV, so the makeup air mixes with supply air in the kitchen duct. Planned (owner, 12/3/2026): Home Assistant sees the damper open and, only when it is very cold or hot outdoors, asks the thermostat for full fan and heating or cooling"
      ],
      [
       "In the box",

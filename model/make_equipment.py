@@ -1370,7 +1370,7 @@ items += [
       builder="zone_damper", size=[MUA_D, 12], at=[MUA_DX, MUA_YE, round(MUA_Z - (MUA_D / 2 + 0.15) / 12, 3)], facing=90,
       info=dict(model="Broan MD10TU 10 in universal automatic makeup air damper with pressure sensor kit", price=PRICE_PRIVATE,
         specs=[["Opens", "On its own when the hood runs: a pressure switch on the hood's duct senses the hood pushing air (0.05 in or more) and opens the damper; it closes when the hood stops"],
-               ["Also starts", "The makeup air fan, through a 24 V relay wired across the damper (ASSUMED: Functional Devices RIB2401B or similar). Not the heat pump blower (owner, 11/21/2026)"],
+               ["Also starts", "The makeup air fan, through a 24 V relay wired across the damper (ASSUMED: Functional Devices RIB2401B or similar). No wire from the hood to the heat pump blower. The blower already runs with the ERV, so the makeup air mixes with supply air in the kitchen duct. Planned (owner, 12/3/2026): Home Assistant sees the damper open and, only when it is very cold or hot outdoors, asks the thermostat for full fan and heating or cooling"],
                ["In the box", "Motorized damper, 24 V transformer, pressure switch, probe, 12 in of 1/4 in tubing, gasket, screws. No wall hood"],
                ["Wiring", "120 V to the transformer at the damper (a junction box in the attic), and a 2 wire low voltage cable from the pressure switch at the hood up to it"],
                ["Probe", "In the hood duct between the hood's own damper and the wall cap, as close to the hood as it goes; the switch within 6 ft of it, inside the hood box where it can be reached"],
