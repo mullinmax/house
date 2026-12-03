@@ -2264,7 +2264,7 @@
     "notes": [
      "The architect's plan names a ClimateMaster Tranquility 30 as the basis of design and assumes a downflow unit. This is the unit the supplier quoted and the owner sent the architect on 8/14/2026.",
      "The supplier's the quote is for GZT048J11LM1CCS, which is a left hand return. This layout needs the right hand return version: standing at the water connection end, the return and filter are on the right. The unit is not ordered yet, so ask the supplier to quote the right hand model and confirm which side the service panels are on.",
-     "Service access from the GZT manual (p.17): 2 ft clear in front of the controls and compressor panel, which is the south (connection) end; 2 ft beside the blower door, which with end discharge is on the west side at the north end; working room for the reversing valve and heat exchanger on the west side and for the TXV and filter drier on the east side, both near the south end. The west aisle is 2 ft, the return plenum stops at the coil so the TXV corner is open, and the ERV intake duct runs along the west wall just above the cabinet's height, so the aisle is clear up to about 2-1/2 ft over the deck. STILL SHORT: the ERV hangs 17 in in front of the controls end and has to move.",
+     "Service access from the GZT manual (p.17): 2 ft clear in front of the controls and compressor panel, which is the south (connection) end; 2 ft beside the blower door, which with end discharge is on the west side at the north end; working room for the reversing valve and heat exchanger on the west side and for the TXV and filter drier on the east side, both near the south end. The west aisle is 2 ft, the return plenum stops at the coil so the TXV corner is open, and the ERV intake duct runs along the west wall just above the cabinet's height, so the aisle is clear up to about 2-1/2 ft over the deck. The ERV hangs 2 ft south of the controls end (moved 7 in south, 12/3/2026).",
      "Condensate: the drain is at the north end, the EZ-Trap needs 6-1/2 in of height so the unit sits on a 6-1/2 in pad, and the unit tilts 1/4 to 1/2 in toward the drain (p.19, p.35). Over a finished ceiling a secondary drain pan under the unit is the usual code answer; the manual shows it as optional.",
      "Turned 90 degrees (owner, 11/18/2026): supply out the north end toward the trunk, water and desuperheater connections on the south end right above the flow center, return and filter on the east side, service panels facing a 2 ft aisle along the west wall."
     ],
@@ -2286,11 +2286,11 @@
    ],
    "at": [
     3.405833333333333,
-    29.01833333333333,
+    29.56833333333333,
     11.893749999999999
    ],
    "facing": 180,
-   "hang": 48.7,
+   "hang": 50.8,
    "info": {
     "model": "Broan AI Series 210 ERV, side ports (B210E75RS). Replaces the Panasonic Intelli-Balance 100 that is ERV-01 on M-10",
     "price": "private",
@@ -2569,7 +2569,7 @@
    "at": [
     -0.07,
     33.684999999999995,
-    12.742
+    13.192
    ],
    "facing": 270,
    "info": {
@@ -2582,7 +2582,7 @@
      ],
      [
       "Height",
-      "Centre 13 ft 5 in up"
+      "Centre 13 ft 11 in up"
      ],
      [
       "Screen",
@@ -2621,9 +2621,9 @@
     10
    ],
    "at": [
-    1.75,
-    32.6,
-    13.637
+    2.9,
+    33.684999999999995,
+    13.338
    ],
    "facing": 90,
    "info": {
@@ -2644,7 +2644,7 @@
      ],
      [
       "Where",
-      "East run over the pantry, just off the west wall, before the damper; hung on rubber isolators"
+      "East run along the clerestory wall, about 3 ft off the west wall, before the damper; hung on rubber isolators"
      ]
     ],
     "notes": [
@@ -2668,8 +2668,8 @@
    ],
    "at": [
     4.9,
-    32.6,
-    13.771
+    33.684999999999995,
+    13.471
    ],
    "facing": 90,
    "info": {
@@ -2735,8 +2735,8 @@
    ],
    "at": [
     6.6,
-    32.6,
-    13.075
+    33.684999999999995,
+    12.775
    ],
    "facing": 90,
    "info": {
@@ -2781,11 +2781,11 @@
     8
    ],
    "at": [
-    8.66,
-    33.050000000000004,
-    13.773
+    7.71,
+    33.684999999999995,
+    13.473
    ],
-   "facing": 180,
+   "facing": 90,
    "info": {
     "model": "10 in spring loaded backdraft damper, low leakage (ASSUMED: Broan 421 or similar)",
     "price": "private",
@@ -25690,7 +25690,7 @@
     ],
     [
      3.820833333333333,
-     29.01833333333333,
+     29.56833333333333,
      12.760416666666666
     ]
    ],
@@ -25887,12 +25887,12 @@
     [
      -0.05,
      33.684999999999995,
-     13.45
+     13.9
     ],
     [
      0.6416999999999999,
      33.684999999999995,
-     13.45
+     13.9
     ]
    ]
   },
@@ -25909,32 +25909,12 @@
     [
      0.6416999999999999,
      33.684999999999995,
-     13.45
-    ],
-    [
-     1.1417,
-     33.684999999999995,
-     13.45
-    ],
-    [
-     1.1417,
-     33.684999999999995,
-     14.2
-    ],
-    [
-     1.1417,
-     32.6,
-     14.2
+     13.9
     ],
     [
      8.66,
-     32.6,
-     14.2
-    ],
-    [
-     8.66,
-     34.01266666666666,
-     14.2
+     33.684999999999995,
+     13.9
     ],
     [
      8.66,
@@ -25944,7 +25924,7 @@
    ],
    "cfm": 600,
    "info": {
-    "model": "10 in round outdoor air duct, insulated, about 15 ft, into the kitchen supply duct; damper and fan start with the hood",
+    "model": "10 in round outdoor air duct, insulated, about 11 ft, into the kitchen supply duct; damper and fan start with the hood",
     "specs": [
      [
       "Airflow",
@@ -25952,11 +25932,11 @@
      ],
      [
       "Duct",
-      "10 in smooth galvanized, R-8 insulation with a vapor jacket all the way (the air in it is outdoor cold), about 15 ft, 4 elbows"
+      "10 in smooth galvanized, R-8 insulation with a vapor jacket all the way (the air in it is outdoor cold), about 11 ft, 1 elbow"
      ],
      [
       "Outside",
-      "Shares the ERV's fresh air opening: one 12 in hood on the west wall, 13 ft 5 in up, then a wye just inside, 8 in to the ERV and 10 in to this duct"
+      "Shares the ERV's fresh air opening: one 12 in hood on the west wall, 13 ft 11 in up, then a wye just inside, 8 in to the ERV and 10 in to this duct"
      ],
      [
       "Into",
@@ -25968,7 +25948,7 @@
      ],
      [
       "Fan",
-      "10 in inline mixed flow fan on the east run, just off the wall"
+      "10 in inline mixed flow fan on the east run, first in line after the wye"
      ],
      [
       "Filter",
@@ -25981,8 +25961,8 @@
      "Why a fan: whenever the blower runs, the supply duct is under pressure, so a passive duct would blow warm supply air out to the yard instead of letting outdoor air in. The fan pushes harder than the duct pressure. The motorized damper is shut whenever the hood is off, and a 10 in backdraft damper just before the tee stops supply air going backward if the fan ever falls behind or fails (owner, 11/21/2026).",
      "Registers: with the hood on high each kitchen register carries about 330 CFM instead of 127, so they get louder while the hood runs hard (the hood is louder still). With the blower off some of the air also drifts back through the supply main and out other registers; it all stays in the house.",
      "Summer: humid outdoor air through supply ducts chilled by the air conditioning can sweat inside them. Wrap the kitchen supply duct and its three stubs in insulation.",
-     "Route: off the ERV's fresh air hood through a wye just inside the west wall (owner, 11/21/2026: no second hole), up over the ERV's intake duct, 1 ft north, then east over the pantry and powder room where the deck is open; down into the top of the kitchen duct. It stays above the attic deck the whole way, so it never passes through a floor truss. It runs more than 2 ft from the heat pump's supply plenum, as Broan asks. ASSUMED route and sizes.",
-     "Shorter since 11/22/2026 (owner): the ERV's two wall holes were swapped so the shared fresh air hood is the south one, by the pantry. This duct used to start at the north hole and run about 10 ft back south along the west wall; it is now about 8-1/2 ft shorter (about 15 ft instead of 23). The ERV exhaust takes over the long run along the wall; slope it slightly down toward its hood so any condensate drains out."
+     "Route: off the ERV's fresh air hood through a wye just inside the west wall (owner, 11/21/2026: no second hole), then straight east along the clerestory wall, directly above the kitchen supply duct, with the fan, damper, filter and backdraft damper in one line facing the open deck over the pantry; one elbow down into the top of the kitchen duct. It stays above the attic deck the whole way, so it never passes through a floor truss. It runs more than 2 ft from the heat pump's supply plenum, as Broan asks. ASSUMED route and sizes.",
+     "Shorter since 11/22/2026 (owner): the ERV's two wall holes were swapped so the shared fresh air hood is the south one, by the pantry. This duct used to start at the north hole and run about 10 ft back south along the west wall. Straightened 12/3/2026: about 11 ft with one elbow. The ERV exhaust takes over the long run along the wall; slope it slightly down toward its hood so any condensate drains out."
     ],
     "placement": "Attic: from the shared fresh air hood on the west wall by the pantry, east over the pantry, down into the kitchen supply duct."
    }
@@ -25996,7 +25976,7 @@
    "points": [
     [
      3.820833333333333,
-     31.084999999999997,
+     31.634999999999998,
      12.760416666666666
     ],
     [
@@ -26012,12 +25992,12 @@
     [
      0.85,
      33.684999999999995,
-     13.45
+     13.9
     ],
     [
      0.6416999999999999,
      33.684999999999995,
-     13.45
+     13.9
     ]
    ]
   },
@@ -26030,17 +26010,17 @@
    "points": [
     [
      2.990833333333333,
-     31.084999999999997,
+     31.634999999999998,
      12.760416666666666
     ],
     [
      2.990833333333333,
-     31.685,
+     32.235,
      12.760416666666666
     ],
     [
      0.85,
-     31.685,
+     32.235,
      12.760416666666666
     ],
     [
@@ -26064,7 +26044,7 @@
    "points": [
     [
      2.990833333333333,
-     29.01833333333333,
+     29.56833333333333,
      12.760416666666666
     ],
     [

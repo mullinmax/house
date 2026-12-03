@@ -93,7 +93,7 @@ OTHER_VENT = [
     ("mua_damper", "Broan MD10TU 10 in makeup air damper with pressure sensor kit", "Range hood makeup air, attic over the pantry. Includes the 24 V transformer, pressure switch, probe and tubing", 1, "", "Opens whenever the hood runs on medium or high, and starts the fan."),
     ("mua_damper", "120 V junction box and circuit for the damper transformer", "Attic over the pantry, beside the damper", 1, "", "Electrician. Can share a general attic circuit."),
     ("mua_damper", "18/2 thermostat wire", "Pressure switch in the hood box up to the damper, about 25 ft", 1, "", ""),
-    ("mua_fan", "10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar)", "Makeup air duct, west wall run in the attic", 1, "", "Speed control to trim it to the hood on high."),
+    ("mua_fan", "10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar)", "Makeup air duct, attic, along the clerestory wall over the pantry", 1, "", "Speed control to trim it to the hood on high."),
     ("mua_fan", "24 V relay, for example Functional Devices RIB2401B", "Wired across the makeup air damper: starts the fan. Not wired to the blower (owner, 11/21/2026)", 1, "", ""),
     ("mua_fan", "Rubber isolation hangers for the fan", "", 1, "set", ""),
     ("mua_backdraft", "10 in spring loaded backdraft damper, low leakage", "Makeup air duct, just before the kitchen supply duct", 1, "", "Stops supply air going backward out the makeup air duct."),

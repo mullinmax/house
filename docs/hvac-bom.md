@@ -53,7 +53,7 @@ Listed from the parts in the model. The range hood rows follow whichever hood de
 | Broan MD10TU 10 in makeup air damper with pressure sensor kit | Range hood makeup air, attic over the pantry. Includes the 24 V transformer, pressure switch, probe and tubing | 1 | ea |  | Opens whenever the hood runs on medium or high, and starts the fan. |
 | 120 V junction box and circuit for the damper transformer | Attic over the pantry, beside the damper | 1 | ea |  | Electrician. Can share a general attic circuit. |
 | 18/2 thermostat wire | Pressure switch in the hood box up to the damper, about 25 ft | 1 | ea |  |  |
-| 10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar) | Makeup air duct, west wall run in the attic | 1 | ea |  | Speed control to trim it to the hood on high. |
+| 10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar) | Makeup air duct, attic, along the clerestory wall over the pantry | 1 | ea |  | Speed control to trim it to the hood on high. |
 | 24 V relay, for example Functional Devices RIB2401B | Wired across the makeup air damper: starts the fan. Not wired to the blower (owner, 11/21/2026) | 1 | ea |  |  |
 | Rubber isolation hangers for the fan |  | 1 | ea |  | set |
 | 10 in spring loaded backdraft damper, low leakage | Makeup air duct, just before the kitchen supply duct | 1 | ea |  | Stops supply air going backward out the makeup air duct. |
@@ -75,11 +75,11 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 6 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 38 ft in the model |  |
 | 6 in round pipe, 30 ga snap lock | Supply | 10 | x 5 ft | 43 ft in the model |  |
 | 7 in round pipe, 30 ga snap lock | Supply | 5 | x 5 ft | 19 ft in the model |  |
-| 8 in round pipe, 30 ga snap lock | ERV | 2 | x 5 ft | 8 ft in the model |  |
+| 8 in round pipe, 30 ga snap lock | ERV | 2 | x 5 ft | 9 ft in the model |  |
 | 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 5 | x 5 ft | 19 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
-| 8 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 37 ft in the model |  |
+| 8 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 38 ft in the model |  |
 | 8 in round pipe, 30 ga snap lock | Supply | 12 | x 5 ft | 54 ft in the model |  |
-| 10 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 4 | x 5 ft | 15 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
+| 10 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 3 | x 5 ft | 11 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 10 in round pipe, 30 ga snap lock | Return | 12 | x 5 ft | 52 ft in the model |  |
 | 12 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 1 | x 5 ft | 1 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 6 in flex duct, R-6 insulated | Return runs through the trusses | 2 | x 25 ft box | 40 ft in the model | Pull it tight, no sags; support every 4 ft |
@@ -88,7 +88,7 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 6 in adjustable 90 elbow |  | 13 | ea | Counted from the bends in the model |  |
 | 7 in adjustable 90 elbow |  | 5 | ea | Counted from the bends in the model |  |
 | 8 in adjustable 90 elbow |  | 15 | ea | Counted from the bends in the model |  |
-| 10 in adjustable 90 elbow |  | 10 | ea | Counted from the bends in the model |  |
+| 10 in adjustable 90 elbow |  | 6 | ea | Counted from the bends in the model |  |
 | 10 in adjustable 45 elbow |  | 2 | ea | Counted from the bends in the model |  |
 | 6 in round takeoff (starting collar) | Off a rectangular trunk, main or plenum | 1 | ea |  |  |
 | 6 in round takeoff (starting collar) with volume damper | Off a rectangular trunk, main or plenum | 11 | ea |  | Supply branches get a manual damper to set at air balancing (M-10) |
@@ -173,13 +173,13 @@ Estimated from the joint and length counts above.
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| Duct mastic, water based, UL 181 |  | 6 | gal | About 223 joints |  |
+| Duct mastic, water based, UL 181 |  | 6 | gal | About 215 joints |  |
 | Foil tape, UL 181A-P / 181B-FX |  | 9 | roll |  |  |
 | #8 x 1/2 in self drilling sheet metal screws | 3 per joint | 700 | ea |  |  |
 | Flex duct clamps or nylon duct ties | 2 per flex connection | 24 | ea |  |  |
 | Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap | Rigid every 5 ft, flex every 4 ft, rect every 4 ft | 100 | hangers | About 3 ft of strap each |  |
 | Acoustic duct liner, 1 in | Main return box and trunk | 1 | roll |  | Often supplied by the sheet metal shop |
-| Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 38 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
+| Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 35 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
 
 ## Every run in the model
 
@@ -188,10 +188,10 @@ Estimated from the joint and length counts above.
 | Bath 1 exhaust | Exhaust | Bath 1 | 6 in round | 11.9 |  |  |  |  |
 | Bath 2 exhaust | Exhaust | Bath 2 | 6 in round | 0.9 |  |  |  |  |
 | Litter box exhaust | Exhaust | Utility | 4 in round | 6.2 | 20 |  |  |  |
-| Bath exhaust main | Exhaust | None | 6 in round | 62.3 |  |  |  |  |
+| Bath exhaust main | Exhaust | None | 6 in round | 62.9 |  |  |  |  |
 | Powder exhaust | Exhaust | Powder | 4 in round | 9.6 |  |  |  |  |
 | Range hood duct | Range hood | Kitchen | 10 x 3-1/4 in | 1.7 |  |  |  |  |
-| Range hood makeup air duct | Range hood makeup air | Kitchen | 10 in round | 15.4 | 600 |  |  |  |
+| Range hood makeup air duct | Range hood makeup air | Kitchen | 10 in round | 11.9 | 600 |  |  |  |
 | Bedroom 1 return | Return |  | 10 in round | 52.5 |  |  |  | 2 |
 | Bedrooms 2 and 3 return | Return |  | 10 in round | 22.3 |  | yes | 2 | 3 |
 | Main return (M-10) | Return |  | 34 x 20 in | 8.3 |  |  |  |  |

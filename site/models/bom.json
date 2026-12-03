@@ -324,7 +324,7 @@
     },
     {
      "item": "10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar)",
-     "spec": "Makeup air duct, west wall run in the attic",
+     "spec": "Makeup air duct, attic, along the clerestory wall over the pantry",
      "qty": 1,
      "unit": "ea",
      "where": "",
@@ -485,7 +485,7 @@
      "spec": "ERV",
      "qty": 2,
      "unit": "x 5 ft",
-     "where": "8 ft in the model",
+     "where": "9 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -505,7 +505,7 @@
      "spec": "Exhaust",
      "qty": 9,
      "unit": "x 5 ft",
-     "where": "37 ft in the model",
+     "where": "38 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -523,9 +523,9 @@
     {
      "item": "10 in round pipe, 30 ga snap lock",
      "spec": "Range hood makeup air outdoor side, insulated",
-     "qty": 4,
+     "qty": 3,
      "unit": "x 5 ft",
-     "where": "15 ft in the model",
+     "where": "11 ft in the model",
      "note": "Insulate with R-8 wrap or use insulated duct, vapor jacket outside",
      "price": "",
      "status": ""
@@ -613,7 +613,7 @@
     {
      "item": "10 in adjustable 90 elbow",
      "spec": "",
-     "qty": 10,
+     "qty": 6,
      "unit": "ea",
      "where": "Counted from the bends in the model",
      "note": "",
@@ -1279,7 +1279,7 @@
      "spec": "",
      "qty": 6,
      "unit": "gal",
-     "where": "About 223 joints",
+     "where": "About 215 joints",
      "note": "",
      "price": "",
      "status": ""
@@ -1337,7 +1337,7 @@
     {
      "item": "Duct insulation wrap, R-8 with vapor jacket",
      "spec": "ERV outdoor ducts",
-     "qty": 38,
+     "qty": 35,
      "unit": "ft",
      "where": "",
      "note": "Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code",
@@ -1390,7 +1390,7 @@
    "system": "Exhaust",
    "room": null,
    "size": "6 in round",
-   "ft": 62.331283885748704,
+   "ft": 62.881283885748715,
    "cfm": null,
    "flex": false,
    "crosses": 0,
@@ -1426,7 +1426,7 @@
    "system": "Range hood makeup air",
    "room": "Kitchen",
    "size": "10 in round",
-   "ft": 15.41891666666665,
+   "ft": 11.888186118990586,
    "cfm": 600,
    "flex": false,
    "crosses": 0,
