@@ -99,8 +99,6 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 6 x 6 in wye | Branch into a round main | 1 | ea |  |  |
 | 8 x 4 in wye | Branch into a round main | 2 | ea |  |  |
 | 8 x 6 in wye | Branch into a round main | 1 | ea |  |  |
-| 4 in manual balancing damper | One per ERV exhaust branch | 1 | ea |  | Set each bathroom to 20 CFM continuous |
-| 6 in manual balancing damper | One per ERV exhaust branch | 2 | ea |  | Set each bathroom to 20 CFM continuous |
 
 ## Buy separately: rectangular duct, plenums and stacks
 
@@ -135,9 +133,8 @@ Sidewall supply registers in the door walls should be long throw types aimed acr
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| 10 x 10 in ceiling boot x 6 in round |  | 1 | ea |  |  |
 | 10 x 6 in ceiling boot x 6 in round |  | 3 | ea |  |  |
-| 10 x 6 in sidewall boot x 6 in round |  | 3 | ea |  |  |
+| 10 x 6 in sidewall boot x 6 in round |  | 2 | ea |  |  |
 | 10 x 6 in sidewall boot x 7 in round |  | 1 | ea |  |  |
 | 12 x 4 in ceiling boot x 8 in round |  | 1 | ea |  |  |
 | 12 x 6 in sidewall boot x 6 in round |  | 1 | ea |  |  |
@@ -147,13 +144,12 @@ Sidewall supply registers in the door walls should be long throw types aimed acr
 | 14 x 8 in sidewall boot x 8 in round |  | 1 | ea |  |  |
 | 6 x 6 in ceiling boot x 4 in round |  | 1 | ea |  |  |
 | 8 x 6 in ceiling boot x 6 in round |  | 4 | ea |  |  |
-| 8 x 8 in ceiling boot x 4 in round |  | 1 | ea |  |  |
 | Wall stack boot for a 10 x 6 in grille |  | 1 | ea |  |  |
 | Wall stack boot for a 14 x 8 in grille |  | 6 | ea |  |  |
-| 10 x 10 in ceiling exhaust grille | Exhaust | 1 | ea |  |  |
-| 10 x 6 in sidewall exhaust grille | Exhaust | 1 | ea |  |  |
+| 4 in round adjustable exhaust valve, metal, with mounting collar (ceiling) | Exhaust | 1 | ea |  |  |
+| 6 in round adjustable exhaust valve, metal, with mounting collar (ceiling) | Exhaust | 1 | ea |  |  |
+| 6 in round adjustable exhaust valve, metal, with mounting collar (sidewall) | Exhaust | 1 | ea |  |  |
 | 6 x 6 in ceiling exhaust grille | Exhaust | 1 | ea |  |  |
-| 8 x 8 in ceiling exhaust grille | Exhaust | 1 | ea |  |  |
 | 12 x 12 in ceiling transfer grille | Return | 2 | ea |  |  |
 | 14 x 8 in sidewall return grille | Return | 6 | ea |  |  |
 | 22 x 4-1/2 in sidewall return grille | Return | 1 | ea |  |  |

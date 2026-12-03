@@ -263,13 +263,18 @@ for dc in DUCTS:
                 continue
             if any(dist_to_seg(end, a, b) < 0.5 for a, b in zip(o["points"], o["points"][1:])):
                 tees[f'{o["size"]} x {dc["size"]} in wye'] += 1
-                if not any(k in ITEMS for k in ("litter_flow_limiter", "litter_damper")) or dc["id"] != "ex_litter":
+                if any(g.get("valve") for g in dc.get("grilles", [])):
+                    pass                            # balanced at its adjustable exhaust valve, no damper in the duct
+                elif not any(k in ITEMS for k in ("litter_flow_limiter", "litter_damper")) or dc["id"] != "ex_litter":
                     dampers[dc["size"]] += 1        # the litter branch has its own damper or flow limiter, listed above
                 break
     # grilles and boots
     for g in dc.get("grilles", []):
         gs = f'{fmt(g["size"][0])} x {fmt(g["size"][1])}'
         kind = "sidewall" if g.get("wall") else "ceiling"
+        if g.get("valve"):
+            registers[(f'{g["valve"]} in round adjustable exhaust valve, metal, with mounting collar ({kind})', grp)] += 1
+            continue
         t = dc.get("type")
         word = {"supply": "supply register", "return": "return grille", "exhaust": "exhaust grille"}.get(t, "grille")
         if dc["id"] == "transfer_utility":

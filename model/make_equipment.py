@@ -591,14 +591,16 @@ items += [
                "Alternatives: Panasonic Intelli-Balance 200, RenewAire EV Premium L (30 to 280 CFM).", APPROX,
                "What to expect: an ERV core hands some moisture back to the incoming air, so it clears a steamy mirror slower than a fan blowing straight outdoors, and boost pulls from all three "
                "bathrooms at once. If the bath 1 wet room proves too steamy, a fan on its own duct to the east wall can still be added there. The unit has to run all the time so damp air does not sit in the ducts. "
-               "The port layout is ASSUMED from the side port model; check Broan's drawing before hanging it.",
+               "PORTS (checked against the maker's installation manual, 12/3/2026): on the side port model both inlet ports (stale air from building, fresh air from outdoors) are on one end "
+               "and both outlet ports (fresh air to building, stale air to outdoors) are on the other, with the outdoor pair on the access door side. The ducts drawn here still assume "
+               "both outdoor ducts on the south end, which is WRONG; the hookup at the unit is being redrawn (top port model under consideration). Install type T-3 in the maker's manual.",
                "The bathrooms exhaust through this unit instead of separate fans (owner, 11/17/2026). The code allows it because the ERV sends that air outdoors; "
                "it has to run continuously at 20 CFM or more per bathroom (Ohio 4101:8-15-01, table 1505.4.4), so no bath fan is required.",
                "Fresh air goes into the supply plenum, not the attic (owner, 11/18/2026). ERV makers' instructions say the furnace blower should run whenever the ERV runs when it is tied into "
                "the ductwork, and Building Science Corp. calls for an interlock and a motorized damper on a supply side connection. The heat pump's ECM blower can idle at low speed for this. "
                "The architect should confirm the ERV can push against the supply plenum's pressure; the fallback is the return plenum, which the code also counts as supply ventilation (IRC M1505.4.1).",
                "One fan pulls from all three bathrooms, so the whole exhaust duct is under suction and air cannot be pushed from one bathroom into another. Backdraft dampers are for "
-               "separate fans that share a duct. Each branch gets a balancing damper to set its airflow.",
+               "separate fans that share a duct. Each bathroom pickup is a round adjustable exhaust valve that sets its airflow (12/3/2026).",
                "Set out to the Panasonic installation instructions the first unit came with (owner, 11/18/2026); check them against Broan's: the two outdoor hoods are more than 10 ft apart, every duct connection has 2 ft or more of straight run "
                "before its first elbow, the outdoor ducts are insulated, the unit hangs level on chains inside the conditioned attic, and the intake is well over 6 ft from the dryer and range hood outlets.",
                "A backdraft damper in the fresh air duct stops the heat pump's blower from pushing supply air backward through the ERV. With the blower off, the ERV's own fan still sends the fresh air "
@@ -1022,7 +1024,9 @@ ducts.append(dict(id="s_bath2_stack", info_of="s_bath2", type="supply", shape="r
 ZTOP = ZTR + 8 / 12 + 0.27                        # centre of a 6 in round lying on top of the 18 x 16 supply trunk
 EX = DECK + 0.25                                  # centre of a 6 in round lying on the deck
 ENOTE = ("ERV pickup grille: the ERV pulls 20 CFM from it continuously and more on boost, from a timer by the door. There is no separate bath fan (owner, 11/19/2026). "
-         "Allowed by the Ohio residential code (4101:8-15-01, sections 1501.1 and 1505.4.4) because the ERV discharges outdoors. Duct sizes and route are ASSUMED.")
+         "Allowed by the Ohio residential code (4101:8-15-01, sections 1501.1 and 1505.4.4) because the ERV discharges outdoors. Duct sizes and route are ASSUMED. "
+         "The pickup is a round adjustable exhaust valve, not a rectangular grille (owner, 12/3/2026): turning its centre cone sets the airflow from inside the room, "
+         "so each bathroom is balanced to 20 CFM at the valve and there is no separate balancing damper up in the attic. Metal, same size as the duct.")
 def exhaust(id, name, dia, points, grilles=None, note=None, info_of=None, room=None):
     d = dict(id=id, category="Ventilation", system="hvac.exhaust", type="exhaust", shape="round", size=dia, points=points)
     if info_of: d["info_of"] = info_of
@@ -1034,15 +1038,15 @@ XE1 = bay(39.7)
 Y_EL, X_EL, Y_EN = YE - 0.48, XJ + 0.48, YN - 0.48  # the exhaust main's lane on the trunk top: the other side from the bedroom 1 return
 YE1 = 28.9                                        # grille between the bench and the rain head: at y 30.0 it lapped over the head's ceiling flange and the shower light (clash_audit 11/27/2026)
 exhaust("ex_bath1", "Bath 1 exhaust", 6, [[XE1, YE1, ZT], [XE1, 17.8, ZT], [XE1, 17.8, EX]], room="Bath 1",
-        grilles=[dict(at=[XE1, YE1, CEIL - 0.02], size=[10, 10])], note=ENOTE + " Runs north in one loft floor truss bay, east of the family supply drop, then up onto the deck. "
+        grilles=[dict(at=[XE1, YE1, CEIL - 0.02], size=[8, 8], valve=6)], note=ENOTE + " Runs north in one loft floor truss bay, east of the family supply drop, then up onto the deck. "
         "The grille sits about 11 in north of the rain head, over the wet zone.")
 XE2 = 21.9                                        # east end of the south wall, over the toilet and vanity, away from the low supply
 exhaust("ex_bath2", "Bath 2 exhaust", 6, [[XE2, 10.62, ZTOP], [XE2, Y_EN, ZTOP]], room="Bath 2",
-        grilles=[dict(at=[XE2, 10.64, ZTOP], size=[10, 6], wall=N)], note=ENOTE + " High on the east end of the bath 2 south wall, through the attic wall and into the main on top of the supply trunk. "
+        grilles=[dict(at=[XE2, 10.64, ZTOP], size=[8, 8], wall=N, valve=6)], note=ENOTE + " High on the east end of the bath 2 south wall, through the attic wall and into the main on top of the supply trunk. "
         "It was right beside the supply; the supply now comes in low at the west end of the same wall (owner, 11/18/2026).")
 PWX, PWY = bay(7.2), 32.2                               # powder room exhaust grille, over the toilet, about 4 ft from the supply by the door (owner, 11/18/2026)
 exhaust("ex_powder", "Powder exhaust", 4, [[PWX, PWY, ZT], [PWX, PWY, EX - 0.08], [4.9, PWY, EX - 0.08], [4.9, HP_S + 1.0, EX - 0.08], [4.9, HP_S + 1.0, ERV_Z], [ERV_XS + 0.1, HP_S + 1.0, ERV_Z]], room="Powder",
-        grilles=[dict(at=[PWX, PWY, CEIL - 0.02], size=[8, 8])], note=ENOTE + " Comes up through the deck, runs along it and rises into the main just before the ERV.")
+        grilles=[dict(at=[PWX, PWY, CEIL - 0.02], size=[6, 6], valve=4)], note=ENOTE + " Comes up through the deck, runs along it and rises into the main just before the ERV.")
 # Litter box exhaust (owner, 11/20/2026): the cat's litter box lives in the utility room, so a small duct off the ERV's stale air side pulls
 # a slow, steady 20 CFM out of the room, and the smell goes outdoors instead of through the transfer grille into the attic (and from there
 # back into the return). Kept as short as it can be (owner, 11/20/2026: the grille can sit at the back of the room, the box can go

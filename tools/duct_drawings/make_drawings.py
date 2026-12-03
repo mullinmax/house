@@ -218,7 +218,7 @@ def plan_base(cv, trusses=True, rooms=True, room_size=5.2, deck=True, ymax=None)
         for a, b in DECK_EDGES: cv.line(a, b, 0.7, "#555", dash="7 2 1.5 2")
     if rooms: plan_rooms(cv, room_size, ymax)
 RLAB = {"Closet 3": (2.7, 6.6), "Bedroom 3": (9.6, 21.2), "Hall 2": (23.3, 14.3), "Bath 1": (40.2, 31.6), "Closet 1": (40.4, 21.9), "Utility": (8.6, 28.6), "Pantry": (3.2, 33.2), "Hall 1": (14.4, 31.0),
-        "Powder": (9.3, 30.9), "Laundry": (22.0, 20.6), "Linen": (14.4, 21.0), "Bedroom 2": (11.0, 4.5), "Bedroom 4 / study": (26.5, 4.5), "Bath 2": (19.4, 4.5), "Bedroom 1": (37.0, 6.5)}
+        "Powder": (9.3, 30.9), "Laundry": (22.0, 20.6), "Linen": (18.3, 17.2), "Bedroom 2": (11.0, 4.5), "Bedroom 4 / study": (26.5, 4.5), "Bath 2": (19.4, 4.5), "Bedroom 1": (37.0, 6.5)}
 def plan_rooms(cv, room_size, ymax):
     if True:
         for r in H["meta"]["rooms"]:
@@ -315,6 +315,62 @@ BOM_RUN = {r["id"]: r for r in B["runs"]}
 def size_str(d):
     s = d["size"]
     return f'{s:g}" rd' if isinstance(s, (int, float)) else f'{s[0]:g} x {s[1]:g}'
+
+# ============================================================ M-10 ERV hookup
+def sheet_erv():
+    cv = Cv(0, 0, 44, 35, 0.2)
+    A = COL["exhaust"]; O = COL["outdoor"]
+    def arrow(x0, y0, x1, y1, c="#000"):
+        cv.line((x0, y0), (x1, y1), 1.4, c)
+        X, Y = cv.X(x1), cv.Y(y1); d = 1 if x1 > x0 else -1
+        cv.el.append(f'<polygon points="{X + 7 * d},{Y} {X - 1 * d},{Y - 4} {X - 1 * d},{Y + 4}" fill="{c}"/>')
+    cv.text(22, 1.6, "ERV-1 SEEN FROM ABOVE. NOT TO SCALE.", 7, weight="bold")
+    cv.text(22, 3.0, "Every port has the maker's label beside it. Connect by the labels, not by which end faces outdoors.", 6, c="#333")
+    cv.rect(15, 9, 29, 23, 1.4, "#000", "#f1f1f1")
+    cv.pl([(18.2, 12.2), (25.8, 12.2), (25.8, 19.8), (18.2, 19.8)], 0.8, "#000", "#fff", close=True)
+    cv.text(22, 16.0, "CORE", 6, c="#555", dy=2)
+    cv.line((15.6, 12.2), (28.4, 19.8), 1.0, "#d6336c", dash="5 3"); cv.line((15.6, 19.8), (28.4, 12.2), 1.0, "#2f5fd0", dash="5 3")
+    cv.rect(15, 23, 29, 23.7, 0.8, "#000", "#bbb"); cv.text(22, 25.0, "FRONT: ACCESS DOOR (filters and core). Keep it reachable.", 6, weight="bold")
+    cv.text(22, 8.3, "BACK", 5.6, c="#555")
+    for (x0, x1, y, fill, in_, name, l2, l3) in [
+        (9.5, 15, 12.2, A, True, "STALE AIR FROM BUILDING", '8" exhaust main: E1 master bath, E2 hall bath,', "E3 powder room, E4 litter box. Not insulated."),
+        (9.5, 15, 19.8, O, True, "FRESH AIR FROM OUTDOORS", '8" INSULATED duct from wall hood WC-1', "(the 8 in leg of the 12 x 10 x 8 wye)."),
+        (29, 34.5, 12.2, A, False, "FRESH AIR TO BUILDING", '8" to the SUPPLY side at heat pump HP-1,', "through a backdraft damper. Not insulated."),
+        (29, 34.5, 19.8, O, False, "STALE AIR TO OUTDOORS", '8" INSULATED duct to wall hood WC-2.', "Slope it slightly down to the hood.")]:
+        cv.rect(x0, y - 1.1, x1, y + 1.1, 1.0, "#000", fill)
+        if in_: arrow(x0 + 0.8, y, x1 - 1.0, y)
+        else: arrow(x0 + 0.8, y, x1 - 1.0, y)
+        tx = x0 - 0.4 if in_ else x1 + 0.4; an = "end" if in_ else "start"
+        cv.text(tx, y, name, 6.4, an, weight="bold", dy=-5); cv.text(tx, y, l2, 5.6, an, dy=3); cv.text(tx, y, l3, 5.6, an, dy=10)
+    cv.text(12.2, 28.0, "INLET END: both ports PULL air in", 6.6, weight="bold", c=COL["hl"]); cv.text(31.8, 28.0, "OUTLET END: both ports PUSH air out", 6.6, weight="bold", c=COL["hl"])
+    cv.text(22, 30.2, "Each end has one house duct and one outdoor duct. The two outdoor ducts are NOT on the same end.", 6.2, weight="bold")
+    cv.text(22, 31.6, "Red dashes: stale air path through the core. Blue dashes: fresh air path. They cross inside, they never mix.", 5.6, c="#333")
+    cv.text(22, 33.4, "Top port model: same four labels, all on the top. Same connections.", 5.6, c="#333")
+    notes = f"""<h3 class="hl">Why this sheet exists</h3>
+<p>The most common ERV mistake is to treat one end as "outdoors" and the other as "house". Hooked up that way the unit becomes a one way fan: it pulls house air in both inlets and blows it outdoors, brings in no fresh air and puts the house under suction. Follow the port labels.</p>
+<h3>Hookup</h3><ol>
+<li>Stale air from building: the 8 in bathroom exhaust main. Fresh air to building: 8 in into the supply side of the heat pump ductwork, with a backdraft damper. Fresh air from outdoors: hood WC-1. Stale air to outdoors: hood WC-2.</li>
+<li>A 12 in piece of flex at every port. Tape or tie wrap only: <b>no screws into the ports</b>, there is a motorized damper inside each one.</li>
+<li>6 to 8 in increaser at each port. Bends no tighter than a 3 in inside radius, nothing crushed.</li>
+<li>The two outdoor ducts are insulated (R-8) with the vapor jacket unbroken and taped to the port collar and to the hood. One of them is on each end of the unit.</li>
+<li>Hoods WC-1 and WC-2: quarter to half inch screen, <b>no backdraft flap and no fine insect mesh</b>. They are 10 ft 10 in apart.</li>
+<li>Hang the unit level within 1/4 in on its chains, 3 in clear at the control box, access door and control panel reachable, a receptacle within 6 ft.</li>
+<li>Maker's caution: no ERV duct directly above or within 2 ft of a furnace, its supply plenum or other heat producing appliance. See open questions on M-9.</li>
+<li>The range hood never connects to the ERV. No ERV pickup in the kitchen.</li></ol>
+<h3>Settings at first start</h3><ol>
+<li>Installation type <b>T-3</b> on the unit's screen (exhaust ducted from rooms, fresh air into the supply duct).</li>
+<li>Wire the interlock so the heat pump blower runs with the ERV (R, C, G, plus W and Y for the maker's synchronization). Low voltage only.</li>
+<li>Run the auto balance with all ducts sealed, windows shut, range hood off and the <b>blower on</b>. Maximum about 190 to 210 CFM, minimum 80 CFM (the unit wants 75 or more in this setup).</li>
+<li>Leave it on continuous minimum. Not standby, not an automatic mode: the bathrooms have no other exhaust.</li>
+<li>Three bathroom boost timers wired and tried.</li></ol>
+<h3>Checks before calling it done</h3><ol>
+<li>Tissue or smoke test: every bathroom valve and the litter grille pull, WC-2 blows out, WC-1 pulls in.</li>
+<li>Open the door: the core is in and is the ERV core, both filters are in.</li>
+<li>Supply and exhaust airflow on the screen agree within about 10 percent.</li>
+<li>Each bathroom valve set to 20 CFM with a flow hood, then locked.</li>
+<li>House pressure with the ERV running is about neutral.</li></ol>"""
+    body = f'<div class="plan">{cv.svg()}</div><div class="side">{notes}</div>'
+    sheet("M-10", "ERV hookup and start up checks", body, "Not to scale")
 
 # ------------------------------------------------------------------ sheets
 SHEETS = []
@@ -525,12 +581,13 @@ def sheet_vent():
     cv.note(13.2, 29.0, ['E3: 4" powder room exhaust, ' + ftin(path_len(DU["ex_powder"]))], (5.6, 32.2), anchor="start")
     cv.note(13.2, 21.4, ['E4: 4" litter box exhaust with a', '20 CFM constant airflow regulator'], (5.4, 23.15), anchor="start")
     cv.note(13.2, 26.6, ['Water heater air: two 8" insulated flex', 'ducts up to the deck, open ended.', 'Must not tie into any other duct.'], (8.2, 27.0), anchor="start")
+    cv.note(13.2, 23.6, ['ERV-1: WHICH PORT IS WHICH IS ON M-10.', 'Connections at the unit are being revised.'], (IT["erv"]["at"][0] + 0.9, IT["erv"]["at"][1] + 0.4), 5.0, "start", c=COL["hl"], weight="bold")
     xs = [DU[i]["grilles"][0]["at"][0] for i in X_TAG]
     ordinates(cv, xs, 0, -1.2, "RUNNING DIMENSIONS FROM THE OUTSIDE OF THE WEST WALL TO GRILLE CENTERLINES. NORTH TO SOUTH POSITIONS ARE IN THE SCHEDULE, M-7. HOUSE IS 43'-1\" x 52'-0\" OUT TO OUT.")
     overall_dims(cv); break_line(cv); north_arrow(cv, 44.6, -1.6)
     notes = """<h3>Ventilation notes</h3><ol>
 <li><b>ERV-1</b> (65 to 210 CFM class, four 6 in ports, hung level from the roof framing on isolators) is the whole house ventilator and the only bathroom exhaust. There are no bath fans.</li>
-<li><b>Exhaust pickups:</b> E1 master bath, E2 hall bath, E3 powder room, E4 utility room (litter box). 20 CFM each all the time, more on boost. A manual balancing damper on E1, E2 and E3. A 20 CFM constant airflow regulator on E4.</li>
+<li><b>Exhaust pickups:</b> E1 master bath, E2 hall bath, E3 powder room, E4 utility room (litter box). 20 CFM each all the time, more on boost. E1, E2 and E3 are <b>round adjustable exhaust valves</b> (metal, screw in center cone), not rectangular grilles: each bathroom is set to 20 CFM at its valve, from inside the room. E4 is a 6 x 6 filter grille with a 20 CFM constant airflow regulator in its duct.</li>
 <li><b>Exhaust main:</b> 6 in from the master bath, 8 in from the hall bath to the ERV. It lies on top of the supply trunk and crosses no trusses.</li>
 <li><b>Fresh air:</b> 8 in from the ERV over the top of the heat pump into the supply plenum, through a backdraft damper. Blower interlock wire from ERV to heat pump.</li>
 <li><b>Outdoor side:</b> 8 in exhaust to hood WC-2 and 8 in intake from the shared 12 in hood WC-1. Both insulated R-8 with the vapor jacket outside. The two hoods are 10 ft 10 in apart. Slope the exhaust duct slightly down to its hood.</li>
@@ -609,7 +666,7 @@ def sheet_mech():
 <li><b class="hl">OPEN: discharge side.</b> The supplier's quote calls the heater package "side discharge". This layout uses the end discharge. Confirm how the heater bolts on before making the supply plenum.</li>
 <li><b class="hl">OPEN: unit size.</b> The unit is 4 ton and the ducts are drawn for {SYSTEM_CFM:,} CFM. An independent load check points to 2.5 to 3 tons. Not resolved. Bid the ducts as drawn and note anything you would change if the airflow drops.</li>
 <li>Canvas connectors at the supply and return collars.</li>
-<li><b>ERV-1</b> hangs 2 ft south of the heat pump's controls end, underside about {ftin(IT["erv"]["at"][2] - DECK)} above the deck. Port layout is assumed: confirm against the maker's drawing before hanging.</li>
+<li><b>ERV-1</b> hangs 2 ft south of the heat pump's controls end, underside about {ftin(IT["erv"]["at"][2] - DECK)} above the deck. <b class="hl">The duct connections at the unit are being revised: which port is which is on M-10.</b></li>
 <li>Roof underside is about {ftin(roof(25.2) - DECK)} above the deck at the heat pump and {ftin(roof(12.0) - DECK)} at the north leg of the trunk.</li>
 <li>Not drawn, by owner or others: geothermal piping and flow center, secondary drain pan and float switch, condensate line, electrical.</li></ol>
 <h3>Color key (this sheet)</h3><div class="key"><span style="background:{COL['supply']}"></span>Supply <span style="background:{COL['ret']}"></span>Return <span style="background:{COL['exhaust']}"></span>Exhaust and fresh air <span style="background:{COL['outdoor']}"></span>Outdoor air, insulated</div>"""
@@ -952,8 +1009,8 @@ def sheet_schedules():
     rows.append(["<b>T1</b>", "Utility room", "12 x 12 (2)", "Ceiling + deck", "9'-0\" ceiling", "12 x 12 lined sleeve", "1'-0\"", "", "", "one truss bay", ftin(tu["at"][0]), ftin(tu["at"][1])])
     ret = tbl(["Tag", "Room", "Grille", "Mounting", "Height", "Duct", "Length", "Truss<br>crossings", "Wall<br>stacks", "Runs", "From W.<br>wall", "From N.<br>wall"], rows, "sched")
     rows = []
-    XD = {"ex_bath1": ("10 x 10", '6" rd', "in one truss bay, then on trunk top", "80 boost"), "ex_bath2": ("10 x 6", '6" rd', "stub through the attic wall", "80 boost"),
-          "ex_powder": ("8 x 8", '4" rd', "up through deck, on deck, up to main", "30 boost"), "ex_litter": ("6 x 6", '4" rd', "up through one bay, regulator", "20 fixed")}
+    XD = {"ex_bath1": ('6" round valve', '6" rd', "in one truss bay, then on trunk top", "80 boost"), "ex_bath2": ('6" round valve', '6" rd', "stub through the attic wall", "80 boost"),
+          "ex_powder": ('4" round valve', '4" rd', "up through deck, on deck, up to main", "30 boost"), "ex_litter": ("6 x 6 filter grille", '4" rd', "up through one bay, regulator", "20 fixed")}
     for i, rm in X_LIST:
         d = DU[i]; g = d["grilles"][0]; m, hgt = mount(g, d); gs, ds, wh, bo = XD[i]; n90, n45 = bends(d)
         rows.append([f"<b>{X_TAG[i]}</b>", rm, "20", bo, gs, m, hgt, ds, ftin(path_len(d)), n90 or "", wh, ftin(g["at"][0]), ftin(g["at"][1])])
@@ -1018,11 +1075,12 @@ def sheet_bom():
     half = (len(reg) + 1) // 2
     seal = [[r["item"], f'{r["qty"]} {r["unit"]}', rename(r.get("spec", "") or r.get("where", ""))] for r in bom_rows("Buy separately: sealing, hanging and insulation")]
     acc = [["Canvas (flexible) duct connectors at the heat pump", 2, "Supply and return"],
-           ["ERV, 65 to 210 CFM class, four 6 in side ports", 1, "Owner furnished. Hung from the roof framing with isolators"],
-           ["6 to 8 in increasers at the ERV ports", 4, "Port size assumed, confirm"],
+           ["ERV, 65 to 210 CFM class, four 6 in ports", 1, "Owner furnished. Hung level on chains. Port map on M-10"],
+           ["6 to 8 in increasers at the ERV ports", 4, "Taped, no screws into the ports"],
+           ["12 in flex connectors at the ERV ports", 4, "Two insulated (outdoor side), two plain"],
            ["8 in backdraft damper", 1, "ERV fresh air into the supply plenum"],
-           ["8 in wall hood with screen", 1, "WC-2, ERV exhaust, west wall"],
-           ["12 in intake wall hood, louvred, 1/4 in screen", 1, "WC-1, shared ERV and makeup air intake, west wall"],
+           ["8 in wall hood, 1/4 in screen, no backdraft flap", 1, "WC-2, ERV exhaust, west wall"],
+           ["12 in intake wall hood, louvred, 1/4 in screen, no flap", 1, "WC-1, shared ERV and makeup air intake, west wall"],
            ["12 x 10 x 8 in wye", 1, "Just inside WC-1"],
            ["10 in inline mixed flow fan, about 600 CFM at 0.4 in w.c.", 1, "F-1, makeup air, on isolation hangers, speed control"],
            ["10 in motorized makeup air damper with hood pressure switch kit", 1, "MD-1, 24 V"],
@@ -1101,7 +1159,7 @@ def sheet_labor():
 <li><b>Discharge side.</b> The supplier's quote describes the heater package as side discharge. The layout uses the end discharge, straight north into the plenum. To be confirmed before the plenum is made.</li>
 <li><b>7 in round through truss webs.</b> Measured to fit. The truss supplier has not confirmed it in writing. {S_TAG["s_living1"]} and {S_TAG["s_living2"]} are 7 in; only {S_TAG["s_living1"]} crosses trusses.</li>
 <li><b>Wall stacks through bearing top plates.</b> Framer and truss supplier sign off pending.</li>
-<li><b>ERV port layout</b> is assumed from the side port model. The two outdoor ducts may need to cross once south of the unit.</li>
+<li><b>ERV connections at the unit.</b> The maker puts both inlet ports on one end and both outlet ports on the other (M-10). The plans show the right ducts arriving at the ERV, but the last few feet at the unit will be rerouted, and the owner may switch to the top port model. Allow for it and say what you would do.</li><li><b>ERV ducts near the heater.</b> The ERV maker says no ERV duct directly above or within 2 ft of a furnace, its supply plenum or other heat producing appliance. The fresh air duct enters at the plenum beside the electric heater. Expect that tie in to move a few feet down the trunk, in metal.</li>
 <li><b>Fresh air into the supply plenum.</b> If the ERV cannot push against plenum pressure, the fallback is the return plenum.</li>
 <li><b>Utility room transfer grille</b> opens to the attic, which has no return opening of its own. Comment if you want a different path.</li>
 <li><b>Condensate route and secondary drain pan</b> at the heat pump are not drawn.</li>
@@ -1135,7 +1193,7 @@ def sheet_cover():
     north_arrow(cv, 47.5, 0.5)
     key = f'<div class="key"><span style="background:#5b8fd6"></span>Supply <span style="background:#e08a2e"></span>Return <span style="background:#4f9f45"></span>Exhaust and fresh air <span style="background:#9a5fc4"></span>Outdoor air</div>'
     idx = [["M-0", "Cover, system summary, key plan"], ["M-1", "Supply air plan"], ["M-2", "Return air plan"], ["M-3", "Ventilation plan: ERV, bath exhaust, makeup air"], ["M-4", "Enlarged plan: heat pump, ERV and makeup air"],
-           ["M-5", "Section A, truss and return stack details"], ["M-6", "Sections B, C and D"], ["M-7", "Schedules"], ["M-8", "Bill of materials, quantities only"], ["M-9", "Labor notes: scope, access, penetrations, open questions"]]
+           ["M-5", "Section A, truss and return stack details"], ["M-6", "Sections B, C and D"], ["M-7", "Schedules"], ["M-8", "Bill of materials, quantities only"], ["M-9", "Labor notes: scope, access, penetrations, open questions"], ["M-10", "ERV hookup and start up checks"]]
     n8 = sum(1 for i in S_TAG if DU[i]["size"] == 8); n7 = sum(1 for i in S_TAG if DU[i]["size"] == 7); n6 = sum(1 for i in S_TAG if DU[i]["size"] == 6)
     body = f'''<div class="cover"><div class="cl"><h1>Ductwork estimate set</h1>
 <p class="lead">Heating, cooling and ventilation ductwork for a new single story house on a slab, about 2,240 sq ft plus a loft. SIP walls and roof. Every duct is inside the insulated shell, in a conditioned attic and in open web floor trusses.</p>
@@ -1212,7 +1270,7 @@ def compare():
 
 def main():
     if os.environ.get("COMPARE"): return compare()
-    sheet_cover(); sheet_supply(); sheet_return(); sheet_vent(); sheet_mech(); sheet_sections(); sheet_schedules(); sheet_bom(); sheet_labor()
+    sheet_cover(); sheet_supply(); sheet_return(); sheet_vent(); sheet_mech(); sheet_sections(); sheet_schedules(); sheet_bom(); sheet_labor(); sheet_erv()
     os.makedirs(OUT, exist_ok=True)
     doc = "<!doctype html><html><head><meta charset='utf-8'><title>Ductwork estimate set</title><style>" + CSS + "</style></head><body>" + "".join(frame(*s) for s in SHEETS) + "</body></html>"
     assert "—" not in doc and "–" not in doc, "no long dashes in the set"

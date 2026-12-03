@@ -719,26 +719,6 @@
      "note": "",
      "price": "",
      "status": ""
-    },
-    {
-     "item": "4 in manual balancing damper",
-     "spec": "One per ERV exhaust branch",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "Set each bathroom to 20 CFM continuous",
-     "price": "",
-     "status": ""
-    },
-    {
-     "item": "6 in manual balancing damper",
-     "spec": "One per ERV exhaust branch",
-     "qty": 2,
-     "unit": "ea",
-     "where": "",
-     "note": "Set each bathroom to 20 CFM continuous",
-     "price": "",
-     "status": ""
     }
    ]
   },
@@ -957,16 +937,6 @@
    "note": "Sidewall supply registers in the door walls should be long throw types aimed across the room. Grille sizes are the duct openings.",
    "rows": [
     {
-     "item": "10 x 10 in ceiling boot x 6 in round",
-     "spec": "",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
      "item": "10 x 6 in ceiling boot x 6 in round",
      "spec": "",
      "qty": 3,
@@ -979,7 +949,7 @@
     {
      "item": "10 x 6 in sidewall boot x 6 in round",
      "spec": "",
-     "qty": 3,
+     "qty": 2,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -1077,16 +1047,6 @@
      "status": ""
     },
     {
-     "item": "8 x 8 in ceiling boot x 4 in round",
-     "spec": "",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
      "item": "Wall stack boot for a 10 x 6 in grille",
      "spec": "",
      "qty": 1,
@@ -1107,7 +1067,7 @@
      "status": ""
     },
     {
-     "item": "10 x 10 in ceiling exhaust grille",
+     "item": "4 in round adjustable exhaust valve, metal, with mounting collar (ceiling)",
      "spec": "Exhaust",
      "qty": 1,
      "unit": "ea",
@@ -1117,7 +1077,17 @@
      "status": ""
     },
     {
-     "item": "10 x 6 in sidewall exhaust grille",
+     "item": "6 in round adjustable exhaust valve, metal, with mounting collar (ceiling)",
+     "spec": "Exhaust",
+     "qty": 1,
+     "unit": "ea",
+     "where": "",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
+     "item": "6 in round adjustable exhaust valve, metal, with mounting collar (sidewall)",
      "spec": "Exhaust",
      "qty": 1,
      "unit": "ea",
@@ -1128,16 +1098,6 @@
     },
     {
      "item": "6 x 6 in ceiling exhaust grille",
-     "spec": "Exhaust",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
-     "item": "8 x 8 in ceiling exhaust grille",
      "spec": "Exhaust",
      "qty": 1,
      "unit": "ea",
