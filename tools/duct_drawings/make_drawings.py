@@ -20,7 +20,7 @@ H = json.load(open(os.path.join(ROOT, "site", "models", "house.json")))
 B = json.load(open(os.path.join(ROOT, "site", "models", "bom.json")))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out")
 DATE = os.environ.get("SET_DATE", "December 3, 2026")
-REV = os.environ.get("SET_REV", "A")
+REV = os.environ.get("SET_REV", "B")
 
 DU = {d["id"]: d for d in E["ducts"]}
 IT = {i["id"]: i for i in E["items"]}
