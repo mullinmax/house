@@ -2264,7 +2264,7 @@
     "notes": [
      "The architect's plan names a ClimateMaster Tranquility 30 as the basis of design and assumes a downflow unit. This is the unit the supplier quoted and the owner sent the architect on 8/14/2026.",
      "The supplier's the quote is for GZT048J11LM1CCS, which is a left hand return. This layout needs the right hand return version: standing at the water connection end, the return and filter are on the right. The unit is not ordered yet, so ask the supplier to quote the right hand model and confirm which side the service panels are on.",
-     "Service access from the GZT manual (p.17): 2 ft clear in front of the controls and compressor panel, which is the south (connection) end; 2 ft beside the blower door, which with end discharge is on the west side at the north end; working room for the reversing valve and heat exchanger on the west side and for the TXV and filter drier on the east side, both near the south end. The west aisle is 2 ft, the return plenum stops at the coil so the TXV corner is open, and the ERV intake duct runs along the west wall just above the cabinet's height, so the aisle is clear up to about 2-1/2 ft over the deck. The ERV hangs 2 ft south of the controls end (moved 7 in south, 12/3/2026).",
+     "Service access from the GZT manual (p.17): 2 ft clear in front of the controls and compressor panel, which is the south (connection) end; 2 ft beside the blower door, which with end discharge is on the west side at the north end; working room for the reversing valve and heat exchanger on the west side and for the TXV and filter drier on the east side, both near the south end. The west aisle is 2 ft, the return plenum stops at the coil so the TXV corner is open, and the insulated ERV exhaust duct runs along the west wall about 4-1/2 ft above the deck, so the aisle is clear below that. The ERV hangs 2 ft south of the controls end.",
      "Condensate: the drain is at the north end, the EZ-Trap needs 6-1/2 in of height so the unit sits on a 6-1/2 in pad, and the unit tilts 1/4 to 1/2 in toward the drain (p.19, p.35). Over a finished ceiling a secondary drain pan under the unit is the usual code answer; the manual shows it as optional.",
      "Turned 90 degrees (owner, 11/18/2026): supply out the north end toward the trunk, water and desuperheater connections on the south end right above the flow center, return and filter on the east side, service panels facing a 2 ft aisle along the west wall."
     ],
@@ -2285,12 +2285,12 @@
     21.875
    ],
    "at": [
-    3.405833333333333,
-    29.81833333333333,
+    2.7,
+    30.44333333333333,
     10.385416666666668
    ],
-   "facing": 180,
-   "hang": 70.4,
+   "facing": 90,
+   "hang": 69.5,
    "ports": [
     [
      4.87,
@@ -2335,11 +2335,11 @@
      ],
      [
       "Fresh air to",
-      "The supply plenum at the heat pump, so it reaches every room through the supply registers"
+      "The top of the supply trunk just past the plenum, so it reaches every room through the supply registers"
      ],
      [
       "Mounting",
-      "Hung level on its chains, its underside about 4 in above the deck, access door facing the west aisle"
+      "Hung level on its chains, its underside about 4 in above the deck, control box west, access door facing south"
      ],
      [
       "Controls",
@@ -2355,7 +2355,7 @@
     "notes": [
      "The owner, 11/19/2026: a larger ERV so the bathrooms need no fans of their own. This one unit does all the bath exhaust; the two shower fans, their ducts and their wall hoods are gone. Alternatives: Panasonic Intelli-Balance 200, RenewAire EV Premium L (30 to 280 CFM).",
      "Dimensions are approximate: the maker's spec sheet was not reachable, so the size comes from the product class.",
-     "What to expect: an ERV core hands some moisture back to the incoming air, so it clears a steamy mirror slower than a fan blowing straight outdoors, and boost pulls from all three bathrooms at once. If the bath 1 wet room proves too steamy, a fan on its own duct to the east wall can still be added there. The unit has to run all the time so damp air does not sit in the ducts. PORTS (from the maker's installation manual and submittal sheet, 12/3/2026): seen from the access door, the two ports on the left pull air IN (stale air from building at the back, fresh air from outdoors at the front) and the two on the right push air OUT (fresh air to building at the back, stale air to outdoors at the front). Each port is labelled on the unit; connect by the labels. The owner switched to the top port model on 12/3/2026 because the side port model has one house duct and one outdoor duct on each end, which tangled the ducts in this spot. Install type T-3 in the maker's manual.",
+     "What to expect: an ERV core hands some moisture back to the incoming air, so it clears a steamy mirror slower than a fan blowing straight outdoors, and boost pulls from all three bathrooms at once. If the bath 1 wet room proves too steamy, a fan on its own duct to the east wall can still be added there. The unit has to run all the time so damp air does not sit in the ducts. PORTS (from the maker's installation manual and submittal sheet, 12/3/2026): seen from the access door, the two ports on the left pull air IN (stale air from building at the back, fresh air from outdoors at the front) and the two on the right push air OUT (fresh air to building at the back, stale air to outdoors at the front). Each port is labelled on the unit; connect by the labels. The owner switched to the top port model on 12/3/2026 because the side port model has one house duct and one outdoor duct on each end, which tangled the ducts in this spot. Install type T-3 in the maker's manual. Turned a quarter turn the same day so the two house ports face the heat pump and the two outdoor ports face south: the house ducts run side by side and nothing crosses along the wall.",
      "The bathrooms exhaust through this unit instead of separate fans (owner, 11/17/2026). The code allows it because the ERV sends that air outdoors; it has to run continuously at 20 CFM or more per bathroom (Ohio 4101:8-15-01, table 1505.4.4), so no bath fan is required.",
      "Fresh air goes into the supply plenum, not the attic (owner, 11/18/2026). ERV makers' instructions say the furnace blower should run whenever the ERV runs when it is tied into the ductwork, and Building Science Corp. calls for an interlock and a motorized damper on a supply side connection. The heat pump's ECM blower can idle at low speed for this. The architect should confirm the ERV can push against the supply plenum's pressure; the fallback is the return plenum, which the code also counts as supply ventilation (IRC M1505.4.1).",
      "One fan pulls from all three bathrooms, so the whole exhaust duct is under suction and air cannot be pushed from one bathroom into another. Backdraft dampers are for separate fans that share a duct. Each bathroom pickup is a round adjustable exhaust valve that sets its airflow (12/3/2026).",
@@ -2379,7 +2379,7 @@
     6
    ],
    "at": [
-    5.410499999999999,
+    5.03425,
     23.15,
     13.372916666666669
    ],
@@ -25524,7 +25524,7 @@
      13.552083333333334
     ],
     [
-     3.911666666666666,
+     3.159166666666667,
      28.56833333333333,
      13.552083333333334
     ]
@@ -25571,7 +25571,7 @@
      13.552083333333334
     ],
     [
-     4.164999999999999,
+     3.4125000000000005,
      23.15,
      13.552083333333334
     ]
@@ -25699,28 +25699,28 @@
      11.75875
     ],
     [
-     3.811666666666666,
+     3.059166666666667,
      11.52,
      11.75875
     ],
     [
-     3.811666666666666,
+     3.059166666666667,
      20.401666666666667,
      11.75875
     ],
     [
-     3.811666666666666,
+     3.059166666666667,
      20.401666666666667,
      13.552083333333334
     ],
     [
-     3.811666666666666,
-     30.1775,
+     3.059166666666667,
+     30.037499999999998,
      13.552083333333334
     ],
     [
-     3.811666666666666,
-     30.1775,
+     3.059166666666667,
+     30.037499999999998,
      12.193750000000001
     ]
    ],
@@ -26005,18 +26005,18 @@
    "size": 8,
    "points": [
     [
-     3.1349999999999993,
-     30.32333333333333,
+     3.205,
+     30.714166666666664,
      12.193750000000001
     ],
     [
-     3.1349999999999993,
-     30.32333333333333,
+     3.205,
+     30.714166666666664,
      13.9
     ],
     [
      1.0,
-     30.32333333333333,
+     32.91916666666666,
      13.9
     ],
     [
@@ -26034,29 +26034,29 @@
    "size": 8,
    "points": [
     [
-     3.1349999999999993,
-     31.13583333333333,
+     4.0175,
+     30.714166666666664,
      12.193750000000001
     ],
     [
-     3.1349999999999993,
-     31.13583333333333,
-     14.952083333333334
+     4.0175,
+     30.714166666666664,
+     15.152083333333334
     ],
     [
      1.0,
-     31.13583333333333,
-     14.952083333333334
+     30.714166666666664,
+     15.152083333333334
     ],
     [
      1.0,
      22.884999999999994,
-     14.852083333333335
+     14.852083333333333
     ],
     [
      -0.05,
      22.884999999999994,
-     14.852083333333335
+     14.852083333333333
     ]
    ]
   },
@@ -26068,42 +26068,42 @@
    "size": 8,
    "points": [
     [
-     3.9579166666666663,
-     31.292499999999997,
+     4.174166666666667,
+     29.89125,
      12.193750000000001
     ],
     [
-     3.9579166666666663,
-     31.292499999999997,
+     4.174166666666667,
+     29.89125,
      14.452083333333334
     ],
     [
-     3.9579166666666663,
+     4.174166666666667,
      20.901666666666667,
      14.452083333333334
     ],
     [
-     2.990833333333333,
+     3.820833333333333,
      20.00166666666667,
      14.452083333333334
     ],
     [
-     2.990833333333333,
+     3.820833333333333,
      19.601666666666667,
      14.452083333333334
     ],
     [
-     2.990833333333333,
+     3.820833333333333,
      19.601666666666667,
      11.75875
     ],
     [
-     2.990833333333333,
+     3.820833333333333,
      18.30166666666667,
      11.75875
     ],
     [
-     2.990833333333333,
+     3.820833333333333,
      18.30166666666667,
      11.405416666666666
     ]

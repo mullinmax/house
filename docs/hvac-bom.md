@@ -71,13 +71,13 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| 4 in round pipe, 30 ga snap lock | Exhaust | 4 | x 5 ft | 17 ft in the model |  |
+| 4 in round pipe, 30 ga snap lock | Exhaust | 5 | x 5 ft | 19 ft in the model |  |
 | 6 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 38 ft in the model |  |
 | 6 in round pipe, 30 ga snap lock | Supply | 10 | x 5 ft | 43 ft in the model |  |
 | 7 in round pipe, 30 ga snap lock | Supply | 5 | x 5 ft | 19 ft in the model |  |
-| 8 in round pipe, 30 ga snap lock | ERV | 5 | x 5 ft | 19 ft in the model |  |
-| 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 5 | x 5 ft | 21 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
-| 8 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 41 ft in the model |  |
+| 8 in round pipe, 30 ga snap lock | ERV | 4 | x 5 ft | 17 ft in the model |  |
+| 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 5 | x 5 ft | 20 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
+| 8 in round pipe, 30 ga snap lock | Exhaust | 10 | x 5 ft | 41 ft in the model |  |
 | 8 in round pipe, 30 ga snap lock | Supply | 12 | x 5 ft | 54 ft in the model |  |
 | 10 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 3 | x 5 ft | 11 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 10 in round pipe, 30 ga snap lock | Return | 12 | x 5 ft | 52 ft in the model |  |
@@ -87,8 +87,8 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 4 in adjustable 90 elbow |  | 5 | ea | Counted from the bends in the model |  |
 | 6 in adjustable 90 elbow |  | 13 | ea | Counted from the bends in the model |  |
 | 7 in adjustable 90 elbow |  | 5 | ea | Counted from the bends in the model |  |
-| 8 in adjustable 90 elbow |  | 18 | ea | Counted from the bends in the model |  |
-| 8 in adjustable 45 elbow |  | 2 | ea | Counted from the bends in the model |  |
+| 8 in adjustable 90 elbow |  | 17 | ea | Counted from the bends in the model |  |
+| 8 in adjustable 45 elbow |  | 3 | ea | Counted from the bends in the model |  |
 | 10 in adjustable 90 elbow |  | 6 | ea | Counted from the bends in the model |  |
 | 10 in adjustable 45 elbow |  | 2 | ea | Counted from the bends in the model |  |
 | 6 in round takeoff (starting collar) | Off a rectangular trunk, main or plenum | 1 | ea |  |  |
@@ -176,7 +176,7 @@ Estimated from the joint and length counts above.
 | Flex duct clamps or nylon duct ties | 2 per flex connection | 24 | ea |  |  |
 | Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap | Rigid every 5 ft, flex every 4 ft, rect every 4 ft | 103 | hangers | About 3 ft of strap each |  |
 | Acoustic duct liner, 1 in | Main return box and trunk | 1 | roll |  | Often supplied by the sheet metal shop |
-| Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 37 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
+| Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 36 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
 
 ## Every run in the model
 
@@ -184,9 +184,9 @@ Estimated from the joint and length counts above.
 |---|---|---|---|---|---|---|---|---|
 | Bath 1 exhaust | Exhaust | Bath 1 | 6 in round | 11.9 |  |  |  |  |
 | Bath 2 exhaust | Exhaust | Bath 2 | 6 in round | 0.9 |  |  |  |  |
-| Litter box exhaust | Exhaust | Utility | 4 in round | 7.0 | 20 |  |  |  |
-| Bath exhaust main | Exhaust | None | 6 in round | 65.6 |  |  |  |  |
-| Powder exhaust | Exhaust | Powder | 4 in round | 10.4 |  |  |  |  |
+| Litter box exhaust | Exhaust | Utility | 4 in round | 7.8 | 20 |  |  |  |
+| Bath exhaust main | Exhaust | None | 6 in round | 66.3 |  |  |  |  |
+| Powder exhaust | Exhaust | Powder | 4 in round | 11.2 |  |  |  |  |
 | Range hood duct | Range hood | Kitchen | 10 x 3-1/4 in | 1.7 |  |  |  |  |
 | Range hood makeup air duct | Range hood makeup air | Kitchen | 10 in round | 11.9 | 600 |  |  |  |
 | Bedroom 1 return | Return |  | 10 in round | 52.5 |  |  |  | 2 |

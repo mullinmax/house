@@ -443,9 +443,9 @@
     {
      "item": "4 in round pipe, 30 ga snap lock",
      "spec": "Exhaust",
-     "qty": 4,
+     "qty": 5,
      "unit": "x 5 ft",
-     "where": "17 ft in the model",
+     "where": "19 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -483,9 +483,9 @@
     {
      "item": "8 in round pipe, 30 ga snap lock",
      "spec": "ERV",
-     "qty": 5,
+     "qty": 4,
      "unit": "x 5 ft",
-     "where": "19 ft in the model",
+     "where": "17 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -495,7 +495,7 @@
      "spec": "ERV outdoor side, insulated",
      "qty": 5,
      "unit": "x 5 ft",
-     "where": "21 ft in the model",
+     "where": "20 ft in the model",
      "note": "Insulate with R-8 wrap or use insulated duct, vapor jacket outside",
      "price": "",
      "status": ""
@@ -503,7 +503,7 @@
     {
      "item": "8 in round pipe, 30 ga snap lock",
      "spec": "Exhaust",
-     "qty": 9,
+     "qty": 10,
      "unit": "x 5 ft",
      "where": "41 ft in the model",
      "note": "",
@@ -603,7 +603,7 @@
     {
      "item": "8 in adjustable 90 elbow",
      "spec": "",
-     "qty": 18,
+     "qty": 17,
      "unit": "ea",
      "where": "Counted from the bends in the model",
      "note": "",
@@ -613,7 +613,7 @@
     {
      "item": "8 in adjustable 45 elbow",
      "spec": "",
-     "qty": 2,
+     "qty": 3,
      "unit": "ea",
      "where": "Counted from the bends in the model",
      "note": "",
@@ -1307,7 +1307,7 @@
     {
      "item": "Duct insulation wrap, R-8 with vapor jacket",
      "spec": "ERV outdoor ducts",
-     "qty": 37,
+     "qty": 36,
      "unit": "ft",
      "where": "",
      "note": "Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code",
@@ -1348,7 +1348,7 @@
    "system": "Exhaust",
    "room": "Utility",
    "size": "4 in round",
-   "ft": 7.0430833333333345,
+   "ft": 7.795583333333333,
    "cfm": 20,
    "flex": false,
    "crosses": 0,
@@ -1360,7 +1360,7 @@
    "system": "Exhaust",
    "room": null,
    "size": "6 in round",
-   "ft": 65.64961721908205,
+   "ft": 66.26211721908204,
    "cfm": null,
    "flex": false,
    "crosses": 0,
@@ -1372,7 +1372,7 @@
    "system": "Exhaust",
    "room": "Powder",
    "size": "4 in round",
-   "ft": 10.433291666666673,
+   "ft": 11.185791666666672,
    "cfm": null,
    "flex": false,
    "crosses": 0,
