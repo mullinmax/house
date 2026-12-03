@@ -39,10 +39,10 @@ Listed from the parts in the model. The range hood rows follow whichever hood de
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| Broan AI Series 210 ERV, side ports (B210E75RS) | 65 to 210 CFM | 1 | ea |  |  |
+| Broan AI Series 210 ERV, top ports (B210E75RT) | 65 to 210 CFM | 1 | ea |  |  |
 | Broan VBATHW 20/40/60 minute boost control | One per bathroom: bath 1, bath 2, powder | 3 | ea |  |  |
 | 8 in wall hood with screen, for the ERV exhaust | West wall over bedroom 3, the north of the two ERV holes; the fresh air hood is the shared 12 in one listed below | 1 | ea |  | Match the maker's hood or an insulated hood. |
-| 6 to 8 in increaser | At the ERV's four 6 in ports (ducts are 8 in) | 4 | ea |  | Port size ASSUMED from the side port model; check Broan's drawing. |
+| 6 to 8 in increaser | At the ERV's four 6 in ports (ducts are 8 in) | 4 | ea |  | No screws into the ports. |
 | 8 in backdraft damper | In the fresh air duct to the supply plenum | 1 | ea |  |  |
 | Hanging chains or straps with vibration isolators (set) | The ERV hangs level from the roof framing | 1 | ea |  |  |
 | Blower interlock wire | ERV to heat pump, so the blower runs with the ERV | 1 | ea |  |  |
@@ -71,13 +71,13 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| 4 in round pipe, 30 ga snap lock | Exhaust | 4 | x 5 ft | 16 ft in the model |  |
+| 4 in round pipe, 30 ga snap lock | Exhaust | 4 | x 5 ft | 17 ft in the model |  |
 | 6 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 38 ft in the model |  |
 | 6 in round pipe, 30 ga snap lock | Supply | 10 | x 5 ft | 43 ft in the model |  |
 | 7 in round pipe, 30 ga snap lock | Supply | 5 | x 5 ft | 19 ft in the model |  |
-| 8 in round pipe, 30 ga snap lock | ERV | 2 | x 5 ft | 9 ft in the model |  |
-| 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 5 | x 5 ft | 19 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
-| 8 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 38 ft in the model |  |
+| 8 in round pipe, 30 ga snap lock | ERV | 5 | x 5 ft | 19 ft in the model |  |
+| 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 5 | x 5 ft | 21 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
+| 8 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 41 ft in the model |  |
 | 8 in round pipe, 30 ga snap lock | Supply | 12 | x 5 ft | 54 ft in the model |  |
 | 10 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 3 | x 5 ft | 11 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 10 in round pipe, 30 ga snap lock | Return | 12 | x 5 ft | 52 ft in the model |  |
@@ -87,7 +87,8 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 4 in adjustable 90 elbow |  | 5 | ea | Counted from the bends in the model |  |
 | 6 in adjustable 90 elbow |  | 13 | ea | Counted from the bends in the model |  |
 | 7 in adjustable 90 elbow |  | 5 | ea | Counted from the bends in the model |  |
-| 8 in adjustable 90 elbow |  | 15 | ea | Counted from the bends in the model |  |
+| 8 in adjustable 90 elbow |  | 18 | ea | Counted from the bends in the model |  |
+| 8 in adjustable 45 elbow |  | 2 | ea | Counted from the bends in the model |  |
 | 10 in adjustable 90 elbow |  | 6 | ea | Counted from the bends in the model |  |
 | 10 in adjustable 45 elbow |  | 2 | ea | Counted from the bends in the model |  |
 | 6 in round takeoff (starting collar) | Off a rectangular trunk, main or plenum | 1 | ea |  |  |
@@ -169,13 +170,13 @@ Estimated from the joint and length counts above.
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| Duct mastic, water based, UL 181 |  | 6 | gal | About 215 joints |  |
-| Foil tape, UL 181A-P / 181B-FX |  | 9 | roll |  |  |
+| Duct mastic, water based, UL 181 |  | 6 | gal | About 229 joints |  |
+| Foil tape, UL 181A-P / 181B-FX |  | 10 | roll |  |  |
 | #8 x 1/2 in self drilling sheet metal screws | 3 per joint | 700 | ea |  |  |
 | Flex duct clamps or nylon duct ties | 2 per flex connection | 24 | ea |  |  |
-| Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap | Rigid every 5 ft, flex every 4 ft, rect every 4 ft | 100 | hangers | About 3 ft of strap each |  |
+| Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap | Rigid every 5 ft, flex every 4 ft, rect every 4 ft | 103 | hangers | About 3 ft of strap each |  |
 | Acoustic duct liner, 1 in | Main return box and trunk | 1 | roll |  | Often supplied by the sheet metal shop |
-| Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 35 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
+| Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 37 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
 
 ## Every run in the model
 
@@ -183,9 +184,9 @@ Estimated from the joint and length counts above.
 |---|---|---|---|---|---|---|---|---|
 | Bath 1 exhaust | Exhaust | Bath 1 | 6 in round | 11.9 |  |  |  |  |
 | Bath 2 exhaust | Exhaust | Bath 2 | 6 in round | 0.9 |  |  |  |  |
-| Litter box exhaust | Exhaust | Utility | 4 in round | 6.2 | 20 |  |  |  |
-| Bath exhaust main | Exhaust | None | 6 in round | 62.9 |  |  |  |  |
-| Powder exhaust | Exhaust | Powder | 4 in round | 9.6 |  |  |  |  |
+| Litter box exhaust | Exhaust | Utility | 4 in round | 7.0 | 20 |  |  |  |
+| Bath exhaust main | Exhaust | None | 6 in round | 65.6 |  |  |  |  |
+| Powder exhaust | Exhaust | Powder | 4 in round | 10.4 |  |  |  |  |
 | Range hood duct | Range hood | Kitchen | 10 x 3-1/4 in | 1.7 |  |  |  |  |
 | Range hood makeup air duct | Range hood makeup air | Kitchen | 10 in round | 11.9 | 600 |  |  |  |
 | Bedroom 1 return | Return |  | 10 in round | 52.5 |  |  |  | 2 |

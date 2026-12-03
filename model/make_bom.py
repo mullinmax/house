@@ -69,14 +69,14 @@ SEPARATE_EQUIP = [
     ("heat_pump", "Flexible duct connectors (canvas)", "Supply and return collars at the heat pump, stops vibration carrying into the ducts", 2, "", ""),
 ]
 ERV_PARTS = [
-    ("erv", "Broan AI Series 210 ERV, side ports (B210E75RS)", "65 to 210 CFM", 1, "", ""),
+    ("erv", "Broan AI Series 210 ERV, top ports (B210E75RT)", "65 to 210 CFM", 1, "", ""),
     ("erv", "Broan VBATHW 20/40/60 minute boost control", "One per bathroom: bath 1, bath 2, powder", 3, "", ""),
     ("erv", "8 in wall hood with screen, for ERV intake and exhaust", "Two hoods on the west wall, more than 10 ft apart", 2, "", "Match the maker's hood or an insulated hood."),
 ]
 if "mua_intake" in ITEMS:                         # the fresh air hood is shared with the range hood makeup air and listed with it (owner, 11/21/2026)
     ERV_PARTS[2] = ("erv", "8 in wall hood with screen, for the ERV exhaust", "West wall over bedroom 3, the north of the two ERV holes; the fresh air hood is the shared 12 in one listed below", 1, "", "Match the maker's hood or an insulated hood.")
 ERV_PARTS += [
-    ("erv", "6 to 8 in increaser", "At the ERV's four 6 in ports (ducts are 8 in)", 4, "", "Port size ASSUMED from the side port model; check Broan's drawing."),
+    ("erv", "6 to 8 in increaser", "At the ERV's four 6 in ports (ducts are 8 in)", 4, "", "No screws into the ports."),
     ("erv", "8 in backdraft damper", "In the fresh air duct to the supply plenum", 1, "", ""),
     ("erv", "Hanging chains or straps with vibration isolators (set)", "The ERV hangs level from the roof framing", 1, "", ""),
     ("erv", "Blower interlock wire", "ERV to heat pump, so the blower runs with the ERV", 1, "", ""),

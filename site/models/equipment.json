@@ -2278,21 +2278,43 @@
    "system": "hvac.ventilation",
    "room": "Attic",
    "layer": "mechanical",
-   "builder": "erv",
+   "builder": "erv_top",
    "size": [
     21.0,
-    20.8,
-    24.8
+    19.5,
+    21.875
    ],
    "at": [
     3.405833333333333,
-    29.56833333333333,
-    11.893749999999999
+    29.81833333333333,
+    10.385416666666668
    ],
    "facing": 180,
-   "hang": 50.8,
+   "hang": 70.4,
+   "ports": [
+    [
+     4.87,
+     4.31,
+     "exhaust"
+    ],
+    [
+     6.625,
+     17.69,
+     "fresh"
+    ],
+    [
+     -3.25,
+     6.06,
+     "outdoor"
+    ],
+    [
+     -3.25,
+     15.81,
+     "outdoor"
+    ]
+   ],
    "info": {
-    "model": "Broan AI Series 210 ERV, side ports (B210E75RS). Replaces the Panasonic Intelli-Balance 100 that is ERV-01 on M-10",
+    "model": "Broan AI Series 210 ERV, top ports (B210E75RT). Replaces the Panasonic Intelli-Balance 100 that is ERV-01 on M-10",
     "price": "private",
     "specs": [
      [
@@ -2301,7 +2323,7 @@
      ],
      [
       "Size",
-      "About 24.8 x 21 x 20.8 in, 47 lb, four 6 in ports"
+      "About 21.9 x 21 x 21.7 in with its ports, 47 lb, four 6 in ports on top"
      ],
      [
       "Ducts",
@@ -2317,7 +2339,7 @@
      ],
      [
       "Mounting",
-      "Hung level from the roof framing, its underside about 22 in above the deck"
+      "Hung level on its chains, its underside about 4 in above the deck, access door facing the west aisle"
      ],
      [
       "Controls",
@@ -2326,22 +2348,22 @@
     ],
     "links": [
      [
-      "Broan B210E75RS",
-      "https://broan-nutone.com/en-us/product/freshairsystems/b210e75rs"
+      "Broan B210E75RT",
+      "https://broan-nutone.com/en-us/product/freshairsystems/b210e75rt"
      ]
     ],
     "notes": [
      "The owner, 11/19/2026: a larger ERV so the bathrooms need no fans of their own. This one unit does all the bath exhaust; the two shower fans, their ducts and their wall hoods are gone. Alternatives: Panasonic Intelli-Balance 200, RenewAire EV Premium L (30 to 280 CFM).",
      "Dimensions are approximate: the maker's spec sheet was not reachable, so the size comes from the product class.",
-     "What to expect: an ERV core hands some moisture back to the incoming air, so it clears a steamy mirror slower than a fan blowing straight outdoors, and boost pulls from all three bathrooms at once. If the bath 1 wet room proves too steamy, a fan on its own duct to the east wall can still be added there. The unit has to run all the time so damp air does not sit in the ducts. PORTS (checked against the maker's installation manual, 12/3/2026): on the side port model both inlet ports (stale air from building, fresh air from outdoors) are on one end and both outlet ports (fresh air to building, stale air to outdoors) are on the other, with the outdoor pair on the access door side. The ducts drawn here still assume both outdoor ducts on the south end, which is WRONG; the hookup at the unit is being redrawn (top port model under consideration). Install type T-3 in the maker's manual.",
+     "What to expect: an ERV core hands some moisture back to the incoming air, so it clears a steamy mirror slower than a fan blowing straight outdoors, and boost pulls from all three bathrooms at once. If the bath 1 wet room proves too steamy, a fan on its own duct to the east wall can still be added there. The unit has to run all the time so damp air does not sit in the ducts. PORTS (from the maker's installation manual and submittal sheet, 12/3/2026): seen from the access door, the two ports on the left pull air IN (stale air from building at the back, fresh air from outdoors at the front) and the two on the right push air OUT (fresh air to building at the back, stale air to outdoors at the front). Each port is labelled on the unit; connect by the labels. The owner switched to the top port model on 12/3/2026 because the side port model has one house duct and one outdoor duct on each end, which tangled the ducts in this spot. Install type T-3 in the maker's manual.",
      "The bathrooms exhaust through this unit instead of separate fans (owner, 11/17/2026). The code allows it because the ERV sends that air outdoors; it has to run continuously at 20 CFM or more per bathroom (Ohio 4101:8-15-01, table 1505.4.4), so no bath fan is required.",
      "Fresh air goes into the supply plenum, not the attic (owner, 11/18/2026). ERV makers' instructions say the furnace blower should run whenever the ERV runs when it is tied into the ductwork, and Building Science Corp. calls for an interlock and a motorized damper on a supply side connection. The heat pump's ECM blower can idle at low speed for this. The architect should confirm the ERV can push against the supply plenum's pressure; the fallback is the return plenum, which the code also counts as supply ventilation (IRC M1505.4.1).",
      "One fan pulls from all three bathrooms, so the whole exhaust duct is under suction and air cannot be pushed from one bathroom into another. Backdraft dampers are for separate fans that share a duct. Each bathroom pickup is a round adjustable exhaust valve that sets its airflow (12/3/2026).",
      "Set out to the Panasonic installation instructions the first unit came with (owner, 11/18/2026); check them against Broan's: the two outdoor hoods are more than 10 ft apart, every duct connection has 2 ft or more of straight run before its first elbow, the outdoor ducts are insulated, the unit hangs level on chains inside the conditioned attic, and the intake is well over 6 ft from the dryer and range hood outlets.",
-     "A backdraft damper in the fresh air duct stops the heat pump's blower from pushing supply air backward through the ERV. With the blower off, the ERV's own fan still sends the fresh air down the supply trunk to every register, so it works without the heat pump running. Whole house ventilation is about 75 CFM for this size and bedroom count, and a full boost is about 190 CFM, inside this unit's 210. The architect should confirm the size. The range hood cannot connect here, it has its own duct outdoors.",
+     "The unit has motorized dampers at its ports, so the maker asks for no extra backdraft damper. The fresh air enters the top of the supply trunk about 2-1/2 ft past the plenum, clear of the electric heater (the maker wants no ERV duct within 2 ft of a furnace or its plenum). With the blower off, the ERV's own fan still sends the fresh air down the supply trunk to every register, so it works without the heat pump running. Whole house ventilation is about 75 CFM for this size and bedroom count, and a full boost is about 190 CFM, inside this unit's 210. The architect should confirm the size. The range hood cannot connect here, it has its own duct outdoors.",
      "Litter box exhaust (owner, 11/20/2026): a fourth pickup, 20 CFM from a low grille behind the litter box in the utility room. The bath grilles keep their 20 each, so the continuous setting goes from about 65 to 80 CFM (fresh air rises with it, the unit stays balanced). A 20 CFM constant airflow regulator on that branch holds it at 20 on boost too, so boost is unchanged for the bathrooms."
     ],
-    "placement": "In line with the heat pump, just south of it, hung at the height of its top. The architect drew it west of HP-01."
+    "placement": "In line with the heat pump, just south of it, hung low with its ports on top. The architect drew it west of HP-01."
    }
   },
   {
@@ -2357,9 +2379,9 @@
     6
    ],
    "at": [
-    5.415083333333333,
+    5.410499999999999,
     23.15,
-    12.58125
+    13.372916666666669
    ],
    "facing": 90,
    "info": {
@@ -25499,12 +25521,12 @@
     [
      4.9,
      28.56833333333333,
-     12.760416666666666
+     13.552083333333334
     ],
     [
-     3.920833333333333,
+     3.911666666666666,
      28.56833333333333,
-     12.760416666666666
+     13.552083333333334
     ]
    ],
    "name": "Powder exhaust",
@@ -25546,12 +25568,12 @@
     [
      6.656,
      23.15,
-     12.760416666666666
+     13.552083333333334
     ],
     [
-     4.1741666666666655,
+     4.164999999999999,
      23.15,
-     12.760416666666666
+     13.552083333333334
     ]
    ],
    "name": "Litter box exhaust",
@@ -25677,24 +25699,29 @@
      11.75875
     ],
     [
-     3.820833333333333,
+     3.811666666666666,
      11.52,
      11.75875
     ],
     [
-     3.820833333333333,
+     3.811666666666666,
      20.401666666666667,
      11.75875
     ],
     [
-     3.820833333333333,
+     3.811666666666666,
      20.401666666666667,
-     12.760416666666666
+     13.552083333333334
     ],
     [
-     3.820833333333333,
-     29.56833333333333,
-     12.760416666666666
+     3.811666666666666,
+     30.1775,
+     13.552083333333334
+    ],
+    [
+     3.811666666666666,
+     30.1775,
+     12.193750000000001
     ]
    ],
    "info_of": "ex_main"
@@ -25978,27 +26005,22 @@
    "size": 8,
    "points": [
     [
-     3.820833333333333,
-     31.634999999999998,
-     12.760416666666666
+     3.1349999999999993,
+     30.32333333333333,
+     12.193750000000001
     ],
     [
-     3.820833333333333,
-     33.684999999999995,
-     12.760416666666666
-    ],
-    [
-     0.85,
-     33.684999999999995,
-     12.760416666666666
-    ],
-    [
-     0.85,
-     33.684999999999995,
+     3.1349999999999993,
+     30.32333333333333,
      13.9
     ],
     [
-     0.6416999999999999,
+     1.0,
+     30.32333333333333,
+     13.9
+    ],
+    [
+     1.0,
      33.684999999999995,
      13.9
     ]
@@ -26012,29 +26034,29 @@
    "size": 8,
    "points": [
     [
-     2.990833333333333,
-     31.634999999999998,
-     12.760416666666666
+     3.1349999999999993,
+     31.13583333333333,
+     12.193750000000001
     ],
     [
-     2.990833333333333,
-     32.235,
-     12.760416666666666
+     3.1349999999999993,
+     31.13583333333333,
+     14.952083333333334
     ],
     [
-     0.85,
-     32.235,
-     12.760416666666666
+     1.0,
+     31.13583333333333,
+     14.952083333333334
     ],
     [
-     0.85,
+     1.0,
      22.884999999999994,
-     12.760416666666666
+     14.852083333333335
     ],
     [
      -0.05,
      22.884999999999994,
-     12.760416666666666
+     14.852083333333335
     ]
    ]
   },
@@ -26046,19 +26068,44 @@
    "size": 8,
    "points": [
     [
-     2.990833333333333,
-     29.56833333333333,
-     12.760416666666666
+     3.9579166666666663,
+     31.292499999999997,
+     12.193750000000001
+    ],
+    [
+     3.9579166666666663,
+     31.292499999999997,
+     14.452083333333334
+    ],
+    [
+     3.9579166666666663,
+     20.901666666666667,
+     14.452083333333334
     ],
     [
      2.990833333333333,
-     21.50166666666667,
-     12.760416666666666
+     20.00166666666667,
+     14.452083333333334
     ],
     [
      2.990833333333333,
-     21.50166666666667,
-     11.952083333333334
+     19.601666666666667,
+     14.452083333333334
+    ],
+    [
+     2.990833333333333,
+     19.601666666666667,
+     11.75875
+    ],
+    [
+     2.990833333333333,
+     18.30166666666667,
+     11.75875
+    ],
+    [
+     2.990833333333333,
+     18.30166666666667,
+     11.405416666666666
     ]
    ]
   }

@@ -183,7 +183,7 @@
    "note": "Listed from the parts in the model. The range hood rows follow whichever hood design is in the model.",
    "rows": [
     {
-     "item": "Broan AI Series 210 ERV, side ports (B210E75RS)",
+     "item": "Broan AI Series 210 ERV, top ports (B210E75RT)",
      "spec": "65 to 210 CFM",
      "qty": 1,
      "unit": "ea",
@@ -218,7 +218,7 @@
      "qty": 4,
      "unit": "ea",
      "where": "",
-     "note": "Port size ASSUMED from the side port model; check Broan's drawing.",
+     "note": "No screws into the ports.",
      "price": "",
      "status": ""
     },
@@ -445,7 +445,7 @@
      "spec": "Exhaust",
      "qty": 4,
      "unit": "x 5 ft",
-     "where": "16 ft in the model",
+     "where": "17 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -483,9 +483,9 @@
     {
      "item": "8 in round pipe, 30 ga snap lock",
      "spec": "ERV",
-     "qty": 2,
+     "qty": 5,
      "unit": "x 5 ft",
-     "where": "9 ft in the model",
+     "where": "19 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -495,7 +495,7 @@
      "spec": "ERV outdoor side, insulated",
      "qty": 5,
      "unit": "x 5 ft",
-     "where": "19 ft in the model",
+     "where": "21 ft in the model",
      "note": "Insulate with R-8 wrap or use insulated duct, vapor jacket outside",
      "price": "",
      "status": ""
@@ -505,7 +505,7 @@
      "spec": "Exhaust",
      "qty": 9,
      "unit": "x 5 ft",
-     "where": "38 ft in the model",
+     "where": "41 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -603,7 +603,17 @@
     {
      "item": "8 in adjustable 90 elbow",
      "spec": "",
-     "qty": 15,
+     "qty": 18,
+     "unit": "ea",
+     "where": "Counted from the bends in the model",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
+     "item": "8 in adjustable 45 elbow",
+     "spec": "",
+     "qty": 2,
      "unit": "ea",
      "where": "Counted from the bends in the model",
      "note": "",
@@ -1239,7 +1249,7 @@
      "spec": "",
      "qty": 6,
      "unit": "gal",
-     "where": "About 215 joints",
+     "where": "About 229 joints",
      "note": "",
      "price": "",
      "status": ""
@@ -1247,7 +1257,7 @@
     {
      "item": "Foil tape, UL 181A-P / 181B-FX",
      "spec": "",
-     "qty": 9,
+     "qty": 10,
      "unit": "roll",
      "where": "",
      "note": "",
@@ -1277,7 +1287,7 @@
     {
      "item": "Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap",
      "spec": "Rigid every 5 ft, flex every 4 ft, rect every 4 ft",
-     "qty": 100,
+     "qty": 103,
      "unit": "hangers",
      "where": "About 3 ft of strap each",
      "note": "",
@@ -1297,7 +1307,7 @@
     {
      "item": "Duct insulation wrap, R-8 with vapor jacket",
      "spec": "ERV outdoor ducts",
-     "qty": 35,
+     "qty": 37,
      "unit": "ft",
      "where": "",
      "note": "Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code",
@@ -1338,7 +1348,7 @@
    "system": "Exhaust",
    "room": "Utility",
    "size": "4 in round",
-   "ft": 6.24225,
+   "ft": 7.0430833333333345,
    "cfm": 20,
    "flex": false,
    "crosses": 0,
@@ -1350,7 +1360,7 @@
    "system": "Exhaust",
    "room": null,
    "size": "6 in round",
-   "ft": 62.881283885748715,
+   "ft": 65.64961721908205,
    "cfm": null,
    "flex": false,
    "crosses": 0,
@@ -1362,7 +1372,7 @@
    "system": "Exhaust",
    "room": "Powder",
    "size": "4 in round",
-   "ft": 9.632458333333338,
+   "ft": 10.433291666666673,
    "cfm": null,
    "flex": false,
    "crosses": 0,
