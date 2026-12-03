@@ -353,16 +353,6 @@
      "status": ""
     },
     {
-     "item": "10 in spring loaded backdraft damper, low leakage",
-     "spec": "Makeup air duct, just before the kitchen supply duct",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "Stops supply air going backward out the makeup air duct.",
-     "price": "",
-     "status": ""
-    },
-    {
      "item": "10 in round top takeoff on a rectangular duct",
      "spec": "Makeup air into the top of the 14 x 8 kitchen supply duct",
      "qty": 1,
@@ -399,26 +389,6 @@
      "unit": "ea",
      "where": "",
      "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
-     "item": "16 x 25 x 4 in media filter cabinet with 10 in round collars",
-     "spec": "Right after the makeup air damper",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "Broan requires a filter downstream; MERV 13 so nothing comes in unfiltered (owner, 11/21/2026).",
-     "price": "",
-     "status": ""
-    },
-    {
-     "item": "16 x 25 x 4 in MERV 13 filters",
-     "spec": "Makeup air filter cabinet",
-     "qty": 2,
-     "unit": "ea",
-     "where": "",
-     "note": "One in it, one spare.",
      "price": "",
      "status": ""
     },
@@ -523,9 +493,9 @@
     {
      "item": "10 in round pipe, 30 ga snap lock",
      "spec": "Range hood makeup air outdoor side, insulated",
-     "qty": 3,
+     "qty": 4,
      "unit": "x 5 ft",
-     "where": "11 ft in the model",
+     "where": "16 ft in the model",
      "note": "Insulate with R-8 wrap or use insulated duct, vapor jacket outside",
      "price": "",
      "status": ""
@@ -623,7 +593,7 @@
     {
      "item": "10 in adjustable 90 elbow",
      "spec": "",
-     "qty": 6,
+     "qty": 7,
      "unit": "ea",
      "where": "Counted from the bends in the model",
      "note": "",
@@ -1229,7 +1199,7 @@
      "spec": "",
      "qty": 6,
      "unit": "gal",
-     "where": "About 227 joints",
+     "where": "About 230 joints",
      "note": "",
      "price": "",
      "status": ""
@@ -1267,7 +1237,7 @@
     {
      "item": "Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap",
      "spec": "Rigid every 5 ft, flex every 4 ft, rect every 4 ft",
-     "qty": 103,
+     "qty": 104,
      "unit": "hangers",
      "where": "About 3 ft of strap each",
      "note": "",
@@ -1287,7 +1257,7 @@
     {
      "item": "Duct insulation wrap, R-8 with vapor jacket",
      "spec": "ERV outdoor ducts",
-     "qty": 36,
+     "qty": 42,
      "unit": "ft",
      "where": "",
      "note": "Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code",
@@ -1374,9 +1344,9 @@
    "id": "mua",
    "name": "Range hood makeup air duct",
    "system": "Range hood makeup air",
-   "room": "Kitchen",
+   "room": "Attic",
    "size": "10 in round",
-   "ft": 11.888186118990586,
+   "ft": 17.116249999999997,
    "cfm": 600,
    "flex": false,
    "crosses": 0,

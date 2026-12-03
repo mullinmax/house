@@ -56,13 +56,10 @@ Listed from the parts in the model. The range hood rows follow whichever hood de
 | 10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar) | Makeup air duct, attic, along the clerestory wall over the pantry | 1 | ea |  | Speed control to trim it to the hood on high. |
 | 24 V relay, for example Functional Devices RIB2401B | Wired across the makeup air damper: starts the fan. Not wired to the blower (owner, 11/21/2026) | 1 | ea |  |  |
 | Rubber isolation hangers for the fan |  | 1 | ea |  | set |
-| 10 in spring loaded backdraft damper, low leakage | Makeup air duct, just before the kitchen supply duct | 1 | ea |  | Stops supply air going backward out the makeup air duct. |
 | 10 in round top takeoff on a rectangular duct | Makeup air into the top of the 14 x 8 kitchen supply duct | 1 | ea |  |  |
 | Duct wrap insulation, R-6 with vapor jacket | Kitchen supply duct and its three stubs, against summer sweating from humid makeup air | 1 | ea |  | roll |
 | 12 in intake wall hood with 1/4 in screen, louvred, black | West wall by the pantry, the south of the two ERV holes: the ERV's fresh air hood, shared with the makeup air | 1 | ea |  | Replaces one of the ERV's two 8 in hoods. No damper in the hood. |
 | 12 x 10 x 8 in wye | Just inside the shared intake: 8 in to the ERV, 10 in to the makeup air | 1 | ea |  |  |
-| 16 x 25 x 4 in media filter cabinet with 10 in round collars | Right after the makeup air damper | 1 | ea |  | Broan requires a filter downstream; MERV 13 so nothing comes in unfiltered (owner, 11/21/2026). |
-| 16 x 25 x 4 in MERV 13 filters | Makeup air filter cabinet | 2 | ea |  | One in it, one spare. |
 | Rheem water heater duct kit | 8 in insulated flex SP20889, elbows SP20890, outlet adaptor SP17829 | 1 | kit | Water heater intake and exhaust to the attic | Must not tie into any other duct (Rheem). |
 
 ## Buy separately: round duct, flex and fittings
@@ -79,7 +76,7 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 5 | x 5 ft | 20 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 8 in round pipe, 30 ga snap lock | Exhaust | 10 | x 5 ft | 41 ft in the model |  |
 | 8 in round pipe, 30 ga snap lock | Supply | 12 | x 5 ft | 54 ft in the model |  |
-| 10 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 3 | x 5 ft | 11 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
+| 10 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 4 | x 5 ft | 16 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 10 in round pipe, 30 ga snap lock | Return | 12 | x 5 ft | 52 ft in the model |  |
 | 12 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 1 | x 5 ft | 1 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 6 in flex duct, R-6 insulated | Return runs through the trusses | 2 | x 25 ft box | 40 ft in the model | Pull it tight, no sags; support every 4 ft |
@@ -89,7 +86,7 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 7 in adjustable 90 elbow |  | 5 | ea | Counted from the bends in the model |  |
 | 8 in adjustable 90 elbow |  | 17 | ea | Counted from the bends in the model |  |
 | 8 in adjustable 45 elbow |  | 3 | ea | Counted from the bends in the model |  |
-| 10 in adjustable 90 elbow |  | 6 | ea | Counted from the bends in the model |  |
+| 10 in adjustable 90 elbow |  | 7 | ea | Counted from the bends in the model |  |
 | 10 in adjustable 45 elbow |  | 2 | ea | Counted from the bends in the model |  |
 | 6 in round takeoff (starting collar) | Off a rectangular trunk, main or plenum | 1 | ea |  |  |
 | 6 in round takeoff (starting collar) with volume damper | Off a rectangular trunk, main or plenum | 11 | ea |  | Supply branches get a manual damper to set at air balancing (M-10) |
@@ -168,13 +165,13 @@ Estimated from the joint and length counts above.
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| Duct mastic, water based, UL 181 |  | 6 | gal | About 227 joints |  |
+| Duct mastic, water based, UL 181 |  | 6 | gal | About 230 joints |  |
 | Foil tape, UL 181A-P / 181B-FX |  | 10 | roll |  |  |
 | #8 x 1/2 in self drilling sheet metal screws | 3 per joint | 700 | ea |  |  |
 | Flex duct clamps or nylon duct ties | 2 per flex connection | 24 | ea |  |  |
-| Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap | Rigid every 5 ft, flex every 4 ft, rect every 4 ft | 103 | hangers | About 3 ft of strap each |  |
+| Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap | Rigid every 5 ft, flex every 4 ft, rect every 4 ft | 104 | hangers | About 3 ft of strap each |  |
 | Acoustic duct liner, 1 in | Main return box and trunk | 1 | roll |  | Often supplied by the sheet metal shop |
-| Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 36 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
+| Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 42 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
 
 ## Every run in the model
 
@@ -186,7 +183,7 @@ Estimated from the joint and length counts above.
 | Bath exhaust main | Exhaust | None | 6 in round | 66.3 |  |  |  |  |
 | Powder exhaust | Exhaust | Powder | 4 in round | 11.2 |  |  |  |  |
 | Range hood duct | Range hood | Kitchen | 10 x 3-1/4 in | 1.7 |  |  |  |  |
-| Range hood makeup air duct | Range hood makeup air | Kitchen | 10 in round | 11.9 | 600 |  |  |  |
+| Range hood makeup air duct | Range hood makeup air | Attic | 10 in round | 17.1 | 600 |  |  |  |
 | Bedroom 1 return | Return |  | 10 in round | 52.5 |  |  |  | 2 |
 | Bedrooms 2 and 3 return | Return |  | 10 in round | 22.3 |  | yes | 2 | 3 |
 | Main return (M-10) | Return |  | 34 x 20 in | 8.3 |  |  |  |  |

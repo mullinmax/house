@@ -20,7 +20,7 @@ H = json.load(open(os.path.join(ROOT, "site", "models", "house.json")))
 B = json.load(open(os.path.join(ROOT, "site", "models", "bom.json")))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out")
 DATE = os.environ.get("SET_DATE", "December 3, 2026")
-REV = os.environ.get("SET_REV", "E")
+REV = os.environ.get("SET_REV", "F")
 
 DU = {d["id"]: d for d in E["ducts"]}
 IT = {i["id"]: i for i in E["items"]}
@@ -500,7 +500,7 @@ def sheet_supply():
 <li>{S_TAG["s_closet2"]}, {S_TAG["s_closet3"]}, {S_TAG["s_bed2"]}, {S_TAG["s_study"]}, {S_TAG["s_bed1"]}: high sidewall registers through the attic wall into vaulted rooms, on short stubs off the trunk. {S_TAG["s_bath2"]}: low register on a wall stack. {S_TAG["s_kitchen1"]} to {S_TAG["s_kitchen3"]}: stubs through the clerestory wall into the kitchen.</li>
 <li>{S_TAG["s_family1"]}, {S_TAG["s_family2"]}: 8 in runs about 19 ft long in one loft floor truss bay to sidewall registers in the family room.</li>
 <li>{S_TAG["s_loft"]}: floor register in the loft. {S_TAG["s_living1"]}, {S_TAG["s_living2"]}: sidewall registers in the living room north wall, within the truss depth.</li>
-<li>All ducts are inside the insulated shell, so supply duct insulation is not required by code. Wrap the kitchen duct and its three stubs (R-6) because makeup air enters there.</li></ol>"""
+<li>All ducts are inside the insulated shell, so supply duct insulation is not required by code.</li></ol>"""
     body = f'<div class="plan">{cv.svg()}</div><div class="side"><h3>Legend</h3>{legend("supply")}{notes}</div>'
     sheet("M-1", "Supply air plan", body, '1/4" = 1\'-0"')
 
@@ -553,7 +553,7 @@ def sheet_vent():
         draw_grille(cv, g, kind="exhaust")
         dx, dy = off[i]
         cv.tag(g["at"][0] + dx, g["at"][1] + dy, tg, (g["at"][0], g["at"][1]))
-    for i in ("mua_fan", "mua_damper", "mua_filter", "mua_backdraft"):
+    for i in ("mua_fan", "mua_damper"):
         it = IT[i]; cv.rect(it["at"][0] - 0.45, it["at"][1] - 0.6, it["at"][0] + 0.45, it["at"][1] + 0.6, 0.8, "#000", "#fff")
     em = DU["ex_main"]["points"]; ew = DU["ex_main_w"]["points"]
     cv.text(13, ew[1][1], '8" RD EXHAUST MAIN, RIDES ON TOP OF THE SUPPLY TRUNK', 5.2, weight="bold", dy=-7)
@@ -564,7 +564,7 @@ def sheet_vent():
     cv.note(-1.0, 33.7, ['WC-1: 12" shared intake hood,', '12 x 10 x 8 wye just inside'], (0, DU["fresh_air_shared"]["points"][0][1]), anchor="end")
     cv.note(-1.0, 27.4, ['8" insulated ERV exhaust', 'along the west wall, ' + ftin(path_len(DU["erv_wall_1"]))], (0.85, 27.4), anchor="end")
     cv.note(-1.0, 19.2, ['8" exhaust main and 8" fresh', 'air side by side over the', 'heat pump (fresh air east)'], (3.06, 22.0), anchor="end")
-    cv.note(13.2, 31.6, ['10" MAKEUP AIR, insulated, ' + ftin(path_len(DU["mua"])), 'fan, damper, filter, backdraft damper in line', 'one elbow down into the kitchen duct', 'see enlarged plan M-4 and section C on M-6'], (8.2, 33.5), anchor="start")
+    cv.note(13.2, 31.6, ['10" MAKEUP AIR, insulated, ' + ftin(path_len(DU["mua"])), 'fan and damper on the east run, then north past', 'the ERV and down into the top of the return trunk', 'see enlarged plan M-4 and section C on M-6'], (6.4, 31.6), anchor="start")
     cv.note(13.2, 29.0, ['E3: 4" powder room exhaust, ' + ftin(path_len(DU["ex_powder"]))], (5.6, 32.2), anchor="start")
     cv.note(13.2, 21.4, ['E4: 4" litter box exhaust with a', '20 CFM constant airflow regulator'], (5.4, 23.15), anchor="start")
     cv.note(13.2, 26.6, ['Water heater air: two 8" insulated flex', 'ducts up to the deck, open ended.', 'Not connected to any other duct.'], (8.2, 27.0), anchor="start")
@@ -578,7 +578,7 @@ def sheet_vent():
 <li><b>Exhaust main:</b> 6 in from the master bath, 8 in from the hall bath to the ERV. It lies on top of the supply trunk and crosses no trusses.</li>
 <li><b>Fresh air:</b> 8 in from the ERV, north over the heat pump beside the exhaust main, into the top of the supply trunk about 2-1/2 ft past the plenum (clear of the electric heater). No added backdraft damper: the ERV has motorized dampers at its ports. Blower interlock wire from ERV to heat pump.</li>
 <li><b>Outdoor side:</b> 8 in exhaust to hood WC-2 and 8 in intake from the shared 12 in hood WC-1. Both insulated R-8 with the vapor jacket outside. The exhaust rises, passes over the intake port, and runs north along the west wall. The intake leaves the wye, runs a short way north and angles 45 degrees to its port. The two hoods are 10 ft 10 in apart. The exhaust duct falls slightly toward its hood so any condensation runs outdoors.</li>
-<li><b>Range hood makeup air:</b> about 600 CFM. 10 in insulated duct from the shared hood, straight east above the kitchen duct: inline fan, motorized damper, 16 x 25 x 4 filter cabinet, backdraft damper, one elbow down into the top of the 14 x 8 kitchen duct. The hood's pressure switch opens the damper and starts the fan. It does not start the blower.</li>
+<li><b>Range hood makeup air:</b> about 600 CFM, into the return side so the heat pump filters and conditions it. 10 in insulated duct from the shared hood, east along the clerestory wall with an inline fan and a motorized damper, then north past the east side of the ERV and down into the top of the 34 x 14 return trunk just before the return plenum. The hood's pressure switch opens the damper and starts the fan. The blower already runs with the ERV. The owner's controls ask for heating or cooling while it runs in cold or hot weather.</li>
 <li><b>Range hood exhaust</b> (not in this plan area): 3-1/4 x 10 in duct, about 2 ft with one flat elbow, from the hood insert straight out the west wall of the kitchen to a wall cap about 7 ft above the floor.</li>
 <li>Three boost timers (one per bathroom) and the low voltage wiring: include them if you do that work, or tell us and the owner will arrange it.</li></ol>"""
     body = f'<div class="plan">{cv.svg()}</div><div class="side"><h3>Legend</h3>{legend("exhaust")}{notes}</div>'
@@ -595,7 +595,7 @@ def sheet_mech():
     for d in E["ducts"]:
         for g in d.get("grilles", []):
             if cv.x0 < g["at"][0] < cv.x1 and cv.y0 < g["at"][1] < cv.y1: draw_grille(cv, g, kind="supply" if d["type"] == "supply" else "ret")
-    names = {"mua_fan": "F-1 FAN", "mua_damper": "MD-1", "mua_filter": "FB-1 FILTER", "mua_backdraft": "BD-1"}
+    names = {"mua_fan": "F-1 FAN", "mua_damper": "MD-1"}
     lens = {"mua_fan": 20, "mua_damper": 12, "mua_filter": 9, "mua_backdraft": 8}; wid = {"mua_fan": 13.5, "mua_damper": 11, "mua_filter": 18, "mua_backdraft": 11}
     for k, (i, nm) in enumerate(names.items()):
         it = IT[i]; x, y = it["at"][0], it["at"][1]
@@ -616,13 +616,13 @@ def sheet_mech():
     km = DU["supply_kitchen_main"]["points"]
     for k, x in enumerate([DU[f"s_kitchen{n}"]["points"][0][0] for n in (1, 2, 3)] + [mu[1][0]]):
         pass
-    xs = [DU[f"s_kitchen{n}"]["points"][0][0] for n in (1, 2, 3)] + [mu[1][0], km[1][0]]
+    xs = [DU[f"s_kitchen{n}"]["points"][0][0] for n in (1, 2, 3)] + [km[1][0]]
     cv.line((0, 36.0), (km[1][0], 36.0), 0.35)
     for x in [0] + xs:
         cv.line((x, 35.8), (x, 36.2), 0.5)
         if x: cv.text(x, 36.0, ftin(x), 5.0, dy=-3)
     cv.text(-0.3, 36.0, "0", 5, "end", dy=2)
-    cv.text(13.0, 36.0, "from outside of west wall: kitchen stubs, makeup air drop, end of kitchen duct", 4.8, "start", dy=2, c="#444")
+    cv.text(13.0, 36.0, "from outside of west wall: kitchen stubs, end of kitchen duct", 4.8, "start", dy=2, c="#444")
     rm = DU["return_main_deck"]["points"]
     cv.dim((rm[1][0], rm[0][1] + 17 / 12), (rm[0][0], rm[0][1] + 17 / 12), 0.45, None, side=-1)
     tr = DU["supply_trunk"]["points"]
@@ -644,7 +644,9 @@ def sheet_mech():
     n(-0.6, 31.6, ['8" insulated ERV intake', 'from the wye, north a short way,', 'then 45 degrees to the ERV'], (1.0, 33.3), "end")
     n(-0.6, 34.6, ['WC-1 12" intake hood', 'and 12 x 10 x 8 wye'], (0.3, in_y), "end")
     n(-0.6, ex_y - 0.3, ['WC-2 8" exhaust hood'], (0, ex_y), "end")
-    n(13.0, 33.0, ['10" MAKEUP AIR drops into the top of the', '14 x 8 KITCHEN DUCT (on deck, against wall)'], (mu[1][0], 33.9))
+    n(13.0, 32.6, ['10" MAKEUP AIR, ' + ftin(mu[1][2] - DECK) + ' above deck: fan and damper', 'on the east run, then north past the ERV'], (mu[1][0], mu[1][1]))
+    n(13.0, 27.1, ['10" MAKEUP AIR drops into the top of the', '34 x 14 return trunk, ' + ftin(mu[2][0]) + ' from the west wall'], (mu[2][0], mu[2][1]))
+    n(13.0, 34.2, ['14 x 8 KITCHEN DUCT on deck, against the wall'], (9.6, 34.0))
     n(13.0, 34.9, [', '.join(S_TAG[f's_kitchen{k}'] for k in (1, 2, 3)) + ': 8" stubs through clerestory wall'], (10.66, 34.8))
     n(-0.6, 16.6, [S_TAG['s_utility'] + ' utility, ' + S_TAG['s_powder'] + ' powder (6")', 'and ' + S_TAG['s_pantry'] + ' pantry come off', 'the south main below deck'], None, "end", c="#444")
     plan_rooms(cv, 6.0, 36.0); north_arrow(cv, 18.4, 12.0)
@@ -818,9 +820,10 @@ def section_mua():
     box(cv, -0.8, z - 0.71, 0, z + 0.71, "#fff", 1.0); cv.pl([(-0.8, -(z + 0.71)), (-0.1, -(z + 0.71)), (-0.8, -(z - 0.5))], 0.5)
     box(cv, 0, z - 0.5, 1.15, z + 0.5, COL["outdoor"])
     cv.pl([(1.15, -(z + 0.5)), (1.9, -(z + 5 / 12)), (1.9, -(z - 5 / 12)), (1.15, -(z - 0.5))], 0.8, "#000", COL["outdoor"], close=True)
-    pts = [(1.9, z), (mu[1][0], z), (mu[2][0], mu[2][2])]
+    pts = [(1.9, z), (mu[1][0], z)]
     cv.pl([(x, -zz) for x, zz in pts], 10 / 12 * cv.k, "#000"); cv.pl([(x, -zz) for x, zz in pts], 10 / 12 * cv.k - 1.6, COL["outdoor"])
-    parts = [("mua_fan", 20, 13.5, "F-1", "inline fan"), ("mua_damper", 12, 11.5, "MD-1", "motorized damper"), ("mua_filter", 9, 27, "FB-1", "filter cabinet"), ("mua_backdraft", 8, 11.5, "BD-1", "backdraft damper")]
+    parts = [("mua_fan", 20, 13.5, "F-1", "inline fan"), ("mua_damper", 12, 11.5, "MD-1", "motorized damper")]
+    cv.circ(mu[1][0], -z, 5 / 12, 0.9, "#000", COL["outdoor"]); cv.circ(mu[1][0], -z, 0, 0, "#000", "#000", r_pt=1.2)
     for i, ln, ht, tg, nm in parts:
         x = IT[i]["at"][0]
         box(cv, x - ln / 24, z - ht / 24, x + ln / 24, z + ht / 24, "#fff", 1.0)
@@ -839,7 +842,7 @@ def section_mua():
     cv.circ(w0[-1][0], -z, 4 / 12, 0.9, "#000", "#fff"); cv.circ(w0[-1][0], -z, 0, 0, "#000", "#000", r_pt=1.2)
     cv.note(4.4, -12.4, ['8" insulated ERV intake leaves the', 'wye here and runs north to the ERV'], (w0[-1][0], -(z - 0.33)), 5.2, "start")
     cv.note(12.0, -13.2, ['One 10" elbow down into the', 'top of the 14 x 8 kitchen duct'], (mu[1][0] + 0.2, -12.2), 5.2, "start") if False else None
-    cv.text(mu[1][0] + 0.6, -12.6, 'One 10" elbow, drop into', 5.2, "start"); cv.text(mu[1][0] + 0.6, -12.6, 'the top of the kitchen duct', 5.2, "start", dy=7)
+    cv.note(mu[1][0] + 1.0, -15.4, ['10" elbow: turns north here (away from', 'viewer), runs ' + ftin(mu[1][1] - mu[2][1]) + ' level and drops into', 'the top of the return trunk. See M-4.'], (mu[1][0] + 0.3, -(z + 0.3)), 5.2, "start")
     cv.note(-1.2, -15.9, ['WC-1: 12" intake hood', '12 x 10 x 8 wye inside'], (-0.4, -(z + 0.71)), 5.2, "end")
     cv.text(6.9, -(km[0][2]) , "14 x 8 KITCHEN DUCT ON DECK", 4.8, dy=1.6) if False else None
     cv.text(8.7, -(km[0][2] - 0.62), "14 x 8 KITCHEN DUCT ON DECK, AGAINST THE CLERESTORY WALL", 4.6, "middle") if False else None
@@ -996,7 +999,7 @@ def sheet_schedules():
     mains = [main_row("Supply trunk", ["supply_trunk"], "18 x 16", "On the attic deck. 20 branch takeoffs. Carries the 10 in return and the exhaust main on its top"),
              main_row("Supply plenum", ["supply_plenum"], "26 x 24", "At the heat pump discharge, canvas connector. Takes the 8 in fresh air from the ERV in its top"),
              main_row("South supply main", ["supply_south_main"], "12 x 10", "Drops off the plenum, runs in the second truss bay from the west wall. Three takeoffs"),
-             main_row("Kitchen riser and duct", ["supply_kitchen_riser", "supply_kitchen_main"], "12 x 10, 14 x 8", "Up through the deck, then on the deck against the clerestory wall. Three 8 in stubs, makeup air into its top. Wrapped R-6"),
+             main_row("Kitchen riser and duct", ["supply_kitchen_riser", "supply_kitchen_main"], "12 x 10, 14 x 8", "Up through the deck, then on the deck against the clerestory wall. Three 8 in stubs"),
              main_row("Main return", ["return_main", "return_main_riser", "return_main_deck"], "34 x 20, 14 x 36, 34 x 14", "Grille collar, lined drop box and lined trunk on the deck. 1 in acoustic liner"),
              main_row("Return plenum", ["return_plenum"], "14 x 24", "On the deck along the 18 x 36 filter rack"),
              main_row("Master bedroom return", ["return_bed1"], '10" rd', "Header box over two stacks, then on top of the supply trunk, down to the deck, to the return plenum. No trusses crossed"),
@@ -1005,7 +1008,7 @@ def sheet_schedules():
              main_row("ERV fresh air to supply plenum", ["erv_to_supply"], '8" rd', "Over the heat pump, down into the plenum top. Backdraft damper"),
              main_row("ERV exhaust to outdoors", ["erv_wall_1"], '8" rd insulated', "Along the west wall to hood WC-2. R-8, vapor jacket outside"),
              main_row("ERV intake from outdoors", ["erv_wall_0"], '8" rd insulated', "From the wye at hood WC-1. R-8, vapor jacket outside"),
-             main_row("Makeup air", ["fresh_air_shared", "mua"], '12" stub, 10" rd insulated', "Fan, motorized damper, filter cabinet and backdraft damper in line. R-8, vapor jacket outside"),
+             main_row("Makeup air", ["fresh_air_shared", "mua"], '12" stub, 10" rd insulated', "Fan and motorized damper in line, into the top of the return trunk. R-8, vapor jacket outside"),
              main_row("Range hood exhaust", ["ex_hood"], "3-1/4 x 10", "Hood insert straight out the west wall of the kitchen. Galvanized, smooth, wall cap with damper"),
              main_row("Water heater air (2)", ["hpwh_intake", "hpwh_exhaust"], '8" insulated flex', "Utility room up through one truss bay to open ends on the deck. Not tied to any duct")]
     mn = tbl(["Main or trunk", "Size", "Length", "90s", "45s", "Notes"], mains, "sched")
@@ -1058,14 +1061,11 @@ def sheet_bom():
            ["12 x 10 x 8 in wye", 1, "Just inside WC-1"],
            ["10 in inline mixed flow fan, about 600 CFM at 0.4 in w.c.", 1, "F-1, makeup air, on isolation hangers, speed control"],
            ["10 in motorized makeup air damper with hood pressure switch kit", 1, "MD-1, 24 V"],
-           ["16 x 25 x 4 in media filter cabinet, 10 in round collars", 1, "FB-1, MERV 13"],
-           ["10 in spring backdraft damper, low leakage", 1, "BD-1, before the kitchen duct"],
-           ["10 in round top takeoff on rectangular duct", 1, "Makeup air into the 14 x 8 kitchen duct"],
+           ["10 in round top takeoff on rectangular duct", 1, "Makeup air into the 34 x 14 return trunk"],
            ["4 in constant airflow regulator, 20 CFM", 1, "CAR-1, litter box exhaust"],
            ["Boost timers, 20/40/60 minute, low voltage to the ERV", 3, "One per bathroom. Confirm who wires them"],
            ["Blower interlock wire, ERV to heat pump", 1, "Low voltage"],
-           ["3-1/4 x 10 in range hood wall cap with damper", 1, "WC-3, west wall of the kitchen"],
-           ["R-6 duct wrap for the kitchen duct and three stubs", "about 12 ft", "Against sweating when makeup air runs in summer"]]
+           ["3-1/4 x 10 in range hood wall cap with damper", 1, "WC-3, west wall of the kitchen"]]
     body = f'''<div class="cols3"><div><h3>Round duct, in feet</h3>{tbl(["Size", "Type", "Measured ft", "With 10%"], pipe, "sched")}
 <p class="cap">Round supply and exhaust branches are counted as rigid pipe. If you price flex for branches, the footage is the same.</p>
 <h3>Round fittings</h3>{tbl(["Item", "Qty", "Where or note"], fit, "sched")}
@@ -1104,7 +1104,7 @@ def sheet_labor():
 <h3>Scope as we picture it</h3><ul class="plain">
 <li>The supply, return, exhaust, fresh air and makeup air ductwork shown on M-1 to M-6, sealed and supported.</li>
 <li>Registers, grilles, boots, dampers and the three wall hoods.</li>
-<li>Hanging the ERV and connecting its four ducts. The makeup air fan, motorized damper, filter cabinet and backdraft damper.</li>
+<li>Hanging the ERV and connecting its four ducts. The makeup air fan and motorized damper.</li>
 <li>Supply and return plenums connected to the owner's heat pump.</li>
 <li>Air balance at the end, to the schedule airflows and about 20 CFM continuous at each bathroom.</li>
 <li><b>Permits:</b> we would like you to pull the mechanical permit. If you are also willing to pull the permit for the geothermal unit, that would be a great help, and we can give you drawings of the geothermal system for it.</li>
@@ -1126,7 +1126,7 @@ def sheet_labor():
 <li>Wall hoods are 12 ft 9 in to 13 ft 11 in above the slab on the west wall: ladder or lift outside.</li></ul></div>
 <div><h3>Count of runs and terminals</h3>{tbl(["Item", "Count"], [["Supply registers and branches", n_s], ["Return grilles", len(R_TAG)], ["Return wall stacks", 6], ["Supply wall stacks", 1], 
       ["Exhaust grilles to the ERV", 4], ["Wall hoods", 3], ["Branch takeoffs with dampers", n_s - 1], ["Truss web crossings, supply (" + ", ".join(f"{t}: {c}" for t, c in cross) + ")", sum(c for _, c in cross)],
-      ["Truss web crossings, return flex (R3: 14, R4: 1, R6: 1)", 16], ["Inline devices on the makeup air duct", 4]], "sched")}
+      ["Truss web crossings, return flex (R3: 14, R4: 1, R6: 1)", 16], ["Inline devices on the makeup air duct", 2]], "sched")}
 <h3>Penetrations</h3>{tbl(["Through", "Count", "What"], walls, "sched")}
 <h3>Key heights</h3>{tbl(["What", "Height"], hts, "sched")}</div>
 <div><h3 class="hl">About these drawings</h3>
@@ -1177,7 +1177,7 @@ def sheet_cover():
 <li><b>Supply:</b> one 18 x 16 in trunk on the attic deck, about {path_len(DU["supply_trunk"]):.0f} ft with three turns, plus a 12 x 10 in main in a truss bay to a 14 x 8 in kitchen duct. {len(S_TAG)} registers: {n8} on 8 in branches, {n7} on 7 in, {n6} on 6 in, one 10 x 6 in.</li>
 <li><b>Return:</b> one large lined hall return, plus ducted returns from the three bedrooms and the study through six wall stacks.</li>
 <li><b>Ventilation:</b> one ERV does the fresh air and all bathroom exhaust. No bath fans.</li>
-<li><b>Range hood makeup air:</b> 10 in duct with a fan, motorized damper and filter into the kitchen supply duct.</li>
+<li><b>Range hood makeup air:</b> 10 in duct with a fan and a motorized damper into the return trunk at the heat pump, so it is filtered and conditioned.</li>
 <li><b>Three holes in the outside walls</b>, all on the west side.</li></ul>
 <h3 class="hl">Two things to know first</h3><ul class="plain">
 <li><b>Truss rule.</b> Ducts that cross the floor trusses go through the web openings: round only, 7 in maximum (measured on site). Rectangular duct runs along a truss bay.</li>
@@ -1232,7 +1232,7 @@ def compare():
     hp = draw_item_box(cv, IT["heat_pump"]); cv.text((hp[0] + hp[2]) / 2, (hp[1] + hp[3]) / 2, "HEAT PUMP", 6.5, weight="bold", rot=-90, dx=2)
     ev = draw_item_box(cv, IT["erv"], fill="#fff"); cv.text((ev[0] + ev[2]) / 2, (ev[1] + ev[3]) / 2, "ERV", 7, weight="bold", dy=2)
     cv.dim((hp[2] + 0.3, hp[3]), (hp[2] + 0.3, ev[1]), 0.5, None, side=-1, c=COL["hl"])
-    for i, nm in (("mua_fan", "FAN"), ("mua_damper", "DAMPER"), ("mua_filter", "FILTER"), ("mua_backdraft", "BACKDRAFT")):
+    for i, nm in (("mua_fan", "FAN"), ("mua_damper", "DAMPER")):
         it = IT[i]; x, y = it["at"][0], it["at"][1]
         cv.rect(x - 0.5, y - 0.55, x + 0.5, y + 0.55, 0.9, "#000", "#fff"); cv.text(x, y, nm, 4.6, weight="bold", dy=1.6)
     mu = DU["mua"]; n90, n45 = bends(mu)

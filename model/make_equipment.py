@@ -1250,7 +1250,7 @@ items += [
                "The fan sits inside the hood, so the duct ends at a plain wall cap outside. A remote exterior blower would be quieter on high, but it loses the "
                "heat sensor that makes the hood run on its own.",
                "Makeup air (owner, 11/21/2026): a 10 in outdoor air duct with a Broan MD10TU motorized damper and an inline fan starts whenever this hood pulls hard, "
-               "and feeds the air into the kitchen supply duct so it comes out of the kitchen registers, through a backdraft damper. Ohio only requires it over 400 CFM when a fuel burning appliance is inside (1503.6), and this house is all "
+               "and feeds the air into the heat pump's return, so it is filtered and conditioned with the house air (owner, 12/3/2026). Ohio only requires it over 400 CFM when a fuel burning appliance is inside (1503.6), and this house is all "
                "electric, so it is there because the house is so tight, not for code. See the Makeup air damper card.",
                "Other HVI listed choices: Broan PM400SSV (450 CFM, 0.5 to 1 sone, 10 minute delay off, 6 in duct only) or Broan PMA400SS (400 CFM, 1 sone, Energy Star)."],
         placement="At the top of the hood box, centred over the cooktop, its outlet straight under the chimney.")),
@@ -1281,10 +1281,11 @@ if HSTYLE == "shelf_wrap" and WRAP_V == "2":
 #   the ERV's fresh air hood on the west wall, made 12 in and shared through a wye just inside (owner, 11/21/2026: no second hole;
 #   10.8 ft from the ERV exhaust hood, 13.3 ft from the range hood cap: both over the 10 ft 1504.3 / Broan asks for). The fresh air hood is the south one
 #   of the two ERV holes, at the pantry (owner, 11/22/2026: swap intake and exhaust so the shared intake duct is shorter), so the makeup air
-#   only steps north 1 ft and runs east over the pantry where the deck is open (fan, damper and filter here, easy to reach), then down
-#   into the top of the 14 x 8 kitchen supply duct, so it comes out of the three kitchen supply registers (owner, 11/21/2026: same
-#   vents as the kitchen supply). The fan is needed because the supply duct is under pressure whenever the blower runs, and a backdraft
-#   damper at the tee keeps supply air from going out. The hood does NOT start the blower (owner, 11/21/2026). Everything is above the attic deck, so no truss is crossed.
+#   12/3/2026 (owner): the makeup air now goes into the RETURN side, not the kitchen supply duct. It runs east from the shared hood
+#   (fan and damper there, easy to reach over the pantry), turns north east of the ERV and drops into the top of the main return trunk
+#   just before the return plenum. The heat pump filters it and, when it is heating or cooling, conditions it before any room sees it.
+#   No separate filter cabinet and no backdraft damper any more: the heat pump's own MERV 13 filter does the first job and there is no
+#   supply pressure to push backward on the return side. Everything is above the attic deck, so no truss is crossed.
 MUA_D = 10                                         # in. 600 CFM is about 1,100 ft per minute in 10 in round
 def roof_under_n(y): return CFG["roof"]["north_wall_height"] + y * CFG["roof"]["north_pitch"] / 12 - 0.9
 MUA_Y0 = HP_S + 2.0 + 24.8 / 12 + 2.05                              # shares the ERV's fresh air opening (owner, 11/21/2026: no second hole in the wall); same y as OA_Y below.
@@ -1295,47 +1296,49 @@ SH_Z = 13.9                                        # centre of the shared stub t
 SH_X = WALL_X + 0.1                                # the wye, just inside the wall
 MUA_X = WALL_X + 0.6                               # along the west wall, insulated duct about 1 in off the wall
 MUA_Z = SH_Z                                       # level with the shared hood: the run leaves the wye straight east (12/3/2026)
-MUA_YE = MUA_Y0                                    # east run: straight off the shared hood, directly over the kitchen supply duct on the deck below (12/3/2026: it used to rise, jog 1 ft north, run east and jog back south, five turns)
-MUA_XK = 8.66                                      # tee into the top of the kitchen supply duct midway between the stubs to registers 2 (x 6.66) and 3 (x 10.66)
+MUA_YE = MUA_Y0                                    # east run: straight off the shared hood, along the clerestory wall, level
+MUA_XR = 6.4                                       # the turn north: east of the ERV and the powder room exhaust riser, west of the water heater ducts
+MUA_YR = RY + 0.9                                  # the drop into the top of the main return trunk, 5 in inside its south edge, about 8 in before the return plenum
 MUA_CFM = 600
 assert roof_under_n(MUA_Y0) - MUA_Z > (MUA_D / 2 + 2) / 12, "makeup air duct hits the north roof at the intake"
 assert MUA_Y0 - ERV_EX_Y >= 10 and HY - MUA_Y0 > 10, "fresh air intake within 10 ft of an exhaust outlet"
 assert MUA_Y0 + 17 / 24 < CFG["roof"]["clerestory_wall_y"], "shared intake hood runs past the clerestory corner"
 ducts.append(dict(id="fresh_air_shared", info_of="mua", type="erv", shape="round", size=SH_D, points=[[-0.05, MUA_Y0, SH_Z], [SH_X, MUA_Y0, SH_Z]]))
-MUA_PTS = [[SH_X, MUA_Y0, SH_Z], [MUA_XK, MUA_YE, MUA_Z], [MUA_XK, KY, KZ + 4 / 12]]   # straight east over the kitchen duct, one elbow, down into its top (the drop leans 4 in south to land on the duct's centre)
+MUA_PTS = [[SH_X, MUA_Y0, SH_Z], [MUA_XR, MUA_YE, MUA_Z], [MUA_XR, MUA_YR, MUA_Z], [MUA_XR, MUA_YR, DECK + RT_H / 12]]   # east off the hood, north past the ERV, down into the top of the return trunk
+assert roof_under_n(MUA_YR) - MUA_Z > (MUA_D / 2 + 2) / 12, "makeup air duct hits the north roof over the return trunk"
 _mua_ft = sum(math.dist(a, b) for a, b in zip(MUA_PTS, MUA_PTS[1:]))
 MUA_NOTE = ("Outdoor air for the range hood (owner, 11/21/2026). The ERV cannot do this job: it is balanced, pushing out as much as it brings in, so it gives nothing back "
             "for the 600 CFM the hood can blow out. Without it, in a house this tight the hood would mostly just pull the house under suction, move far less than its rating, "
             "and could pull air backward through the ERV and the plumbing vents. Ohio only requires makeup air with a fuel burning appliance inside (1503.6), and this house "
             "is all electric, so this is for performance, not code.")
-ducts.append(dict(id="mua", name="Range hood makeup air duct", category="Ventilation", system="hvac.makeup_air", type="erv", shape="round", size=MUA_D, room="Kitchen",
+ducts.append(dict(id="mua", name="Range hood makeup air duct", category="Ventilation", system="hvac.makeup_air", type="erv", shape="round", size=MUA_D, room="Attic",
     points=MUA_PTS, cfm=MUA_CFM,
-    info=dict(model=f"{MUA_D} in round outdoor air duct, insulated, about {round(_mua_ft)} ft, into the kitchen supply duct; damper and fan start with the hood",
+    info=dict(model=f"{MUA_D} in round outdoor air duct, insulated, about {round(_mua_ft)} ft, into the main return trunk at the heat pump; damper and fan start with the hood",
         specs=[["Airflow", f"About {MUA_CFM} CFM with the hood on high, pushed by an inline fan so it matches the hood"],
-               ["Duct", f"{MUA_D} in smooth galvanized, R-8 insulation with a vapor jacket all the way (the air in it is outdoor cold), about {round(_mua_ft)} ft, 1 elbow"],
+               ["Duct", f"{MUA_D} in smooth galvanized, R-8 insulation with a vapor jacket all the way (the air in it is outdoor cold), about {round(_mua_ft)} ft, 2 elbows"],
                ["Outside", f"Shares the ERV's fresh air opening: one {SH_D} in hood on the west wall, {ftin_(SH_Z)} up, then a wye just inside, 8 in to the ERV and {MUA_D} in to this duct"],
-               ["Into", "The top of the 14 x 8 kitchen supply duct on the attic deck, between the stubs to kitchen registers 2 and 3. It comes out of the three kitchen supply registers"],
+               ["Into", "The top of the 34 x 14 main return trunk on the attic deck, just before the return plenum. It goes through the heat pump's filter and coil with the house air"],
                ["Damper", "Broan MD10TU, in the attic over the pantry; its pressure switch on the hood duct starts everything"],
                ["Fan", "10 in inline mixed flow fan on the east run, first in line after the wye"],
-               ["Filter", "MERV 13, 4 in deep, in a media filter cabinet right after the damper (owner, 11/21/2026: filter everything that comes in)"]],
+               ["Filter", "The heat pump's own 2 in MERV 13 filter rack. No separate cabinet (owner, 11/21/2026: filter everything that comes in; it still is)"]],
         notes=[MUA_NOTE,
-               "Same vents as the kitchen supply (owner, 11/21/2026). When the hood runs on medium or high, the pressure switch opens the damper and starts the fan. "
-               "The blower is NOT started by the hood (owner, 11/21/2026). If the heat pump happens to be heating, the outdoor air mixes with the supply air and comes out "
-               "around 60 to 70 F on a 10 F day; if it is idle, the air comes out of the kitchen registers close to outdoor temperature until the hood is turned down.",
-               "Why a fan: whenever the blower runs, the supply duct is under pressure, so a passive duct would blow warm supply air out to the yard instead of letting outdoor "
-               "air in. The fan pushes harder than the duct pressure. The motorized damper is shut whenever the hood is off, and a 10 in backdraft damper "
-               "just before the tee stops supply air going backward if the fan ever falls behind or fails (owner, 11/21/2026).",
-               "Registers: with the hood on high each kitchen register carries about 330 CFM instead of 127, so they get louder while the hood runs hard (the hood is louder still). "
-               "With the blower off some of the air also drifts back through the supply main and out other registers; it all stays in the house.",
-               "Summer: humid outdoor air through supply ducts chilled by the air conditioning can sweat inside them. Wrap the kitchen supply duct and its three stubs in insulation.",
-               "Route: off the ERV's fresh air hood through a wye just inside the west wall (owner, 11/21/2026: no second hole), then straight east along the clerestory wall, "
-               "directly above the kitchen supply duct, with the fan, damper, filter and backdraft damper in one line facing the open deck over the pantry; one elbow down into the top of the kitchen duct. It stays above the attic "
-               "deck the whole way, so it never passes through a floor truss. It runs more than 2 ft from the heat pump's supply plenum, as Broan asks. ASSUMED route and sizes.",
-               "Shorter since 11/22/2026 (owner): the ERV's two wall holes were swapped so the shared fresh air hood is the south one, by the pantry. "
-               "This duct used to start at the north hole and run about 10 ft back south along the west wall. Straightened 12/3/2026: about 11 ft with one elbow. The ERV exhaust takes over the long run along the wall; slope it slightly down toward its hood so any condensate drains out."],
-        placement="Attic: from the shared fresh air hood on the west wall by the pantry, east over the pantry, down into the kitchen supply duct.")))
+               "Into the return, not the kitchen supply (owner, 12/3/2026). The blower moves the same air either way, so outdoor air entering the return just takes the place "
+               "of part of the house air the blower would have pulled. It is filtered, mixed and, when the heat pump is running, heated or cooled before it reaches any room. "
+               "The kitchen registers carry their normal airflow, so they are no louder with the hood on.",
+               "Cold weather: the blower already runs whenever the ERV runs, so the outdoor air always mixes. With the blower at full flow (1,368 CFM) and 20 F outside the mix "
+               "entering the heat pump is about 48 F with the hood on high and 59 F on medium. Fan only, that mix would come out of every register, so the heat pump must be "
+               "heating while the hood runs in cold weather. Planned (owner, 12/3/2026): Home Assistant sees the damper open and, below about 40 F or above about 85 F outdoors, "
+               "asks the thermostat for heating or cooling until the hood stops.",
+               "The maker gives no minimum entering air temperature for this heat pump; its heating tables run from 50 to 80 F entering air. The mix stays at or above 50 F "
+               "except with the hood on high below about 25 F outdoors. There the unit pulls more heat from the loop, so the thing to watch is the loop freeze sensor late in a hard winter.",
+               "Why a fan still: the return's suction alone pulls some outdoor air in whenever the damper is open, but not a set amount. The fan, trimmed with its speed control, "
+               "matches the hood on high. The motorized damper is shut whenever the hood is off. No backdraft damper: nothing on the return side pushes air backward.",
+               "Summer: humid outdoor air now passes the cooling coil before it reaches a duct, so the kitchen supply duct no longer needs wrapping against sweating.",
+               "Route: off the ERV's fresh air hood through a wye just inside the west wall (owner, 11/21/2026: no second hole), east along the clerestory wall with the fan and "
+               "damper facing the open deck over the pantry, then north past the east side of the ERV, clear of its door, and down into the top of the return trunk. It stays above "
+               "the attic deck the whole way, about 3 ft 10 in up, so it never passes through a floor truss and the heat pump's service access below it stays open. ASSUMED route and sizes."],
+        placement="Attic: from the shared fresh air hood on the west wall by the pantry, east, then north past the ERV and down into the main return trunk at the heat pump.")))
 MUA_DX = 4.9                                       # damper on the east run, just east of the ERV intake elbow (x 3.8), over open deck
-MUA_FX = 6.6                                       # MERV 13 media cabinet after it
 MUA_FAN = [13.5, 20, MUA_D]                        # 10 in mixed flow inline fan, about 13-1/2 in body, 20 in long
 MUA_FANX = 2.9                                     # on the east run, east of the wye and the ERV intake riser, before the damper
 items += [
@@ -1359,22 +1362,22 @@ items += [
  dict(id="mua_fan", name="Makeup air fan", category="Ventilation", system="hvac.makeup_air", room="Attic", layer="ducts",
       builder="inline_fan", size=MUA_FAN, at=[MUA_FANX, MUA_YE, round(MUA_Z - MUA_FAN[0] / 24, 3)], facing=90,
       info=dict(model="10 in mixed flow inline duct fan, about 600 CFM at 0.4 in of pressure (ASSUMED class: Fantech FKD 10 XL, S&P TD-250 or similar)", price=PRICE_PRIVATE,
-        specs=[["Airflow", "About 600 CFM against the duct, filter and kitchen supply duct pressure, so it matches the hood on high"],
-               ["Runs", "Only while the hood runs on medium or high, started through a 24 V relay off the damper's transformer. Never the blower"],
+        specs=[["Airflow", "About 600 CFM against the hood, screen and duct, helped by the return's suction, so it matches the hood on high"],
+               ["Runs", "Only while the hood runs on medium or high, started through a 24 V relay off the damper's transformer"],
                ["Power", "120 V from a junction box in the attic, the same one as the damper's transformer"],
                ["Where", "East run along the clerestory wall, about 3 ft off the west wall, before the damper; hung on rubber isolators"]],
-        notes=["Needed because the makeup air goes into the kitchen supply duct (owner, 11/21/2026): that duct is under pressure whenever the blower runs, so passive air could not get in.",
+        notes=["Since 12/3/2026 the makeup air goes into the return trunk, where the blower's suction helps. The fan stays so the amount is set by its speed control and not by whatever the return happens to pull.",
                "A speed control lets the installer trim it to match the hood on high during the blower door test, so the house ends up close to neutral."],
         placement="Attic over the pantry, on the makeup air duct just off the west wall.")),
  dict(id="mua_damper", name="Makeup air damper", category="Ventilation", system="hvac.makeup_air", room="Attic", layer="ducts",
       builder="zone_damper", size=[MUA_D, 12], at=[MUA_DX, MUA_YE, round(MUA_Z - (MUA_D / 2 + 0.15) / 12, 3)], facing=90,
       info=dict(model="Broan MD10TU 10 in universal automatic makeup air damper with pressure sensor kit", price=PRICE_PRIVATE,
         specs=[["Opens", "On its own when the hood runs: a pressure switch on the hood's duct senses the hood pushing air (0.05 in or more) and opens the damper; it closes when the hood stops"],
-               ["Also starts", "The makeup air fan, through a 24 V relay wired across the damper (ASSUMED: Functional Devices RIB2401B or similar). No wire from the hood to the heat pump blower. The blower already runs with the ERV, so the makeup air mixes with supply air in the kitchen duct. Planned (owner, 12/3/2026): Home Assistant sees the damper open and, only when it is very cold or hot outdoors, asks the thermostat for full fan and heating or cooling"],
+               ["Also starts", "The makeup air fan, through a 24 V relay wired across the damper (ASSUMED: Functional Devices RIB2401B or similar). No wire from the hood to the heat pump. The blower already runs with the ERV, so the makeup air mixes with the return air. Planned (owner, 12/3/2026): a spare contact on that relay tells Home Assistant the damper is open and, when it is cold or hot outdoors, it asks the thermostat for heating or cooling until the hood stops"],
                ["In the box", "Motorized damper, 24 V transformer, pressure switch, probe, 12 in of 1/4 in tubing, gasket, screws. No wall hood"],
                ["Wiring", "120 V to the transformer at the damper (a junction box in the attic), and a 2 wire low voltage cable from the pressure switch at the hood up to it"],
                ["Probe", "In the hood duct between the hood's own damper and the wall cap, as close to the hood as it goes; the switch within 6 ft of it, inside the hood box where it can be reached"],
-               ["Install", "Flap vertical when closed, airflow arrow toward the kitchen, insulated with the duct, reachable for service"]],
+               ["Install", "Flap vertical when closed, airflow arrow toward the heat pump, insulated with the duct, reachable for service"]],
         links=[["Broan MD10TU", "https://broan-nutone.com/en-us/accessory/md10tu"], ["AJ Madison listing", "https://www.ajmadison.com/cgi-bin/ajmadison/MD10TU.html"]],
         notes=["Picked because it works with any hood: no wire into the PM600SSV. Broan's guide says the switch may not trip on the lowest speeds. That is fine here: low speed is well "
                "under 400 CFM and the house's small leaks cover it, and it keeps the fan from running every time SmartSense idles the hood. If it should start on every "
@@ -1382,27 +1385,6 @@ items += [
                "Its set screw limits how far it opens; Broan says to set it with the hood on high. Test: hood on high, damper opens and the fan starts; hood off, both stop.",
                "Reach: from the attic deck over the pantry, about 3-1/2 ft up, east of the ERV."],
         placement="Attic over the pantry, on the makeup air duct just east of the ERV.")),
- dict(id="mua_filter", name="Makeup air filter box", category="Ventilation", system="hvac.makeup_air", room="Attic", layer="ducts",
-      builder="filter_box", size=[MUA_D, 27, 9, 18], at=[MUA_FX, MUA_YE, round(MUA_Z - 27 / 24, 3)], facing=90,
-      info=dict(model=f"16 x 25 x 4 in media filter cabinet with {MUA_D} in round collars and a side access door, MERV 13 filter (ASSUMED: any 16 x 25 x 4 media cabinet with round adapters)",
-        price=PRICE_PRIVATE,
-        specs=[["Filter", "16 x 25 x 4 in pleated MERV 13, the same grade as the heat pump's filter; slides out the side"],
-               ["Pressure", "About 0.12 to 0.15 in clean at 600 CFM (about 215 ft per minute across the filter); the makeup air fan is sized for it"],
-               ["Why", "The owner, 11/21/2026: no unfiltered air in where it can be avoided. Broan also requires a filter downstream of the damper"],
-               ["Change", "Check it each spring and fall; it only sees air when the hood runs, so it lasts a long time"]],
-        notes=["MERV 13 catches most fine dust and pollen and a good share of wildfire smoke particles. The 4 in depth keeps the pressure drop low at 600 CFM; a 1 in MERV 13 "
-               "in a small inline box would choke the fan.",
-               "Without makeup air the hood would pull its air in through the house's leaks, which are never filtered, so this duct means less unfiltered air, not more.",
-               "Sits right after the damper so both are serviced from one spot on the deck."],
-        placement="Attic over the pantry, just east of the makeup air damper.")),
- dict(id="mua_backdraft", name="Makeup air backdraft damper", category="Ventilation", system="hvac.makeup_air", room="Attic", layer="ducts",
-      builder="flow_regulator", size=[MUA_D, 8], at=[MUA_XK - 0.95, MUA_YE, round(MUA_Z - (MUA_D / 2 + 0.12) / 12, 3)], facing=90,
-      info=dict(model=f"{MUA_D} in spring loaded backdraft damper, low leakage (ASSUMED: Broan 421 or similar)", price=PRICE_PRIVATE,
-        specs=[["Stops", "Supply air going backward out the makeup air duct when the blower runs and the makeup air fan is off or falls behind"],
-               ["Opens", "Only to the makeup air fan's push, toward the kitchen supply duct"]],
-        notes=["The owner, 11/21/2026: supply registers with a fan and a backdraft damper, without starting the blower. Last part before the tee into the kitchen supply duct, "
-               "so the kitchen duct's pressure always holds it shut unless the fan is pushing.", "Install with the arrow toward the kitchen duct."],
-        placement="Attic over the pantry, on the makeup air duct just before it drops into the kitchen supply duct.")),
 ]
 
 # ERV ducts. The unit is the top port model: all four 6 in ports on top (positions from the maker's submittal sheet), see ERV_P1 to ERV_P4.
