@@ -69,14 +69,14 @@ SEPARATE_EQUIP = [
     ("heat_pump", "Flexible duct connectors (canvas)", "Supply and return collars at the heat pump, stops vibration carrying into the ducts", 2, "", ""),
 ]
 ERV_PARTS = [
-    ("erv", "Broan AI Series 210 ERV, side ports (B210E75RS)", "65 to 210 CFM", 1, "", ""),
+    ("erv", "Broan AI Series 210 ERV, top ports (B210E75RT)", "65 to 210 CFM", 1, "", ""),
     ("erv", "Broan VBATHW 20/40/60 minute boost control", "One per bathroom: bath 1, bath 2, powder", 3, "", ""),
     ("erv", "8 in wall hood with screen, for ERV intake and exhaust", "Two hoods on the west wall, more than 10 ft apart", 2, "", "Match the maker's hood or an insulated hood."),
 ]
 if "mua_intake" in ITEMS:                         # the fresh air hood is shared with the range hood makeup air and listed with it (owner, 11/21/2026)
     ERV_PARTS[2] = ("erv", "8 in wall hood with screen, for the ERV exhaust", "West wall over bedroom 3, the north of the two ERV holes; the fresh air hood is the shared 12 in one listed below", 1, "", "Match the maker's hood or an insulated hood.")
 ERV_PARTS += [
-    ("erv", "6 to 8 in increaser", "At the ERV's four 6 in ports (ducts are 8 in)", 4, "", "Port size ASSUMED from the side port model; check Broan's drawing."),
+    ("erv", "6 to 8 in increaser", "At the ERV's four 6 in ports (ducts are 8 in)", 4, "", "No screws into the ports."),
     ("erv", "8 in backdraft damper", "In the fresh air duct to the supply plenum", 1, "", ""),
     ("erv", "Hanging chains or straps with vibration isolators (set)", "The ERV hangs level from the roof framing", 1, "", ""),
     ("erv", "Blower interlock wire", "ERV to heat pump, so the blower runs with the ERV", 1, "", ""),
@@ -93,7 +93,7 @@ OTHER_VENT = [
     ("mua_damper", "Broan MD10TU 10 in makeup air damper with pressure sensor kit", "Range hood makeup air, attic over the pantry. Includes the 24 V transformer, pressure switch, probe and tubing", 1, "", "Opens whenever the hood runs on medium or high, and starts the fan."),
     ("mua_damper", "120 V junction box and circuit for the damper transformer", "Attic over the pantry, beside the damper", 1, "", "Electrician. Can share a general attic circuit."),
     ("mua_damper", "18/2 thermostat wire", "Pressure switch in the hood box up to the damper, about 25 ft", 1, "", ""),
-    ("mua_fan", "10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar)", "Makeup air duct, west wall run in the attic", 1, "", "Speed control to trim it to the hood on high."),
+    ("mua_fan", "10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar)", "Makeup air duct, attic, along the clerestory wall over the pantry", 1, "", "Speed control to trim it to the hood on high."),
     ("mua_fan", "24 V relay, for example Functional Devices RIB2401B", "Wired across the makeup air damper: starts the fan. Not wired to the blower (owner, 11/21/2026)", 1, "", ""),
     ("mua_fan", "Rubber isolation hangers for the fan", "", 1, "set", ""),
     ("mua_backdraft", "10 in spring loaded backdraft damper, low leakage", "Makeup air duct, just before the kitchen supply duct", 1, "", "Stops supply air going backward out the makeup air duct."),
@@ -263,13 +263,18 @@ for dc in DUCTS:
                 continue
             if any(dist_to_seg(end, a, b) < 0.5 for a, b in zip(o["points"], o["points"][1:])):
                 tees[f'{o["size"]} x {dc["size"]} in wye'] += 1
-                if not any(k in ITEMS for k in ("litter_flow_limiter", "litter_damper")) or dc["id"] != "ex_litter":
+                if any(g.get("valve") for g in dc.get("grilles", [])):
+                    pass                            # balanced at its adjustable exhaust valve, no damper in the duct
+                elif not any(k in ITEMS for k in ("litter_flow_limiter", "litter_damper")) or dc["id"] != "ex_litter":
                     dampers[dc["size"]] += 1        # the litter branch has its own damper or flow limiter, listed above
                 break
     # grilles and boots
     for g in dc.get("grilles", []):
         gs = f'{fmt(g["size"][0])} x {fmt(g["size"][1])}'
         kind = "sidewall" if g.get("wall") else "ceiling"
+        if g.get("valve"):
+            registers[(f'{g["valve"]} in round adjustable exhaust valve, metal, with mounting collar ({kind})', grp)] += 1
+            continue
         t = dc.get("type")
         word = {"supply": "supply register", "return": "return grille", "exhaust": "exhaust grille"}.get(t, "grille")
         if dc["id"] == "transfer_utility":

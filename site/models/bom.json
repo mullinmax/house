@@ -183,7 +183,7 @@
    "note": "Listed from the parts in the model. The range hood rows follow whichever hood design is in the model.",
    "rows": [
     {
-     "item": "Broan AI Series 210 ERV, side ports (B210E75RS)",
+     "item": "Broan AI Series 210 ERV, top ports (B210E75RT)",
      "spec": "65 to 210 CFM",
      "qty": 1,
      "unit": "ea",
@@ -218,7 +218,7 @@
      "qty": 4,
      "unit": "ea",
      "where": "",
-     "note": "Port size ASSUMED from the side port model; check Broan's drawing.",
+     "note": "No screws into the ports.",
      "price": "",
      "status": ""
     },
@@ -324,7 +324,7 @@
     },
     {
      "item": "10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar)",
-     "spec": "Makeup air duct, west wall run in the attic",
+     "spec": "Makeup air duct, attic, along the clerestory wall over the pantry",
      "qty": 1,
      "unit": "ea",
      "where": "",
@@ -445,7 +445,7 @@
      "spec": "Exhaust",
      "qty": 4,
      "unit": "x 5 ft",
-     "where": "16 ft in the model",
+     "where": "17 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -483,9 +483,9 @@
     {
      "item": "8 in round pipe, 30 ga snap lock",
      "spec": "ERV",
-     "qty": 2,
+     "qty": 5,
      "unit": "x 5 ft",
-     "where": "8 ft in the model",
+     "where": "19 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -495,7 +495,7 @@
      "spec": "ERV outdoor side, insulated",
      "qty": 5,
      "unit": "x 5 ft",
-     "where": "19 ft in the model",
+     "where": "21 ft in the model",
      "note": "Insulate with R-8 wrap or use insulated duct, vapor jacket outside",
      "price": "",
      "status": ""
@@ -505,7 +505,7 @@
      "spec": "Exhaust",
      "qty": 9,
      "unit": "x 5 ft",
-     "where": "37 ft in the model",
+     "where": "41 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -523,9 +523,9 @@
     {
      "item": "10 in round pipe, 30 ga snap lock",
      "spec": "Range hood makeup air outdoor side, insulated",
-     "qty": 4,
+     "qty": 3,
      "unit": "x 5 ft",
-     "where": "15 ft in the model",
+     "where": "11 ft in the model",
      "note": "Insulate with R-8 wrap or use insulated duct, vapor jacket outside",
      "price": "",
      "status": ""
@@ -603,7 +603,17 @@
     {
      "item": "8 in adjustable 90 elbow",
      "spec": "",
-     "qty": 15,
+     "qty": 18,
+     "unit": "ea",
+     "where": "Counted from the bends in the model",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
+     "item": "8 in adjustable 45 elbow",
+     "spec": "",
+     "qty": 2,
      "unit": "ea",
      "where": "Counted from the bends in the model",
      "note": "",
@@ -613,7 +623,7 @@
     {
      "item": "10 in adjustable 90 elbow",
      "spec": "",
-     "qty": 10,
+     "qty": 6,
      "unit": "ea",
      "where": "Counted from the bends in the model",
      "note": "",
@@ -717,26 +727,6 @@
      "unit": "ea",
      "where": "",
      "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
-     "item": "4 in manual balancing damper",
-     "spec": "One per ERV exhaust branch",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "Set each bathroom to 20 CFM continuous",
-     "price": "",
-     "status": ""
-    },
-    {
-     "item": "6 in manual balancing damper",
-     "spec": "One per ERV exhaust branch",
-     "qty": 2,
-     "unit": "ea",
-     "where": "",
-     "note": "Set each bathroom to 20 CFM continuous",
      "price": "",
      "status": ""
     }
@@ -957,16 +947,6 @@
    "note": "Sidewall supply registers in the door walls should be long throw types aimed across the room. Grille sizes are the duct openings.",
    "rows": [
     {
-     "item": "10 x 10 in ceiling boot x 6 in round",
-     "spec": "",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
      "item": "10 x 6 in ceiling boot x 6 in round",
      "spec": "",
      "qty": 3,
@@ -979,7 +959,7 @@
     {
      "item": "10 x 6 in sidewall boot x 6 in round",
      "spec": "",
-     "qty": 3,
+     "qty": 2,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -1077,16 +1057,6 @@
      "status": ""
     },
     {
-     "item": "8 x 8 in ceiling boot x 4 in round",
-     "spec": "",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
      "item": "Wall stack boot for a 10 x 6 in grille",
      "spec": "",
      "qty": 1,
@@ -1107,7 +1077,7 @@
      "status": ""
     },
     {
-     "item": "10 x 10 in ceiling exhaust grille",
+     "item": "4 in round adjustable exhaust valve, metal, with mounting collar (ceiling)",
      "spec": "Exhaust",
      "qty": 1,
      "unit": "ea",
@@ -1117,7 +1087,17 @@
      "status": ""
     },
     {
-     "item": "10 x 6 in sidewall exhaust grille",
+     "item": "6 in round adjustable exhaust valve, metal, with mounting collar (ceiling)",
+     "spec": "Exhaust",
+     "qty": 1,
+     "unit": "ea",
+     "where": "",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
+     "item": "6 in round adjustable exhaust valve, metal, with mounting collar (sidewall)",
      "spec": "Exhaust",
      "qty": 1,
      "unit": "ea",
@@ -1128,16 +1108,6 @@
     },
     {
      "item": "6 x 6 in ceiling exhaust grille",
-     "spec": "Exhaust",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
-     "item": "8 x 8 in ceiling exhaust grille",
      "spec": "Exhaust",
      "qty": 1,
      "unit": "ea",
@@ -1279,7 +1249,7 @@
      "spec": "",
      "qty": 6,
      "unit": "gal",
-     "where": "About 223 joints",
+     "where": "About 229 joints",
      "note": "",
      "price": "",
      "status": ""
@@ -1287,7 +1257,7 @@
     {
      "item": "Foil tape, UL 181A-P / 181B-FX",
      "spec": "",
-     "qty": 9,
+     "qty": 10,
      "unit": "roll",
      "where": "",
      "note": "",
@@ -1317,7 +1287,7 @@
     {
      "item": "Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap",
      "spec": "Rigid every 5 ft, flex every 4 ft, rect every 4 ft",
-     "qty": 100,
+     "qty": 103,
      "unit": "hangers",
      "where": "About 3 ft of strap each",
      "note": "",
@@ -1337,7 +1307,7 @@
     {
      "item": "Duct insulation wrap, R-8 with vapor jacket",
      "spec": "ERV outdoor ducts",
-     "qty": 38,
+     "qty": 37,
      "unit": "ft",
      "where": "",
      "note": "Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code",
@@ -1378,7 +1348,7 @@
    "system": "Exhaust",
    "room": "Utility",
    "size": "4 in round",
-   "ft": 6.24225,
+   "ft": 7.0430833333333345,
    "cfm": 20,
    "flex": false,
    "crosses": 0,
@@ -1390,7 +1360,7 @@
    "system": "Exhaust",
    "room": null,
    "size": "6 in round",
-   "ft": 62.331283885748704,
+   "ft": 65.64961721908205,
    "cfm": null,
    "flex": false,
    "crosses": 0,
@@ -1402,7 +1372,7 @@
    "system": "Exhaust",
    "room": "Powder",
    "size": "4 in round",
-   "ft": 9.632458333333338,
+   "ft": 10.433291666666673,
    "cfm": null,
    "flex": false,
    "crosses": 0,
@@ -1426,7 +1396,7 @@
    "system": "Range hood makeup air",
    "room": "Kitchen",
    "size": "10 in round",
-   "ft": 15.41891666666665,
+   "ft": 11.888186118990586,
    "cfm": 600,
    "flex": false,
    "crosses": 0,

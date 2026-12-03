@@ -14,10 +14,10 @@ Buy separately: heat pump install parts,Separately,Vibration isolation pad,"Unde
 Buy separately: heat pump install parts,Separately,Condensate line,"3/4 in PVC from the EZ-Trap to a drain, sloped 1/4 in per ft, plus a pump if gravity cannot reach",1,ea,,,,Route not drawn yet.
 Buy separately: heat pump install parts,Separately,Spare MERV 13 filters 18 x 36 x 2,Two come with the order,4,ea,,,,
 Buy separately: heat pump install parts,Separately,Flexible duct connectors (canvas),"Supply and return collars at the heat pump, stops vibration carrying into the ducts",2,ea,,,,
-Buy separately: ERV and ventilation equipment,Separately,"Broan AI Series 210 ERV, side ports (B210E75RS)",65 to 210 CFM,1,ea,,,,
+Buy separately: ERV and ventilation equipment,Separately,"Broan AI Series 210 ERV, top ports (B210E75RT)",65 to 210 CFM,1,ea,,,,
 Buy separately: ERV and ventilation equipment,Separately,Broan VBATHW 20/40/60 minute boost control,"One per bathroom: bath 1, bath 2, powder",3,ea,,,,
 Buy separately: ERV and ventilation equipment,Separately,"8 in wall hood with screen, for the ERV exhaust","West wall over bedroom 3, the north of the two ERV holes; the fresh air hood is the shared 12 in one listed below",1,ea,,,,Match the maker's hood or an insulated hood.
-Buy separately: ERV and ventilation equipment,Separately,6 to 8 in increaser,At the ERV's four 6 in ports (ducts are 8 in),4,ea,,,,Port size ASSUMED from the side port model; check Broan's drawing.
+Buy separately: ERV and ventilation equipment,Separately,6 to 8 in increaser,At the ERV's four 6 in ports (ducts are 8 in),4,ea,,,,No screws into the ports.
 Buy separately: ERV and ventilation equipment,Separately,8 in backdraft damper,In the fresh air duct to the supply plenum,1,ea,,,,
 Buy separately: ERV and ventilation equipment,Separately,Hanging chains or straps with vibration isolators (set),The ERV hangs level from the roof framing,1,ea,,,,
 Buy separately: ERV and ventilation equipment,Separately,Blower interlock wire,"ERV to heat pump, so the blower runs with the ERV",1,ea,,,,
@@ -28,7 +28,7 @@ Buy separately: ERV and ventilation equipment,Separately,8 in insulated backdraf
 Buy separately: ERV and ventilation equipment,Separately,Broan MD10TU 10 in makeup air damper with pressure sensor kit,"Range hood makeup air, attic over the pantry. Includes the 24 V transformer, pressure switch, probe and tubing",1,ea,,,,"Opens whenever the hood runs on medium or high, and starts the fan."
 Buy separately: ERV and ventilation equipment,Separately,120 V junction box and circuit for the damper transformer,"Attic over the pantry, beside the damper",1,ea,,,,Electrician. Can share a general attic circuit.
 Buy separately: ERV and ventilation equipment,Separately,18/2 thermostat wire,"Pressure switch in the hood box up to the damper, about 25 ft",1,ea,,,,
-Buy separately: ERV and ventilation equipment,Separately,"10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar)","Makeup air duct, west wall run in the attic",1,ea,,,,Speed control to trim it to the hood on high.
+Buy separately: ERV and ventilation equipment,Separately,"10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar)","Makeup air duct, attic, along the clerestory wall over the pantry",1,ea,,,,Speed control to trim it to the hood on high.
 Buy separately: ERV and ventilation equipment,Separately,"24 V relay, for example Functional Devices RIB2401B","Wired across the makeup air damper: starts the fan. Not wired to the blower (owner, 11/21/2026)",1,ea,,,,
 Buy separately: ERV and ventilation equipment,Separately,Rubber isolation hangers for the fan,,1,ea,,set,,
 Buy separately: ERV and ventilation equipment,Separately,"10 in spring loaded backdraft damper, low leakage","Makeup air duct, just before the kitchen supply duct",1,ea,,,,Stops supply air going backward out the makeup air duct.
@@ -39,15 +39,15 @@ Buy separately: ERV and ventilation equipment,Separately,12 x 10 x 8 in wye,"Jus
 Buy separately: ERV and ventilation equipment,Separately,16 x 25 x 4 in media filter cabinet with 10 in round collars,Right after the makeup air damper,1,ea,,,,"Broan requires a filter downstream; MERV 13 so nothing comes in unfiltered (owner, 11/21/2026)."
 Buy separately: ERV and ventilation equipment,Separately,16 x 25 x 4 in MERV 13 filters,Makeup air filter cabinet,2,ea,,,,"One in it, one spare."
 Buy separately: ERV and ventilation equipment,Separately,Rheem water heater duct kit,"8 in insulated flex SP20889, elbows SP20890, outlet adaptor SP17829",1,kit,Water heater intake and exhaust to the attic,,,Must not tie into any other duct (Rheem).
-"Buy separately: round duct, flex and fittings",Separately,"4 in round pipe, 30 ga snap lock",Exhaust,4,x 5 ft,16 ft in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,"4 in round pipe, 30 ga snap lock",Exhaust,4,x 5 ft,17 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"6 in round pipe, 30 ga snap lock",Exhaust,9,x 5 ft,38 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"6 in round pipe, 30 ga snap lock",Supply,10,x 5 ft,43 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"7 in round pipe, 30 ga snap lock",Supply,5,x 5 ft,19 ft in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",ERV,2,x 5 ft,8 ft in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock","ERV outdoor side, insulated",5,x 5 ft,19 ft in the model,,,"Insulate with R-8 wrap or use insulated duct, vapor jacket outside"
-"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",Exhaust,9,x 5 ft,37 ft in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",ERV,5,x 5 ft,19 ft in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock","ERV outdoor side, insulated",5,x 5 ft,21 ft in the model,,,"Insulate with R-8 wrap or use insulated duct, vapor jacket outside"
+"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",Exhaust,9,x 5 ft,41 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",Supply,12,x 5 ft,54 ft in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,"10 in round pipe, 30 ga snap lock","Range hood makeup air outdoor side, insulated",4,x 5 ft,15 ft in the model,,,"Insulate with R-8 wrap or use insulated duct, vapor jacket outside"
+"Buy separately: round duct, flex and fittings",Separately,"10 in round pipe, 30 ga snap lock","Range hood makeup air outdoor side, insulated",3,x 5 ft,11 ft in the model,,,"Insulate with R-8 wrap or use insulated duct, vapor jacket outside"
 "Buy separately: round duct, flex and fittings",Separately,"10 in round pipe, 30 ga snap lock",Return,12,x 5 ft,52 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"12 in round pipe, 30 ga snap lock","Range hood makeup air outdoor side, insulated",1,x 5 ft,1 ft in the model,,,"Insulate with R-8 wrap or use insulated duct, vapor jacket outside"
 "Buy separately: round duct, flex and fittings",Separately,"6 in flex duct, R-6 insulated",Return runs through the trusses,2,x 25 ft box,40 ft in the model,,,"Pull it tight, no sags; support every 4 ft"
@@ -55,8 +55,9 @@ Buy separately: ERV and ventilation equipment,Separately,Rheem water heater duct
 "Buy separately: round duct, flex and fittings",Separately,4 in adjustable 90 elbow,,5,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,6 in adjustable 90 elbow,,13,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,7 in adjustable 90 elbow,,5,ea,Counted from the bends in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,8 in adjustable 90 elbow,,15,ea,Counted from the bends in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,10 in adjustable 90 elbow,,10,ea,Counted from the bends in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,8 in adjustable 90 elbow,,18,ea,Counted from the bends in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,8 in adjustable 45 elbow,,2,ea,Counted from the bends in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,10 in adjustable 90 elbow,,6,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,10 in adjustable 45 elbow,,2,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,6 in round takeoff (starting collar),"Off a rectangular trunk, main or plenum",1,ea,,,,
 "Buy separately: round duct, flex and fittings",Separately,6 in round takeoff (starting collar) with volume damper,"Off a rectangular trunk, main or plenum",11,ea,,,,Supply branches get a manual damper to set at air balancing (M-10)
@@ -67,8 +68,6 @@ Buy separately: ERV and ventilation equipment,Separately,Rheem water heater duct
 "Buy separately: round duct, flex and fittings",Separately,6 x 6 in wye,Branch into a round main,1,ea,,,,
 "Buy separately: round duct, flex and fittings",Separately,8 x 4 in wye,Branch into a round main,2,ea,,,,
 "Buy separately: round duct, flex and fittings",Separately,8 x 6 in wye,Branch into a round main,1,ea,,,,
-"Buy separately: round duct, flex and fittings",Separately,4 in manual balancing damper,One per ERV exhaust branch,1,ea,,,,Set each bathroom to 20 CFM continuous
-"Buy separately: round duct, flex and fittings",Separately,6 in manual balancing damper,One per ERV exhaust branch,2,ea,,,,Set each bathroom to 20 CFM continuous
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,18 x 16 in supply trunk,Fabricated,1,piece,"51.0 ft, 3 turns",,,
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,26 x 24 in supply plenum at the heat pump,part of Supply trunk,1,piece,"1.3 ft, 0 turns",,,
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,12 x 10 in south supply main,Fabricated,1,piece,"13.3 ft, 1 turns",,,
@@ -89,9 +88,8 @@ Buy separately: ERV and ventilation equipment,Separately,Rheem water heater duct
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,Wall stack 11.64 x 2-1/2 in,In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit),1,ea,8 ft total,,,"Plus one stack head per stack, or a header box"
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,Wall stack 10 x 2-1/2 in,In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit),1,ea,9 ft total,,,"Plus one stack head per stack, or a header box"
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,"Stack head, wall stack to side round collar","Sits on the top plate in the truss bay over the stack; the round collar is on its south face, so the round runs straight off it with no elbow beside the wall. About 12 x 4 in, 8 to 11 in tall",4,ea,,,,The stud bay and the truss bay over it are about 2 in apart: the head is as wide as the part they share
-"Buy separately: boots, registers and grilles",Separately,10 x 10 in ceiling boot x 6 in round,,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,10 x 6 in ceiling boot x 6 in round,,3,ea,,,,
-"Buy separately: boots, registers and grilles",Separately,10 x 6 in sidewall boot x 6 in round,,3,ea,,,,
+"Buy separately: boots, registers and grilles",Separately,10 x 6 in sidewall boot x 6 in round,,2,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,10 x 6 in sidewall boot x 7 in round,,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,12 x 4 in ceiling boot x 8 in round,,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,12 x 6 in sidewall boot x 6 in round,,1,ea,,,,
@@ -101,13 +99,12 @@ Buy separately: ERV and ventilation equipment,Separately,Rheem water heater duct
 "Buy separately: boots, registers and grilles",Separately,14 x 8 in sidewall boot x 8 in round,,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,6 x 6 in ceiling boot x 4 in round,,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,8 x 6 in ceiling boot x 6 in round,,4,ea,,,,
-"Buy separately: boots, registers and grilles",Separately,8 x 8 in ceiling boot x 4 in round,,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,Wall stack boot for a 10 x 6 in grille,,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,Wall stack boot for a 14 x 8 in grille,,6,ea,,,,
-"Buy separately: boots, registers and grilles",Separately,10 x 10 in ceiling exhaust grille,Exhaust,1,ea,,,,
-"Buy separately: boots, registers and grilles",Separately,10 x 6 in sidewall exhaust grille,Exhaust,1,ea,,,,
+"Buy separately: boots, registers and grilles",Separately,"4 in round adjustable exhaust valve, metal, with mounting collar (ceiling)",Exhaust,1,ea,,,,
+"Buy separately: boots, registers and grilles",Separately,"6 in round adjustable exhaust valve, metal, with mounting collar (ceiling)",Exhaust,1,ea,,,,
+"Buy separately: boots, registers and grilles",Separately,"6 in round adjustable exhaust valve, metal, with mounting collar (sidewall)",Exhaust,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,6 x 6 in ceiling exhaust grille,Exhaust,1,ea,,,,
-"Buy separately: boots, registers and grilles",Separately,8 x 8 in ceiling exhaust grille,Exhaust,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,12 x 12 in ceiling transfer grille,Return,2,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,14 x 8 in sidewall return grille,Return,6,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,22 x 4-1/2 in sidewall return grille,Return,1,ea,,,,
@@ -120,10 +117,10 @@ Buy separately: ERV and ventilation equipment,Separately,Rheem water heater duct
 "Buy separately: boots, registers and grilles",Separately,14 x 8 in ceiling supply register,Supply,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,14 x 8 in sidewall supply register,Supply,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,8 x 6 in ceiling supply register,Supply,4,ea,,,,
-"Buy separately: sealing, hanging and insulation",Separately,"Duct mastic, water based, UL 181",,6,gal,About 223 joints,,,
-"Buy separately: sealing, hanging and insulation",Separately,"Foil tape, UL 181A-P / 181B-FX",,9,roll,,,,
+"Buy separately: sealing, hanging and insulation",Separately,"Duct mastic, water based, UL 181",,6,gal,About 229 joints,,,
+"Buy separately: sealing, hanging and insulation",Separately,"Foil tape, UL 181A-P / 181B-FX",,10,roll,,,,
 "Buy separately: sealing, hanging and insulation",Separately,#8 x 1/2 in self drilling sheet metal screws,3 per joint,700,ea,,,,
 "Buy separately: sealing, hanging and insulation",Separately,Flex duct clamps or nylon duct ties,2 per flex connection,24,ea,,,,
-"Buy separately: sealing, hanging and insulation",Separately,"Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap","Rigid every 5 ft, flex every 4 ft, rect every 4 ft",100,hangers,About 3 ft of strap each,,,
+"Buy separately: sealing, hanging and insulation",Separately,"Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap","Rigid every 5 ft, flex every 4 ft, rect every 4 ft",103,hangers,About 3 ft of strap each,,,
 "Buy separately: sealing, hanging and insulation",Separately,"Acoustic duct liner, 1 in",Main return box and trunk,1,roll,,,,Often supplied by the sheet metal shop
-"Buy separately: sealing, hanging and insulation",Separately,"Duct insulation wrap, R-8 with vapor jacket",ERV outdoor ducts,38,ft,,,,"Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code"
+"Buy separately: sealing, hanging and insulation",Separately,"Duct insulation wrap, R-8 with vapor jacket",ERV outdoor ducts,37,ft,,,,"Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code"

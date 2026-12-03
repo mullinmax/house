@@ -1028,6 +1028,21 @@ const BUILD = {
     for (const x of [-w / 4, 0, w / 4]) for (const z of [d * 0.25, d * 0.75]) cyl(g, 0.22, 0.1, darkSteel(), x, h + 0.02, z, 'y', 8);   // cover screws
     return g;
   },
+  erv_top(s, it = {}) {            // ERV with its four ports on top (Broan AI top port model): access door on the -x side, control box on the back
+    const [w, h, d] = s, g = new THREE.Group();
+    if (it.hang) for (const x of [-w / 2 + 0.8, w / 2 - 0.8]) for (const z of [0.8, d - 0.8]) cyl(g, 0.16, it.hang, darkSteel(), x, h + it.hang / 2, z, 'y', 6);   // chains
+    box(g, w, h, d, galv(), 0, h / 2, d / 2);
+    const PORT = { exhaust: 0xcfe6c4, fresh: 0xcfe6c4, outdoor: 0xdccdf0 };
+    for (const [x, z, kind] of it.ports || []) {
+      cyl(g, 3.0, 2.2, whitePlastic(), x, h + 1.1, z, 'y', 24);                              // 6 in ports
+      cyl(g, 3.6, 0.25, mat('erv port ' + kind, PORT[kind] || 0xffffff, 0.6), x, h + 0.13, z, 'y', 24);
+    }
+    box(g, 0.14, h - 1.6, d * 0.8, mat('erv access panel', 0xc3c7ca, 0.38, 0.8), -w / 2 - 0.09, h / 2, d / 2);   // core and filter access door
+    for (const z of [d * 0.25, d * 0.75]) box(g, 0.3, 1.6, 1.0, darkPlastic(), -w / 2 - 0.25, 3.0, z);           // latches
+    box(g, 9, 6.5, 3, mat('erv control box', 0xd9dcde, 0.5, 0.3), -w / 2 + 6.5, h * 0.42, -1.5);                // control box with its screen
+    box(g, 1.6, 1.6, 0.1, darkPlastic(), -w / 2 + 4, h * 0.42, -3.05);
+    return g;
+  },
   wall_cap(s) {                    // range hood wall cap: square flange on the siding, a sloped hood over the damper, open at the bottom
     const [w, h, d] = s, g = new THREE.Group(), body = darkSteel();
     box(g, w, h, 0.5, mat('wall cap flange', 0x1d2222, 0.6, 0.3), 0, h / 2, 0.25);                       // flange against the siding
