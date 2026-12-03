@@ -556,20 +556,22 @@ for k in range(2):
 # ERV (12/3/2026, owner): the TOP PORT model, B210E75RT. Broan puts both inlets on one side of the unit and both outlets on the other
 # (stale air from building and fresh air from outdoors on the control box side; fresh air to building and stale air to outdoors opposite),
 # with the outdoor pair nearest the access door. With side ports that made one duct wrap around the unit and two cross. With the ports
-# on top each duct rises and turns its own way. It sits low, in line with the heat pump and south of its controls end, access door facing
-# the west aisle (13 in needed, 24 in there), control box on its north side. Port positions from Broan's submittal sheet (VK0122).
-ERV_N = HP_S + 2.25                               # its north side: the control box sticks out 3 in, leaving 2 ft clear of the heat pump's controls end (GZT manual p.17)
-ERV_S = ERV_N + 21.875 / 12                       # its south side
+# on top each duct rises and turns its own way.
+# Turned a quarter turn (owner, 12/3/2026): control box west, access door SOUTH (13 in needed, about 21 in to the makeup air run).
+# That puts the two house ports on the north side, facing the heat pump and trunk, and the two outdoor ports on the south side:
+# the stale air main and the fresh air duct run north side by side with no crossing, and the intake reaches its hood without
+# passing under the exhaust along the wall. Port positions from the maker's submittal sheet.
+ERV_W = 2.70                                      # its west (control box) face; the box sticks out 3 in more
+ERV_YC = HP_S + 2.0 + 10.5 / 12                   # its centre: north face 2 ft clear of the heat pump's controls end (maker's manual p.17)
+ERV_N, ERV_S = ERV_YC - 10.5 / 12, ERV_YC + 10.5 / 12
 ERV_BOT = DECK + 4 / 12                           # underside, hung just clear of the deck
 ERV_TOP = ERV_BOT + 21.7 / 12                     # top of the four 6 in ports
 ERV_Z = DECK + 3.5                                # centre of the stale air main where it crosses over the heat pump (about 10 in over the cabinet)
-ERV_Z2 = ERV_Z + 0.9                              # the fresh air duct, stacked over it
-ERV_Z3 = DECK + 4.9                               # the exhaust to outdoors, which crosses over the intake at the wall
-ERV_P1 = (HP_CX + 4.87 / 12, ERV_N + 4.31 / 12)   # stale air from building (north east port)
-ERV_P2 = (HP_CX + 6.625 / 12, ERV_N + 17.69 / 12) # fresh air to building (south east)
-ERV_P4 = (HP_CX - 3.25 / 12, ERV_N + 6.06 / 12)   # fresh air from outdoors (north west)
-ERV_P3 = (HP_CX - 3.25 / 12, ERV_N + 15.81 / 12)  # stale air to outdoors (south west)
-ERV_XF, ERV_XS = HP_CX - 0.415, ERV_P1[0]         # west half of the trunk top (fresh air tie in), and the line of the stale air main over the heat pump
+ERV_Z2 = ERV_Z + 0.9                              # the fresh air duct, beside it and higher, so the 4 in branches from the east pass under
+ERV_Z3 = DECK + 5.1                               # the exhaust to outdoors, which passes over the intake port on its way west
+ERV_PORTS = [[4.87, 4.31, "exhaust"], [6.625, 17.69, "fresh"], [-3.25, 6.06, "outdoor"], [-3.25, 15.81, "outdoor"]]   # local: right of the door centre line, from the control box side
+ERV_P1, ERV_P2, ERV_P4, ERV_P3 = [(ERV_W + q[1] / 12, ERV_YC - q[0] / 12) for q in ERV_PORTS]   # stale from building NW, fresh to building NE, outdoor in SW, exhaust out SE
+ERV_XF, ERV_XS = HP_CX + 0.415, ERV_P1[0]         # east half of the trunk top (fresh air tie in), and the line of the stale air main (west half)
 items += [
  dict(id="heat_pump", name="Geothermal heat pump", category="HVAC", system="hvac.air", room="Attic", layer="mechanical",
       builder="geo_horizontal", size=[21.7, 21.2, 56], at=HP_AT, facing=270, mirror=True,
@@ -582,21 +584,21 @@ items += [
                "water connection end, the return and filter are on the right. The unit is not ordered yet, so ask the supplier to quote the right hand model and confirm which side the service panels are on.",
                "Service access from the GZT manual (p.17): 2 ft clear in front of the controls and compressor panel, which is the south (connection) end; 2 ft beside the blower door, "
                "which with end discharge is on the west side at the north end; working room for the reversing valve and heat exchanger on the west side and for the TXV and filter drier "
-               "on the east side, both near the south end. The west aisle is 2 ft, the return plenum stops at the coil so the TXV corner is open, and the ERV intake duct runs along the west wall "
-               "just above the cabinet's height, so the aisle is clear up to about 2-1/2 ft over the deck. The ERV hangs 2 ft south of the controls end (moved 7 in south, 12/3/2026).",
+               "on the east side, both near the south end. The west aisle is 2 ft, the return plenum stops at the coil so the TXV corner is open, and the insulated ERV exhaust duct runs along the west wall "
+               "about 4-1/2 ft above the deck, so the aisle is clear below that. The ERV hangs 2 ft south of the controls end.",
                "Condensate: the drain is at the north end, the EZ-Trap needs 6-1/2 in of height so the unit sits on a 6-1/2 in pad, and the unit tilts 1/4 to 1/2 in toward the drain (p.19, p.35). "
                "Over a finished ceiling a secondary drain pan under the unit is the usual code answer; the manual shows it as optional.",
                "Turned 90 degrees (owner, 11/18/2026): supply out the north end toward the trunk, water and desuperheater connections on the south end right above the flow center, "
                "return and filter on the east side, service panels facing a 2 ft aisle along the west wall."],
         placement="On the attic deck over the utility room, where the architect drew HP-01, lengthwise north to south.")),
  dict(id="erv", name="Energy recovery ventilator", category="HVAC", system="hvac.ventilation", room="Attic", layer="mechanical",
-      builder="erv_top", size=[21.0, 19.5, 21.875], at=[HP_CX, ERV_N, ERV_BOT], facing=180, hang=round((CFG["roof"]["north_wall_height"] + (ERV_N + 0.9) * CFG["roof"]["north_pitch"] / 12 - 0.9 - (ERV_BOT + 19.5 / 12)) * 12, 1),
-      ports=[[4.87, 4.31, "exhaust"], [6.625, 17.69, "fresh"], [-3.25, 6.06, "outdoor"], [-3.25, 15.81, "outdoor"]],
+      builder="erv_top", size=[21.0, 19.5, 21.875], at=[ERV_W, ERV_YC, ERV_BOT], facing=90, hang=round((CFG["roof"]["north_wall_height"] + (ERV_N + 0.9) * CFG["roof"]["north_pitch"] / 12 - 0.9 - (ERV_BOT + 19.5 / 12)) * 12, 1),
+      ports=ERV_PORTS,
       info=dict(model="Broan AI Series 210 ERV, top ports (B210E75RT). Replaces the Panasonic Intelli-Balance 100 that is ERV-01 on M-10", price=PRICE_PRIVATE,
         specs=[["Airflow", "65 to 210 CFM, self balancing. Low all the time, boost from a bathroom timer"], ["Size", "About 21.9 x 21 x 21.7 in with its ports, 47 lb, four 6 in ports on top"],
                ["Ducts", "Intake through the west wall by the pantry (shared 12 in hood with the range hood makeup air), exhaust through the west wall about 11 ft further north, both 8 in"],
                ["Stale air from", "Bath 1, bath 2 and powder exhaust grilles: 20 CFM each all the time, about 80 CFM from each shower room and 30 from the powder room on boost. Plus 20 CFM from the litter box in the utility room"],
-               ["Fresh air to", "The supply plenum at the heat pump, so it reaches every room through the supply registers"], ["Mounting", "Hung level on its chains, its underside about 4 in above the deck, access door facing the west aisle"],
+               ["Fresh air to", "The top of the supply trunk just past the plenum, so it reaches every room through the supply registers"], ["Mounting", "Hung level on its chains, its underside about 4 in above the deck, control box west, access door facing south"],
                ["Controls", "Runs continuously on low; a 20/40/60 minute wall control (Broan VBATHW) in each bathroom boosts it; blower interlock wire to the heat pump"]],
         links=[["Broan B210E75RT", "https://broan-nutone.com/en-us/product/freshairsystems/b210e75rt"]],
         notes=["The owner, 11/19/2026: a larger ERV so the bathrooms need no fans of their own. This one unit does all the bath exhaust; the two shower fans, their ducts and their wall hoods are gone. "
@@ -606,7 +608,8 @@ items += [
                "PORTS (from the maker's installation manual and submittal sheet, 12/3/2026): seen from the access door, the two ports on the left pull air IN "
                "(stale air from building at the back, fresh air from outdoors at the front) and the two on the right push air OUT (fresh air to building at the back, "
                "stale air to outdoors at the front). Each port is labelled on the unit; connect by the labels. The owner switched to the top port model on 12/3/2026 "
-               "because the side port model has one house duct and one outdoor duct on each end, which tangled the ducts in this spot. Install type T-3 in the maker's manual.",
+               "because the side port model has one house duct and one outdoor duct on each end, which tangled the ducts in this spot. Install type T-3 in the maker's manual. "
+               "Turned a quarter turn the same day so the two house ports face the heat pump and the two outdoor ports face south: the house ducts run side by side and nothing crosses along the wall.",
                "The bathrooms exhaust through this unit instead of separate fans (owner, 11/17/2026). The code allows it because the ERV sends that air outdoors; "
                "it has to run continuously at 20 CFM or more per bathroom (Ohio 4101:8-15-01, table 1505.4.4), so no bath fan is required.",
                "Fresh air goes into the supply plenum, not the attic (owner, 11/18/2026). ERV makers' instructions say the furnace blower should run whenever the ERV runs when it is tied into "
@@ -1423,13 +1426,14 @@ items += [
 OA_Y = MUA_Y0                                     # the shared fresh air hood
 OA_X = 1.0                                        # centre of the run along the west wall
 assert HY - OA_Y >= 10, "ERV intake within 10 ft of the range hood outlet (4101:8-15-01 1504.3)"
-# Fresh air from outdoors: off the wye at the shared hood, north along the wall, east and down into the north west port.
+# Fresh air from outdoors: off the wye at the shared hood, a short way north along the wall, then 45 degrees across to the south west port.
 ducts.append(dict(id="erv_wall_0", info_of="erv", type="erv", shape="round", size=8,
-                  points=[[ERV_P4[0], ERV_P4[1], ERV_TOP], [ERV_P4[0], ERV_P4[1], SH_Z], [OA_X, ERV_P4[1], SH_Z], [OA_X, OA_Y, SH_Z]]))
-# Stale air to outdoors: up from the south west port, west over the intake to the wall, north along the wall to its hood.
+                  points=[[ERV_P4[0], ERV_P4[1], ERV_TOP], [ERV_P4[0], ERV_P4[1], SH_Z], [OA_X, ERV_P4[1] + (ERV_P4[0] - OA_X), SH_Z], [OA_X, OA_Y, SH_Z]]))
+# Stale air to outdoors: up from the south east port, west over the intake port to the wall, north along the wall sloping down to its hood.
+ERV_HOOD_Z = DECK + 4.8
 ducts.append(dict(id="erv_wall_1", info_of="erv", type="erv", shape="round", size=8,
-                  points=[[ERV_P3[0], ERV_P3[1], ERV_TOP], [ERV_P3[0], ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1], ERV_Z3], [OA_X, ERV_EX_Y, ERV_Z3 - 0.1], [-0.05, ERV_EX_Y, ERV_Z3 - 0.1]]))
-# Fresh air to building: up from the south east port, north over the stale air main and the heat pump, across to the west half of the
+                  points=[[ERV_P3[0], ERV_P3[1], ERV_TOP], [ERV_P3[0], ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1], ERV_Z3], [OA_X, ERV_EX_Y, ERV_HOOD_Z], [-0.05, ERV_EX_Y, ERV_HOOD_Z]]))
+# Fresh air to building: up from the north east port, north over the heat pump beside the stale air main, onto the east half of the
 # trunk top and into the trunk about 2-1/2 ft past the plenum (clear of the heater, see the ERV notes).
 ducts.append(dict(id="erv_to_supply", info_of="erv", type="erv", shape="round", size=8,
                   points=[[ERV_P2[0], ERV_P2[1], ERV_TOP], [ERV_P2[0], ERV_P2[1], ERV_Z2], [ERV_P2[0], HP_N - 2.0, ERV_Z2], [ERV_XF, HP_N - 2.9, ERV_Z2], [ERV_XF, HP_N - 3.3, ERV_Z2],

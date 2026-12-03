@@ -39,13 +39,13 @@ Buy separately: ERV and ventilation equipment,Separately,12 x 10 x 8 in wye,"Jus
 Buy separately: ERV and ventilation equipment,Separately,16 x 25 x 4 in media filter cabinet with 10 in round collars,Right after the makeup air damper,1,ea,,,,"Broan requires a filter downstream; MERV 13 so nothing comes in unfiltered (owner, 11/21/2026)."
 Buy separately: ERV and ventilation equipment,Separately,16 x 25 x 4 in MERV 13 filters,Makeup air filter cabinet,2,ea,,,,"One in it, one spare."
 Buy separately: ERV and ventilation equipment,Separately,Rheem water heater duct kit,"8 in insulated flex SP20889, elbows SP20890, outlet adaptor SP17829",1,kit,Water heater intake and exhaust to the attic,,,Must not tie into any other duct (Rheem).
-"Buy separately: round duct, flex and fittings",Separately,"4 in round pipe, 30 ga snap lock",Exhaust,4,x 5 ft,17 ft in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,"4 in round pipe, 30 ga snap lock",Exhaust,5,x 5 ft,19 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"6 in round pipe, 30 ga snap lock",Exhaust,9,x 5 ft,38 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"6 in round pipe, 30 ga snap lock",Supply,10,x 5 ft,43 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"7 in round pipe, 30 ga snap lock",Supply,5,x 5 ft,19 ft in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",ERV,5,x 5 ft,19 ft in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock","ERV outdoor side, insulated",5,x 5 ft,21 ft in the model,,,"Insulate with R-8 wrap or use insulated duct, vapor jacket outside"
-"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",Exhaust,9,x 5 ft,41 ft in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",ERV,4,x 5 ft,17 ft in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock","ERV outdoor side, insulated",5,x 5 ft,20 ft in the model,,,"Insulate with R-8 wrap or use insulated duct, vapor jacket outside"
+"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",Exhaust,10,x 5 ft,41 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",Supply,12,x 5 ft,54 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"10 in round pipe, 30 ga snap lock","Range hood makeup air outdoor side, insulated",3,x 5 ft,11 ft in the model,,,"Insulate with R-8 wrap or use insulated duct, vapor jacket outside"
 "Buy separately: round duct, flex and fittings",Separately,"10 in round pipe, 30 ga snap lock",Return,12,x 5 ft,52 ft in the model,,,
@@ -55,8 +55,8 @@ Buy separately: ERV and ventilation equipment,Separately,Rheem water heater duct
 "Buy separately: round duct, flex and fittings",Separately,4 in adjustable 90 elbow,,5,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,6 in adjustable 90 elbow,,13,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,7 in adjustable 90 elbow,,5,ea,Counted from the bends in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,8 in adjustable 90 elbow,,18,ea,Counted from the bends in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,8 in adjustable 45 elbow,,2,ea,Counted from the bends in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,8 in adjustable 90 elbow,,17,ea,Counted from the bends in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,8 in adjustable 45 elbow,,3,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,10 in adjustable 90 elbow,,6,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,10 in adjustable 45 elbow,,2,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,6 in round takeoff (starting collar),"Off a rectangular trunk, main or plenum",1,ea,,,,
@@ -123,4 +123,4 @@ Buy separately: ERV and ventilation equipment,Separately,Rheem water heater duct
 "Buy separately: sealing, hanging and insulation",Separately,Flex duct clamps or nylon duct ties,2 per flex connection,24,ea,,,,
 "Buy separately: sealing, hanging and insulation",Separately,"Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap","Rigid every 5 ft, flex every 4 ft, rect every 4 ft",103,hangers,About 3 ft of strap each,,,
 "Buy separately: sealing, hanging and insulation",Separately,"Acoustic duct liner, 1 in",Main return box and trunk,1,roll,,,,Often supplied by the sheet metal shop
-"Buy separately: sealing, hanging and insulation",Separately,"Duct insulation wrap, R-8 with vapor jacket",ERV outdoor ducts,37,ft,,,,"Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code"
+"Buy separately: sealing, hanging and insulation",Separately,"Duct insulation wrap, R-8 with vapor jacket",ERV outdoor ducts,36,ft,,,,"Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code"
