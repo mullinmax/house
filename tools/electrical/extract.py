@@ -1,7 +1,8 @@
 # Reads device symbols off the sealed utility plans (U-11, U-12). Run from this folder: python3 build.py, then python3 assemble.py.
 # Needs pymupdf and the sealed PDF at the path in extract.py (it lives in the project files, not in this repo).
 import fitz, json, math, sys
-PDF='/mnt/project-files/HeilmanMullin-AppraisalPermit-06142026-SEALED (1).pdf'
+import glob, os
+PDF=os.environ.get('PLANS_PDF') or (glob.glob('/mnt/project-files/*SEALED*.pdf') or [''])[0]   # the sealed plan set; set PLANS_PDF to its path
 d=fitz.open(PDF)
 def ctr(r): return ((r.x0+r.x1)/2,(r.y0+r.y1)/2)
 def extract(pg, box):

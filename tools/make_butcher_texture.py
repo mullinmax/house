@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes site/models/textures/butcher_block.jpg: edge grain butcher block for the kitchen island top
-(Maxwell 11/20/2026). Staves about 1 1/2 in wide run along the texture's v (the grain direction in site/house.js), each
+(owner 11/20/2026). Staves about 1 1/2 in wide run along the texture's v (the grain direction in site/house.js), each
 with its own tone and the grain of white_oak.jpg, broken by staggered butt joints. It tiles in both directions.
 
     python tools/make_butcher_texture.py [R G B]       (mean colour, default 196 140 88: oiled oak/maple, warm amber)

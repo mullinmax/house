@@ -13,10 +13,10 @@ NOTE={45:"Marked RANGE on U-11. The kitchen now has the LG induction cooktop on 
       108:"U-11's utility room outlet, beside the pressure tank: handy for the UV sterilizer and well controls. The stick vacuum has its own added outlet by its dock in the northeast corner."}
 dev=[]
 def add(**k): dev.append(k)
-SKIP={8,9,10,11}   # the four switches U-11 puts behind the loft ladder: one 4 gang plate instead (Maxwell, 11/19/2026), on the bath 1 west wall north of the code length ladder (11/21/2026)
-add(kind='switch',gangs=4,x=31.089,y=31.45,z_in=44,facing=270,level='main',src="U-11 #8-11",note="U-11 draws four switches (two of them 3-way, for the loft) side by side on the clerestory wall, right where the ships ladder stands. Combined into one 4 gang plate (Maxwell, 11/19/2026). The code ships ladder (11/21/2026) is 1' 10\" longer and covers the short wall west of it, so the plate moved to the bath 1 west wall just north of the ladder, facing the living room. ASSUMED, confirm.")
-MOVE={12:(16.709,30.9,90),13:(16.709,30.4,90)}   # living room TV: west wall, not east (Maxwell, 11/19/2026)
-NOTE[13]="Behind the living room TV. U-11 draws it on the east wall; moved to the west wall facing the couch (Maxwell, 11/19/2026). U-11: 72 in to the TV, confirm with the owner."
+SKIP={8,9,10,11}   # the four switches U-11 puts behind the loft ladder: one 4 gang plate instead (owner, 11/19/2026), on the bath 1 west wall north of the code length ladder (11/21/2026)
+add(kind='switch',gangs=4,x=31.089,y=31.45,z_in=44,facing=270,level='main',src="U-11 #8-11",note="U-11 draws four switches (two of them 3-way, for the loft) side by side on the clerestory wall, right where the ships ladder stands. Combined into one 4 gang plate (owner, 11/19/2026). The code ships ladder (11/21/2026) is 1' 10\" longer and covers the short wall west of it, so the plate moved to the bath 1 west wall just north of the ladder, facing the living room. ASSUMED, confirm.")
+MOVE={12:(16.709,30.9,90),13:(16.709,30.4,90)}   # living room TV: west wall, not east (owner, 11/19/2026)
+NOTE[13]="Behind the living room TV. U-11 draws it on the east wall; moved to the west wall facing the couch (owner, 11/19/2026). U-11: 72 in to the TV, confirm with the owner."
 for i,r in enumerate(M):
   x,y=r['ft']; k=r['kind']
   if i in SKIP: continue
@@ -30,7 +30,7 @@ for i,r in enumerate(M):
     if i==53: add(kind='outlet',x=6.0,y=44.11,z_in=24,facing=270,gfi=True,level='main',src=f"U-11 #{i}",note="24 in GFI on the island's west end, per U-11.")
     else: add(kind='outlet',x=13.9,y=46.085,z_in=24,facing=90,gfi=True,level='main',src=f"U-11 #{i}",note="U-11 puts a 24 in GFI on the island's east end. The beverage fridge now fills most of that end, so it is shown on the narrow end panel beside it. Move it to a side of the island if the panel is too narrow.")
     continue
-  if i==72: continue   # U-11's floor outlet in the dining area was never put in: no outlets in the slab (Maxwell, 11/20/2026)
+  if i==72: continue   # U-11's floor outlet in the dining area was never put in: no outlets in the slab (owner, 11/20/2026)
   wx,wy=r['wall']
   if f in (0,180): X,Y=x,wy
   else: X,Y=wx,y
@@ -62,6 +62,6 @@ for i,o in enumerate(U):
 for d_ in dev:
   d_['x']=round(d_['x'],3); d_['y']=round(d_['y'],3)
 json.dump(dict(source="Sealed plan set 06/14/2026 (Moonlight Architecture), sheets U-11 main level and U-12 upper level utility plans. Positions read from the PDF's vector symbols at 1/4 in = 1 ft, plan feet from the outside NW slab corner. facing = compass direction the device faces. z_in = inches above that level's floor to the centre.",
-  heights=dict(outlet_default_in=16, note="Plain outlets 16 in per the U-11 legend (Maxwell's pick 11/19/2026). U-11 note 27 says 24 in and the G sheet notes say 18 in."),
+  heights=dict(outlet_default_in=16, note="Plain outlets 16 in per the U-11 legend (owner's pick 11/19/2026). U-11 note 27 says 24 in and the G sheet notes say 18 in."),
   devices=dev),open('../../model/data/electrical_plan.json','w'),indent=1)
 import collections; print(collections.Counter((d_['kind'],d_['level']) for d_ in dev))

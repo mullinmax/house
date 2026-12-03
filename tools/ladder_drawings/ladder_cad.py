@@ -15,7 +15,7 @@ T = G.WT
 BT = G.BRKT_T                                      # tread bracket plate
 PARTS = []                                         # (group, name, solid, colour, material)
 STEEL, OAK = (0.13, 0.14, 0.15), (0.78, 0.62, 0.40)
-RISER_PANELS, PANEL_BACK = not G.MONO, 0.75              # slide in 1/4 in wood riser panels behind each tread, held in slots in the tread brackets (Maxwell 11/22/2026: 4 in sphere rule)
+RISER_PANELS, PANEL_BACK = not G.MONO, 0.75              # slide in 1/4 in wood riser panels behind each tread, held in slots in the tread brackets (owner 11/22/2026: 4 in sphere rule)
 
 
 def W(a, b, z):
@@ -126,7 +126,7 @@ def add(group, name, solid, colour=STEEL, mat="steel"):
     PARTS.append((group, name, solid, colour, mat))
 
 
-FAST = []                                          # bolt heads, nuts and anchors, shown so every joint reads as bolted (Maxwell 11/22/2026: no welding anywhere)
+FAST = []                                          # bolt heads, nuts and anchors, shown so every joint reads as bolted (owner 11/22/2026: no welding anywhere)
 HEADS = []                                         # round 11b: every head and nut drawn, so the whole bolts can be built from them (build_bolts)
 SHANKS = []                                        # (solid, threaded?) for the assembly
 BOLT_LINES = []                                    # (start, end, kind) of each whole fastener, head bearing face to tip (check_attached.py)
@@ -134,7 +134,7 @@ BOLT_LINES = []                                    # (start, end, kind) of each 
 
 def bolt(a, b, z, axis, sign=1, d=0.66, h=0.21, kind="socket", role=None):
     """a head standing on the point (a, b, z), pointing along +/- axis 'a', 'b' or 'z'. kind 'socket' = socket button head (Allen key, round),
-    'hex' = hex head or hex nut (slab anchors, lag screws, and the nut end of through bolts). Maxwell 11/22/2026: no square heads."""
+    'hex' = hex head or hex nut (slab anchors, lag screws, and the nut end of through bolts). The owner 11/22/2026: no square heads."""
     dv = dict(a=cq.Vector(-sign, 0, 0), b=cq.Vector(0, sign, 0), z=cq.Vector(0, 0, sign))[axis]
     HEADS.append(dict(o=W(a, b, z), dv=dv, kind=kind, d=d, role=role))
     if kind == "socket":
@@ -461,7 +461,7 @@ for z_ in (ZP - TK + 0.8, ZP - TT - 0.8):          # corner newel lapped onto th
 # balcony
 bz = (FL - TK, FL - TT)
 if G.MONO:
-    # Round 10 (Maxwell 11/24/2026): the balcony grows out to its rail lines (north to the outer face of the north posts, west to the outer
+    # Round 10 (owner 11/24/2026): the balcony grows out to its rail lines (north to the outer face of the north posts, west to the outer
     # face of the west posts). The posts stand at its corners. The north east post is the north knee frame's wall post run up in one piece;
     # the ledger and north arm stop against it on clip angles. The two west posts reach 4 1/2 in below the frame and are held by a corner
     # plate on their inside face: a band along the end beam's inside face, folded under the beam and bolted up through it (nuts under the
@@ -554,7 +554,7 @@ if G.MONO:
     if G.CONT_RAIL:
         add("posts", "balcony_sw_newel", post_box(XL, XL + G.POST, G.BAL_S, G.BAL_S + G.POST, zl_))
         add("posts", "guard_post_nw", post_box(XL, XL + G.POST, *PN, zl_))
-    else:                                          # straight rails (Maxwell 11/24/2026): flat topped posts, level guard top rails over them
+    else:                                          # straight rails (owner 11/24/2026): flat topped posts, level guard top rails over them
         add("posts", "balcony_sw_newel", tube(XL, XL + G.POST, G.BAL_S, G.BAL_S + G.POST, zl_, G.GSW_TOP, "z", G.POST_T))
         add("posts", "guard_post_nw", tube(XL, XL + G.POST, *PN, zl_, G.G_TOP - G.RAIL, "z", G.POST_T))
     pz0_ = G.NK_MITER
@@ -841,7 +841,7 @@ elif G.MONO and not G.CONT_RAIL and G.RAIL_STYLE == "pipe":     # round 16: whit
 CTX = [("slab", box(-5, 60, -5, 100, -1, 0)), ("bath_1_wall", box(-4.5, 0, -4.5, 100, 0, FL)), ("clerestory_wall", box(0, 60, -4.5, 0, 0, 170))]
 
 def build_bolts():
-    """round 11b (Maxwell 11/25/2026: model each bolt whole): pair every bolt head with the nut on its line, and give it a shank: the plain
+    """round 11b (owner 11/25/2026: model each bolt whole): pair every bolt head with the nut on its line, and give it a shank: the plain
     (unthreaded) part from the head and the threaded part to the tip, with standard lengths. Heads or nuts with no partner are lags, anchors
     or screws, sized by what they are. Writes loft_ships_ladder_bolts.json, a bolt schedule."""
     NUT_H = {0.375: 0.33, 0.3125: 0.27, 0.25: 0.22, 0.19: 0.17}

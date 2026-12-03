@@ -6,5 +6,5 @@
 # geometry changes elsewhere in the house (it showed up when the attic door and TV console were added, 11/21/2026).
 ^framing\.header\.17 \(Lumber\) vs wall\.ext\.C \(Drywall\)$
 # The master shower's baked tile wraps the end of the bath wall at x 38.07 to 38.47 (its door end, y 23.95) over about 2 cm2.
-# The shower walls are not built yet and will be redrawn from site measurements (Maxwell 11/30/2026), so it is left for then.
+# The shower walls are not built yet and will be redrawn from site measurements (owner 11/30/2026), so it is left for then.
 ^furniture\.wetroom1\.tile \(Tile Wall\) vs wall\.int\.16 \(Drywall\)$

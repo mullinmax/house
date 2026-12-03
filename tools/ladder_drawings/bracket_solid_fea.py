@@ -53,7 +53,7 @@ OPTIONS = {"t25": (0.25, False), "t375": (0.375, False), "t25g": (0.25, True), "
 LOADS = ("A_half", "A_cont", "B_seat")
 SUPPORTS = ("bolts", "bolts+contact")
 
-# Round 8 (Maxwell 11/24/2026): the no strip option. BRACKET_R8=1 uses the round 7 web (G.bracket_web, a hull round the bolts), a seat
+# Round 8 (owner 11/24/2026): the no strip option. BRACKET_R8=1 uses the round 7 web (G.bracket_web, a hull round the bolts), a seat
 # along the web's whole top edge (no flange to a strip), BRACKET_SEAT_W wide, under a BRACKET_TT thick tread.
 R8 = os.environ.get("BRACKET_R8", "0") == "1"
 if R8:

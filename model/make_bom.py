@@ -9,7 +9,7 @@ materials) always matches the ducts in the deployed model.
 
 What comes from the model: every duct run in equipment.json (size, length, bends, where it starts, the grilles on it),
 counted into round pipe, flex, elbows, takeoffs, boots, registers and grilles, plus hangers and sealing estimated from
-those counts. What is written here by hand: Greg's equipment quote, and the ventilation equipment the model only shows
+those counts. What is written here by hand: the equipment order, and the ventilation equipment the model only shows
 as a box (ERV, wall hoods, controls, range hood parts). Those hand entries only show up when their item is in the model,
 so a part that leaves the model leaves the list.
 
@@ -40,25 +40,24 @@ WASTE = 1.10
 JOINT_FT, FLEX_BOX_FT = 5, 25
 
 # ------------------------------------------------------------------ hand entries
-# Greg Beach, Geo-Hydro Supply, quote MMUL8476-8 (11/19/2026, right hand return). Prices held through 12/31/2026,
+# Geo-Hydro Supply equipment order (right hand return). Prices and terms are in the private house-notes repo;
 # about 2 weeks from order to shipping, freight is an estimate.
-QUOTE = dict(ref="MMUL8476-8", date="11/19/2026", total="$11,904.57", vendor="Geo-Hydro Supply (Greg Beach)",
-             terms="Prices held through 12/31/2026. About 2 weeks from order to shipping. Freight $550 is an estimate, not a firm rate. Tax 6.75%.")
+QUOTE = dict(vendor="Geo-Hydro Supply", private="Quote number, prices and terms are in the private house-notes repo (hvac/equipment-and-orders.md).")
 ORDER = [
-    ("GZT048J11RM1CCS", "GeoComfort 4 ton two stage compact horizontal, right hand return, multi position discharge, R-454B, desuperheater (hot water generator), copper coax, EPIC controls, 208-230 V", 1, "$9,979.20", ""),
-    ("WD-RES1-1000", "10 year parts only warranty (deducts $499.80, no labor allowance)", 1, "-$499.80", ""),
-    ("AXCH151MB", "15 kW external close coupled electric heater for ZT042 to 048, single point wiring", 1, "$514.20", "It bolts onto the discharge: confirm it fits the end discharge this layout uses (the quote calls the package side discharge)."),
-    ("AFR1836A", "Galvanized filter rack 18 x 36", 1, "$132.00", ""),
-    ("AHEF1836C", "MERV 13 2 in pleated filter 18 x 36", 2, "$87.84 each", ""),
-    ("ACDT1A", "EZ-Trap 3/4 in condensate trap kit", 1, "$29.34", "Needs 6-1/2 in under the unit, so the unit sits on a 6-1/2 in pad."),
-    ("ATSWE42D", "Emerson Sensi Touch Wi-Fi thermostat, black", 1, "$271.20", ""),
-    ("LTL freight", "Delivered to the house (estimate)", 1, "$550.00", "A regional freight terminal pickup is cheaper."),
+    ("GZT048J11RM1CCS", "GeoComfort 4 ton two stage compact horizontal, right hand return, multi position discharge, R-454B, desuperheater (hot water generator), copper coax, EPIC controls, 208-230 V", 1, "", ""),
+    ("WD-RES1-1000", "10 year parts only warranty (credit, no labor allowance)", 1, "", ""),
+    ("AXCH151MB", "15 kW external close coupled electric heater for ZT042 to 048, single point wiring", 1, "", "It bolts onto the discharge: confirm it fits the end discharge this layout uses (the quote calls the package side discharge)."),
+    ("AFR1836A", "Galvanized filter rack 18 x 36", 1, "", ""),
+    ("AHEF1836C", "MERV 13 2 in pleated filter 18 x 36", 2, "", ""),
+    ("ACDT1A", "EZ-Trap 3/4 in condensate trap kit", 1, "", "Needs 6-1/2 in under the unit, so the unit sits on a 6-1/2 in pad."),
+    ("ATSWE42D", "Emerson Sensi Touch Wi-Fi thermostat, black", 1, "", ""),
+    ("LTL freight", "Delivered to the house (estimate)", 1, "", "A regional freight terminal pickup is cheaper."),
 ]
 ORDER_GAPS = [
     ("Hose kit (heat pump to loop)", "Rubber hose kit with the right fittings for the GZT048, the model assumes a Geo-Flo GF-1366", 1,
-     "Not on MMUL8476-8. The July loop quote MMUL8476-5 listed a GF-1366 1 in hose kit ($201), but Greg suggested holding it until the heat pump was picked. Check the barn box from the 7/31 pickup and ask Greg whether it fits the right hand GZT048.", "Ask Greg"),
+     "Not on the equipment order. The earlier loop materials order listed a GF-1366 1 in hose kit, held until the heat pump was picked. Check the barn box from the 7/31 pickup and ask the supplier whether it fits the right hand GZT048.", "Ask the supplier"),
     ("Flow center placement", "Non pressurized flow center about 9 ft below the heat pump", 1,
-     "Asked Greg on 11/18, not answered yet. Confirm before ordering, or move it to the attic.", "Ask Greg"),
+     "Asked the supplier on 11/18, not answered yet. Confirm before ordering, or move it to the attic.", "Ask the supplier"),
 ]
 
 # Things the model does not draw but the install needs.
@@ -70,11 +69,11 @@ SEPARATE_EQUIP = [
     ("heat_pump", "Flexible duct connectors (canvas)", "Supply and return collars at the heat pump, stops vibration carrying into the ducts", 2, "", ""),
 ]
 ERV_PARTS = [
-    ("erv", "Broan AI Series 210 ERV, side ports (B210E75RS)", "65 to 210 CFM", 1, "About $1,580 to $1,790", ""),
-    ("erv", "Broan VBATHW 20/40/60 minute boost control", "One per bathroom: bath 1, bath 2, powder", 3, "About $34 each", ""),
+    ("erv", "Broan AI Series 210 ERV, side ports (B210E75RS)", "65 to 210 CFM", 1, "", ""),
+    ("erv", "Broan VBATHW 20/40/60 minute boost control", "One per bathroom: bath 1, bath 2, powder", 3, "", ""),
     ("erv", "8 in wall hood with screen, for ERV intake and exhaust", "Two hoods on the west wall, more than 10 ft apart", 2, "", "Match the maker's hood or an insulated hood."),
 ]
-if "mua_intake" in ITEMS:                         # the fresh air hood is shared with the range hood makeup air and listed with it (Maxwell, 11/21/2026)
+if "mua_intake" in ITEMS:                         # the fresh air hood is shared with the range hood makeup air and listed with it (owner, 11/21/2026)
     ERV_PARTS[2] = ("erv", "8 in wall hood with screen, for the ERV exhaust", "West wall over bedroom 3, the north of the two ERV holes; the fresh air hood is the shared 12 in one listed below", 1, "", "Match the maker's hood or an insulated hood.")
 ERV_PARTS += [
     ("erv", "6 to 8 in increaser", "At the ERV's four 6 in ports (ducts are 8 in)", 4, "", "Port size ASSUMED from the side port model; check Broan's drawing."),
@@ -84,26 +83,26 @@ ERV_PARTS += [
 ]
 # Range hood and litter box parts are listed only when the model has them (two threads are still settling these).
 OTHER_VENT = [
-    ("litter_flow_limiter", "4 in constant airflow regulator, 20 CFM (for example Aldes CAR-II)", "Litter box exhaust, holds 20 CFM on boost too", 1, "About $30 to $50", ""),
-    ("litter_damper", "4 in manual balancing damper with locking quadrant", "Litter box exhaust", 1, "About $10 to $20", ""),
+    ("litter_flow_limiter", "4 in constant airflow regulator, 20 CFM (for example Aldes CAR-II)", "Litter box exhaust, holds 20 CFM on boost too", 1, "", ""),
+    ("litter_damper", "4 in manual balancing damper with locking quadrant", "Litter box exhaust", 1, "", ""),
     ("hood_insert", "Range hood power pack insert", "", 1, "", ""),
     ("hood_cap", "8 in range hood wall cap with damper", "West wall", 1, "", ""),
     ("hood_blower", "Range hood roof blower, about 400 CFM", "Roof, over the cooktop", 1, "", ""),
     ("hood_silencer", "8 in round duct silencer (Fantech LD 8 or similar)", "In the hood chimney", 1, "", ""),
     ("ex_hood", "8 in insulated backdraft damper for the hood duct", "At the hood", 1, "", "Worth it in a house this tight."),
-    ("mua_damper", "Broan MD10TU 10 in makeup air damper with pressure sensor kit", "Range hood makeup air, attic over the pantry. Includes the 24 V transformer, pressure switch, probe and tubing", 1, "About $284 to $355", "Opens whenever the hood runs on medium or high, and starts the fan."),
+    ("mua_damper", "Broan MD10TU 10 in makeup air damper with pressure sensor kit", "Range hood makeup air, attic over the pantry. Includes the 24 V transformer, pressure switch, probe and tubing", 1, "", "Opens whenever the hood runs on medium or high, and starts the fan."),
     ("mua_damper", "120 V junction box and circuit for the damper transformer", "Attic over the pantry, beside the damper", 1, "", "Electrician. Can share a general attic circuit."),
     ("mua_damper", "18/2 thermostat wire", "Pressure switch in the hood box up to the damper, about 25 ft", 1, "", ""),
-    ("mua_fan", "10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar)", "Makeup air duct, west wall run in the attic", 1, "About $300 to $500", "Speed control to trim it to the hood on high."),
-    ("mua_fan", "24 V relay, for example Functional Devices RIB2401B", "Wired across the makeup air damper: starts the fan. Not wired to the blower (Maxwell, 11/21/2026)", 1, "About $25 to $40", ""),
+    ("mua_fan", "10 in mixed flow inline duct fan, about 600 CFM at 0.4 in (Fantech FKD 10 XL, S&P TD-250 or similar)", "Makeup air duct, west wall run in the attic", 1, "", "Speed control to trim it to the hood on high."),
+    ("mua_fan", "24 V relay, for example Functional Devices RIB2401B", "Wired across the makeup air damper: starts the fan. Not wired to the blower (owner, 11/21/2026)", 1, "", ""),
     ("mua_fan", "Rubber isolation hangers for the fan", "", 1, "set", ""),
-    ("mua_backdraft", "10 in spring loaded backdraft damper, low leakage", "Makeup air duct, just before the kitchen supply duct", 1, "About $20 to $50", "Stops supply air going backward out the makeup air duct."),
+    ("mua_backdraft", "10 in spring loaded backdraft damper, low leakage", "Makeup air duct, just before the kitchen supply duct", 1, "", "Stops supply air going backward out the makeup air duct."),
     ("mua", "10 in round top takeoff on a rectangular duct", "Makeup air into the top of the 14 x 8 kitchen supply duct", 1, "", ""),
     ("mua", "Duct wrap insulation, R-6 with vapor jacket", "Kitchen supply duct and its three stubs, against summer sweating from humid makeup air", 1, "roll", ""),
-    ("mua_intake", "12 in intake wall hood with 1/4 in screen, louvred, black", "West wall by the pantry, the south of the two ERV holes: the ERV's fresh air hood, shared with the makeup air", 1, "About $60 to $150", "Replaces one of the ERV's two 8 in hoods. No damper in the hood."),
+    ("mua_intake", "12 in intake wall hood with 1/4 in screen, louvred, black", "West wall by the pantry, the south of the two ERV holes: the ERV's fresh air hood, shared with the makeup air", 1, "", "Replaces one of the ERV's two 8 in hoods. No damper in the hood."),
     ("mua_intake", "12 x 10 x 8 in wye", "Just inside the shared intake: 8 in to the ERV, 10 in to the makeup air", 1, "", ""),
-    ("mua_filter", "16 x 25 x 4 in media filter cabinet with 10 in round collars", "Right after the makeup air damper", 1, "About $80 to $180", "Broan requires a filter downstream; MERV 13 so nothing comes in unfiltered (Maxwell, 11/21/2026)."),
-    ("mua_filter", "16 x 25 x 4 in MERV 13 filters", "Makeup air filter cabinet", 2, "About $30 to $45 each", "One in it, one spare."),
+    ("mua_filter", "16 x 25 x 4 in media filter cabinet with 10 in round collars", "Right after the makeup air damper", 1, "", "Broan requires a filter downstream; MERV 13 so nothing comes in unfiltered (owner, 11/21/2026)."),
+    ("mua_filter", "16 x 25 x 4 in MERV 13 filters", "Makeup air filter cabinet", 2, "", "One in it, one spare."),
 ]
 
 
@@ -308,13 +307,13 @@ def row(item, spec="", qty="", unit="", where="", note="", price="", status=""):
 
 sections = []
 
-sections.append(dict(id="order", title=f"In the equipment order ({QUOTE['ref']})", buy="Geo-Hydro Supply",
-                     note=f"{QUOTE['vendor']}, quote {QUOTE['ref']} of {QUOTE['date']}, total {QUOTE['total']}. {QUOTE['terms']}",
+sections.append(dict(id="order", title="In the equipment order", buy="Geo-Hydro Supply",
+                     note=f"{QUOTE['vendor']}. {QUOTE['private']}",
                      rows=[row(c, d, q, "ea", "", n, p, "On the quote") for c, d, q, p, n in ORDER]
                      + [row(c, d, q, "", "", n, "", s) for c, d, q, n, s in ORDER_GAPS]))
 
 sections.append(dict(id="equipment", title="Buy separately: heat pump install parts", buy="Separately",
-                     note="Not on Greg's quote and not drawn in the model yet.",
+                     note="Not on the supplier's quote and not drawn in the model yet.",
                      rows=[row(n, s, q, "ea", "", note, p) for key, n, s, q, p, note in SEPARATE_EQUIP if key in ITEMS]))
 
 vent = [row(n, s, q, "ea", "", note, p) for key, n, s, q, p, note in ERV_PARTS if key in ITEMS]

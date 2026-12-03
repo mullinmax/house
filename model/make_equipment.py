@@ -8,17 +8,18 @@ Conventions: positions are plan feet (x east, y south from the outside NW slab c
 Sizes are inches. An item's "at" is the centre of its back face at its base, "facing" is the compass
 direction of its front (0 north, 90 east, 180 south, 270 west).
 
-Sources: Andy Roehl's mechanical plan M-10 (07/30/2026, preliminary), sealed plan sheet U-11, Geo-Hydro Supply
-quotes MMUL8476-4 and MMUL8476-5 with Greg Beach's 2/26/2026 design summary, Maxwell's appliance shortlist and
-his 8/14/2026 notes to Andy. Anything marked ASSUMED is a placeholder until the real document exists.
+Sources: the architect's mechanical plan M-10 (07/30/2026, preliminary), sealed plan sheet U-11, Geo-Hydro Supply
+quotes the supplier's quotes with the supplier's 2/26/2026 design summary, the owner's appliance shortlist and
+his 8/14/2026 notes to the architect. Anything marked ASSUMED is a placeholder until the real document exists.
 """
 import json, os, math
 
 import tomllib
+PRICE_PRIVATE = "private"   # prices live in the private house-notes repo (costs.md); the card links there
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.toml"), "rb") as _f:
     CFG = tomllib.load(_f)
 CEIL = CFG["ceilings"]["flat_height"]             # flat ceilings (A-11)
-TRUSS_IN = CFG["floor_trusses"]["depth_in"]       # 11-7/8 in open web floor trusses (Maxwell, 11/16/2026)
+TRUSS_IN = CFG["floor_trusses"]["depth_in"]       # 11-7/8 in open web floor trusses (owner, 11/16/2026)
 DECK_IN = CFG["floor_trusses"]["deck_in"]
 DECK = CEIL + (TRUSS_IN + DECK_IN) / 12           # top of the attic deck and the loft subfloor
 ZT = CEIL + TRUSS_IN / 24                         # duct centreline inside the truss space
@@ -26,7 +27,7 @@ RH = 8                                            # tallest duct that passes bet
 ZTR = DECK + 8.0 / 12 + 0.02                      # centre of the 18 x 16 supply trunk sitting on the deck
 FLAT = CFG["ceilings"]["flat_rooms"]
 LOFT = CFG["loft"]["rect"]
-# Partitions A-11 draws as a bare 3 1/2 in stud are built 2x4 plus 5/8 in drywall each side (make_house.py, Maxwell
+# Partitions A-11 draws as a bare 3 1/2 in stud are built 2x4 plus 5/8 in drywall each side (make_house.py, the owner
 # 11/21/2026), so their faces sit about 5/8 in further into the rooms than the plan lines. built_face(plan face, axis,
 # point along the wall) gives the finished face for a plan face: axis "x" for a wall face at x = const, "y" for y = const.
 _PARTS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "models", "house.json")))["meta"].get("partitions", [])
@@ -51,51 +52,51 @@ items += [
  dict(id="oven", name="Frigidaire Gallery double wall oven", category="Kitchen appliance", system="kitchen", room="Kitchen", layer="appliances",
       builder="wall_oven_double", size=[29.87, OVEN_H, 25.19], at=[0.5417, 43.1, OVEN_Z], facing=90,
       cull=[dict(box=[0.5, 41.7, 0.9, 2.9, 44.5, 5.5], materials=["Stainless", "Black Glass", "Appliance Interior"])],
-      info=dict(model="Frigidaire Gallery GCWD3067AF, 30 in double electric wall oven with air fry", price="$2,099 at Lowe's on 11/17/2026 (list $3,599)",
+      info=dict(model="Frigidaire Gallery GCWD3067AF, 30 in double electric wall oven with air fry", price=PRICE_PRIVATE,
         specs=[["Size", "29.87 W x 50.75 H x 25.19 D in"], ["Cutout", "28.5 W x 48.875 H x 23.5 D in"], ["Capacity", "10.6 cu ft (5.3 + 5.3)"],
                ["Power", "240 V, 40 A"], ["Features", "Air fry, steam cook, single fan convection with a European element, self clean and steam clean"],
                ["Finish", "Fingerprint resistant stainless steel"]],
-        notes=["Maxwell's pick (11/17/2026), replacing the LG WDEP9423F.",
+        notes=["The owner's pick (11/17/2026), replacing the LG WDEP9423F.",
                f"The oven tower is changed to suit it: the face starts {OVEN_Z * 12:.1f} in above the floor over one drawer, and the doors above start at {OVEN_Z * 12 + OVEN_H + 0.25:.1f} in. "
                "The Carter Lumber drawing shows a 39 in tall opening, so the tower's drawer and door split has to change in the cabinet order. The tower is 33.6 in wide, which leaves about 2.5 in of stile each side of the 28.5 in cutout.",
                "Size and cutout from the Lowe's listing. Confirm against the Frigidaire installation guide before the cabinets are ordered.",
-               "Erin's list (11/17/2026) has this at $2,199 as GCWD3067AD. The AD suffix is the black stainless finish ($2,799 at Lowe's); the AF modelled here is the stainless one the list's link points to."],
+               "The appliance list (11/17/2026) has this as GCWD3067AD. The AD suffix is the black stainless finish; the AF modelled here is the stainless one the list's link points to."],
         links=[["Lowe's product page", "https://www.lowes.com/pd/Frigidaire-30-in-Self-cleaning-Air-Fry-Single-fan-European-Element-Double-Electric-Wall-Oven-Smudge-proof-Stainless-Steel/5013113761"]],
         placement="West wall oven tower, per the cabinet plan.")),
  dict(id="cooktop", name="LG smart induction cooktop", category="Kitchen appliance", system="kitchen", room="Kitchen", layer="appliances",
       builder="cooktop_induction", size=[30.69, 3.69, 21.06], at=[0.74, 47.0, 3.0], facing=90,
       cull=[dict(box=[0.5, 45.4, 3.05, 2.9, 48.6, 3.35], materials=["Black Glass"])],
-      info=dict(model="LG CBIH3013BE, 30 in smart induction cooktop, 4 elements, black ceramic glass", price="$999 at LG on 11/17/2026 ($899 on Erin's list)",
+      info=dict(model="LG CBIH3013BE, 30 in smart induction cooktop, 4 elements, black ceramic glass", price=PRICE_PRIVATE,
         specs=[["Size", "30 11/16 W x 21 1/16 D x 3 11/16 H in"], ["Cutout", "28 1/2 W x 19 5/8 D in, 5 3/4 in deep"],
                ["Elements", "Centre 10 in 2,400 W (4,300 boost), left front 7 in 2,100 W (3,200 boost), left rear and right front 6 in 1,300 W (1,800 boost)"],
                ["Power", "240/208 V, 29.6 A at 240 V"], ["Weight", "35.7 lb"], ["Features", "ThinQ app, touch controls with a boost level on every element"]],
-        notes=["From Erin's list (11/17/2026), replacing the KitchenAid KCIT730SBL.",
+        notes=["From the appliance list (11/17/2026), replacing the KitchenAid KCIT730SBL.",
                "The cutout is 1 in narrower and about 0.8 in shallower than the KitchenAid's (29.5 x 20.44 in), so tell the countertop fabricator. Size, cutout and element ratings are from LG's spec sheet, which does not state a breaker size: confirm that with the installation guide."],
         links=[["LG product page", "https://www.lg.com/us/cooking-appliances/lg-cbih3013be"]],
         placement="West counter run, centred on the cooktop bay in the cabinet plan.")),
  dict(id="fridge", name="Frigidaire Gallery counter depth French door fridge", category="Kitchen appliance", system="kitchen", room="Kitchen", layer="appliances",
       builder="fridge_french_door", size=[36, 70, 30.8], at=[5.25, 35.241, 0], facing=180,
       cull=[dict(box=[3.76, 35.1, 0, 6.74, 37.75, 5.99], materials=["Stainless", "Black Glass", "Appliance Interior", "Brushed Nickel"])],
-      info=dict(model="Frigidaire Gallery GRFC2353AF, 36 in counter depth French door, 22.6 cu ft", price="$2,899 at Lowe's on 11/17/2026 (list $3,299)",
+      info=dict(model="Frigidaire Gallery GRFC2353AF, 36 in counter depth French door, 22.6 cu ft", price=PRICE_PRIVATE,
         specs=[["Size", "36 W x 70 H x 30.8 D in with handles"], ["Depth", "28.5 in without handles, 23.6 in without doors, 42.6 in with a door open 90 degrees (10/21 spec sheet; another version says 43.5)"], ["Clearances", "1 in behind; Frigidaire's top view shows 28 7/8 in deep side panels (1/2 in min) beside a 24 in cabinet and 25 in counter; 3/8 in sides and top in the install guide"], ["Capacity", "22.6 cu ft"],
                ["Doors", "Two French doors over a bottom freezer drawer"], ["Dispenser", "Water and ice in the left door, dual ice maker"],
                ["Finish", "Fingerprint resistant stainless steel"], ["Weight", "334 lb"]],
-        notes=["From Erin's list (11/17/2026), replacing the Whirlpool WRFC5036RZ. Size from the Lowe's listing.",
-               "Erin's note prices the fridge at $1,699 as FRFC2323AS, which is the plain Frigidaire version of this fridge: same 36 x 70 x 30.8 in and 22.6 cu ft, also with a door dispenser, $1,899 at Lowe's on 11/17/2026. The link on the list points to the Gallery GRFC2353AF, so that is what is modelled. Either one fits the same bay.",
-               "Danielle Gross's 11/24/2026 plan: a 36 in opening between 1-1/2 in full height end panels (REP), panels and the over fridge cabinet 24 in deep, counter 25 in deep beside it. The 35.6 in case leaves about 3/16 in a side, under the 3/8 in Frigidaire asks for.",
+        notes=["From the appliance list (11/17/2026), replacing the Whirlpool WRFC5036RZ. Size from the Lowe's listing.",
+               "The appliance list names the fridge as FRFC2323AS, which is the plain Frigidaire version of this fridge: same 36 x 70 x 30.8 in and 22.6 cu ft, also with a door dispenser. The link on the list points to the Gallery GRFC2353AF, so that is what is modelled. Either one fits the same bay.",
+               "The kitchen designer's 11/24/2026 plan: a 36 in opening between 1-1/2 in full height end panels (REP), panels and the over fridge cabinet 24 in deep, counter 25 in deep beside it. The 35.6 in case leaves about 3/16 in a side, under the 3/8 in Frigidaire asks for.",
                "Set 1 in off the wall, the case front is about 24.6 in from the wall, just behind the 25 in counter edge, and the closed doors stand about 4.9 in proud of it (7.2 in with handles).",
-               "Door swing: the doors are 4.9 in thick (28.5 less the 23.6 in case), 7.2 in with handles. The 42.6 in open depth fixes the hinge pin 1.2 in further forward than it is in from the door's outer edge, so any hinge puts the open door's hinge edge about 25.8 in from the wall, 0.8 in or more in front of the 25 in counter edge. Maxwell (11/24/2026, product photos): the pin is more than halfway to the door front, so at least 1.25 in in from the side; then the door at 90 degrees stays within about 1 in of the fridge's side and does not reach the counter until about 170 degrees. No clash.",
-               "Danielle draws a 21 in tall cabinet over the fridge with its top at 90 in, so its underside is about 69 in. The fridge is 70 in to the top of the hinges and wants 3/8 in more. The model keeps the cabinet's underside at 72 in until that is settled."],
+               "Door swing: the doors are 4.9 in thick (28.5 less the 23.6 in case), 7.2 in with handles. The 42.6 in open depth fixes the hinge pin 1.2 in further forward than it is in from the door's outer edge, so any hinge puts the open door's hinge edge about 25.8 in from the wall, 0.8 in or more in front of the 25 in counter edge. The owner (11/24/2026, product photos): the pin is more than halfway to the door front, so at least 1.25 in in from the side; then the door at 90 degrees stays within about 1 in of the fridge's side and does not reach the counter until about 170 degrees. No clash.",
+               "The kitchen designer draws a 21 in tall cabinet over the fridge with its top at 90 in, so its underside is about 69 in. The fridge is 70 in to the top of the hinges and wants 3/8 in more. The model keeps the cabinet's underside at 72 in until that is settled."],
         links=[["Lowe's product page (GRFC2353AF)", "https://www.lowes.com/pd/Frigidaire-22-6-Cu-Ft-Counter-Depth-French-Door-Refrigerator/5013011561"],
                ["Lowe's product page (FRFC2323AS)", "https://www.lowes.com/pd/Frigidaire-22-6-cu-ft-Counter-depth-French-Door-Refrigerator-with-Ice-Maker-Stainless-Steel-ENERGY-STAR/5013990507"]],
-        placement="North kitchen wall, in the panelled fridge bay (Danielle's 11/24/2026 plan: 38.5 to 74.5 in east of the west wall).")),
+        placement="North kitchen wall, in the panelled fridge bay (the kitchen designer's 11/24/2026 plan: 38.5 to 74.5 in east of the west wall).")),
  dict(id="dishwasher", name="Bosch 500 Series dishwasher", category="Kitchen appliance", system="kitchen", room="Kitchen", layer="appliances",
       builder="dishwasher", size=[23.56, 33.88, 23.75], at=[7.25, 51.458, 0.02], facing=0,
       cull=[dict(box=[6.2, 49.2, 0.3, 8.3, 51.46, 3.0], materials=["Stainless"])],
-      info=dict(model="Bosch 500 Series SHP65DM5N, 24 in top control, pocket handle, stainless steel", price="$1,129 at Lowe's on 11/17/2026 (list $1,249)",
+      info=dict(model="Bosch 500 Series SHP65DM5N, 24 in top control, pocket handle, stainless steel", price=PRICE_PRIVATE,
         specs=[["Size", "23.56 W x 33.88 H x 23.75 D in"], ["Cutout", "24 W x 33.88 H x 24 D in"], ["Noise", "44 dBA"], ["Capacity", "16 place settings"],
                ["Energy", "240 kWh per year"], ["Features", "AutoAir dry, third rack, Zone Wash, Home Connect"]],
-        notes=["From Erin's list (11/17/2026). The model number is corrected from SHP65DP5N to SHP65DM5N. The size, energy and capacity figures were not shown on the Lowe's page, so they are carried over from the 500 Series pocket handle spec: confirm them with the Bosch install guide."],
+        notes=["From the appliance list (11/17/2026). The model number is corrected from SHP65DP5N to SHP65DM5N. The size, energy and capacity figures were not shown on the Lowe's page, so they are carried over from the 500 Series pocket handle spec: confirm them with the Bosch install guide."],
         links=[["Lowe's product page", "https://www.lowes.com/pd/Bosch-500-Series-24-in-Top-Control-Built-In-Pocket-Handle-Dishwasher-in-Stainless-Steel/5016131451"]],
         placement="South counter run, left of the sink.")),
  dict(id="disposal", name="InSinkErator Septic Assist disposal", category="Kitchen appliance", system="plumbing.waste", room="Kitchen", layer="appliances",
@@ -107,9 +108,9 @@ items += [
  dict(id="beverage", name="Hisense beverage fridge", category="Kitchen appliance", system="kitchen", room="Kitchen", layer="appliances",
       builder="beverage_center", size=[23.4, 33.9, 25.0], at=[11.81, 44.95, 0.02], facing=90,   # 1/8 in off the island back, which it was flush with
       cull=[dict(box=[13.6, 43.95, 0.2, 14.1, 45.95, 3.0], materials=["Stainless", "Black Glass", "Brushed Nickel"])],
-      info=dict(model="Hisense HBC164N6SS, 24 in beverage centre", price="$599 at Lowe's on 11/17/2026 (list $899)", specs=[["Size", "23.4 W x 33.9 H x 23.6 D in (21.65 without the door, 25.5 with the handle, 45.8 with the door open 90 degrees; Hisense spec sheet, checked 11/27/2026)"], ["Capacity", "5.4 cu ft, about 164 cans"],
+      info=dict(model="Hisense HBC164N6SS, 24 in beverage centre", price=PRICE_PRIVATE, specs=[["Size", "23.4 W x 33.9 H x 23.6 D in (21.65 without the door, 25.5 with the handle, 45.8 with the door open 90 degrees; Hisense spec sheet, checked 11/27/2026)"], ["Capacity", "5.4 cu ft, about 164 cans"],
                ["Power", "115 V, 0.8 A"], ["Noise", "39 dB"], ["Install", "Built in or freestanding, reversible door"]],
-        notes=["Confirmed against Erin's list (11/17/2026).", "Island bay check 11/27/2026: the bay is 24 in wide and 34 1/2 in to the counter underside, so the 23.4 x 33.9 in case fits with about 5/16 in each side and 5/8 in on top. The spec sheet's 4 in side and top air clearance is for freestanding use; confirm in the install guide that it vents at the front when built in."],
+        notes=["Confirmed against the appliance list (11/17/2026).", "Island bay check 11/27/2026: the bay is 24 in wide and 34 1/2 in to the counter underside, so the 23.4 x 33.9 in case fits with about 5/16 in each side and 5/8 in on top. The spec sheet's 4 in side and top air clearance is for freestanding use; confirm in the install guide that it vents at the front when built in."],
         links=[["Lowe's product page", "https://www.lowes.com/pd/Hisense-23-43-in-W-Smart-140-Can-Capacity-Stainless-Steel-Built-In-Freestanding-Beverage-Refrigerator-with-Glass-Door/5015197291"]],
         placement="Under the island, facing the dining room.")),
 ]
@@ -119,21 +120,21 @@ items += [
  dict(id="washer_dryer", name="GE Profile UltraFast Combo washer dryer", category="Laundry appliance", system="laundry", room="Laundry", layer="appliances",
       builder="front_load_laundry", size=[28, 46.7, 32], at=[27.45, round(built_face(22.408, "y", 27.45) - 0.048, 4), 0], facing=0, finish="graphite", kind_ring="dark", replaces_nodes=["washer", "dryer"],
       cull=[dict(box=[24.95, 19.7, 0.0, 29.95, 22.45, 3.3], materials=["Enamel White", "Plastic Grey", "Aluminum", "Black Glass", "Glass"])],   # the baked pair, merged into per material meshes
-      info=dict(model="GE Profile PFQ97HSPVDS UltraFast Combo, 4.8 cu ft all in one washer dryer, Carbon Graphite", price="$2,099 at Lowe's on 11/17/2026 (list $2,999; $1,994.05 on Erin's list)",
+      info=dict(model="GE Profile PFQ97HSPVDS UltraFast Combo, 4.8 cu ft all in one washer dryer, Carbon Graphite", price=PRICE_PRIVATE,
         specs=[["Size", "28 W x 46 7/10 H x 32 D in"], ["Capacity", "4.8 cu ft, washes and dries in one drum"], ["Drying", "Ventless heat pump, no dryer vent"],
                ["Power", "120 V, 11 A, on its own 15 A circuit, outlet within 36 in of the cord entry"],
                ["Water", "Hot and cold valves 36 1/4 in above the floor, drain hose standpipe"], ["Clearance", "0 in sides and top, 1/2 in each side suggested"], ["Weight", "302 lb"]],
-        notes=["One combo unit replaces the separate washer and dryer (Maxwell, 11/17/2026). Lowe's lists this listing as model PFQ97HSPVDS.",
+        notes=["One combo unit replaces the separate washer and dryer (owner, 11/17/2026). Lowe's lists this listing as model PFQ97HSPVDS.",
                "Size from AJ Madison and the GE spec sheet. It is 7 1/2 in taller than a standard front loader, so check any counter or shelf planned above it."],
         links=[["Lowe's product page", "https://www.lowes.com/pd/GE-Profile-UltraFast-Combo-4-8-cu-ft-Ventless-All-In-One-Washer-Dryer-Combo-Carbon-Graphite/5014255941"]],
         placement="Laundry south wall, centred where the washer and dryer pair stood.")),
 ]
 
-# Laundry sink and linen shelves (Maxwell, 11/20/2026: "a sink and shelves on the west wall", from the original drawings).
+# Laundry sink and linen shelves (owner, 11/20/2026: "a sink and shelves on the west wall", from the original drawings).
 # A-11 draws the sink at the west end of the south wall, right against the hall closet, and 3'-0" x 2'-0" B&W cabinets on the
 # west wall of the alcove north of that closet (inside x 16.664 to 20.039, y 15.491 to 18.574). The sheet's fixture schedule
 # (item 9) names the sink: Steelton 36 in, 16 gauge stainless, one compartment utility sink #522US13621 with a 12 in swing spout
-# faucet #190FW812. Maxwell asked for open shelves of linens there instead of cabinets.
+# faucet #190FW812. The owner asked for open shelves of linens there instead of cabinets.
 LS_X0, LS_Y0, LS_Y1 = 16.664, built_face(15.491, "y", 18.0), built_face(18.574, "y", 18.0)   # alcove west wall face, north wall face, closet north wall face
 SINK_W, SINK_D, SINK_H = 40, 25.5, 44                    # overall, in (Steelton family size for the 36 x 21 x 14 bowl, ASSUMED)
 SINK_GAP = 2.5 / 12                                      # stands 2 1/2 in off the wall: supplies and the vent riser go up behind it
@@ -149,7 +150,7 @@ items += [
                ["Water", "Hot and cold 1/2 in PEX up through the slab behind the sink, quarter turn stops about 18 in up"],
                ["Drain", "1 1/2 in trap into a 2 in riser behind the sink, air admittance valve on top of the riser"]],
         notes=["Drawn on A-11 at the west end of the laundry's south wall, against the hall closet, and named in the plumbing fixture schedule (item 9) "
-               "of the sealed set. Added at Maxwell's request (11/20/2026).",
+               "of the sealed set. Added at the owner's request (11/20/2026).",
                "The hot and cold are assumed to come under the slab from the utility room, where the house hot and cold go down into the slab, about 20 ft. "
                "The drain ties into the building drain under the slab. The air admittance valve stands in for a vent through the wall; the plumber may run a real vent up the wall instead.",
                "The combo washer dryer's own valves and standpipe are not drawn yet; its drain can share this riser."],
@@ -162,12 +163,12 @@ items += [
         specs=[["Width", "3 ft 1 in, wall to wall"], ["Shelves", "7, 21 and 37 in up at 24 in deep; 53, 68 and 83 in up at 15 in deep"],
                ["Folding shelf", "The 37 in shelf is 1 1/4 in thick and kept clear for folding; the U-11 outlet at 42 in sits just above it"],
                ["Stocked with", "Throws in baskets, folded blankets, bath and hand towels, sheet sets, spare pillows and a comforter, for scale"]],
-        notes=["A-11 draws 3'-0\" x 2'-0\" B&W cabinets on this wall. Maxwell asked for shelves with towels, sheets and blankets instead (11/20/2026).",
+        notes=["A-11 draws 3'-0\" x 2'-0\" B&W cabinets on this wall. The owner asked for shelves with towels, sheets and blankets instead (11/20/2026).",
                "The upper shelves are shallower so they do not catch your head while you work at the folding shelf."],
         placement="West wall of the laundry's alcove, north of the hall closet, left of the door as you come in from hall 2.")),
 ]
 # ------------------------------------------------------------------ pantry: chest freezer and what is on the shelves
-# Maxwell 11/20/2026: a chest freezer he owns at the back of the pantry, 24.5 in deep x 33 in tall x 21.5 in wide, the lid hinging
+# The owner 11/20/2026: a chest freezer he owns at the back of the pantry, 24.5 in deep x 33 in tall x 21.5 in wide, the lid hinging
 # up on a 24.5 in side. Its long side runs along the back (north) wall with the hinge at the wall, so it opens like any chest
 # freezer from the aisle. The shelves are in the house (make_house.py); the food on them is in Belongings for scale.
 PA = CFG["pantry"]
@@ -180,12 +181,12 @@ FZ_WHERE = {"right": "Back left corner of the pantry, 1 in off the left wall, fr
 items += [
  dict(id="chest_freezer", name="Chest freezer", category="Kitchen appliance", system="kitchen", room="Pantry", layer="appliances",
       builder="chest_freezer", size=[FZ_W, FZ_H, FZ_D], at=[PL["freezer_x"], round(FZ_BACK, 4), 0], facing=180, lid_open=80,
-      info=dict(model="Chest freezer Maxwell already owns (make and model not recorded yet)",
+      info=dict(model="Chest freezer the owner already owns (make and model not recorded yet)",
         specs=[["Size", f"{FZ_W} W x {FZ_H} H x {FZ_D} D in"], ["Lid", "Hinged along the 24.5 in back edge, lifts up toward the wall (E or a tap opens it)"],
                ["Clearance", f"{PA['freezer_gap_in']} in off the back wall for the hinges and the condenser"],
                ["Power", "Plugs into the U-11 outlet on the back wall, 41 3/4 in up at x 3.06"],
                ["Open lid", f"Top edge about {round(FZ_H + FZ_D * 0.985)} in up; the back wall shelves start at 64 in"]],
-        notes=["Added at Maxwell's request (11/20/2026). The look is a generic white chest freezer; send the model number to get its real details."],
+        notes=["Added at the owner's request (11/20/2026). The look is a generic white chest freezer; send the model number to get its real details."],
         placement=FZ_WHERE)),
  dict(id="pantry_goods", name="Pantry food and supplies", category="Storage", system="household", room="Pantry", layer="storage",
       builder="pantry_goods", size=[1, 1, 1], at=[PX0, PY0, 0], facing=180,
@@ -193,7 +194,7 @@ items += [
                for r in PL["shelves"]],
       info=dict(model="Everyday pantry goods, for scale",
         specs=[["Stocked with", "25 lb flour and 20 lb rice bags, a case of water, a potato bin, 5 lb flour and 4 lb sugar bags, canned goods, jars of pasta, beans and grains, cereal and pasta boxes, a stand mixer, paper towels"]],
-        notes=["Belongings only: they give the shelves a sense of scale (Maxwell, 11/20/2026)."],
+        notes=["Belongings only: they give the shelves a sense of scale (owner, 11/20/2026)."],
         placement="On the pantry shelves.")),
 ]
 
@@ -203,7 +204,7 @@ items += [
 GA = CFG["garage"]
 GX0, GY0, GX1, GY1 = GA["rect"]
 G_IN = GY1 - (0.75 + 1.5 + 5.5) / 12 - 0.01         # inside face of the pole barn posts on the south wall (siding, girt, post)
-G_FLOOR = -CFG["grade"]["garage_drop_in"] / 12      # garage slab top, 8 in below the house slab (Maxwell 11/22/2026, [grade])
+G_FLOOR = -CFG["grade"]["garage_drop_in"] / 12      # garage slab top, 8 in below the house slab (owner 11/22/2026, [grade])
 bay = [GX0 + s0 + w / 2 for s0, w in GA["overhead_doors"]]
 pier = (GX0 + GA["overhead_doors"][0][0] + GA["overhead_doors"][0][1] + GX0 + GA["overhead_doors"][1][0]) / 2
 REAR_Y = G_IN - 3.0
@@ -213,7 +214,7 @@ items += [
       info=dict(model="Tesla Model Y, 2020 to 2024, Solid Black",
         specs=[["Size", "187.0 L x 75.6 W x 63.9 H in (83.8 in wide with mirrors, 77.9 in folded)"], ["Wheelbase", "113.8 in"], ["Track", "64.4 in"],
                ["Ground clearance", "6.6 in"], ["Tyres", "255/45 R19 on 19 in Gemini wheels with aero covers"], ["Charge port", "Left rear"]],
-        notes=["The original 2020 to 2024 body (Maxwell, 11/17/2026). Dimensions from the 2023 and 2024 Model Y Long Range listings on evspecifications.com and carexpert.co.nz. The body curves between those numbers are drawn from photos, so they are close but not surveyed.",
+        notes=["The original 2020 to 2024 body (owner, 11/17/2026). Dimensions from the 2023 and 2024 Model Y Long Range listings on evspecifications.com and carexpert.co.nz. The body curves between those numbers are drawn from photos, so they are close but not surveyed.",
                "Parked nose in, in the east bay, so the charge port on the left rear lands about 2 ft from the Wall Connector."],
         placement=f"East garage bay, centred on the door, rear bumper 3 ft inside the door. ASSUMED.")),
  dict(id="car_insight", name="Honda Insight", category="Car", system="vehicles", room="Garage", layer="vehicles",
@@ -227,7 +228,7 @@ items += [
         placement="West garage bay, centred on the door, rear bumper 3 ft inside the door. ASSUMED.")),
  dict(id="wall_connector", name="Tesla Universal Wall Connector", category="EV charger", system="electrical.ev", room="Garage", layer="appliances",
       builder="wall_connector", size=[6.1, 13.6, 5.9], at=[round(pier, 3), G_IN, round(G_FLOOR + 1.5, 3)], facing=0,
-      info=dict(model="Tesla Universal Wall Connector, NACS handle with a built in J1772 adapter", price="$720 at the Tesla shop (out of stock on 11/17/2026)",
+      info=dict(model="Tesla Universal Wall Connector, NACS handle with a built in J1772 adapter", price=PRICE_PRIVATE,
         specs=[["Size", "13.6 H x 6.1 W x 5.9 D in, about 13 lb"], ["Output", "12 to 48 A at 208 to 240 V, up to 11.5 kW"],
                ["Circuit", "48 A needs a 60 A breaker"], ["Cable", "24 ft"], ["Enclosure", "Type 3R, IP54, indoor or outdoor"], ["Network", "Wi-Fi 2.4 GHz"]],
         links=[["Tesla shop", "https://shop.tesla.com/product/universal-wall-connector"],
@@ -242,7 +243,7 @@ items += [
 # The utility room's walls as traced from A-11 (the room list rounds the south one to 29.03, which is really the powder room side).
 UW, UN, US, UE = 0.497, built_face(22.866, "y", 6.0), built_face(28.241, "y", 6.0), built_face(11.664, "x", 25.0)    # inside faces: west, north, south, east
 # Geothermal: the five loops come up through the slab in one sleeve at the north wall, about 1-1/2 ft east of the west wall
-# (Maxwell, 11/19/2026, measured on site; it was drawn at 2 ft), fan out to the manifolds on the west wall, and the flow center sits further south on the same wall,
+# (owner, 11/19/2026, measured on site; it was drawn at 2 ft), fan out to the manifolds on the west wall, and the flow center sits further south on the same wall,
 # right under the heat pump's water connections in the attic.
 CON_X, CON_Y = UW + 1.5, UN + 0.32
 MAN_Y, MAN_Z = 24.3, 2.5                           # manifold centre along the wall, and the bottom of its valve legs
@@ -251,7 +252,7 @@ MAN_ZS, MAN_ZR = MAN_Z + 26 / 12, MAN_Z + 14 / 12  # header heights
 FC_Y, FC_Z = 27.15, 3.0
 # Hot water: both tanks stand off the south wall with a 5 in pipe lane behind them. The preheat tank is as far west as it can
 # go while leaving 2 ft of working room in front of the flow center (pump swaps, flush hoses, topping up), so the desuperheater
-# lines drop down the wall just west of it (Maxwell, 11/18/2026). The water heater is 16 in east of it so the valves, pump and
+# lines drop down the wall just west of it (owner, 11/18/2026). The water heater is 16 in east of it so the valves, pump and
 # mixing valve between the tanks can be reached, and its two ducts rise in the middle of the truss bay over the tank.
 WH_X, PH_D = 7.7, 22.0
 TANK_Y = US - 0.42 + 2 / 12                        # the tanks' back point (the builders put each tank 2 in in front of it)
@@ -268,41 +269,41 @@ HP_PX = HP_X - 21.7 * 0.3 / 12                     # x of the water connections 
 items += [
  dict(id="geo_manifold", name="Geothermal loop manifolds", category="Geothermal", system="geothermal.loop", room="Utility", layer="mechanical",
       builder="pe_manifold", size=[30, 30, 8], at=[0.56, MAN_Y, MAN_Z], facing=90, mirror=True,
-      info=dict(model="Geo-Hydro MPE532PS PE manifold set", price="$802.90 (quote MMUL8476-5, special order)",
-        specs=[["Mains", "1-1/4 in PE"], ["Circuits", "5 x 3/4 in, each with a 1 in ball valve"], ["Piping", "Reverse return. Greg's summary has supply and return in separate 4 in sweeps with a 36 in radius"],
+      info=dict(model="Geo-Hydro MPE532PS PE manifold set", price=PRICE_PRIVATE,
+        specs=[["Mains", "1-1/4 in PE"], ["Circuits", "5 x 3/4 in, each with a 1 in ball valve"], ["Piping", "Reverse return. The supplier's summary has supply and return in separate 4 in sweeps with a 36 in radius"],
                ["Loop entry", "One sleeve through the slab at the north wall, about 1-1/2 ft east of the west wall. The ten pipes fan out from it to the valves"],
                ["Loop field", "5 loops of 3/4 in x 600 ft PE, 103.8 gal system volume"], ["Fluid", "20% propylene glycol (Fernox Alphi-11 with F1 inhibitor)"]],
-        notes=["Layout on the wall is ASSUMED. Greg's summary gives the parts and the piping scheme, not a wall elevation.",
-               "Raised so the valves sit about 2-1/2 ft off the floor and the loop pipes have room to bend up from the sleeve for fusing (Maxwell, 11/18/2026; Greg asked for the same).",
+        notes=["Layout on the wall is ASSUMED. The supplier's summary gives the parts and the piping scheme, not a wall elevation.",
+               "Raised so the valves sit about 2-1/2 ft off the floor and the loop pipes have room to bend up from the sleeve for fusing (owner, 11/18/2026; the supplier asked for the same).",
                "Ten 3/4 in PE pipes are 1.05 in across each, so they need about a 6 in sleeve. A 2 in conduit holds one. Shown as one 6 in sleeve until the size in the slab is confirmed."],
-        placement="Northwest corner of the utility room, on the west wall (Maxwell, 11/15/2026).")),
+        placement="Northwest corner of the utility room, on the west wall (owner, 11/15/2026).")),
  dict(id="flow_center", name="Geo-Flo flow center", category="Geothermal", system="geothermal.loop", room="Utility", layer="mechanical",
       builder="flow_center", size=[13, 22, 11], at=[0.56, FC_Y, FC_Z], facing=90,
-      info=dict(model="Geo-Flo GF-1272 NP2, non pressurized, 2 pumps", price="$1,367.52 (quote MMUL8476-5)",
-        specs=[["Pumps", "Two circulators"], ["Connections", "GF-2911 Flo-Link fusion set, 1-1/4 in"], ["Location", "First floor, per Greg's design summary"]],
+      info=dict(model="Geo-Flo GF-1272 NP2, non pressurized, 2 pumps", price=PRICE_PRIVATE,
+        specs=[["Pumps", "Two circulators"], ["Connections", "GF-2911 Flo-Link fusion set, 1-1/4 in"], ["Location", "First floor, per the supplier's design summary"]],
         notes=[APPROX, "Service: 2 ft of open floor in front for swapping a pump or hooking up flush hoses, and its fill cap on top is about 5 ft off the floor with nothing over it. "
                       "Geo-Flo gives no clearance numbers; it says only to check the fluid level in the canister, mostly in the first days after a fill. "
-                      "OPEN QUESTION for Greg: a non pressurized flow center normally sits level with or above the heat pump, and here the heat pump is about 9 ft above it.",
+                      "OPEN QUESTION for the supplier: a non pressurized flow center normally sits level with or above the heat pump, and here the heat pump is about 9 ft above it.",
                "Kept on the west wall, which is an outside wall, so pump hum does not pass into bedroom 3 behind the north wall. "
                       "It sits under the heat pump's water connections, so the insulated lines go straight up and only cross about 3 ft of attic."],
         placement="Utility room west wall, south of the manifolds. 1-1/4 in insulated pipes run from here straight up through the ceiling to the heat pump.")),
  dict(id="water_heater", name="Heat pump water heater", category="Hot water", system="plumbing.dhw", room="Utility", layer="mechanical",
       builder="hpwh", size=[24.25, 74.2], at=[WH_X, TANK_Y, 0], facing=0, flip=True,
-      info=dict(model="Rheem ProTerra 80 gal hybrid with LeakGuard (PROPH80 T2 RH400-SO)", price="$3,467 at US Supply (pickup only, 11/18/2026); check Lowe's and Home Depot",
+      info=dict(model="Rheem ProTerra 80 gal hybrid with LeakGuard (PROPH80 T2 RH400-SO)", price=PRICE_PRIVATE,
         specs=[["Tank", "80 gal, 87 gal first hour rating"], ["Efficiency", "UEF 4.07"], ["Size", "24-1/4 in diameter x 74-3/16 in tall, 6 in clear above for the filter"],
                ["Power", "240 V, 30 A, 10 AWG"], ["Air", "Intake and exhaust both ducted to the attic, so the solid utility door needs no louvers"],
                ["Fed by", "The 50 gal desuperheater preheat tank next to it"]],
         links=[["Spec sheet", "https://files.rheem.com/blobazrheem/wp-content/uploads/sites/2/Hybrid-Electric-HPWH-with-LeakGuard-Spec-Sheet.pdf"],
                ["US Supply", "https://www.ussupply.com/80-gal-professional-prestige-proterra-hybrid-electric-heat-pump-4-5kw-amp-ef4-07-2047131.html"],
                ["Research doc", "https://claude.ai/artifact/49L6BApM9Yqx434FQv1fWF"]],
-        notes=["Maxwell (11/18/2026): plan for 4 people and err on the big side, keep the utility door solid so the hall stays quiet, use two tanks, and keep a heat pump unit because the house is meant to go off grid.",
+        notes=["The owner (11/18/2026): plan for 4 people and err on the big side, keep the utility door solid so the hall stays quiet, use two tanks, and keep a heat pump unit because the house is meant to go off grid.",
                "Sheet U-11 names a Rheem Performance Platinum 50 gal hybrid with a recirculation pump; this is the same family, one size up.",
                "Runner up: A.O. Smith Signature 900 HPS10-80H45DV (45 dBA published, 69 in tall).",
                "Shown with the U-11 details: 2 in drain pan, expansion tank, recirculation pump.", APPROX],
-        placement="South wall of the utility room (Maxwell, 11/15/2026), 5 in off the wall so the piping runs behind it. It stands 16 in east of the preheat tank so the valves, the recirculation pump and the mixing valve between the tanks can be reached. Its two ducts rise in one truss bay and come out on the attic deck east of the return plenum.")),
+        placement="South wall of the utility room (owner, 11/15/2026), 5 in off the wall so the piping runs behind it. It stands 16 in east of the preheat tank so the valves, the recirculation pump and the mixing valve between the tanks can be reached. Its two ducts rise in one truss bay and come out on the attic deck east of the return plenum.")),
  dict(id="preheat_tank", name="Desuperheater preheat tank", category="Hot water", system="plumbing.dhw", room="Utility", layer="mechanical",
       builder="storage_tank", size=[PH_D, 59.0], at=[PH_X, TANK_Y, 0], facing=0,
-      info=dict(model="Rheem Professional Classic 50 gal electric (PROE50 T2 RH95), elements left unwired", price="$744 at HVACDirect (11/18/2026)",
+      info=dict(model="Rheem Professional Classic 50 gal electric (PROE50 T2 RH95), elements left unwired", price=PRICE_PRIVATE,
         specs=[["Tank", "50 gal, no power: only the geothermal desuperheater heats it"], ["Piping", "Cold supply in, preheated water out to the heat pump water heater's cold inlet"],
                ["Desuperheater", "The geo's built in pump pulls from the bottom drain port and returns through a tee at the cold inlet"],
                ["Bypass", "Valves so the heat pump water heater can run on its own"]],
@@ -318,9 +319,9 @@ items += [
 runs.append(dict(id="geo_conduit", name="Loop entry sleeve", category="Geothermal", system="geothermal.loop", dia=6.6, mat="condensate",
     points=[[CON_X, CON_Y, 0.0], [CON_X, CON_Y, 0.5]],
     info=dict(model="PVC sleeve through the slab, shown at 6 in",
-              specs=[["Carries", "All five loops: ten 3/4 in PE pipes, 1.05 in across each"], ["Where", "North wall, about 1-1/2 ft east of the west wall (Maxwell, 11/19/2026, as built)"]],
+              specs=[["Carries", "All five loops: ten 3/4 in PE pipes, 1.05 in across each"], ["Where", "North wall, about 1-1/2 ft east of the west wall (owner, 11/19/2026, as built)"]],
               notes=["Size to confirm. Ten of these pipes need about a 6 in sleeve, five fit in a 4 in, and a 2 in conduit holds only one. "
-                     "Greg's design summary called for two 4 in sweeps, one for the supplies and one for the returns."])))
+                     "The supplier's design summary called for two 4 in sweeps, one for the supplies and one for the returns."])))
 for k in range(5):
     xc = CON_X + (k - 2) * 0.1                     # legs further south land further east in the sleeve, so no two pipes cross
     for row, (xl, dy, zt, yc) in enumerate([(MAN_XS, 0.0, 1.35, CON_Y - 0.06), (MAN_XR, 1.4 / 12, 0.9, CON_Y + 0.06)]):
@@ -340,10 +341,10 @@ for k, (zc, dy, jog) in enumerate([(17.6, 3.2 / 12, []), (5.6, -3.2 / 12, [1.3])
                [[jog[0] if jog else GX, GEO_Y, z], [HP_PX, GEO_Y, z], [HP_PX, HP_S + 0.97, z]],
         info=dict(model="1-1/4 in PE with Aeroflex elastomeric insulation", specs=[["From", "Flow center in the utility room"], ["To", "Heat pump in the attic, through 1 in ball valves and the GF-1366 rubber hose kit"],
                                                                                     ["Length", "About 6 ft up and 5 ft across the attic, each"], ["Beside them", "The desuperheater lines drop through the deck 3 ft away, at the heat pump's connection end"]],
-                  notes=["Straight up the west wall from the flow center, through the ceiling and the attic deck, then across to the heat pump's connection end (Maxwell, 11/18/2026). "
+                  notes=["Straight up the west wall from the flow center, through the ceiling and the attic deck, then across to the heat pump's connection end (owner, 11/18/2026). "
                          "The heat pump was turned so its connections sit right above the flow center. Exact route is set on site."])))
 
-# ---- domestic water. Slab penetrations as built (Maxwell, 11/19/2026): the well line comes up at the south wall about 1-1/2 ft
+# ---- domestic water. Slab penetrations as built (owner, 11/19/2026): the well line comes up at the south wall about 1-1/2 ft
 # off the west wall, right below the loop sleeve on the north wall, and the house hot water lines and the drain come up about
 # 1 ft further east on the same wall. Those all land in the open corner west of the preheat tank, so the tanks stay put.
 # The well line crosses the room overhead to the pressure tank and the filters on the north wall (the south wall is full of
@@ -357,8 +358,8 @@ PH_TOP = 59.0 / 12 + 3 / 12                        # top of the preheat tank's b
 GAP_X = WCX - 0.03                                 # the vertical pipes in the gap between the tanks
 Y_COLD, Y_WALL = US - 0.39, US - 0.19              # cold line behind the preheat tank; hot and recirculation lines on the wall
 Z_COLD, Z_HOT, Z_RC, Z_WELL = 7.4, 7.0, 7.2, 7.9   # overhead levels, all under the 9 ft ceiling and clear of a 6 ft 6 in head
-WELL_X = UW + 1.5                                  # well line up through the slab, south wall (Maxwell, 11/19/2026)
-HL_X = UW + 2.5                                    # house hot water lines and the drain, 1 ft further east (Maxwell, 11/19/2026)
+WELL_X = UW + 1.5                                  # well line up through the slab, south wall (owner, 11/19/2026)
+HL_X = UW + 2.5                                    # house hot water lines and the drain, 1 ft further east (owner, 11/19/2026)
 X_HC, X_HH, X_HR = HL_X - 0.22, HL_X - 0.03, HL_X + 0.15                       # house cold, house hot, recirculation back
 X_DR, Y_DR = HL_X + 0.3, US - 0.54                 # floor drain, just in front of the lines
 HOT, HOT_R = 1.9, 1.5                              # 3/4 in and 1/2 in copper with pipe insulation, outside diameter
@@ -371,7 +372,7 @@ PT_D, PT_H = 16.0, 62.0                            # pressure tank, in: a slim t
 PT_X = 5.95
 PT_CY = UN + (1 + PT_D / 2) / 12
 UV_Z, UV_H = 2.55, 42.0
-# Stick vacuum (Maxwell, 11/19/2026): moved from the utility room to the hall closet off hall 2 (inside x 16.664 to 19.747, y 18.866 to 22.408,
+# Stick vacuum (owner, 11/19/2026): moved from the utility room to the hall closet off hall 2 (inside x 16.664 to 19.747, y 18.866 to 22.408,
 # door on its west side). It hangs on the closet's back (east) wall, straight across from the door.
 VAC_WALL, VAC_Y = built_face(19.747, "x", 20.64), 20.64   # back wall inside face, and the dock's centre along it (the door's centre line)
 def dhw(id, name, dia, mat, points, model, notes, specs=None, info_of=None, system="plumbing.dhw", category="Hot water"):
@@ -384,10 +385,10 @@ def well(id, name, dia, mat, points, model=None, notes=None, specs=None, info_of
 # well line: up at the south wall, overhead north, along the north wall and down into the tank tee
 well("well_line", "Well water line", 1.32, "pe",
      [[WELL_X, Y_WALL, 0.0], [WELL_X, Y_WALL, Z_WELL], [WELL_X, LN + 0.2, Z_WELL], [TT_X + 0.04, LN + 0.2, Z_WELL], [TT_X + 0.04, LN + 0.2, 1.0]],
-     "1 in polyethylene from the submersible pump (Crabtree Drilling)",
-     ["Comes up through the slab at the south wall about 1-1/2 ft off the west wall (Maxwell, 11/19/2026). It rises in the corner, crosses the room overhead "
-      "at about 8 ft and drops to the tank tee next to the pressure tank, about 17 ft of pipe. Line size is ASSUMED; Crabtree's quote says pipe, wire and fittings are included."],
-     specs=[["From", "6 in PVC cased well, estimated 100 ft deep, 1/2 HP submersible pump (Crabtree estimate 2479)"], ["To", "Tank tee at the pressure tank"]])
+     "1 in polyethylene from the submersible pump (the well driller)",
+     ["Comes up through the slab at the south wall about 1-1/2 ft off the west wall (owner, 11/19/2026). It rises in the corner, crosses the room overhead "
+      "at about 8 ft and drops to the tank tee next to the pressure tank, about 17 ft of pipe. Line size is ASSUMED; the well driller's quote says pipe, wire and fittings are included."],
+     specs=[["From", "6 in PVC cased well, estimated 100 ft deep, 1/2 HP submersible pump (the well estimate)"], ["To", "Tank tee at the pressure tank"]])
 well("well_tank", None, 1.32, "pe", [[TT_X, LN + 0.1, 1.0], [TT_X, LN + 0.1, 0.25], [TT_X, PT_CY, 0.25], [PT_X - 0.45, PT_CY, 0.25]], info_of="well_line")
 well("well_to_filters", "Well water to the filters", 1.1, "copper",
      [[TT_X - 0.04, LN, 1.0], [TT_X - 0.04, LN, HEAD_Z], [SP_X, LN, HEAD_Z]],
@@ -404,7 +405,7 @@ dhw("dhw_cold", "Treated cold water", 1.1, "copper",
     specs=[["Valves", "Shutoff after the UV, shutoff and union at the preheat tank"], ["Expansion tank", "Hangs from a short stub near the north wall, as U-11 shows"]])
 dhw("dhw_cold_house", "Cold water to the house", 1.1, "copper", [[UV_X, Y_COLD, Z_COLD], [X_HC, Y_COLD, Z_COLD], [X_HC, Y_COLD, 0.0]],
     "3/4 in copper to PEX under the slab",
-    ["Drops through the slab with the hot lines, about 2-1/2 ft off the west wall. ASSUMED: Maxwell said the hot water lines and the drain come up there; the house cold is "
+    ["Drops through the slab with the hot lines, about 2-1/2 ft off the west wall. ASSUMED: the owner said the hot water lines and the drain come up there; the house cold is "
      "drawn with them until the plumber confirms where it goes."])
 dhw("dhw_cold_stub", None, 1.1, "copper", [[UV_X, LN, 6.75], [UV_X + 0.75, LN, 6.75]], None, None, info_of="dhw_cold")
 dhw("dhw_preheat", "Preheated water to the heat pump water heater", HOT, "foam",
@@ -415,7 +416,7 @@ dhw("dhw_hot", "Hot water to the house", HOT, "foam",
     [[WCX, WHOT_Y, WHOT_Z], [GAP_X, WHOT_Y, WHOT_Z], [GAP_X, WHOT_Y, Z_HOT], [GAP_X, Y_COLD - 0.15, Z_HOT], [X_HH, Y_COLD - 0.15, Z_HOT], [X_HH, Y_WALL, Z_HOT], [X_HH, Y_WALL, 0.0]],
     "3/4 in copper, insulated, to PEX under the slab",
     ["Heat pump water heater high side hot outlet, up through the thermostatic mixing valve, west above the preheat tank and down through the slab "
-     "about 2-1/2 ft off the west wall (Maxwell, 11/19/2026), where the lines to the rest of the house run."])
+     "about 2-1/2 ft off the west wall (owner, 11/19/2026), where the lines to the rest of the house run."])
 X_RC = PH_X + 0.76                                 # between the desuperheater drop and the gap between the tanks
 dhw("dhw_recirc", "Hot water recirculation return", HOT_R, "foam",
     [[X_HR, Y_WALL, 0.0], [X_HR, Y_WALL, Z_RC], [X_HR, Y_COLD - 0.3, Z_RC], [X_RC, Y_COLD - 0.3, Z_RC], [X_RC, Y_WALL, Z_RC], [X_RC, Y_WALL, 1.2], [GAP_X, Y_WALL, 1.2], [GAP_X, WC_Y, 1.2]],
@@ -423,7 +424,7 @@ dhw("dhw_recirc", "Hot water recirculation return", HOT_R, "foam",
                                  "comes down the south wall between the two tanks through the pump at chest height, and tees into the water heater's cold inlet pipe. "
                                  "Which of the lines in the slab is the return is ASSUMED. A check valve and a timer or demand control are ASSUMED.",
                                  "Insulated like the hot line: a recirculation loop is hot whenever it runs, so bare pipe would give that heat away all day."])
-# Pan drains (Maxwell, 11/19/2026: the drain is a floor drain for the water heater's pan). Both tanks' pans drain to it and end
+# Pan drains (owner, 11/19/2026: the drain is a floor drain for the water heater's pan). Both tanks' pans drain to it and end
 # an inch above the grate so there is an air gap. The water heater's line runs behind the preheat tank, under the desuperheater pipe.
 PAN_Z = 0.1
 WH_PAN = WH_X - (WR * 12 + 2) / 12
@@ -447,34 +448,34 @@ items += [
                 notes=["Its cold side tees off the cold line; that small tee is not drawn.", APPROX])),
  dict(id="floor_drain", name="Floor drain", category="Hot water", system="plumbing.drain", room="Utility", layer="mechanical",
       builder="floor_drain", size=[6, 0.5, 6], at=[X_DR, Y_DR + 0.25, 0], facing=0,
-      info=dict(model="Floor drain with a round grate, about 4 in", specs=[["Where", "South wall, about 2-1/2 ft off the west wall, beside the house hot lines (Maxwell, 11/19/2026)"],
+      info=dict(model="Floor drain with a round grate, about 4 in", specs=[["Where", "South wall, about 2-1/2 ft off the west wall, beside the house hot lines (owner, 11/19/2026)"],
                                                                          ["Takes", "Both tanks' drain pans and relief valves, the spin down flush, a softener's backwash if one goes in"]],
-                notes=["Maxwell (11/19/2026): the drain line coming up here will become a floor drain and pan drain for the water heater. Trap primer, size and exact spot are the plumber's.", APPROX])),
+                notes=["The owner (11/19/2026): the drain line coming up here will become a floor drain and pan drain for the water heater. Trap primer, size and exact spot are the plumber's.", APPROX])),
  # ---- well water: pressure tank and treatment, north wall
  dict(id="pressure_tank", name="Well pressure tank", category="Well water", system="plumbing.well", room="Utility", layer="mechanical",
       builder="pressure_tank", size=[PT_D, PT_H], at=[PT_X, UN + 0.02, 0], facing=180,
-      info=dict(model="Slim diaphragm well tank, about 44 gal (generic tall model)", price="Included in Crabtree's $4,900 pump system (estimate 2479, approved 3/11/2026)",
-        specs=[["Pump", "1/2 HP submersible with a pressure switch (Crabtree estimate 2479)"], ["Size", "About 16 in across and 62 in tall"],
+      info=dict(model="Slim diaphragm well tank, about 44 gal (generic tall model)", price=PRICE_PRIVATE,
+        specs=[["Pump", "1/2 HP submersible with a pressure switch (the well estimate)"], ["Size", "About 16 in across and 62 in tall"],
                ["Pressure", "Usually a 40/60 PSI switch with the tank pre-charged to 38 PSI"], ["Connection", "1 in at the bottom, through the tank tee"]],
-        links=[["Crabtree Drilling", "https://www.crabtreedrilling.com"]],
-        notes=["Crabtree's approved estimate lists a 1/2 HP submersible pump system 'including a pressure tank, pipe, wire, fittings, ditch digging and labor' but not the tank model or size. "
+        links=[],
+        notes=["The well driller's approved estimate lists a 1/2 HP submersible pump system 'including a pressure tank, pipe, wire, fittings, ditch digging and labor' but not the tank model or size. "
                "The size here is ASSUMED: a 44 gal tank is a common match for a 1/2 HP pump and gives about 12 gal between pump starts. "
-               "A slim, tall tank was picked over the usual 22 in one so the walkway past the water tanks stays about 22 in wide (Maxwell, 11/19/2026: slimmer is fine, there is height to use). "
-               "The quote also offered a 1 HP constant pressure system for $5,800 as an alternate; the approved total ($10,919) has the 1/2 HP system.",
-               "Well (same estimate): 6 in PVC casing, estimated 100 ft, $43/ft past that.", APPROX],
+               "A slim, tall tank was picked over the usual 22 in one so the walkway past the water tanks stays about 22 in wide (owner, 11/19/2026: slimmer is fine, there is height to use). "
+               "The quote also offered a 1 HP constant pressure system as an alternate; the approved one has the 1/2 HP system.",
+               "Well (same estimate): 6 in PVC casing, estimated 100 ft.", APPROX],
         placement="North wall of the utility room, east of the filters. The pump is down the well, so the only noise here is the pressure switch clicking.")),
  dict(id="tank_tee", name="Tank tee and pressure switch", category="Well water", system="plumbing.well", room="Utility", layer="mechanical",
       builder="tank_tee", size=[10, 4, 3], at=[TT_X, LN + 0.1, 1.0], facing=180,
       info=dict(model="1 in brass tank tee with pressure switch, gauge, relief valve and drain", specs=[["Switch", "40/60 PSI, ASSUMED"]],
-                notes=["Part of Crabtree's pump system. Layout ASSUMED.", APPROX])),
+                notes=["Part of the well driller's pump system. Layout ASSUMED.", APPROX])),
  dict(id="spin_down", name="Spin down sediment screen", category="Well water", system="plumbing.well", room="Utility", layer="mechanical",
       builder="spin_down", size=[6, 13, 6], at=[SP_X, UN, HEAD_Z - 11.5 / 12], facing=180,
       info=dict(model="Flushable spin down screen, 1 in, about 100 micron (generic)", specs=[["Service", "Open the flush valve at the bottom to rinse sand out, no cartridge"]],
-                notes=["Not in Crabtree's quote. The whole filter row is a placeholder until the water test comes back (Maxwell, 11/19/2026: approximate is fine).", APPROX])),
+                notes=["Not in the well driller's quote. The whole filter row is a placeholder until the water test comes back (owner, 11/19/2026: approximate is fine).", APPROX])),
  dict(id="filter_sediment", name="Sediment filter", category="Well water", system="plumbing.well", room="Utility", layer="mechanical",
       builder="big_blue", size=[8, 25, 9], at=[SD_X, UN, HEAD_Z - 23.3 / 12], facing=180,
       info=dict(model="20 in x 4.5 in whole house housing, 5 micron pleated sediment cartridge (generic)", specs=[["Flow", "About 15 to 20 gpm"], ["Cartridge", "Change every 3 to 6 months"]],
-                notes=["Generic placeholder, not in Crabtree's quote.", APPROX])),
+                notes=["Generic placeholder, not in the well driller's quote.", APPROX])),
  dict(id="filter_carbon", name="Carbon filter", category="Well water", system="plumbing.well", room="Utility", layer="mechanical",
       builder="big_blue", size=[8, 25, 9], at=[CB_X, UN, HEAD_Z - 23.3 / 12], facing=180, sump="grey",
       info=dict(model="20 in x 4.5 in whole house housing, carbon block cartridge (generic)", specs=[["Takes out", "Taste, odor and some chemicals"], ["Cartridge", "Change every 6 to 12 months"]],
@@ -482,15 +483,15 @@ items += [
  dict(id="uv_sterilizer", name="UV sterilizer", category="Well water", system="plumbing.well", room="Utility", layer="mechanical",
       builder="uv_system", size=[8, UV_H, 6], at=[UV_X, UN, UV_Z], facing=180,
       info=dict(model="Whole house UV sterilizer, about 12 gpm (Viqua VH410 class, generic)", specs=[["Power", "120 V outlet nearby"], ["Lamp", "Change once a year"], ["Order", "Last, after the filters, so the water it sees is clear"]],
-                notes=["Generic placeholder, not in Crabtree's quote. Common on private wells to kill bacteria; the county may want a bacteria test either way.", APPROX])),
+                notes=["Generic placeholder, not in the well driller's quote. Common on private wells to kill bacteria; the county may want a bacteria test either way.", APPROX])),
  dict(id="softener_space", name="Water softener (space reserved)", category="Well water", system="plumbing.well", room="Utility", layer="mechanical",
       builder="softener_cabinet", size=[14, 44, 17.5], at=[UE - 0.66, US - 0.02, 0], facing=0,   # 0.66: at 0.62 it ran 3/8 in under the utility door casing (clash_audit 11/27/2026)
       info=dict(model="Space for a cabinet softener, about 14 W x 17-1/2 D x 44 H in (generic, not decided)",
-        specs=[["Status", "Not decided. Space kept so one can go in later (Maxwell, 11/19/2026)"], ["Needs", "120 V outlet, the floor drain for backwash (about 8 ft of 1/2 in tubing), and the treated cold line"],
+        specs=[["Status", "Not decided. Space kept so one can go in later (owner, 11/19/2026)"], ["Needs", "120 V outlet, the floor drain for backwash (about 8 ft of 1/2 in tubing), and the treated cold line"],
                ["Would sit", "After the filters, before the preheat tank, with a bypass valve"]],
         notes=["Southeast corner, south of the hall door, so the door still opens fully. A cabinet unit (resin and salt in one box) fits; a twin tank one does not.",
                "Whether it is needed depends on the water test (hardness and iron). Piping to it is not drawn.", APPROX])),
- # ---- cleaning (Maxwell, 11/19/2026): the stick vacuum lives in the hall closet on its wall charging dock
+ # ---- cleaning (owner, 11/19/2026): the stick vacuum lives in the hall closet on its wall charging dock
  dict(id="stick_vacuum", name="Dyson V8 stick vacuum on its wall dock", category="Cleaning", system="household", room="Hall closet", layer="appliances",
       builder="stick_vacuum", size=[9.8, 49.1, 8.8], at=[VAC_WALL - 0.01, VAC_Y, 0], facing=270,
       info=dict(model="Dyson V8 cordless stick vacuum (clear bin, long wand) with its wall docking station and charger",
@@ -498,15 +499,15 @@ items += [
                ["Dock", "Screws to the wall with its top about 4 ft up, charges the vacuum while it hangs and holds two tools"],
                ["Power", "One 120 V duplex outlet about 18 in up, just north of the vacuum, for the charger"],
                ["Run time", "Up to about 40 min on low, roughly 5 h to recharge"]],
-        notes=["Placeholder for where the vacuum is kept (Maxwell, 11/19/2026). Exact V8 variant not picked, so the size is from the V8 class.",
-               "The charger outlet is not on Andy's U-11: it is in the Electrical layer as an added outlet, so tell the electrician it is wanted here. U-11 shows no outlet in this closet.", APPROX],
-        placement="Hall closet off hall 2, on the back (east) wall straight across from the door (Maxwell, 11/19/2026: moved here from the utility room). It sticks out about 9 in into the 3 ft deep closet, which leaves about 2 ft 3 in in front of it.")),
+        notes=["Placeholder for where the vacuum is kept (owner, 11/19/2026). Exact V8 variant not picked, so the size is from the V8 class.",
+               "The charger outlet is not on the architect's U-11: it is in the Electrical layer as an added outlet, so tell the electrician it is wanted here. U-11 shows no outlet in this closet.", APPROX],
+        placement="Hall closet off hall 2, on the back (east) wall straight across from the door (owner, 11/19/2026: moved here from the utility room). It sticks out about 9 in into the 3 ft deep closet, which leaves about 2 ft 3 in in front of it.")),
  dict(id="ro_system", name="Reverse osmosis drinking water", category="Kitchen appliance", system="plumbing.well", room="Kitchen", layer="appliances",
       builder="ro_unit", size=[5.7, 18, 17.6], at=[10.85, 51.42, 0.34], facing=0,
       info=dict(model="Tankless under sink reverse osmosis with its own faucet (generic, Waterdrop G3 class)",
         specs=[["Size", "About 5.7 W x 18 H x 17.6 D in, stands beside the disposal"], ["Needs", "Cold line tee, a drain saddle on the sink drain, and an outlet for the pump"],
                ["Faucet", "Small RO faucet in a hole beside the main faucet"]],
-        notes=["Under the kitchen sink rather than whole house: the utility room has no room left, and you only need RO water for drinking and cooking (Maxwell, 11/19/2026: under the sink is fine).",
+        notes=["Under the kitchen sink rather than whole house: the utility room has no room left, and you only need RO water for drinking and cooking (owner, 11/19/2026: under the sink is fine).",
                "Not picked yet.", APPROX],
         placement="Inside the sink base, right side, behind the right door.")),
 ]
@@ -530,7 +531,7 @@ dhw("sink_trap", "Laundry sink drain", 1.9, "pvc",
 dhw("sink_riser", None, 2.375, "pvc", [[round(SINK_X, 3), round(SINK_BACK, 4), 0], [round(SINK_X, 3), round(SINK_BACK, 4), 2.0]], None, None,
     info_of="sink_trap", system="plumbing.laundry", category="Laundry sink plumbing")
 
-# Desuperheater (Maxwell, 11/18/2026). The preheat tank stands just east of the heat pump's hot water connections, so the two
+# Desuperheater (owner, 11/18/2026). The preheat tank stands just east of the heat pump's hot water connections, so the two
 # insulated 3/4 in lines step sideways off the ports and drop straight through the deck into the lane behind the tank.
 # One goes to the tank's drain port (water to the geo), the other tees into the cold drop above the tank (water back).
 DSH_Y = US - 0.24
@@ -546,14 +547,14 @@ for k in range(2):
         info=dict(model="3/4 in copper or PEX with pipe insulation, to and from the geo's built in desuperheater pump",
                   specs=[["Supply to the geo", "From the preheat tank's bottom drain port"], ["Return from the geo", "Tees into the cold drop just above the preheat tank"],
                          ["Length", "About 5 ft and 10 ft: straight down from the heat pump's connections to the tank"]],
-                  notes=["The lines drop straight through the attic deck from the heat pump's hot water connections and down the wall just west of the preheat tank (Maxwell, 11/18/2026). "
+                  notes=["The lines drop straight through the attic deck from the heat pump's hot water connections and down the wall just west of the preheat tank (owner, 11/18/2026). "
                          "Service parts from the GZT manual (p.39): a shutoff valve on each line at the tank, an air vent at the high point, which here is at the heat pump in the attic, "
                          "and drain valves for flushing and purging the circuit. Copper only, 5/8 in OD or larger, 50 ft at most, 3/8 in wall insulation. "
                          "Route is ASSUMED. Line size and the maximum run come from the GZT installation manual."])))
 
 # ------------------------------------------------------------------ attic: heat pump, ERV
 # ERV: raised to the height of the heat pump's top, in line with it and just south of its piping, so its two room side ducts run
-# straight over the top of the heat pump with no bends (Maxwell, 11/18/2026: it can go up, and the ducts should stay off the floor).
+# straight over the top of the heat pump with no bends (owner, 11/18/2026: it can go up, and the ducts should stay off the floor).
 ERV_Z = HP_Z + 21.2 / 12 + 0.4                    # centre of the ERV's duct adapters, and of the two ducts over the heat pump
 ERV_N = HP_S + 1.45                               # its room (north) end
 ERV_S = ERV_N + 24.8 / 12                         # its outdoor (south) end
@@ -561,52 +562,52 @@ ERV_XF, ERV_XS = HP_CX - 0.415, HP_CX + 0.415     # fresh air adapter (west) and
 items += [
  dict(id="heat_pump", name="Geothermal heat pump", category="HVAC", system="hvac.air", room="Attic", layer="mechanical",
       builder="geo_horizontal", size=[21.7, 21.2, 56], at=HP_AT, facing=270, mirror=True,
-      info=dict(model="GeoComfort GZT048, 4 ton two stage, horizontal, shown with a right hand return", price="$9,979.20, or $11,797.82 for the whole quote MMUL8476-4",
+      info=dict(model="GeoComfort GZT048, 4 ton two stage, horizontal, shown with a right hand return", price=PRICE_PRIVATE,
         specs=[["Cabinet", "21.7 W x 21.2 H x 56.0 L in"], ["Supply opening", "11.6 x 12.5 in"], ["Full load", "48,700 Btuh cooling at EER 17.3, 36,900 Btuh heating at COP 3.6"],
                ["Part load", "38,000 Btuh at EER 24.4, 29,300 Btuh at COP 4.1"], ["Airflow", "1,368 CFM design (M-10)"], ["Load", "Manual J: 35,394 Btuh heating, 41,028 Btuh cooling"],
-               ["With it", "AXCH151MB 15 kW heater $514.20, AFR1836A filter rack $132, two MERV 13 18 x 36 filters $175.68, EZ-Trap, Sensi Touch thermostat $271.20"]],
-        notes=["Andy's plan names a ClimateMaster Tranquility 30 as the basis of design and assumes a downflow unit. This is the unit Greg quoted and Maxwell sent Andy on 8/14/2026.",
-               "Greg's quote MMUL8476-4 is for GZT048J11LM1CCS, which is a left hand return. This layout needs the right hand return version: standing at the "
-               "water connection end, the return and filter are on the right. The unit is not ordered yet, so ask Greg to quote the right hand model and confirm which side the service panels are on.",
+               ["With it", "AXCH151MB 15 kW heater, AFR1836A filter rack, two MERV 13 18 x 36 filters, EZ-Trap, Sensi Touch thermostat"]],
+        notes=["The architect's plan names a ClimateMaster Tranquility 30 as the basis of design and assumes a downflow unit. This is the unit the supplier quoted and the owner sent the architect on 8/14/2026.",
+               "The supplier's the quote is for GZT048J11LM1CCS, which is a left hand return. This layout needs the right hand return version: standing at the "
+               "water connection end, the return and filter are on the right. The unit is not ordered yet, so ask the supplier to quote the right hand model and confirm which side the service panels are on.",
                "Service access from the GZT manual (p.17): 2 ft clear in front of the controls and compressor panel, which is the south (connection) end; 2 ft beside the blower door, "
                "which with end discharge is on the west side at the north end; working room for the reversing valve and heat exchanger on the west side and for the TXV and filter drier "
                "on the east side, both near the south end. The west aisle is 2 ft, the return plenum stops at the coil so the TXV corner is open, and the ERV intake duct runs along the west wall "
                "just above the cabinet's height, so the aisle is clear up to about 2-1/2 ft over the deck. STILL SHORT: the ERV hangs 17 in in front of the controls end and has to move.",
                "Condensate: the drain is at the north end, the EZ-Trap needs 6-1/2 in of height so the unit sits on a 6-1/2 in pad, and the unit tilts 1/4 to 1/2 in toward the drain (p.19, p.35). "
                "Over a finished ceiling a secondary drain pan under the unit is the usual code answer; the manual shows it as optional.",
-               "Turned 90 degrees (Maxwell, 11/18/2026): supply out the north end toward the trunk, water and desuperheater connections on the south end right above the flow center, "
+               "Turned 90 degrees (owner, 11/18/2026): supply out the north end toward the trunk, water and desuperheater connections on the south end right above the flow center, "
                "return and filter on the east side, service panels facing a 2 ft aisle along the west wall."],
-        placement="On the attic deck over the utility room, where Andy drew HP-01, lengthwise north to south.")),
+        placement="On the attic deck over the utility room, where the architect drew HP-01, lengthwise north to south.")),
  dict(id="erv", name="Energy recovery ventilator", category="HVAC", system="hvac.ventilation", room="Attic", layer="mechanical",
       builder="erv", size=[21.0, 20.8, 24.8], at=[HP_CX, ERV_N, ERV_Z - 10.4 / 12], facing=180, hang=round((CFG["roof"]["north_wall_height"] + (ERV_N + 1.1) * CFG["roof"]["north_pitch"] / 12 - 0.9 - (ERV_Z + 10.4 / 12)) * 12, 1),
-      info=dict(model="Broan AI Series 210 ERV, side ports (B210E75RS). Replaces the Panasonic Intelli-Balance 100 that is ERV-01 on M-10", price="About $1,580 to $1,790 (11/19/2026)",
+      info=dict(model="Broan AI Series 210 ERV, side ports (B210E75RS). Replaces the Panasonic Intelli-Balance 100 that is ERV-01 on M-10", price=PRICE_PRIVATE,
         specs=[["Airflow", "65 to 210 CFM, self balancing. Low all the time, boost from a bathroom timer"], ["Size", "About 24.8 x 21 x 20.8 in, 47 lb, four 6 in ports"],
                ["Ducts", "Intake through the west wall by the pantry (shared 12 in hood with the range hood makeup air), exhaust through the west wall about 11 ft further north, both 8 in"],
                ["Stale air from", "Bath 1, bath 2 and powder exhaust grilles: 20 CFM each all the time, about 80 CFM from each shower room and 30 from the powder room on boost. Plus 20 CFM from the litter box in the utility room"],
                ["Fresh air to", "The supply plenum at the heat pump, so it reaches every room through the supply registers"], ["Mounting", "Hung level from the roof framing, its underside about 22 in above the deck"],
-               ["Controls", "Runs continuously on low; a 20/40/60 minute wall control (Broan VBATHW, about $34) in each bathroom boosts it; blower interlock wire to the heat pump"]],
+               ["Controls", "Runs continuously on low; a 20/40/60 minute wall control (Broan VBATHW) in each bathroom boosts it; blower interlock wire to the heat pump"]],
         links=[["Broan B210E75RS", "https://broan-nutone.com/en-us/product/freshairsystems/b210e75rs"]],
-        notes=["Maxwell, 11/19/2026: a larger ERV so the bathrooms need no fans of their own. This one unit does all the bath exhaust; the two shower fans, their ducts and their wall hoods are gone. "
-               "Alternatives: Panasonic Intelli-Balance 200 (about $2,730 to $3,135), RenewAire EV Premium L (30 to 280 CFM).", APPROX,
+        notes=["The owner, 11/19/2026: a larger ERV so the bathrooms need no fans of their own. This one unit does all the bath exhaust; the two shower fans, their ducts and their wall hoods are gone. "
+               "Alternatives: Panasonic Intelli-Balance 200, RenewAire EV Premium L (30 to 280 CFM).", APPROX,
                "What to expect: an ERV core hands some moisture back to the incoming air, so it clears a steamy mirror slower than a fan blowing straight outdoors, and boost pulls from all three "
                "bathrooms at once. If the bath 1 wet room proves too steamy, a fan on its own duct to the east wall can still be added there. The unit has to run all the time so damp air does not sit in the ducts. "
                "The port layout is ASSUMED from the side port model; check Broan's drawing before hanging it.",
-               "The bathrooms exhaust through this unit instead of separate fans (Maxwell, 11/17/2026). The code allows it because the ERV sends that air outdoors; "
+               "The bathrooms exhaust through this unit instead of separate fans (owner, 11/17/2026). The code allows it because the ERV sends that air outdoors; "
                "it has to run continuously at 20 CFM or more per bathroom (Ohio 4101:8-15-01, table 1505.4.4), so no bath fan is required.",
-               "Fresh air goes into the supply plenum, not the attic (Maxwell, 11/18/2026). ERV makers' instructions say the furnace blower should run whenever the ERV runs when it is tied into "
+               "Fresh air goes into the supply plenum, not the attic (owner, 11/18/2026). ERV makers' instructions say the furnace blower should run whenever the ERV runs when it is tied into "
                "the ductwork, and Building Science Corp. calls for an interlock and a motorized damper on a supply side connection. The heat pump's ECM blower can idle at low speed for this. "
-               "Andy should confirm the ERV can push against the supply plenum's pressure; the fallback is the return plenum, which the code also counts as supply ventilation (IRC M1505.4.1).",
+               "The architect should confirm the ERV can push against the supply plenum's pressure; the fallback is the return plenum, which the code also counts as supply ventilation (IRC M1505.4.1).",
                "One fan pulls from all three bathrooms, so the whole exhaust duct is under suction and air cannot be pushed from one bathroom into another. Backdraft dampers are for "
                "separate fans that share a duct. Each branch gets a balancing damper to set its airflow.",
-               "Set out to the Panasonic installation instructions the first unit came with (Maxwell, 11/18/2026); check them against Broan's: the two outdoor hoods are more than 10 ft apart, every duct connection has 2 ft or more of straight run "
+               "Set out to the Panasonic installation instructions the first unit came with (owner, 11/18/2026); check them against Broan's: the two outdoor hoods are more than 10 ft apart, every duct connection has 2 ft or more of straight run "
                "before its first elbow, the outdoor ducts are insulated, the unit hangs level on chains inside the conditioned attic, and the intake is well over 6 ft from the dryer and range hood outlets.",
                "A backdraft damper in the fresh air duct stops the heat pump's blower from pushing supply air backward through the ERV. With the blower off, the ERV's own fan still sends the fresh air "
                "down the supply trunk to every register, so it works without the heat pump running. Whole house ventilation is about 75 CFM for this size and bedroom count, "
-               "and a full boost is about 190 CFM, inside this unit's 210. Andy should confirm the size. The range hood cannot connect here, it has its own duct outdoors.",
-               "Litter box exhaust (Maxwell, 11/20/2026): a fourth pickup, 20 CFM from a low grille behind the litter box in the utility room. The bath grilles keep their 20 each, "
+               "and a full boost is about 190 CFM, inside this unit's 210. The architect should confirm the size. The range hood cannot connect here, it has its own duct outdoors.",
+               "Litter box exhaust (owner, 11/20/2026): a fourth pickup, 20 CFM from a low grille behind the litter box in the utility room. The bath grilles keep their 20 each, "
                "so the continuous setting goes from about 65 to 80 CFM (fresh air rises with it, the unit stays balanced). A 20 CFM constant airflow regulator on that branch "
                "holds it at 20 on boost too, so boost is unchanged for the bathrooms."],
-        placement="In line with the heat pump, just south of it, hung at the height of its top. Andy drew it west of HP-01.")),
+        placement="In line with the heat pump, just south of it, hung at the height of its top. The architect drew it west of HP-01.")),
 ]
 
 # ------------------------------------------------------------------ ducts
@@ -620,9 +621,9 @@ def supply(id, room, cfm, dia, points, grille=None, note=None, name=None, parent
     if grille: d["grilles"] = [grille]
     ducts.append(d)
 
-XW, YN, YE, XJ = HP_CX, 12.0, round(built_face(15.491, "y", 30.0) + 0.77, 3), 29.2        # west leg x, north leg y, east leg y, jog x (east leg 1/4 in clear of bedroom 1's south wall, attic face y 15.49: at 16.1 it ran 1 3/4 in into it, tools/clash_audit.mjs 11/27/2026): against bedroom 1's door wall (west face x 30.25), the attic's east wall there (Maxwell, 11/19/2026; it had stayed at 27.07 when that wall moved east from 28.12)
-TRUNK_NOTE = ("Rerouted from M-10. Andy drew this trunk down the middle of the attic at y about 21.6 ft. Maxwell asked for it along the north wall of the attic, "
-              "so it runs straight north from the heat pump with no turn (Maxwell, 11/18/2026), then along the north attic wall all the way to bedroom 1's west wall, follows that wall south, then runs east along bedroom 1's south wall (Maxwell, 11/17/2026: keep the middle of the attic free for storage). Size is Andy's 18 x 16 throughout, no reductions modelled.")
+XW, YN, YE, XJ = HP_CX, 12.0, round(built_face(15.491, "y", 30.0) + 0.77, 3), 29.2        # west leg x, north leg y, east leg y, jog x (east leg 1/4 in clear of bedroom 1's south wall, attic face y 15.49: at 16.1 it ran 1 3/4 in into it, tools/clash_audit.mjs 11/27/2026): against bedroom 1's door wall (west face x 30.25), the attic's east wall there (owner, 11/19/2026; it had stayed at 27.07 when that wall moved east from 28.12)
+TRUNK_NOTE = ("Rerouted from M-10. The architect drew this trunk down the middle of the attic at y about 21.6 ft. The owner asked for it along the north wall of the attic, "
+              "so it runs straight north from the heat pump with no turn (owner, 11/18/2026), then along the north attic wall all the way to bedroom 1's west wall, follows that wall south, then runs east along bedroom 1's south wall (owner, 11/17/2026: keep the middle of the attic free for storage). Size is the architect's 18 x 16 throughout, no reductions modelled.")
 ducts.append(dict(id="supply_trunk", name="Supply trunk", category="HVAC supply duct", system="hvac.supply", type="supply", shape="rect", size=[18, 16], parent="supply_plenum", el=20,
     points=[[XW, HP_N - 2.0, ZTR], [XW, YN, ZTR], [XJ, YN, ZTR], [XJ, YE, ZTR], [41.2, YE, ZTR]],
     info=dict(model="18 x 16 in main trunk, 1,368 CFM", specs=[["Airflow", "1,368 CFM total"], ["Location", "On the attic deck against the north attic wall"]], notes=[TRUNK_NOTE])))
@@ -631,7 +632,7 @@ def drop(x, y0, ys, zt=ZT):      # leave the trunk's side, drop into the truss s
     return [[x, y0, DECK + 0.45], [x, y0 + (0.25 if ys > y0 else -0.25), zt], [x, ys, zt]]
 
 # The floor trusses sit on one 16 in grid across the house (they run continuous over the interior walls), so every
-# truss bay lines up from room to room: trusses at x = TG + 4/3 k, bays centred halfway between (Maxwell measured
+# truss bay lines up from room to room: trusses at x = TG + 4/3 k, bays centred halfway between (owner measured
 # 16 in on centre from the west wall, 11/20/2026). Each bay has about 12 1/2 in clear between the chords.
 # A duct may run north to south inside a bay at any size that fits, but anything crossing the trusses goes through
 # the web openings, so it is round and 6 in or less (tools/truss_clash.py checks both).
@@ -649,13 +650,13 @@ def truss_xs(r, ext=(0.6, 42.4)):  # trusses over one region: the grid ones that
     xs += [x for x in TEXTRA if lo - 1e-6 <= x <= hi + 1e-6]
     xs += [x for x, y0, y1 in CFG["floor_trusses"].get("extra_trusses", []) if lo - 1e-6 <= x <= hi + 1e-6 and y0 < r[3] - 0.1 and y1 > r[1] + 0.1]
     return sorted(xs)
-# Solid trimmable ends (Maxwell, 11/20/2026): where the trusses bear on the hall 2 north wall they are solid for a stretch south of
+# Solid trimmable ends (owner, 11/20/2026): where the trusses bear on the hall 2 north wall they are solid for a stretch south of
 # it, so nothing can pass through them there. [x, y from, y to] per truss.
 def _end(x, yw, inch):            # a negative length reaches north of the reference face
     return [x] + sorted([yw, round(yw + inch / 12, 3)])
 TENDS = [_end(round(TG + k * TSP, 4), yw, inch) for k0, k1, yw, inch in CFG["floor_trusses"].get("solid_ends", []) for k in range(k0, k1 + 1)]
 TENDS += [_end(x, yw, inch) for x, yw, inch in CFG["floor_trusses"].get("solid_ends_x", [])]
-# Where each truss's web triangles start (Maxwell, 11/20/2026: the triangles line up across every truss, whatever its solid end).
+# Where each truss's web triangles start (owner, 11/20/2026: the triangles line up across every truss, whatever its solid end).
 # The webs are laid out at the measured pitch from the end of the shortest solid end on the same bearing wall, at a web peak
 # (the hall 1 west wall truss "ends at a web peak" after its 7 in block), so the openings line up from truss to truss and a
 # duct crossing several of them can thread one row of triangles. A truss counts from its own bearing wall only south of it.
@@ -683,31 +684,31 @@ YREG_S = round(YC2 + 0.25 / 12, 3)                # centre of a register on that
 supply("s_closet3", "Closet 3", 26, 6, [[3.3, YN - 0.6, 11.0], [3.3, 10.6, 11.0]], dict(at=[3.3, 10.62, 11.0], size=[10, 6], wall=N), "High sidewall register through the attic wall.")
 supply("s_closet2", "Closet 2", 32, 6, [[4.7, YN - 0.6, 11.0], [4.7, 10.3, 11.0], [4.7, 5.5, 10.25]], dict(at=[4.7, 5.44, 10.25], size=[10, 6], wall=N), "Runs exposed along the ceiling of closet 3 to reach closet 2. ASSUMED.")
 supply("s_bed2", "Bedroom 2", 78, 6, [[8.5, YN - 0.6, 11.0], [8.5, 10.6, 11.0]], dict(at=[8.5, 10.62, 11.0], size=[12, 6], wall=N), "High sidewall register through the attic wall.")
-# Study (Maxwell, 11/18/2026): it is one of the most used rooms, has computers in it (about 1 kW, Maxwell 11/19/2026) and needs good
+# Study (owner, 11/18/2026): it is one of the most used rooms, has computers in it (about 1 kW, the owner 11/19/2026) and needs good
 # circulation with the door shut. 1 kW of computers, screens and a person is about 3,400 Btu/h; in cooling the supply is about 20 F
 # below the room, so it takes about 160 CFM (CFM = Btu/h / (1.08 x dT)) against M-10's 104.
-# Maxwell, 11/19/2026 (picked on a card after bedroom 1's door wall moved): no exposed duct along the ceiling, no booster fan and no
+# The owner, 11/19/2026 (picked on a card after bedroom 1's door wall moved): no exposed duct along the ceiling, no booster fan and no
 # motorized damper. Two 8 in high sidewall registers in the door wall, east of the high return. Later the same day he had the trunk's
 # elbow moved east against bedroom 1's door wall, so the trunk passes right behind both registers and each is a stub about 8 in long
 # straight off its north face, like bedroom 2's. tools/duct_balance.py: each gets about 110% of its 80 CFM with every damper open,
 # and with the door shut the high return and the two low stacks bring back about 84% at about 0.5 Pa. cfm 98 each is in M-10's
 # units: the tool scales every register to the 1,368 CFM system, which makes these 80 each.
 XS1, XS2 = 27.9, 29.5                             # register centres; the trunk's north leg now ends at x 29.95 and the deck at bedroom 1's door wall, x 30.25
-STUDY_NOTE = ("Two of these, side by side, replace the exposed duct, booster fan and motorized damper (Maxwell, 11/19/2026). Sized for about 1 kW of computers, "
+STUDY_NOTE = ("Two of these, side by side, replace the exposed duct, booster fan and motorized damper (owner, 11/19/2026). Sized for about 1 kW of computers, "
               "screens and a person: about 160 CFM in cooling, against M-10's 104. The supply trunk runs right behind this wall (its elbow moved east to bedroom 1's "
-              "door wall for this, Maxwell 11/19/2026), so each register is a stub about 8 in long straight off the trunk. Nothing passes through a floor truss.")
+              "door wall for this, the owner 11/19/2026), so each register is a stub about 8 in long straight off the trunk. Nothing passes through a floor truss.")
 STUDY_REG = ("Registers: long throw, bar type with adjustable blades, aimed along the sloped ceiling at the window about 10 ft away, so the air crosses the "
              "desk before it comes back. The supply and the returns are all in this wall, and a short throw register would let part of the air slip "
              "straight into the high return beside it.")
 STUDY_FIXED = ("The airflow is fixed. The hand damper on each run is reached from the attic: open in summer, part closed in winter, when the computers "
                "already heat the room. An outlet on the attic side of this wall would let a motorized damper replace the hand ones later. The rest of the "
                "house gives up about 5% of its air for this unless the blower is set near 1,440 CFM instead of 1,368.")
-# 11/29/2026 (Maxwell): his desktop PC moves out of the study into a rack mount case in the attic server rack, with fiber display and USB
+# 11/29/2026 (owner): his desktop PC moves out of the study into a rack mount case in the attic server rack, with fiber display and USB
 # cables down to the desk. Without about 800 W to 1 kW of computer heat the room needs about half the air, so it keeps one register (the
-# east one, furthest from the high return so the air crosses the room first), the high return and the west low stack. Maxwell picked this
+# east one, furthest from the high return so the air crosses the room first), the high return and the west low stack. The owner picked this
 # on a card. tools/duct_balance.py, door shut: 93% of the study's air comes back through its own returns (83% before), bedroom 1 stays 73%.
 PC_ATTIC = CFG.get("study", {}).get("pc_in_attic", False)
-STUDY_PC_NOTE = ("One register since 11/29/2026 (Maxwell): his desktop PC lives in the attic server rack, so the study only carries the screens, a laptop and "
+STUDY_PC_NOTE = ("One register since 11/29/2026 (owner): his desktop PC lives in the attic server rack, so the study only carries the screens, a laptop and "
                  "a person, about 80 CFM. The west register and the east low return stack were dropped; the freed stack bay carries the cable conduit.")
 for _k, _x in enumerate([XS2] if PC_ATTIC else [XS1, XS2]):
     supply("s_study" if _k == 0 else "s_study2", "Bedroom 4 / study", 98, 8, [[_x, YN - 0.6, 11.0], [_x, 10.6, 11.0]],
@@ -740,16 +741,16 @@ ducts.append(dict(id="supply_south_main", name="South supply main", category="HV
     points=[[XM, HP_N - 1.4, DECK + 0.2], [XM, HP_N - 1.4, ZT], [XM, SMAIN_END, ZT]], parent="supply_plenum", el=50,
     info=dict(model="12 x 10 in in the second truss bay from the west wall, then up onto the deck for the kitchen", specs=[["Serves", "Kitchen and dining 3 x 127 CFM, pantry 22, powder 15, utility 18"]],
       notes=["New. On M-10 these rooms were fed by branches crossing the attic floor. Here the main runs south in a truss bay near the west wall, "
-             "which is parallel to the trusses so a rectangular duct fits. 12 x 10 in, not 14 x 8: the 16 in trusses leave about 12 1/2 in between them (Maxwell, 11/20/2026). The small utility and powder branches cross the trusses at 6 in. "
-             "At the clerestory wall the main comes up through the deck and feeds the kitchen duct, so the big kitchen runs never pass through a truss (Maxwell, 11/18/2026). Sizes are schematic."])))
+             "which is parallel to the trusses so a rectangular duct fits. 12 x 10 in, not 14 x 8: the 16 in trusses leave about 12 1/2 in between them (owner, 11/20/2026). The small utility and powder branches cross the trusses at 6 in. "
+             "At the clerestory wall the main comes up through the deck and feeds the kitchen duct, so the big kitchen runs never pass through a truss (owner, 11/18/2026). Sizes are schematic."])))
 ducts.append(dict(id="s_pantry", name="Supply to Pantry", category="HVAC supply duct", system="hvac.supply", room="Pantry", type="supply", shape="rect", size=[10, 6],
     points=[[XM, 31.0, ZT], [XM, 31.0, CEIL + 0.05]], cfm=22, parent="supply_south_main", damper=True, grilles=[dict(at=[XM, 31.0, CEIL - 0.02], size=[10, 6])],
     info=dict(model="10 x 6 in ceiling register on the bottom of the south main, 22 CFM", specs=[["Airflow", "22 CFM (M-10)"], ["Damper", "Opposed blade damper in the register"]], notes=[])))
-supply("s_utility", "Utility", 18, 6, [[XM, 26.5, ZT], [3.1, 26.5, ZT]], dict(at=[3.1, 26.5, CEIL - 0.02], size=[8, 6]), parent="supply_south_main", note="Extra capacity for the utility room computers is on Maxwell's wish list and not sized yet.")
+supply("s_utility", "Utility", 18, 6, [[XM, 26.5, ZT], [3.1, 26.5, ZT]], dict(at=[3.1, 26.5, CEIL - 0.02], size=[8, 6]), parent="supply_south_main", note="Extra capacity for the utility room computers is on the owner's wish list and not sized yet.")
 supply("s_powder", "Powder", 15, 6, [[XM, 29.2, ZT], [9.5, 29.2, ZT]], dict(at=[9.5, 29.2, CEIL - 0.02], size=[8, 6]), parent="supply_south_main", note=
        "Round branch off the south main through the pantry trusses. Ceiling register in the northeast corner by the door, about 4 ft from the "
-       "exhaust over the toilet (Maxwell, 11/18/2026: move them apart; the 9 ft flat ceiling leaves no way to bring this one in low).")
-# Kitchen (Maxwell, 11/18/2026): run it higher, out of the floor, so it can be bigger. The main rises through the deck at the clerestory
+       "exhaust over the toilet (owner, 11/18/2026: move them apart; the 9 ft flat ceiling leaves no way to bring this one in low).")
+# Kitchen (owner, 11/18/2026): run it higher, out of the floor, so it can be bigger. The main rises through the deck at the clerestory
 # wall and a 14 x 8 duct lies on the deck tight against that wall, over the pantry and powder room. Each register is a short 8 in stub
 # straight through the wall, like the bedroom registers on the north trunk. Nothing here crosses a truss.
 KX = [bay(3.0), bay(7.0), bay(11.0)]
@@ -759,24 +760,24 @@ ducts.append(dict(id="supply_kitchen_main", name="Kitchen supply duct", category
     points=[[XM, KY, KZ], [KX[-1] + 0.6, KY, KZ]],
     info=dict(model="14 x 8 in on the attic deck along the clerestory wall, 381 CFM", specs=[["Serves", "Kitchen and dining, 3 x 127 CFM"], ["Location", "On the deck over the pantry and powder room, against the kitchen wall"]],
       notes=["Replaces three 6 in branches through the pantry and powder trusses, which carried only about 70% of the kitchen's air (duct balance check, 11/18/2026). "
-             "Maxwell, 11/18/2026: run the kitchen ducts higher so they are not in the floor and can be larger. It takes a strip of deck 14 in wide along the wall. ASSUMED size."])))
+             "The owner, 11/18/2026: run the kitchen ducts higher so they are not in the floor and can be larger. It takes a strip of deck 14 in wide along the wall. ASSUMED size."])))
 for k, x in enumerate(KX):
     supply(f"s_kitchen{k+1}", "Kitchen / dining", 127, 8, [[x, KY + 0.55, KZ], [x, YC2 - 0.03, KZ]], dict(at=[x, YREG_S, KZ], size=[14, 6], wall=S), parent="supply_kitchen_main", note=
            "High sidewall register in the clerestory wall, about 11 in higher than before, on a short 8 in stub from the kitchen duct on the attic deck. M-10 had the third one at x about 17 ft, reached by a duct across the open living room, so it moved west.")
 # east leg
 YS = YE + 0.75
 XL, XLV = bay(28.0), bay(26.7)                     # laundry and living 1 in neighbouring bays: at 16 in on centre one bay is too narrow for both
-# The elbow moved east of this bay (Maxwell, 11/19/2026), so these two leave the west face of the trunk's north to south leg, run about
+# The elbow moved east of this bay (owner, 11/19/2026), so these two leave the west face of the trunk's north to south leg, run about
 # a foot west on the deck and then drop into the bay as before.
 def drop_w(x, y0, ys):
     return [[XJ - 0.6, y0, DECK + 0.45], [x, y0, DECK + 0.45], [x, y0 + 0.25, ZT], [x, ys, ZT]]
 supply("s_laundry", "Laundry", 40, 6, drop_w(XL, 15.9, 19.0), dict(at=[XL, 19.0, CEIL - 0.02], size=[10, 6]))
 supply("s_living1", "Living", 70, 7, drop_w(XLV, 15.2, 21.4) + [[bay(23.7), 21.4, ZT], [bay(23.7), 22.62, ZT]], dict(at=[bay(23.7), 22.9, ZT], size=[10, 6], wall=S),
        "Drops in the bay west of the laundry supply, then crosses the trusses west under the study returns to keep the register near where M-10 has it. "
-       "7 in (Maxwell, 11/18/2026): at 6 in this was the weakest supply in the house. Maxwell measured the web openings (11/20/2026): a 7.4 in circle fits, so 7 in passes.")
+       "7 in (owner, 11/18/2026): at 6 in this was the weakest supply in the house. The owner measured the web openings (11/20/2026): a 7.4 in circle fits, so 7 in passes.")
 ducts[-1]["cross_ok"] = 7                          # tools/truss_clash.py: this run may cross the trusses at 7 in
 supply("s_living2", "Living", 70, 7, drop(bay(29.7), YS, 22.62), dict(at=[bay(29.7), 22.9, ZT], size=[12, 6], wall=S),
-       "Hall 1 has no supply of its own (Maxwell, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening.")
+       "Hall 1 has no supply of its own (owner, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening.")
 supply("s_closet1", "Closet 1", 33, 6, drop(bay(33.4), YS, 18.9), dict(at=[bay(33.4), 18.9, CEIL - 0.02], size=[10, 6]))
 XB1A, XB1 = bay(34.7), bay(36.0)                  # bath 1 and the loft in neighbouring bays (16 in trusses leave too little room for both in one)
 supply("s_bath1", "Bath 1", 49, 6, drop(XB1A, YS, 27.6), dict(at=[XB1A, 27.6, CEIL - 0.02], size=[10, 6]), "Runs in the loft floor.")
@@ -784,15 +785,15 @@ supply("s_loft", "Loft", 88, 8, drop(XB1, YS, 24.6) + [[XB1, 24.6, DECK + 0.01]]
        "Floor register in the loft. 8 in, up from 6 in: the run stays in one truss bay, so the 6 in limit on crossing trusses does not apply (duct balance check, 11/18/2026).")
 for k, x in enumerate([31.7, 37.7]):
     supply(f"s_family{k+1}", "Entry / family", 112, 8, drop(bay(x), YS, YC2 - 0.03), dict(at=[bay(x), YREG_S, ZT], size=[14, 6], wall=S), "Runs in the loft floor to a high sidewall register. 8 in, up from 7 in: 19 ft long but all in one truss bay, so it can be the full size the trusses allow (duct balance check, 11/18/2026).")
-# Bedroom 1's supply sits high over the middle of its pocket door's header (Maxwell, 11/20/2026: good mixing with both returns
+# Bedroom 1's supply sits high over the middle of its pocket door's header (owner, 11/20/2026: good mixing with both returns
 # east of the header). Nudged 6 in east of the header's centre (x 34.8) to clear the attic outlet in the same wall at x 34.5.
 XB1S = 35.3
 supply("s_bed1", "Bedroom 1", 138, 8, [[XB1S, YE - 0.6, 11.0], [XB1S, round(built_face(15.033, "y", 33.0) - 0.083, 4), 11.0]], dict(at=[XB1S, round(built_face(15.033, "y", 33.0) - 0.023, 4), 11.0], size=[14, 8], wall=N),
-       "High sidewall register through the attic wall, over the closet 1 pocket door's header (Maxwell, 11/20/2026). The header and its "
+       "High sidewall register through the attic wall, over the closet 1 pocket door's header (owner, 11/20/2026). The header and its "
        "flat 2x and cripples stop at the 9' 1\" top plates, so the register and its boot sit in the wall above them.")
 
 # ------------------------------------------------------------------ returns
-# Main: Andy's M-10 return, a 34 x 10 grille high on the hall 1 west wall. Behind it a boot box sits in one truss bay
+# Main: the architect's M-10 return, a 34 x 10 grille high on the hall 1 west wall. Behind it a boot box sits in one truss bay
 # (parallel to the trusses, so it fits), rises straight up through the deck, and a 34 x 10 trunk on the deck runs to the
 # return plenum at the heat pump.
 # Bedrooms: low grilles with a stack up the stud bay into the trusses, then round flex. Flex runs north to south in a bay
@@ -842,10 +843,10 @@ RFLEX = ("Round flex duct: a rectangular duct cannot pass through open web floor
          "the web openings at 6 in or less. For reference, SBCA's floor truss guidance lists about 5-5/8 in round through the end panel of a 12 in deep "
          "truss and 7 to 8 in through the larger interior panels, so the truss maker should confirm the opening sizes on the truss drawings, or build a "
          "duct chase where these runs cross. Flex is fine for returns inside the conditioned envelope if it is pulled tight with gentle bends. Sizes are ASSUMED "
-         "until Andy or the HVAC installer sizes them.")
+         "until the architect or the HVAC installer sizes them.")
 
 RY = 24.8                                          # the main return's centreline: above the utility room door, in line with the heat pump's filter side
-# Quiet main return (Maxwell, 11/18/2026: do everything we can to cut the noise at this grille). About 1,030 CFM comes back here.
+# Quiet main return (owner, 11/18/2026: do everything we can to cut the noise at this grille). About 1,030 CFM comes back here.
 # The grille is twice as tall and sits higher on the hall 1 wall, above the attic deck, so it opens into a lined box on the deck
 # instead of a boot in the trusses. The air turns down inside the box, turns again into a taller lined trunk, and turns a third
 # time into the filter, so there is no straight line for blower noise from the heat pump to the hall.
@@ -859,7 +860,7 @@ ducts[-1]["info"] = dict(model=f"34 x {RG_H} in grille, lined drop box and 34 x 
     specs=[["Serves", "Living, kitchen, dining, family and the halls, plus what leaves the bedrooms under their doors"], ["Grille", f"34 x {RG_H} in, high on the hall 1 wall. About 220 fpm at the face, down from about 440 fpm at 34 x 10"],
            ["Drop box", f"14 x 36 in, on the deck behind the grille, 1 in acoustic duct liner"], ["Trunk", f"34 x {RT_H} in on the attic deck, 1 in acoustic duct liner, about 6 ft"],
            ["Turns", "Three between the grille and the filter: down in the box, into the trunk, and into the return plenum"]],
-    notes=["Andy's M-10 return is one 34 x 10 grille in hall 1 and a 34 x 10 return trunk to HP-01. Maxwell, 11/18/2026: make it as quiet as possible, with a larger grille and "
+    notes=["The architect's M-10 return is one 34 x 10 grille in hall 1 and a 34 x 10 return trunk to HP-01. The owner, 11/18/2026: make it as quiet as possible, with a larger grille and "
            "an elbow or two so the sound bounces before it reaches the hall. The grille is 34 x 20 and sits above the attic deck on the same wall, over the utility room door. "
            "It opens into a lined box that turns the air down to the deck, then a lined trunk runs west into the return plenum. Nothing is in the floor trusses any more.",
            "To go further: a deeper filter grille style frame with a sound attenuating liner, flexible connectors at the heat pump, and a turning vane free square elbow (lined) all help. "
@@ -871,14 +872,14 @@ RPX = bay(7.7)                                     # the bedroom flex runs come 
 XMR = 11.06                                        # the drop box, tight against the attic side of the hall 1 wall
 ret("return_main_riser", None, [14, 36], [[XMR, RY, RG_Z + RG_H / 24], [XMR, RY, DECK + 0.02]], info_of="return_main", parent="return_main_deck", k=1.0)
 ret("return_main_deck", None, [34, RT_H], [[XMR - 7 / 12, RY, DKM], [RP_E, RY, DKM]], info_of="return_main", k=1.0)
-# Utility room (Maxwell, 11/18/2026): the door is solid, so the room gets a transfer grille straight up into the attic.
+# Utility room (owner, 11/18/2026): the door is solid, so the room gets a transfer grille straight up into the attic.
 UTX, UTY = bay(9.7), 27.3
 ret("transfer_utility", "Utility room transfer grille", [12, 12], [[UTX, UTY, CEIL], [UTX, UTY, DECK - 0.03]], parent=None, calc=False,
     grilles=[dict(at=[UTX, UTY, CEIL - 0.02], size=[12, 12]), dict(at=[UTX, UTY, DECK + 0.02], size=[12, 12])],
     model="12 x 12 in ceiling grille and lined sleeve up through the trusses to a grille in the attic deck",
     note="The utility room has a solid door (to keep equipment noise out of the hall), a supply register and no return, so the air it is given had no way out. "
-         "Maxwell, 11/18/2026: give it a transfer grille to the attic. The sleeve sits in one truss bay between the water heater and the door. "
-         "Lining the sleeve keeps light and tank noise from carrying. The attic is inside the SIP roof and has no return opening of its own, so Andy should confirm "
+         "The owner, 11/18/2026: give it a transfer grille to the attic. The sleeve sits in one truss bay between the water heater and the door. "
+         "Lining the sleeve keeps light and tank noise from carrying. The attic is inside the SIP roof and has no return opening of its own, so the architect should confirm "
          "how air gets from the attic back to the heat pump. ASSUMED size and position. "
          "Since the litter box exhaust (11/20/2026) pulls 20 CFM from the room against its 18 CFM supply, air now comes DOWN this grille, a little, instead of going up, so the litter smell does not reach the attic.")
 ret("return_plenum", "Return plenum box", [14, 24], [[RP_E - 7 / 12, RP_S, PZ], [RP_E - 7 / 12, RP_N, PZ]], parent=None,
@@ -886,10 +887,10 @@ ret("return_plenum", "Return plenum box", [14, 24], [[RP_E - 7 / 12, RP_S, PZ], 
     note="The return trunk comes straight into its east face. The bedroom flex runs come up through collars in the bottom of the trunk just east of it. "
          "The box sits on the deck along the AFR1836A filter rack on the heat pump's east side. Size ASSUMED.")
 
-# Bedrooms 2 and 3 (Maxwell, 11/17/2026): bedroom 3's grille moved from beside the bed to its north wall. Both grilles are in
+# Bedrooms 2 and 3 (owner, 11/17/2026): bedroom 3's grille moved from beside the bed to its north wall. Both grilles are in
 # the wall the two rooms share, in neighbouring stud bays, and both stacks rise into the trusses over bedroom 3, where they join.
 # Bedroom 3 has a second grille and stack one bay west (duct balance check, 11/18/2026): one 14 x 2-1/2 in stack chokes 127 CFM.
-# Maxwell measured the studs in this wall (11/20/2026, [framing] stud_lines): each stack sits in a measured stud bay and its
+# The owner measured the studs in this wall (11/20/2026, [framing] stud_lines): each stack sits in a measured stud bay and its
 # stack ends in a stack head in the truss bay above, which sits about 2 in east of the stud bay.
 def stud_bay(x, line=0, min_in=14.2):
     sl = CFG["framing"]["stud_lines"][line]
@@ -898,7 +899,7 @@ def stud_bay(x, line=0, min_in=14.2):
     bays = [((a + b - 1.5 / 12) / 2, b - 1.5 / 12 - a) for a, b in zip(ed, ed[1:]) if b - 1.5 / 12 - a > min_in / 12]
     return round(min(bays, key=lambda c: abs(c[0] - x))[0], 3)
 
-# Stack heads (Maxwell, 11/21/2026): the round flex used to leave the top of each stack in a bend that swung north past the
+# Stack heads (owner, 11/21/2026): the round flex used to leave the top of each stack in a bend that swung north past the
 # wall and showed through the drywall of the vaulted room on the other side (bedroom 2 and the study, above 9 ft). An 11 7/8 in
 # truss space has no room for a real elbow, so each stack ends in a stack head instead: a sheet metal box that sits on the top
 # plate in the truss bay above the stud bay, takes the 14 x 2-1/2 in stack in its bottom and has a round collar on its south
@@ -906,7 +907,7 @@ def stud_bay(x, line=0, min_in=14.2):
 # The stud bay and the truss bay above it are about 2 in apart, so the head is as wide as the part they share (about 12 in).
 WALL_N = 10.658                                    # north drywall face of the hall 2 north wall, which carries on up as bedroom 2's and the study's vaulted wall
 HEAD_D = 4.0                                       # stack head depth (in), north to south: from 1/2 in behind that face to just past the wall's south face
-STACK_HEAD_NOTE = ("Each stack ends in a stack head on the top plate (Maxwell, 11/21/2026): a sheet metal box in the truss bay over the stud bay, "
+STACK_HEAD_NOTE = ("Each stack ends in a stack head on the top plate (owner, 11/21/2026): a sheet metal box in the truss bay over the stud bay, "
                    "with the stack in its bottom and a round collar on its south face. The round runs straight south off it, so there is no elbow "
                    "beside the wall to stick through the drywall of the vaulted room on the other side. The head is about 12 x 4 in, as wide as the "
                    "part of the stud bay that sits under the truss bay (they are about 2 in apart).")
@@ -932,7 +933,7 @@ r = ret("return_bed23", "Bedrooms 2 and 3 return", 10, bend([stack_head("return_
 r["info"]["specs"] = [["Serves", "Bedroom 3 (two low grilles on its north wall) and bedroom 2 (low grille on its south wall)"],
                       ["Duct", "About 12 x 2-1/2 in wall stacks, 6 in flex from bedroom 2 and from bedroom 3's second stack through one truss each, 10 in flex south in one truss bay to the plenum"],
                       ["Crosses", "One truss from each side, at 6 in. No supply runs"]]
-r["info"]["notes"] = ["Bedroom 3's grille moved from its south wall, next to the bed, to its north wall (Maxwell, 11/17/2026). It shares that wall with bedroom 2, "
+r["info"]["notes"] = ["Bedroom 3's grille moved from its south wall, next to the bed, to its north wall (owner, 11/17/2026). It shares that wall with bedroom 2, "
                       "so the stacks rise side by side into the trusses over bedroom 3 and join there: bedroom 2's 6 in flex crosses one truss into bedroom 3's bay and "
                       "tees into a 10 in flex that runs south in that bay, parallel to the trusses, to the return plenum box at the heat pump.",
                       "Bedroom 3 has two grilles and two stacks (duct balance check, 11/18/2026): a 14 x 2-1/2 in stack is all a 2x4 wall holds, and one of them alone "
@@ -948,12 +949,12 @@ stack("return_bed2_stack", SR2, 10.8, "return_bed23", "return_bed2", "Bedroom 2"
 # Study: two 6 in flex home runs from its one stack (duct balance check, 11/18/2026: one 6 in returned about 60% of the room's air).
 # They come down in one hall 2 bay, cross the laundry and linen trusses west a little apart, and drop south in their own bays.
 # The second run uses the route bedroom 1's return had before it moved up onto the supply trunk.
-SSB, SSB2 = stud_bay(27.7, 1), stud_bay(29.0, 1)   # measured stud bays (Maxwell, 11/20/2026); the flex runs leave from the truss bays above
-XSB, XSB2 = bay(SSB), bay(SSB2)                 # the study's two low grilles east of its door (x 23.37-26.00 with casing to 26.29), Maxwell 11/18/2026
-# bedroom 1's grilles: both east of the closet 1 pocket door's header (Maxwell, 11/20/2026). The as-built header and its
+SSB, SSB2 = stud_bay(27.7, 1), stud_bay(29.0, 1)   # measured stud bays (owner, 11/20/2026); the flex runs leave from the truss bays above
+XSB, XSB2 = bay(SSB), bay(SSB2)                 # the study's two low grilles east of its door (x 23.37-26.00 with casing to 26.29), the owner 11/18/2026
+# bedroom 1's grilles: both east of the closet 1 pocket door's header (owner, 11/20/2026). The as-built header and its
 # double jacks and kings run from x 31.16 to 37.34 (stud readings 11/20/2026, 65 in between the jacks); at x 32.0 and 33.3 the stacks ran through the
 # pocket. The second stack skips the bay with the bedroom outlet at x 39.6.
-XB1R = stud_bay(38.6, 2)                           # measured stud bays (Maxwell, 11/20/2026)
+XB1R = stud_bay(38.6, 2)                           # measured stud bays (owner, 11/20/2026)
 XSR = bay(25.4)                                   # both runs go south side by side in this bay: the living 1 and laundry supplies fill the next two east
 YSW, YBW = 19.6, 20.3
 YS1, YS2 = 12.41, 13.28                           # the two runs west over the hall 2 trusses, each through its own row of web triangles (they were at 11.85 and 12.6, through the webs; 11/27/2026)
@@ -964,15 +965,15 @@ r["info"]["model"] = "Two low grilles, each with its own stack and 6 in round fl
 r["info"]["specs"] = [["Serves", "Study (low grille on its south wall, east of the door; a separate high grille over the door carries most of the air)"],
                       ["Duct", "Two 12 x 2-1/2 in wall stacks in neighbouring truss bays, each with a 6 in flex home run to the heat pump's return"],
                       ["Crosses", "The laundry, linen and bedroom 3 trusses at 6 in. No supply runs, and they stay in the trusses, off the tall south part of the attic"]]
-r["info"]["notes"] = ["The study has a low grille (Maxwell, 11/17/2026) with a stack up the stud bay into the trusses. Two 6 in runs because one big duct "
+r["info"]["notes"] = ["The study has a low grille (owner, 11/17/2026) with a stack up the stud bay into the trusses. Two 6 in runs because one big duct "
                       "would not fit through the truss webs and a single 6 in returned only about 60% of the room's 104 CFM (duct balance check, 11/18/2026). "
                       "If the builder confirms 7 in fits the webs, one 7 in run does nearly the same job.",
-                      STACK_HEAD_NOTE, "Second grille and stack (Maxwell, 11/19/2026): the builder can move bedroom 1's door wall east, so it moved 2 ft 1 1/2 in, just far enough that the study's south wall has two stud bays for stacks, each under its own floor truss bay. Maxwell measured the trusses at 16 in on centre from the west wall (11/20/2026), so the stacks sit at x 28.0 and 29.4, centred under two neighbouring truss bays. The studs are 16 in on centre too, but where they fall against the trusses over this wall is not measured yet: a stack whose stud bay sits half a bay off the trusses would land on a truss. Confirm on site.", RFLEX]
+                      STACK_HEAD_NOTE, "Second grille and stack (owner, 11/19/2026): the builder can move bedroom 1's door wall east, so it moved 2 ft 1 1/2 in, just far enough that the study's south wall has two stud bays for stacks, each under its own floor truss bay. The owner measured the trusses at 16 in on centre from the west wall (11/20/2026), so the stacks sit at x 28.0 and 29.4, centred under two neighbouring truss bays. The studs are 16 in on centre too, but where they fall against the trusses over this wall is not measured yet: a stack whose stud bay sits half a bay off the trusses would land on a truss. Confirm on site.", RFLEX]
 stack("return_study_stack", SSB, 10.8, "return_study", "return_study", "Bedroom 4 / study", top=CEIL + 0.03)
 if PC_ATTIC:
     r["info"]["model"] = "One low grille with its stack and a 6 in round flex run"
     r["info"]["specs"][1] = ["Duct", "One 12 x 2-1/2 in wall stack with a 6 in flex home run to the heat pump's return"]
-    r["info"]["notes"].append("Since 11/29/2026 (Maxwell): one low stack. The PC moved to the attic rack, the room's air halved, and the high return plus this stack "
+    r["info"]["notes"].append("Since 11/29/2026 (owner): one low stack. The PC moved to the attic rack, the room's air halved, and the high return plus this stack "
                               "bring back about 93% of it with the door shut. The east stack's bay now carries the cable conduit to the rack.")
 if not PC_ATTIC:
   stack("return_study_stack2", SSB2, 10.8, "return_study", "return_study2", "Bedroom 4 / study", top=CEIL + 0.03)
@@ -1006,21 +1007,21 @@ stack("return_bed1_stack", XB1R, 15.26, "return_bed1", "return_bed1_head", "Bedr
 stack("return_bed1_stack2", XB1B, 15.26, "return_bed1", "return_bed1_head", "Bedroom 1", top=ZH)
 ret("return_bed1_head", None, [HBW, 10], [[XBH, 15.3, ZH], [XBH, 15.95, ZH]], info_of="return_bed1", parent="return_bed1", el=25)
 
-# Bath 2 supply comes in LOW and the exhaust stays HIGH (Maxwell, 11/18/2026), so the boost exhaust does not pull the fresh
+# Bath 2 supply comes in LOW and the exhaust stays HIGH (owner, 11/18/2026), so the boost exhaust does not pull the fresh
 # supply air straight back out. A bottom takeoff from the trunk drops into hall 2's trusses, runs north in one truss bay to the
 # bath 2 / hall 2 wall (an interior stud wall, not a SIP), and goes down that stud bay to a low register just east of the door.
-XS2 = stud_bay(20.0, min_in=10.2)                             # the measured stud bay just east of the bath 2 door (Maxwell, 11/20/2026): 10 3/4 in clear, so a 10 in stack
+XS2 = stud_bay(20.0, min_in=10.2)                             # the measured stud bay just east of the bath 2 door (owner, 11/20/2026): 10 3/4 in clear, so a 10 in stack
 supply("s_bath2", "Bath 2", 37, 6, [[XS2, YN, DECK + 0.3], [XS2, YN, ZT], [XS2, 10.85, ZT]], dict(at=[XS2 + 0.04, 10.64, LOW], size=[10, 6], wall=N), el=60, note=
-       "Low sidewall register on the south wall (Maxwell, 11/18/2026): supply low, exhaust high on the other end of the same wall, so fresh air "
+       "Low sidewall register on the south wall (owner, 11/18/2026): supply low, exhaust high on the other end of the same wall, so fresh air "
        "sweeps across the room before the exhaust takes it. Bottom takeoff from the trunk, 6 in round north in one hall 2 truss bay, then a "
-       "10 x 2-1/2 in stack down the stud bay of the interior wall (the measured bay east of the door is 10 3/4 in clear, Maxwell 11/20/2026). The register sits east of the door and west of the vanity. ASSUMED sizes.")
+       "10 x 2-1/2 in stack down the stud bay of the interior wall (the measured bay east of the door is 10 3/4 in clear, the owner 11/20/2026). The register sits east of the door and west of the vanity. ASSUMED sizes.")
 ducts.append(dict(id="s_bath2_stack", info_of="s_bath2", type="supply", shape="rect", size=[10, 2.5], points=[[XS2, 10.8, LOW - 0.25], [XS2, 10.8, ZT]]))
 
-# Bath exhaust (Maxwell, 11/17/2026): ceiling or high wall grilles in bath 1, bath 2 and the powder room, ducted to the ERV's stale air inlet
+# Bath exhaust (owner, 11/17/2026): ceiling or high wall grilles in bath 1, bath 2 and the powder room, ducted to the ERV's stale air inlet
 # instead of separate fans. The run hugs the supply trunk's south side on the deck so it stays in the low, north part of the attic.
 ZTOP = ZTR + 8 / 12 + 0.27                        # centre of a 6 in round lying on top of the 18 x 16 supply trunk
 EX = DECK + 0.25                                  # centre of a 6 in round lying on the deck
-ENOTE = ("ERV pickup grille: the ERV pulls 20 CFM from it continuously and more on boost, from a timer by the door. There is no separate bath fan (Maxwell, 11/19/2026). "
+ENOTE = ("ERV pickup grille: the ERV pulls 20 CFM from it continuously and more on boost, from a timer by the door. There is no separate bath fan (owner, 11/19/2026). "
          "Allowed by the Ohio residential code (4101:8-15-01, sections 1501.1 and 1505.4.4) because the ERV discharges outdoors. Duct sizes and route are ASSUMED.")
 def exhaust(id, name, dia, points, grilles=None, note=None, info_of=None, room=None):
     d = dict(id=id, category="Ventilation", system="hvac.exhaust", type="exhaust", shape="round", size=dia, points=points)
@@ -1038,13 +1039,13 @@ exhaust("ex_bath1", "Bath 1 exhaust", 6, [[XE1, YE1, ZT], [XE1, 17.8, ZT], [XE1,
 XE2 = 21.9                                        # east end of the south wall, over the toilet and vanity, away from the low supply
 exhaust("ex_bath2", "Bath 2 exhaust", 6, [[XE2, 10.62, ZTOP], [XE2, Y_EN, ZTOP]], room="Bath 2",
         grilles=[dict(at=[XE2, 10.64, ZTOP], size=[10, 6], wall=N)], note=ENOTE + " High on the east end of the bath 2 south wall, through the attic wall and into the main on top of the supply trunk. "
-        "It was right beside the supply; the supply now comes in low at the west end of the same wall (Maxwell, 11/18/2026).")
-PWX, PWY = bay(7.2), 32.2                               # powder room exhaust grille, over the toilet, about 4 ft from the supply by the door (Maxwell, 11/18/2026)
+        "It was right beside the supply; the supply now comes in low at the west end of the same wall (owner, 11/18/2026).")
+PWX, PWY = bay(7.2), 32.2                               # powder room exhaust grille, over the toilet, about 4 ft from the supply by the door (owner, 11/18/2026)
 exhaust("ex_powder", "Powder exhaust", 4, [[PWX, PWY, ZT], [PWX, PWY, EX - 0.08], [4.9, PWY, EX - 0.08], [4.9, HP_S + 1.0, EX - 0.08], [4.9, HP_S + 1.0, ERV_Z], [ERV_XS + 0.1, HP_S + 1.0, ERV_Z]], room="Powder",
         grilles=[dict(at=[PWX, PWY, CEIL - 0.02], size=[8, 8])], note=ENOTE + " Comes up through the deck, runs along it and rises into the main just before the ERV.")
-# Litter box exhaust (Maxwell, 11/20/2026): the cat's litter box lives in the utility room, so a small duct off the ERV's stale air side pulls
+# Litter box exhaust (owner, 11/20/2026): the cat's litter box lives in the utility room, so a small duct off the ERV's stale air side pulls
 # a slow, steady 20 CFM out of the room, and the smell goes outdoors instead of through the transfer grille into the attic (and from there
-# back into the return). Kept as short as it can be (Maxwell, 11/20/2026: the grille can sit at the back of the room, the box can go
+# back into the return). Kept as short as it can be (owner, 11/20/2026: the grille can sit at the back of the room, the box can go
 # anywhere near it, the make up air comes under the door and through a cat flap): a 4 in tee off the side of the bath exhaust main where
 # it crosses the heat pump, 2 ft east through the flow limiter, then straight down through the deck and one truss bay to a ceiling grille
 # at the north end of the room, beside the pressure tank. The litter box sits just east of it against the north wall.
@@ -1052,7 +1053,7 @@ LGX = round(CFG["floor_trusses"]["grid_x0"] + 4.5 * CFG["floor_trusses"]["spacin
 LRY = 23.15                                        # clear of the return plenum (x 5.7), north of the return trunk (y 23.38)
 LIT_CFM = 20
 LNOTE = (f"A slow, steady {LIT_CFM} CFM pulled out of the utility room, all the time, from a ceiling grille next to the litter box, so the smell goes outdoors with the bath air "
-         "(Maxwell, 11/20/2026, after a video where a small ERV pickup at a litter box kept the room from ever smelling). "
+         "(owner, 11/20/2026, after a video where a small ERV pickup at a litter box kept the room from ever smelling). "
          "The utility room is given about 18 CFM of supply (M-10) and has a solid door with a cat flap, so pulling 20 out keeps it slightly under suction: a little air comes in "
          "under the door, through the flap and down the transfer grille, and none leaves the room any other way. Before this the room's air, litter smell and all, went up "
          "the transfer grille into the attic and from there back into the return.")
@@ -1062,7 +1063,7 @@ exhaust("ex_litter", "Litter box exhaust", 4, [[LGX, LRY, CEIL], [LGX, LRY, ERV_
 _lx = ducts[-1]
 _lx["cfm"] = LIT_CFM
 _lx["info"].update(model=f"4 in round exhaust, {LIT_CFM} CFM continuous, from a 6 x 6 in ceiling filter grille by the litter box", specs=[
-    ["Airflow", f"Held at {LIT_CFM} CFM, on the continuous setting and on boost, by a constant airflow regulator in the duct (Maxwell, 11/20/2026)"],
+    ["Airflow", f"Held at {LIT_CFM} CFM, on the continuous setting and on boost, by a constant airflow regulator in the duct (owner, 11/20/2026)"],
     ["Pickup", "6 x 6 in ceiling grille at the north end of the room, just east of the pressure tank and about 1 ft from the litter box. A washable filter behind it keeps litter dust out of the ERV"],
     ["Duct", "4 in round: straight up through one truss bay and the deck, about 3-1/2 ft, then 2 ft west through the flow limiter"],
     ["Into", "The side of the 8 in bath exhaust main where it crosses over the heat pump, about 6 ft before the ERV"],
@@ -1076,7 +1077,7 @@ _lx["info"]["notes"] += [
     "ERV balance: the three bath grilles keep their 20 CFM each (the code minimum), so the ERV's continuous setting goes up from about 65 to 80 CFM, which "
     "also brings in 80 CFM of fresh air (about 75 is the house's ventilation need). No bath grille needs trimming. "
     "On boost every branch would rise together and a plain damper would let this one take roughly 50 of the unit's 210 CFM. "
-    "The constant airflow regulator holds it at 20 whatever the fan does, so the bathrooms keep their full boost, about 190 (Maxwell, 11/20/2026: limit the utility room draw to something reasonable).",
+    "The constant airflow regulator holds it at 20 whatever the fan does, so the bathrooms keep their full boost, about 190 (owner, 11/20/2026: limit the utility room draw to something reasonable).",
     "An ERV core hands some moisture back to the incoming air and a trace of odour can ride along with it. At 20 CFM out of 80, diluted with the bath air, that should not be noticeable. "
     "If it ever is, this branch can be split off to its own small fan and wall cap.",
     "Clash checks: the drop is in one truss bay and crosses no trusses. ASSUMED route and position."]
@@ -1084,12 +1085,12 @@ _lx["info"]["placement"] = "Utility room ceiling, north end between the pressure
 LD_X = (LTX + LGX) / 2                            # flow limiter on the short attic run, between the tee and the drop, over the return plenum
 items.append(dict(id="litter_flow_limiter", name="Litter box exhaust flow limiter", category="Ventilation", system="hvac.exhaust", room="Attic", layer="ducts",
     builder="flow_regulator", size=[4, 6], at=[LD_X, LRY, ERV_Z - 2 / 12 - 0.15 / 12], facing=90,
-    info=dict(model=f"4 in constant airflow regulator, {LIT_CFM} CFM (for example Aldes CAR-II), in a short galvanized sleeve", price="About $30 to $50 for the insert",
+    info=dict(model=f"4 in constant airflow regulator, {LIT_CFM} CFM (for example Aldes CAR-II), in a short galvanized sleeve", price=PRICE_PRIVATE,
         specs=[["Holds", f"{LIT_CFM} CFM through the litter box exhaust whether the ERV is on continuous or boost"],
                ["How", "A spring loaded flap inside closes down as the suction rises, so the airflow stays put. No setting or balancing"],
                ["Works across", "About 0.2 to 0.8 in of water of suction (check the maker's sheet). Below that it passes a little less than its rating, which is fine on the low setting"],
                ["Reach", "From the attic deck at the heat pump's north east corner, about 2-1/2 ft up, over the return plenum. Slides out of its sleeve for a look or a swap"]],
-        notes=["Maxwell, 11/20/2026: limit how much air the litter box exhaust pulls from the utility room to something reasonable. This replaces the hand damper, "
+        notes=["The owner, 11/20/2026: limit how much air the litter box exhaust pulls from the utility room to something reasonable. This replaces the hand damper, "
                "which only set the flow at one fan speed: on boost the branch would have taken about 50 CFM. The model and exact flow ratings are to be confirmed when ordering. ASSUMED position.",
                "Install it with the arrow in the direction of airflow (toward the ERV)."],
         placement="Attic, on the litter box exhaust between the bath exhaust main and the drop to the utility room.")))
@@ -1101,21 +1102,21 @@ items.append(dict(id="litter_box", name="Cat litter box", category="Pets", syste
         specs=[["Where", "Utility room north wall, right beside the pressure tank, 2 in off the wall, about 3 ft west of the hall door"],
                ["Exhaust", f"The ceiling exhaust grille is about 1 ft west of it, pulling {LIT_CFM} CFM to the ERV"],
                ["Cat's way in", "The flap in the utility room door"]],
-        notes=["Placeholder for where the cat's litter box goes (Maxwell, 11/20/2026: it can go anywhere, the air comes in under the door and through the cat flap). "
+        notes=["Placeholder for where the cat's litter box goes (owner, 11/20/2026: it can go anywhere, the air comes in under the door and through the cat flap). "
                "Shown as close to the exhaust grille as it fits, which helps: the nearer the box is to the grille, the less the room smells. It stays out of the walkway "
                "from the door to the tanks and the manifolds and away from the water heater."],
         placement="Utility room, against the north wall, beside the pressure tank.")))
 ZTOP8 = ZTR + 8 / 12 + 4 / 12 + 0.02              # centre of an 8 in round lying on top of the trunk
 MNOTE = ("Collects the three bathroom exhausts. It rides on top of the supply trunk all the way from bath 1's riser, on the side away from the bedroom 1 return, "
-         "down to the heat pump, crosses over the heat pump's top and goes straight into the ERV's stale air inlet, so it takes no floor space (Maxwell, 11/18/2026). "
-         "It is 6 in as far as bath 2, where it carries bath 1 alone, and 8 in from there to the ERV for the boost airflow (Maxwell, 11/19/2026: larger ERV, no bath fans). "
+         "down to the heat pump, crosses over the heat pump's top and goes straight into the ERV's stale air inlet, so it takes no floor space (owner, 11/18/2026). "
+         "It is 6 in as far as bath 2, where it carries bath 1 alone, and 8 in from there to the ERV for the boost airflow (owner, 11/19/2026: larger ERV, no bath fans). "
          "It crosses no trusses. It reduces to the ERV's 6 in port at the unit. ASSUMED route and size.")
 exhaust("ex_main", "Bath exhaust main", 6, [[XE1, 17.8, EX], [XE1, 17.3, EX], [XE1, 17.3, ZTOP], [XE1, Y_EL, ZTOP], [X_EL, Y_EL, ZTOP], [X_EL, Y_EN, ZTOP], [XE2 + 0.6, Y_EN, ZTOP]], note=MNOTE)
 exhaust("ex_main_w", None, 8, [[XE2 + 0.6, Y_EN, ZTOP], [XE2 + 0.25, Y_EN, ZTOP8], [ERV_XS, Y_EN, ZTOP8], [ERV_XS, HP_N - 2.5, ZTOP8], [ERV_XS, HP_N - 2.5, ERV_Z], [ERV_XS, ERV_N, ERV_Z]], info_of="ex_main")
-# Heat pump water heater air (Maxwell, 11/18/2026): the utility door stays solid, so the water heater's intake and exhaust are both
+# Heat pump water heater air (owner, 11/18/2026): the utility door stays solid, so the water heater's intake and exhaust are both
 # ducted up into the attic, which is inside the SIP roof. Rheem allows any size room when both are ducted and says never to tie
 # the unit into other ductwork. Both rise straight up in the truss bay over the tank, north to south of each other, and come out on open deck
-# in the corner between the return plenum and the return trunk. Each ends in an elbow, pointing apart (Maxwell, 11/18/2026).
+# in the corner between the return plenum and the return trunk. Each ends in an elbow, pointing apart (owner, 11/18/2026).
 HPWH_TOP = 74.2 / 12
 WH_DUCT_X = bay(WH_X)                             # the truss bay over the tank (16 in trusses, 11/20/2026)
 for k, (nm, yy, tail) in enumerate([("intake", WH_CY - 0.15, [[WH_DUCT_X, WH_CY - 0.15, DECK + 1.0], [WH_DUCT_X + 0.8, WH_CY - 0.15, DECK + 1.0]]),
@@ -1132,7 +1133,7 @@ for k, (nm, yy, tail) in enumerate([("intake", WH_CY - 0.15, [[WH_DUCT_X, WH_CY 
 for d in ducts:
     if d.get("name", 1) is None: d.pop("name")
 
-# Study high return (Maxwell, 11/18/2026: good circulation with the door shut). Bedroom 1's return rides the trunk top about a foot
+# Study high return (owner, 11/18/2026: good circulation with the door shut). Bedroom 1's return rides the trunk top about a foot
 # behind the study's door wall, so a high grille in that wall and a short flat boot over the bath exhaust main land straight on it.
 XSH = 25.6
 ZSH = ZTOP + 3 / 12 + 0.02 + 2 / 12               # centre of a 4 in tall boot, clear above the 6 in exhaust main
@@ -1143,7 +1144,7 @@ ret("return_study_high", "Study high return", [20, 4], [[XSH, 10.6, ZSH], [XSH, 
          "Warm air from the computers collects under the high side of the ceiling, right where this grille is. The roof is about 1 in above the boot in this model: "
          "if it does not fit, drop the exhaust main down the trunk's north face for 2 ft here. An outlet in the attic beside it would make an inline fan easy to add later. ASSUMED.")
 
-# Range hood (Maxwell, 11/20/2026): out the side of the house, high, tucked under the roof, and designed to the advice in the
+# Range hood (owner, 11/20/2026): out the side of the house, high, tucked under the roof, and designed to the advice in the
 # video he picked (https://www.youtube.com/watch?v=Qs4wis82NAE). The hood itself (make_house.py, [kitchen.hood]) is a wide, deep,
 # low white oak box hemmed in by the oven tower and a south cheek. A power pack insert with a heat sensor sits at the top of it
 # and turns itself on whenever the cooktop is hot, so it gets used every time. 8 in duct up the chimney enclosure, one elbow just
@@ -1151,7 +1152,7 @@ ret("return_study_high", "Study high return", [20, 4], [[XSH, 10.6, ZSH], [XSH, 
 # Code (Ohio Residential Code 4101:8-15-01, eff. 7/1/2019): 1503.3 its own duct to the outdoors, smooth, air tight, backdraft
 # damper, never into an attic or soffit (also 1501.1); 1503.4 galvanized, stainless or copper; 1504.3 opening 3 ft from operable
 # windows and doors, 10 ft from mechanical intakes. 1503.6 makeup air above 400 CFM applies only with a fuel burning appliance
-# that is not direct vent inside the house, and this house is all electric. Maxwell asked for makeup air anyway (11/21/2026): see "Makeup air" below.
+# that is not direct vent inside the house, and this house is all electric. The owner asked for makeup air anyway (11/21/2026): see "Makeup air" below.
 RF = CFG["roof"]; KH = CFG["kitchen"].get("hood", {})
 def roof_under_s(y):                               # underside of the low (south) roof SIP at y; on the west wall this is also the underside of the rake overhang
     return RF["south_wall_height"] + (CFG["house"]["depth_y"] - y) * RF["south_pitch"] / 12
@@ -1165,19 +1166,19 @@ HZ = 10.95                                         # centre of the duct through 
 PP_D = 0.12                                        # power pack's back, out from the wall face
 HSTYLE = __import__("os").environ.get("HOOD_STYLE") or KH.get("style", "doors")
 if HSTYLE == "doors_func":
-    # Working cabinet over a slim band (Maxwell, 11/20/2026): power pack at the back of the band, bottom 24 in over the cooktop,
+    # Working cabinet over a slim band (owner, 11/20/2026): power pack at the back of the band, bottom 24 in over the cooktop,
     # 8 in round straight up into a chase at the back of the cabinet, one elbow, out the wall.
     HOOD_TOP = 3.0 + 24 / 12 + 0.04 + PP[1] / 12
     HZ = round(HOOD_TOP + 0.25 + (HX - WALL_X) * 0.85, 2)
 if HSTYLE == "shelf_box":
-    # Shelf hood (Maxwell 11/21/2026): power pack against the wall, faceplate flush with the shelf underside 30 in over the cooktop glass
+    # Shelf hood (owner 11/21/2026): power pack against the wall, faceplate flush with the shelf underside 30 in over the cooktop glass
     PP_D = 0.12
     HX = WALL_X + PP_D + PP[2] / 24
     HOOD_TOP = 3.0 + 0.035 + 30 / 12 - 0.015 + PP[1] / 12
     HZ = round(HOOD_TOP + 0.25 + (HX - WALL_X) * 0.85, 2)
 WRAP_V = str(__import__("os").environ.get("HOOD_WRAP") or KH.get("wrap_variant", 1))
 if HSTYLE == "shelf_wrap":
-    # Wraparound shelf hood (Maxwell 11/21/2026): as shelf_box, power pack against the wall in the deep part of the shelf
+    # Wraparound shelf hood (owner 11/21/2026): as shelf_box, power pack against the wall in the deep part of the shelf
     PP_D = 0.12
     HX = WALL_X + PP_D + PP[2] / 24
     HOOD_TOP = 3.0 + 0.035 + 30 / 12 - 0.015 + PP[1] / 12
@@ -1188,10 +1189,10 @@ if HSTYLE == "doors_flush":
     _DB = _K.get("oven_face_bottom", 1.22) + _K.get("oven_face_height_in", 50.75) / 12 + 0.02
     PP_D = KH.get("insert_setback_in", 1.44) / 12  # back of the power pack off the wall
     HX = WALL_X + PP_D + PP[2] / 24
-    HOOD_TOP = _DB - 0.015 + PP[1] / 12            # faceplate flush with the stainless underside (Maxwell 11/20/2026), recessed inside any lip
+    HOOD_TOP = _DB - 0.015 + PP[1] / 12            # faceplate flush with the stainless underside (owner 11/20/2026), recessed inside any lip
     HZ = round(HOOD_TOP + 0.25 + (HX - WALL_X) * 0.85, 2)
 if HSTYLE == "farmhouse":
-    # Farmhouse hood with no chimney (Maxwell, 11/20/2026). The PM600SSV takes 8 in round duct vertical only (horizontal discharge
+    # Farmhouse hood with no chimney (owner, 11/20/2026). The PM600SSV takes 8 in round duct vertical only (horizontal discharge
     # is 3-1/4 x 10 only, install guide p. 9), so: power pack centred front to back over the burners, its bottom 1/2 in above the
     # beam's underside (30 in over the cooktop), 8 in round straight up off the damper, one elbow inside the plaster, out the wall.
     PP_D = 0.52
@@ -1202,7 +1203,7 @@ CAP = [12, 12, 7]                                  # 8 in wall cap with a damper
 if HSTYLE == "shelf_wrap" and WRAP_V == "2": CAP = [14, 7, 5]   # 3-1/4 x 10 in wall cap with a damper (ASSUMED)
 CAP_Z = HZ - CAP[1] / 24
 assert CAP_Z + CAP[1] / 12 < roof_under_s(HY + CAP[0] / 24) - 1 / 12, "wall cap hits the rake overhang"
-VIDEO = ["Video Maxwell picked: kitchen hood design", "https://www.youtube.com/watch?v=Qs4wis82NAE"]
+VIDEO = ["Video the owner picked: kitchen hood design", "https://www.youtube.com/watch?v=Qs4wis82NAE"]
 exhaust("ex_hood", "Range hood duct", 8, [[HX, HY, HOOD_TOP], [HX, HY, HZ], [-0.06, HY, HZ]], room="Kitchen",
         note="8 in smooth galvanized duct from the top of the power pack, up the chimney enclosure, one elbow just under the ceiling, then straight west through the "
              "SIP wall to the wall cap under the rake overhang. 8 in, not 6 in: the video's point that a 6 in duct chokes the real airflow, and the PM600SSV only "
@@ -1225,29 +1226,29 @@ if HSTYLE == "shelf_wrap" and WRAP_V == "2":
 items += [
  dict(id="hood_insert", name="Range hood power pack", category="Ventilation", system="hvac.exhaust", room="Kitchen", layer="appliances",
       builder="power_pack", size=PP, at=[WALL_X + PP_D, HY, round(HOOD_TOP - PP[1] / 12, 3)], facing=90,
-      info=dict(model="Broan Elite PM600SSV power pack insert with SmartSense (suggested, not bought)", price="$789 list (Broan, 11/20/2026)",
+      info=dict(model="Broan Elite PM600SSV power pack insert with SmartSense (suggested, not bought)", price=PRICE_PRIVATE,
         specs=[["Airflow", "HVI certified, up to about 600 CFM on 8 in duct (650 max blower), 4 speeds"], ["Noise", "0.5 sone on normal speed"],
                ["Auto", "SmartSense: an infrared sensor watches the cooktop, turns the fan on, sets its speed and turns it off"],
                ["Filter", "Hybrid baffle, dishwasher safe"], ["Duct", "8 in round up (also 6 in, or 3-1/4 x 10)"], ["Height", "24 in minimum over the cooktop"],
                ["Size", "21-3/8 W x 10-9/16 H x 11-7/16 D in"]],
         links=[["Broan PM600SSV", "https://broan-nutone.com/en-us/product/rangehoods/pm600ssv"],
                ["Spec sheet", "https://www.broan-nutone.com/getmedia/1c978a98-1157-487e-b676-739b3a1f9407/Spec_Sheet_PM600SSV_en_fr_2.pdf"], VIDEO],
-        notes=["Picked to the video's advice (Maxwell, 11/20/2026): the SmartSense unit the video shows, so the hood runs every single time someone cooks; "
+        notes=["Picked to the video's advice (owner, 11/20/2026): the SmartSense unit the video shows, so the hood runs every single time someone cooks; "
                "HVI certified airflow and noise, not 'equivalent CFM'; very quiet on normal. The video's catch: high speed is loud because 600 CFM squeezes through "
                "a small screened grille. The big hood box around it is the fix: it holds the smoke so normal speed has time to catch it.",
                "The fan sits inside the hood, so the duct ends at a plain wall cap outside. A remote exterior blower would be quieter on high, but it loses the "
                "heat sensor that makes the hood run on its own.",
-               "Makeup air (Maxwell, 11/21/2026): a 10 in outdoor air duct with a Broan MD10TU motorized damper and an inline fan starts whenever this hood pulls hard, "
+               "Makeup air (owner, 11/21/2026): a 10 in outdoor air duct with a Broan MD10TU motorized damper and an inline fan starts whenever this hood pulls hard, "
                "and feeds the air into the kitchen supply duct so it comes out of the kitchen registers, through a backdraft damper. Ohio only requires it over 400 CFM when a fuel burning appliance is inside (1503.6), and this house is all "
                "electric, so it is there because the house is so tight, not for code. See the Makeup air damper card.",
-               "Other HVI listed choices: Broan PM400SSV (450 CFM, 0.5 to 1 sone, 10 minute delay off, 6 in duct only, $564) or Broan PMA400SS (400 CFM, 1 sone, Energy Star)."],
+               "Other HVI listed choices: Broan PM400SSV (450 CFM, 0.5 to 1 sone, 10 minute delay off, 6 in duct only) or Broan PMA400SS (400 CFM, 1 sone, Energy Star)."],
         placement="At the top of the hood box, centred over the cooktop, its outlet straight under the chimney.")),
  dict(id="hood_cap", name="Range hood wall cap", category="Ventilation", system="hvac.exhaust", room="Exterior", layer="mechanical",
       builder="wall_cap", size=CAP, at=[-0.07, HY, round(CAP_Z, 3)], facing=270,
       info=dict(model="8 in wall cap with a spring or gravity damper, black, for range hoods (ASSUMED)",
         specs=[["Height", f"Centre {ftin_(HZ)} up, top about {round((roof_under_s(HY) - CAP_Z - CAP[1] / 12) * 12)} in under the roof"], ["Duct", "8 in"],
                ["Damper", "Built in, closes when the fan is off"]],
-        notes=["Out the side of the house instead of through the roof (Maxwell, 11/20/2026), high on the west wall and tucked under the 12 in rake overhang, straight out from the hood.",
+        notes=["Out the side of the house instead of through the roof (owner, 11/20/2026), high on the west wall and tucked under the 12 in rake overhang, straight out from the hood.",
                "Code check (Ohio residential code 4101:8-15-01): the roof is an unvented SIP roof with no soffit vents, so nothing can draw the exhaust back in at the eave, "
                "and 1501.1 only bars discharging INTO an attic, soffit or ridge vent; a wall opening under an overhang is fine. It is about 6 ft from the kitchen door "
                "(3 ft required from operable doors and windows), about 8-1/2 ft from the kitchen window round the corner, and about 13 ft from the ERV's outdoor air "
@@ -1263,20 +1264,20 @@ if HSTYLE == "shelf_wrap" and WRAP_V == "2":
                      ["Damper", "Built in, closes when the fan is off"]]
 
 
-# ------------------------------------------------------------------ makeup air for the range hood (Maxwell, 11/21/2026: "add a makeup air with a damper to the plan")
+# ------------------------------------------------------------------ makeup air for the range hood (owner, 11/21/2026: "add a makeup air with a damper to the plan")
 # The ERV is balanced, so it gives nothing back for what the hood blows out. In a house this tight a 600 CFM hood would pull the whole
 # house under suction instead. A 10 in outdoor air duct, closed by a motorized damper, with an inline fan, all started by the hood:
-#   the ERV's fresh air hood on the west wall, made 12 in and shared through a wye just inside (Maxwell, 11/21/2026: no second hole;
+#   the ERV's fresh air hood on the west wall, made 12 in and shared through a wye just inside (owner, 11/21/2026: no second hole;
 #   10.8 ft from the ERV exhaust hood, 13.3 ft from the range hood cap: both over the 10 ft 1504.3 / Broan asks for). The fresh air hood is the south one
-#   of the two ERV holes, at the pantry (Maxwell, 11/22/2026: swap intake and exhaust so the shared intake duct is shorter), so the makeup air
+#   of the two ERV holes, at the pantry (owner, 11/22/2026: swap intake and exhaust so the shared intake duct is shorter), so the makeup air
 #   only steps north 1 ft and runs east over the pantry where the deck is open (fan, damper and filter here, easy to reach), then down
-#   into the top of the 14 x 8 kitchen supply duct, so it comes out of the three kitchen supply registers (Maxwell, 11/21/2026: same
+#   into the top of the 14 x 8 kitchen supply duct, so it comes out of the three kitchen supply registers (owner, 11/21/2026: same
 #   vents as the kitchen supply). The fan is needed because the supply duct is under pressure whenever the blower runs, and a backdraft
-#   damper at the tee keeps supply air from going out. The hood does NOT start the blower (Maxwell, 11/21/2026). Everything is above the attic deck, so no truss is crossed.
+#   damper at the tee keeps supply air from going out. The hood does NOT start the blower (owner, 11/21/2026). Everything is above the attic deck, so no truss is crossed.
 MUA_D = 10                                         # in. 600 CFM is about 1,100 ft per minute in 10 in round
 def roof_under_n(y): return CFG["roof"]["north_wall_height"] + y * CFG["roof"]["north_pitch"] / 12 - 0.9
-MUA_Y0 = ERV_S + 2.6                               # shares the ERV's fresh air opening (Maxwell, 11/21/2026: no second hole in the wall); same y as OA_Y below.
-                                                   # The south hole, by the pantry (Maxwell, 11/22/2026: swapped with the exhaust so this duct is shorter)
+MUA_Y0 = ERV_S + 2.6                               # shares the ERV's fresh air opening (owner, 11/21/2026: no second hole in the wall); same y as OA_Y below.
+                                                   # The south hole, by the pantry (owner, 11/22/2026: swapped with the exhaust so this duct is shorter)
 ERV_EX_Y = MUA_Y0 - 10.8                           # the ERV exhaust hood, 10.8 ft north, over bedroom 3's attic (where the fresh air hood was until 11/22/2026)
 SH_D = 12                                          # shared intake: 12 in hood and stub, about 870 ft per minute with the ERV (80) and the makeup air (600) both running
 SH_Z = 13.45                                       # centre of the shared stub through the wall, between the ERV duct (12.76) and the makeup air run (14.2)
@@ -1293,7 +1294,7 @@ ducts.append(dict(id="fresh_air_shared", info_of="mua", type="erv", shape="round
 MUA_PTS = [[SH_X, MUA_Y0, SH_Z], [MUA_X, MUA_Y0, SH_Z], [MUA_X, MUA_Y0, MUA_Z], [MUA_X, MUA_YE, MUA_Z], [MUA_XK, MUA_YE, MUA_Z],   # 1 ft north at the wall, then east
            [MUA_XK, KY, MUA_Z], [MUA_XK, KY, KZ + 4 / 12]]
 _mua_ft = sum(math.dist(a, b) for a, b in zip(MUA_PTS, MUA_PTS[1:]))
-MUA_NOTE = ("Outdoor air for the range hood (Maxwell, 11/21/2026). The ERV cannot do this job: it is balanced, pushing out as much as it brings in, so it gives nothing back "
+MUA_NOTE = ("Outdoor air for the range hood (owner, 11/21/2026). The ERV cannot do this job: it is balanced, pushing out as much as it brings in, so it gives nothing back "
             "for the 600 CFM the hood can blow out. Without it, in a house this tight the hood would mostly just pull the house under suction, move far less than its rating, "
             "and could pull air backward through the ERV and the plumbing vents. Ohio only requires makeup air with a fuel burning appliance inside (1503.6), and this house "
             "is all electric, so this is for performance, not code.")
@@ -1306,21 +1307,21 @@ ducts.append(dict(id="mua", name="Range hood makeup air duct", category="Ventila
                ["Into", "The top of the 14 x 8 kitchen supply duct on the attic deck, between the stubs to kitchen registers 2 and 3. It comes out of the three kitchen supply registers"],
                ["Damper", "Broan MD10TU, in the attic over the pantry; its pressure switch on the hood duct starts everything"],
                ["Fan", "10 in inline mixed flow fan on the east run, just off the wall"],
-               ["Filter", "MERV 13, 4 in deep, in a media filter cabinet right after the damper (Maxwell, 11/21/2026: filter everything that comes in)"]],
+               ["Filter", "MERV 13, 4 in deep, in a media filter cabinet right after the damper (owner, 11/21/2026: filter everything that comes in)"]],
         notes=[MUA_NOTE,
-               "Same vents as the kitchen supply (Maxwell, 11/21/2026). When the hood runs on medium or high, the pressure switch opens the damper and starts the fan. "
-               "The blower is NOT started by the hood (Maxwell, 11/21/2026). If the heat pump happens to be heating, the outdoor air mixes with the supply air and comes out "
+               "Same vents as the kitchen supply (owner, 11/21/2026). When the hood runs on medium or high, the pressure switch opens the damper and starts the fan. "
+               "The blower is NOT started by the hood (owner, 11/21/2026). If the heat pump happens to be heating, the outdoor air mixes with the supply air and comes out "
                "around 60 to 70 F on a 10 F day; if it is idle, the air comes out of the kitchen registers close to outdoor temperature until the hood is turned down.",
                "Why a fan: whenever the blower runs, the supply duct is under pressure, so a passive duct would blow warm supply air out to the yard instead of letting outdoor "
                "air in. The fan pushes harder than the duct pressure. The motorized damper is shut whenever the hood is off, and a 10 in backdraft damper "
-               "just before the tee stops supply air going backward if the fan ever falls behind or fails (Maxwell, 11/21/2026).",
+               "just before the tee stops supply air going backward if the fan ever falls behind or fails (owner, 11/21/2026).",
                "Registers: with the hood on high each kitchen register carries about 330 CFM instead of 127, so they get louder while the hood runs hard (the hood is louder still). "
                "With the blower off some of the air also drifts back through the supply main and out other registers; it all stays in the house.",
                "Summer: humid outdoor air through supply ducts chilled by the air conditioning can sweat inside them. Wrap the kitchen supply duct and its three stubs in insulation.",
-               "Route: off the ERV's fresh air hood through a wye just inside the west wall (Maxwell, 11/21/2026: no second hole), up over the ERV's intake duct, 1 ft north, "
+               "Route: off the ERV's fresh air hood through a wye just inside the west wall (owner, 11/21/2026: no second hole), up over the ERV's intake duct, 1 ft north, "
                "then east over the pantry and powder room where the deck is open; down into the top of the kitchen duct. It stays above the attic "
                "deck the whole way, so it never passes through a floor truss. It runs more than 2 ft from the heat pump's supply plenum, as Broan asks. ASSUMED route and sizes.",
-               "Shorter since 11/22/2026 (Maxwell): the ERV's two wall holes were swapped so the shared fresh air hood is the south one, by the pantry. "
+               "Shorter since 11/22/2026 (owner): the ERV's two wall holes were swapped so the shared fresh air hood is the south one, by the pantry. "
                "This duct used to start at the north hole and run about 10 ft back south along the west wall; it is now about 8-1/2 ft shorter (about 15 ft instead of 23). The ERV exhaust takes over the long run along the wall; slope it slightly down toward its hood so any condensate drains out."],
         placement="Attic: from the shared fresh air hood on the west wall by the pantry, east over the pantry, down into the kitchen supply duct.")))
 MUA_DX = 4.9                                       # damper on the east run, just east of the ERV intake elbow (x 3.8), over open deck
@@ -1331,35 +1332,35 @@ items += [
  dict(id="mua_intake", name="Fresh air intake hood (ERV and makeup air)", category="Ventilation", system="hvac.makeup_air", room="Exterior", layer="mechanical",
       builder="wall_cap", size=[17, 17, 9], at=[-0.07, MUA_Y0, round(SH_Z - 17 / 24, 3)], facing=270,
       info=dict(model=f"{SH_D} in intake wall hood with a 1/4 in screen, black (ASSUMED: a Seiho/Continental style louvred hood)",
-        price="About $60 to $150",
+        price=PRICE_PRIVATE,
         specs=[["Serves", f"Both the ERV's fresh air (8 in) and the range hood makeup air ({MUA_D} in), split by a {SH_D} x {MUA_D} x 8 in wye just inside the wall"],
                ["Height", f"Centre {ftin_(SH_Z)} up"], ["Screen", "1/4 to 1/2 in openings (Broan's instructions and code 303.6), no fine bug screen"],
                ["Airflow", f"About 80 CFM normally (ERV), about 680 CFM with the hood on high: about 870 ft per minute through the {SH_D} in collar"],
                ["Distances", f"About {MUA_Y0 - ERV_EX_Y:.1f} ft from the ERV exhaust hood and {HY - MUA_Y0:.1f} ft from the range hood cap (10 ft required)"]],
-        notes=["One hole in the wall for both (Maxwell, 11/21/2026). It replaces the ERV's own 8 in fresh air hood, so the wall still has just the two ERV hoods plus the range hood cap.",
+        notes=["One hole in the wall for both (owner, 11/21/2026). It replaces the ERV's own 8 in fresh air hood, so the wall still has just the two ERV hoods plus the range hood cap.",
                "Sized up to 12 in so the makeup air fan does not starve the ERV: with both running, the hood and screen cost about 0.06 in of extra suction at the wye, "
                "which may trim the ERV's fresh air a few CFM while the range hood runs hard. An 8 in shared hood would be far too small for 680 CFM (about 1,950 ft per minute, loud, and it would pull rain in).",
                "A louvred face with a generous drip edge keeps rain and snow out at the higher flow. No damper in the hood: the ERV runs all the time, and the makeup air duct has its own motorized damper.",
                "The laundry is a ventless combo, so there is no dryer vent to keep away from. Plumbing vents through the roof: the north roof is about 5 ft or more above this hood "
                "anywhere within 10 ft of it, so a vent there is well over the 2 ft above an intake the code asks for; still keep them off the west end of the roof if the plumber can.",
-               "Swapped with the ERV exhaust hole on 11/22/2026 (Maxwell) so the shared intake duct is shorter. It is now the south of the two ERV holes, by the pantry, "
+               "Swapped with the ERV exhaust hole on 11/22/2026 (owner) so the shared intake duct is shorter. It is now the south of the two ERV holes, by the pantry, "
                "about 4 ft north of the kitchen door and 5 ft above its head (intakes have no door clearance rule; exhausts need 3 ft)."],
         placement="West wall, high, over the pantry's attic: the ERV's fresh air hood, shared with the makeup air.")),
  dict(id="mua_fan", name="Makeup air fan", category="Ventilation", system="hvac.makeup_air", room="Attic", layer="ducts",
       builder="inline_fan", size=MUA_FAN, at=[MUA_FANX, MUA_YE, round(MUA_Z - MUA_FAN[0] / 24, 3)], facing=90,
-      info=dict(model="10 in mixed flow inline duct fan, about 600 CFM at 0.4 in of pressure (ASSUMED class: Fantech FKD 10 XL, S&P TD-250 or similar)", price="About $300 to $500",
+      info=dict(model="10 in mixed flow inline duct fan, about 600 CFM at 0.4 in of pressure (ASSUMED class: Fantech FKD 10 XL, S&P TD-250 or similar)", price=PRICE_PRIVATE,
         specs=[["Airflow", "About 600 CFM against the duct, filter and kitchen supply duct pressure, so it matches the hood on high"],
                ["Runs", "Only while the hood runs on medium or high, started through a 24 V relay off the damper's transformer. Never the blower"],
                ["Power", "120 V from a junction box in the attic, the same one as the damper's transformer"],
                ["Where", "East run over the pantry, just off the west wall, before the damper; hung on rubber isolators"]],
-        notes=["Needed because the makeup air goes into the kitchen supply duct (Maxwell, 11/21/2026): that duct is under pressure whenever the blower runs, so passive air could not get in.",
+        notes=["Needed because the makeup air goes into the kitchen supply duct (owner, 11/21/2026): that duct is under pressure whenever the blower runs, so passive air could not get in.",
                "A speed control lets the installer trim it to match the hood on high during the blower door test, so the house ends up close to neutral."],
         placement="Attic over the pantry, on the makeup air duct just off the west wall.")),
  dict(id="mua_damper", name="Makeup air damper", category="Ventilation", system="hvac.makeup_air", room="Attic", layer="ducts",
       builder="zone_damper", size=[MUA_D, 12], at=[MUA_DX, MUA_YE, round(MUA_Z - (MUA_D / 2 + 0.15) / 12, 3)], facing=90,
-      info=dict(model="Broan MD10TU 10 in universal automatic makeup air damper with pressure sensor kit", price="About $284 to $355 (Broan list $394, AJ Madison $355, 11/21/2026)",
+      info=dict(model="Broan MD10TU 10 in universal automatic makeup air damper with pressure sensor kit", price=PRICE_PRIVATE,
         specs=[["Opens", "On its own when the hood runs: a pressure switch on the hood's duct senses the hood pushing air (0.05 in or more) and opens the damper; it closes when the hood stops"],
-               ["Also starts", "The makeup air fan, through a 24 V relay wired across the damper (ASSUMED: Functional Devices RIB2401B or similar). Not the heat pump blower (Maxwell, 11/21/2026)"],
+               ["Also starts", "The makeup air fan, through a 24 V relay wired across the damper (ASSUMED: Functional Devices RIB2401B or similar). Not the heat pump blower (owner, 11/21/2026)"],
                ["In the box", "Motorized damper, 24 V transformer, pressure switch, probe, 12 in of 1/4 in tubing, gasket, screws. No wall hood"],
                ["Wiring", "120 V to the transformer at the damper (a junction box in the attic), and a 2 wire low voltage cable from the pressure switch at the hood up to it"],
                ["Probe", "In the hood duct between the hood's own damper and the wall cap, as close to the hood as it goes; the switch within 6 ft of it, inside the hood box where it can be reached"],
@@ -1374,10 +1375,10 @@ items += [
  dict(id="mua_filter", name="Makeup air filter box", category="Ventilation", system="hvac.makeup_air", room="Attic", layer="ducts",
       builder="filter_box", size=[MUA_D, 27, 9, 18], at=[MUA_FX, MUA_YE, round(MUA_Z - 27 / 24, 3)], facing=90,
       info=dict(model=f"16 x 25 x 4 in media filter cabinet with {MUA_D} in round collars and a side access door, MERV 13 filter (ASSUMED: any 16 x 25 x 4 media cabinet with round adapters)",
-        price="About $80 to $180, filters about $30 to $45",
+        price=PRICE_PRIVATE,
         specs=[["Filter", "16 x 25 x 4 in pleated MERV 13, the same grade as the heat pump's filter; slides out the side"],
                ["Pressure", "About 0.12 to 0.15 in clean at 600 CFM (about 215 ft per minute across the filter); the makeup air fan is sized for it"],
-               ["Why", "Maxwell, 11/21/2026: no unfiltered air in where it can be avoided. Broan also requires a filter downstream of the damper"],
+               ["Why", "The owner, 11/21/2026: no unfiltered air in where it can be avoided. Broan also requires a filter downstream of the damper"],
                ["Change", "Check it each spring and fall; it only sees air when the hood runs, so it lasts a long time"]],
         notes=["MERV 13 catches most fine dust and pollen and a good share of wildfire smoke particles. The 4 in depth keeps the pressure drop low at 600 CFM; a 1 in MERV 13 "
                "in a small inline box would choke the fan.",
@@ -1386,10 +1387,10 @@ items += [
         placement="Attic over the pantry, just east of the makeup air damper.")),
  dict(id="mua_backdraft", name="Makeup air backdraft damper", category="Ventilation", system="hvac.makeup_air", room="Attic", layer="ducts",
       builder="flow_regulator", size=[MUA_D, 8], at=[MUA_XK, MUA_YE + 0.45, round(MUA_Z - (MUA_D / 2 + 0.12) / 12, 3)], facing=180,
-      info=dict(model=f"{MUA_D} in spring loaded backdraft damper, low leakage (ASSUMED: Broan 421 or similar)", price="About $20 to $50",
+      info=dict(model=f"{MUA_D} in spring loaded backdraft damper, low leakage (ASSUMED: Broan 421 or similar)", price=PRICE_PRIVATE,
         specs=[["Stops", "Supply air going backward out the makeup air duct when the blower runs and the makeup air fan is off or falls behind"],
                ["Opens", "Only to the makeup air fan's push, toward the kitchen supply duct"]],
-        notes=["Maxwell, 11/21/2026: supply registers with a fan and a backdraft damper, without starting the blower. Last part before the tee into the kitchen supply duct, "
+        notes=["The owner, 11/21/2026: supply registers with a fan and a backdraft damper, without starting the blower. Last part before the tee into the kitchen supply duct, "
                "so the kitchen duct's pressure always holds it shut unless the fan is pushing.", "Install with the arrow toward the kitchen duct."],
         placement="Attic over the pantry, on the makeup air duct just before it drops into the kitchen supply duct.")),
 ]
@@ -1397,10 +1398,10 @@ items += [
 # ERV ducts. The unit is drawn with two 6 in ports on each end (the Broan side port layout, ASSUMED): outdoor air and exhaust air on the wall end,
 # stale air in and fresh air out on the room end. The unit lies with its long side east-west so the wall end meets the west wall.
 # Outdoor side (Panasonic: 2 to 3 ft straight off each adapter, insulated ducts, separate hoods at least 10 ft apart).
-# Swapped 11/22/2026 (Maxwell: the shared intake was going to the far hole). The intake now leaves the east adapter, runs
+# Swapped 11/22/2026 (owner: the shared intake was going to the far hole). The intake now leaves the east adapter, runs
 # 2.6 ft straight south, then turns west to the shared fresh air hood by the pantry. The exhaust leaves the west adapter, turns
 # west as soon as it leaves the unit, meets the wall and runs level north along it, at the ERV's own height, to a hood 10 ft
-# 10 in north of the intake (Maxwell, 11/18/2026: no climbing to the roof). It passes just over the geothermal risers and sits
+# 10 in north of the intake (owner, 11/18/2026: no climbing to the roof). It passes just over the geothermal risers and sits
 # against the wall above the heat pump cabinet's height, so the floor of the service aisle stays open. Outdoor air in on the east
 # adapter and fresh air out on the west one is the diagonal path a cross flow core gives; ASSUMED, check Broan's port drawing.
 # If Broan's outdoor port is on the west side instead, the two 8 in ducts cross once just south of the unit (there is room).
@@ -1417,9 +1418,9 @@ ducts.append(dict(id="erv_to_supply", info_of="erv", type="erv", shape="round", 
                   points=[[ERV_XF, ERV_N, ERV_Z], [ERV_XF, HP_N - 1.4, ERV_Z], [ERV_XF, HP_N - 1.4, DECK + 1.9]]))
 
 # ------------------------------------------------------------------ attic storage
-# Black and yellow 27 gal hardware store totes on the attic deck, for a sense of scale (Maxwell, 11/19/2026). One row along the
+# Black and yellow 27 gal hardware store totes on the attic deck, for a sense of scale (owner, 11/19/2026). One row along the
 # north side of the open deck the ducts leave north of the laundry and hall, two high where the roof is low. The walkway is
-# everything south of the row, the tallest part of the attic, so it is comfortable to walk through (Maxwell, 11/19/2026: north row
+# everything south of the row, the tallest part of the attic, so it is comfortable to walk through (owner, 11/19/2026: north row
 # only for now, a second row may come later). Nothing sits on a duct or in the heat pump's service space.
 TOTE = [20.1, 14.4, 30.4]                         # W x H x L in, lid on (HDX / Commander 27 gal tough tote, about 30 x 20 x 14 in)
 TOTE_GAP = 4.0 / 12                               # between stacks, so each one can be pulled out
@@ -1441,20 +1442,20 @@ def ftin(v): return f"{int(v)} ft {round((v - int(v)) * 12)} in"
 items.append(dict(id="attic_totes", name="Storage totes", category="Storage", system="storage", room="Attic", layer="storage",
     builder="tote_stacks", size=TOTE, at=[TOTE_CX, TOTE_CY, DECK], facing=180,
     stacks=[[round(x - TOTE_CX, 3), round(y - TOTE_CY, 3), f, k] for x, y, f, k in STACKS],
-    info=dict(model=f"{N_TOTES} black and yellow 27 gal tough totes, for scale", price="About $15 each at a hardware store",
+    info=dict(model=f"{N_TOTES} black and yellow 27 gal tough totes, for scale", price=PRICE_PRIVATE,
         specs=[["Tote", "About 30 x 20 x 14-1/2 in with the lid on, 27 gal"],
                ["Row", f"{len(STACKS)} stacks, 2 high, clearing the roof by about {CLR_N:.0f} in at the back"],
                ["Walkway", f"About {ftin(WALK_S - WALK_N)} wide south of the row, {ftin(roof_under(WALK_N) - DECK)} of headroom at the totes rising to {ftin(roof_under(WALK_S) - DECK)} at the south wall"],
                ["Spacing", "4 in between stacks so any one can be pulled out"]],
-        notes=["Shows how much fits along the north side of the open deck north of the laundry that the ducts leave free (Maxwell, 11/19/2026). Not packed tight. "
+        notes=["Shows how much fits along the north side of the open deck north of the laundry that the ducts leave free (owner, 11/19/2026). Not packed tight. "
                "The row is held to 2 high because the roof comes down to about 2-1/2 ft over the deck there.",
-               "North row only for now, so the walkway takes the south side, the tallest part of the attic (Maxwell, 11/19/2026). A second row may be added later.",
+               "North row only for now, so the walkway takes the south side, the tallest part of the attic (owner, 11/19/2026). A second row may be added later.",
                "The walkway runs east to west and opens at the west end by the heat pump, so the totes never block its service aisle or a duct. "
                "Getting from the walkway to the heat pump's west side still means stepping over the bedroom 1 return, which lies on the deck there.",
                "Weight: a full tote of household things is roughly 30 to 50 lb. The deck is on 24 in open web trusses; ask the truss maker for the attic storage load they were designed for."],
         placement="On the attic deck over hall 2 and the laundry, against the supply trunk along the north side.")))
 
-# ------------------------------------------------------------------ server rack (Maxwell, 11/20/2026: a 19 in rack in the attic, floor standing, about half height)
+# ------------------------------------------------------------------ server rack (owner, 11/20/2026: a 19 in rack in the attic, floor standing, about half height)
 # A 22U four post open frame rack (half of a full 42U) on casters, standing on a plywood pad at the west end of the attic walkway, its back
 # to the main return's deck duct and its front facing north into the walkway. RACK_SPOT picks one of the spots looked at, for renders.
 RACK = [23.6, 46.5, 31.5]                         # W x H x D in: 600 x 800 mm frame, 22U of rails, about 43-1/2 in of frame on 3 in casters
@@ -1477,7 +1478,7 @@ items.append(dict(id="server_rack", name="Server rack", category="Network", syst
           [18, 1, "router", "Router or firewall"], [16, 1, "shelf", "Shelf: modem or ONT, mini PCs"], [13, 2, "server", "2U server"],
           [10, 4, "nas", "4U storage server"], [2, 2, "ups", "2U UPS"]],
     info=dict(model="22U four post open frame rack on casters, 19 in rails, about 24 W x 32 D x 46-1/2 H in (ASSUMED, any 12U to 22U fits here)",
-        price="About $150 to $350 for the rack, $20 for the plywood pad",
+        price=PRICE_PRIVATE,
         specs=[["Size", "22U, half of a full 42U rack. Rails adjust for gear 22 to 40 in deep"],
                ["Headroom", f"About {RACK_HEAD * 12:.0f} in over the top at its low (north) edge, {(roof_under(RACK_YB) - DECK) * 12 - _rack_top:.0f} in at the back"],
                ["Service", "About 3 ft clear in front (the walkway); casters let it roll out to reach the back"],
@@ -1492,14 +1493,14 @@ items.append(dict(id="server_rack", name="Server rack", category="Network", syst
                "Heat: a small home rack gives off roughly 200 to 600 W all the time. The attic is inside the conditioned envelope but has no return of its own, so "
                "that heat mostly sits up here. The heat pump water heater's intake is about 4 ft south, over the return duct, and it pulls attic air whenever it "
                "runs, which turns some of the rack's heat into hot water. If the gear grows, the easy fix is a small return grille in the side of the main return's "
-               "drop box right behind the rack (a question for Andy, it changes the duct balance).",
+               "drop box right behind the rack (a question for the architect, it changes the duct balance).",
                "Weight: a loaded 22U rack can reach 300 to 500 lb on about 4 sq ft. The plywood pad spreads it across the trusses at x 8.7 and 10.7; ask the truss maker "
                "what concentrated load the attic deck takes before loading it heavily.",
                "Headroom is crouching height (about 4-1/2 ft at the front rising to 5-1/2 ft at the back), fine for a rack you work on kneeling. The other spot looked at, "
                "over the utility room, has standing room but means climbing over the 14 in tall main return duct to reach it.",
                "For Home Assistant later: a UPS with a network card or USB reports power and runtime, and a temperature sensor on the rack shows how warm the attic gets."],
         placement=_rs["where"])))
-# ------------------------------------------------------------------ breaker panel (Maxwell on site 11/30/2026)
+# ------------------------------------------------------------------ breaker panel (owner on site 11/30/2026)
 # Four 1 in conduits come up through the slab in the hall 2 south wall (wall C, 2x6), in the second stud bay west of the
 # master bedroom to closet pocket door's west edge (x 31.54); the panel goes above them. A-11 also labels the electrical
 # panel at the laundry's east end. Panel faces the laundry. Size and height ASSUMED.
@@ -1508,16 +1509,16 @@ PNL_FACE = built_face(15.491, "y", PNL_X)
 items.append(dict(id="breaker_panel", name="Breaker panel", category="Electrical", system="electrical", room="Laundry", layer="electrical",
     builder="breaker_panel", size=[PNL_W, PNL_H, 0.9], at=[PNL_X, round(PNL_FACE, 4), round((PNL_TOP - PNL_H) / 12, 4)], facing=180,
     info=dict(model="200 A main breaker load centre, flush in the wall (ASSUMED until the electrician picks it)",
-        specs=[["Where", "Laundry side of the hall 2 south wall, in the second stud bay west of the master bedroom closet pocket door (Maxwell 11/30/2026)"],
+        specs=[["Where", "Laundry side of the hall 2 south wall, in the second stud bay west of the master bedroom closet pocket door (owner 11/30/2026)"],
                ["Size", f"{PNL_W:g} W x {PNL_H:g} H in, about 3 3/4 in deep in the 2x6 bay (ASSUMED)"],
                ["Height", f"top at {PNL_TOP:g} in, under the 6 ft 7 in top breaker limit (ASSUMED)"],
                ["Conduits", "Four 1 in conduits up through the slab under it: one to the island, two to the range and wall ovens, one not found yet"]],
-        notes=["Maxwell 11/30/2026: the conduits are already in the slab. The fourth one's far end has not been found (not at the east exterior wall); it is left undrawn past the panel.",
+        notes=["The owner 11/30/2026: the conduits are already in the slab. The fourth one's far end has not been found (not at the east exterior wall); it is left undrawn past the panel.",
                "A-11 labels the electrical panel at the laundry's east end and shows a meter and disconnect; the service feed is not drawn yet."])))
-for k, (to, note) in enumerate([("kitchen island", "Runs under the slab to the island (Maxwell 11/30/2026). Far end not drawn yet."),
-                                ("range", "Runs under the slab to the range and wall ovens (Maxwell 11/30/2026). Far end not drawn yet."),
-                                ("wall ovens", "Runs under the slab to the range and wall ovens (Maxwell 11/30/2026). Far end not drawn yet."),
-                                ("unknown", "Where this one comes up is not known yet (Maxwell 11/30/2026). Find it on the next visit.")]):
+for k, (to, note) in enumerate([("kitchen island", "Runs under the slab to the island (owner 11/30/2026). Far end not drawn yet."),
+                                ("range", "Runs under the slab to the range and wall ovens (owner 11/30/2026). Far end not drawn yet."),
+                                ("wall ovens", "Runs under the slab to the range and wall ovens (owner 11/30/2026). Far end not drawn yet."),
+                                ("unknown", "Where this one comes up is not known yet (owner 11/30/2026). Find it on the next visit.")]):
     xk = round(PNL_X + (k - 1.5) * 0.14, 3)
     runs.append(dict(id=f"panel_conduit_{k + 1}", name=f"Panel conduit {k + 1} ({to})", category="Electrical", system="electrical", dia=1.315, mat="condensate",
         in_wall=True, points=[[xk, 15.262, -0.33], [xk, 15.262, round((PNL_TOP - PNL_H) / 12, 3)]],
@@ -1527,11 +1528,11 @@ items.append(dict(id="server_rack_outlet", name="Rack receptacle", category="Out
     builder="wall_box", size=[2.75, 4.5, 0.3], at=[round(built_face(11.664, "x", 23.1) - 0.024, 4), 23.1, DECK + 1.5], facing=270,
     info=dict(model="20 A duplex receptacle on its own circuit (ASSUMED)",
         specs=[["Height", "18 in above the attic deck"], ["Circuit", "Dedicated 20 A, 120 V"]],
-        notes=["Not on U-12: added for the server rack (Maxwell, 11/20/2026). On the attic side of the wall east of the rack, just north of the main return grille. "
+        notes=["Not on U-12: added for the server rack (owner, 11/20/2026). On the attic side of the wall east of the rack, just north of the main return grille. "
                "The UPS plugs in here and everything in the rack plugs into the UPS."],
         placement="Attic, wall east of the server rack.")))
 
-# ------------------------------------------------------------------ study desktop in the attic rack (Maxwell, 11/29/2026)
+# ------------------------------------------------------------------ study desktop in the attic rack (owner, 11/29/2026)
 # His desktop PC moves into a 4U rack mount case in the server rack, and its three 4K screens, USB and network come down to the study
 # desk through one 2 in ENT conduit (blue flexible tubing) with a pull string. It rises in the stud bay the east low return stack used to fill,
 # then follows the old route of that stack's flex run through the truss webs to
@@ -1549,12 +1550,12 @@ if PC_ATTIC:
                 [XC, YS2, ZT], [XSR + 0.26, YS2, ZT], [XSR + 0.26, YBW, ZT], [bay(10.7), YBW, ZT],
                 [bay(10.7), YRK, ZT], [bay(10.7), YRK, DECK + 0.25]],
         info=dict(model="2 in ENT flexible conduit with a pull string, study desk to the attic rack",
-            price="About $2 a foot for 2 in ENT, plus a 2-gang low voltage box and a brush plate",
+            price=PRICE_PRIVATE,
             specs=[["Carries", "Three fiber DisplayPort or HDMI cables (one per 4K screen), one fiber USB 3 cable, two Cat 6 (network and a remote power button)"],
                    ["Length", "About 55 to 60 ft from the box to the rack. Buy 75 ft (about 23 m) cables"],
                    ["Route", "Up the study's south wall in the bay the east low return stack used to fill, through the top plate, then the old route of that stack's flex run through the truss webs to the rack"],
                    ["Ends", "Low 2-gang box with a brush plate behind the desk; open end under the rack's back with a bushing"]],
-            notes=["Why (Maxwell, 11/29/2026): the desktop lives in a rack mount case in the attic rack, so the study is quiet and carries no computer heat. "
+            notes=["Why (owner, 11/29/2026): the desktop lives in a rack mount case in the attic rack, so the study is quiet and carries no computer heat. "
                    "That let the study drop one supply register and one low return.",
                    "Fiber display cables are plain cables with glass inside: no lag and full 4K at high refresh. They carry no power, so the USB cable ends in a powered hub under the desk. "
                    "Pull the cables one at a time with their connectors staggered; a second conduit or a spare pull string leaves room for later.",
@@ -1566,11 +1567,11 @@ if PC_ATTIC:
         builder="wall_box", size=[4.0, 4.5, 0.3], at=[XC, 10.59, ZBOX], facing=0,
         info=dict(model="2-gang low voltage box with a brush plate, end of the desktop cable conduit",
             specs=[["Height", "18 in to the centre"], ["Serves", "Three 4K screens, USB hub, network for the desk"]],
-            notes=["The desktop PC lives in the attic server rack (Maxwell, 11/29/2026); its cables come down the 2 in conduit behind this box. Position ASSUMED."],
+            notes=["The desktop PC lives in the attic server rack (owner, 11/29/2026); its cables come down the 2 in conduit behind this box. Position ASSUMED."],
             placement="Study south wall, east of the door, behind the desk.")))
     next(it for it in items if it["id"] == "server_rack")["gear"].insert(-1, [6, 4, "nas", "4U rack mount desktop PC"])
 
-# ------------------------------------------------------------------ ceiling fans (Maxwell, 11/19/2026): every bedroom, the study and the family room
+# ------------------------------------------------------------------ ceiling fans (owner, 11/19/2026): every bedroom, the study and the family room
 # Each bedroom fan has an LED light kit and takes the place of that room's ceiling light: one fan rated box per room, which
 # is what a vaulted SIP ceiling wants. The baked light fixture goes (meta replace_nodes) and its night light moves to the kit.
 # The family room keeps its recessed cans, so its fan has no light. Blades sit about 8 1/2 ft up in the vaulted rooms, at
@@ -1626,14 +1627,14 @@ fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 42, 8.5, True, [
     "air over the whole room.",
     "Warm air from the computers rises toward the high side, where the high return is. The fan mixes; it does not move air out of the room. The supply and "
     "returns still do that, so this is a companion to the ducts, not a fix for an undersized one."], "Light Study 13")
-fan("fan_living", "Living", 23.89, 28.75, 60, 10.0, False, ["Trial fan (Maxwell, 11/19/2026: try one, it may come out later). Centred over the living room "
-    "itself, x 16.66 to 31.12 and y 22.87 to 34.62, leaving out the loft side (Maxwell, 11/20/2026). The blade tips pass about 5 in from the flush ceiling "
+fan("fan_living", "Living", 23.89, 28.75, 60, 10.0, False, ["Trial fan (owner, 11/19/2026: try one, it may come out later). Centred over the living room "
+    "itself, x 16.66 to 31.12 and y 22.87 to 34.62, leaving out the loft side (owner, 11/20/2026). The blade tips pass about 5 in from the flush ceiling "
     "light at x 21.0 in plan, though 8 ft below it; if the light flickers through the blades, move that light toward the west wall. The ceiling here is about 18 ft, so it hangs on a long "
     "rod with the blades about 10 ft up. In winter, on low in reverse, it pushes the warm air that collects up under this tall ceiling back down to the seating."])
 fan("fan_family", "Entry / family", 36.5, 42.5, 60, 9.0, False, ["Between the entry and the family cans (both about 4 ft away), so the blades never pass under a light and flicker it. "
     "60 in for the open family and entry area; the high wall registers on the clerestory wall blow south toward it from about 5 ft beyond the blade tips."])
 
-# ------------------------------------------------------------------ ceiling lights (Maxwell, 11/20/2026)
+# ------------------------------------------------------------------ ceiling lights (owner, 11/20/2026)
 # The baked ceiling lights sat level under ceilings that mostly slope, so one edge hung below the drywall, and the old
 # flush mounts were domes. Every one is now a slim flat LED wafer (a canless recessed light: a thin trim ring and a flat
 # lens), seated on its own ceiling and tilted to it. tools/electrical/ceiling.mjs finds each ceiling's height and slope
@@ -1645,36 +1646,36 @@ _CL_ROOM = {"Bath1": "Bath 1", "Bath1 shower": "Bath 1 shower", "Bath1 toilet": 
 # lights moved off things the clash audit found them on (11/27/2026), plan ft [dx, dy]: the shower light sat on the rain
 # head's ceiling arm, the closet 1 light lapped over the closet supply grille
 LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 0.0]}
-# Hood box mockup (Maxwell, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
+# Hood box mockup (owner, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
 # centred on the hood box about 2-1/2 ft off the wall, so the deep upper shelf's edge shadows the whole box face. The ceiling there
 # slopes down to the south, so the wafer drops with it (1 ft south is 0.1667 ft lower).
 _HOOD_CAN = "can" in (os.environ.get("HOOD_LIGHTS") or CFG["kitchen"].get("hood", {}).get("lights", "")).replace(" ", "").split(",")
 if _HOOD_CAN:
     LIGHT_SHIFT = dict(LIGHT_SHIFT, **{"Light Kitchen 0": [-1.0, 1.0]})
-# The lighting plan (Maxwell, 11/29/2026; doc "House lighting and clerestory blinds plan"): Zigbee on Home Assistant, every wall
+# The lighting plan (owner, 11/29/2026; doc "House lighting and clerestory blinds plan"): Zigbee on Home Assistant, every wall
 # switch an Inovelli Blue 2-1 bound straight to its lights (smart bulb mode) so the paddles work with HA down. Smart rooms get the
 # Hue Slim 6 in wafer (CRI 90+); closets, pantry, utility and laundry a plain wafer on a switch that cuts real power; anything over
 # a shower or tub a plain wet rated wafer (the Hue Slim is IP44, damp only). RGB is used only at the entry and the front door.
-LIGHT_PLAN_NOTE = ("Lighting plan 11/29/2026 (Maxwell): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound "
+LIGHT_PLAN_NOTE = ("Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound "
                    "to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.")
 _HUE_LINK = ["Hue Slim 6 in (Philips Hue)", "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"]
 _JUNO_LINK = ["Juno wafers (Bees Lighting)", "https://www.beeslighting.com/collections/canless-recessed-lighting"]
 LIGHT_PRODUCT = {
     "hue": dict(name="Hue Slim downlight, 6 in", dia=6.69,
-        model="Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)", price="$76.99 list, about $54 with Hue's 30% off 2 or more (11/29/2026)",
+        model="Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)", price=PRICE_PRIVATE,
         links=[_HUE_LINK], specs=[["Light", "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"], ["CRI", "90+"], ["Size", "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"],
                                   ["Control", "Zigbee, bound to the room's Inovelli switch"]],
         notes=["The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts."]),
     "plain": dict(name="Plain LED wafer, 6 in", dia=6.7,
-        model="Juno WF6 5CCT 90 CRI wafer (plain, not smart)", price="$17.97 (Bees Lighting sale, 11/29/2026)", links=[_JUNO_LINK],
+        model="Juno WF6 5CCT 90 CRI wafer (plain, not smart)", price=PRICE_PRIVATE, links=[_JUNO_LINK],
         specs=[["Light", "About 1,000 lm, color temperature set by a switch on the driver"], ["CRI", "90"], ["Control", "Inovelli Blue in normal mode, cuts real power"]],
         notes=["A pantry, closet or utility light needs no color tuning, and a switch that cuts power is the most reliable there is."]),
     "wet": dict(name="Wet rated LED wafer, 6 in (shower)", dia=6.7,
-        model="Juno WF6 90 CRI wafer, wet location listed (plain)", price="about $18 (11/29/2026)", links=[_JUNO_LINK],
+        model="Juno WF6 90 CRI wafer, wet location listed (plain)", price=PRICE_PRIVATE, links=[_JUNO_LINK],
         specs=[["Light", "About 1,000 lm, fixed color temperature"], ["CRI", "90"], ["Rating", "Wet location, for over the shower"], ["Control", "Its own paddle, Inovelli normal mode"]],
         notes=["The Hue Slim is IP44 (damp), not wet rated, so the light directly over the shower is a plain wet rated wafer."]),
     "garage": dict(name="LED shop light", dia=7.9,
-        model="Plain LED shop or wafer fixture, 4000 K, about 2,500 lm (ASSUMED)", price="about $30 (estimate)",
+        model="Plain LED shop or wafer fixture, 4000 K, about 2,500 lm (ASSUMED)", price=PRICE_PRIVATE,
         specs=[["Light", "About 2,500 lm, 4000 K"], ["Control", "Inovelli Blue on/off, normal mode"]],
         notes=["Hung flat under the pole barn truss bottom chords."]),
 }
@@ -1694,7 +1695,7 @@ for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
     _z, _sl = _CL[_nm]
     if _HOOD_CAN and _nm == "Light Kitchen 0":
         _z = round(_z - LIGHT_SHIFT[_nm][1] * _sl, 3)
-    if _L["room"] == "Garage":       # pole barn (Maxwell 11/22/2026): no ceiling, the lights hang flat under the truss bottom chords
+    if _L["room"] == "Garage":       # pole barn (owner 11/22/2026): no ceiling, the lights hang flat under the truss bottom chords
         _PB = CFG["garage"].get("pole_barn", {}); _PV1 = (_PB.get("siding_in", 0.75) + 1.5 + _PB.get("post_in", 5.5)) / 12
         _z, _sl = round(G_FLOOR + CFG["garage"]["south_wall_height"] + _PV1 * CFG["garage"]["pitch"] / 12 - 0.05 - 3.5 / 12, 3), 0.0
     _rm = _CL_ROOM.get(_L["room"], _L["room"])
@@ -1704,24 +1705,24 @@ for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
     items.append(dict(id=f"can_light_{_n_cl:02d}", name=_P["name"], category="Lighting",
         system="electrical.lighting", room=_rm, layer="lighting", builder="can_light", size=[_P["dia"], 0.5],
         at=[_x, _y, _z], facing=0, slope=_sl,
-        info=dict(model=_P["model"], price=_P.get("price"), links=_P.get("links", []), specs=_P["specs"] + [_ceil] + ([["Color here", "RGB scenes plus tunable white (entry and front door)"]] if _rm in ("Entry", "Porch") else []),
+        info=dict(model=_P["model"], price=PRICE_PRIVATE if _P.get("price") else None, links=_P.get("links", []), specs=_P["specs"] + [_ceil] + ([["Color here", "RGB scenes plus tunable white (entry and front door)"]] if _rm in ("Entry", "Porch") else []),
             notes=_P["notes"] + [LIGHT_PLAN_NOTE, "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and "
                    "box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."],
             placement=f"Ceiling of {_rm}, x {_x:.1f} ft, y {_y:.1f} ft.")))
     FAN_META["replace_nodes"] += [f"{_nm} {p_}".replace(" ", "_") for p_ in ("base", "lens", "trim")]
     FAN_META["lights_moved"][_nm] = [_x, _y, round(_z - 0.3, 2)]
 
-# Hall, between the pocket door and the corner (Maxwell, 11/30/2026): that stretch had no light of its own and the corner
+# Hall, between the pocket door and the corner (owner, 11/30/2026): that stretch had no light of its own and the corner
 # wafer does not reach round into it. One more Hue Slim on the hall switch, centred in the stretch on the flat 9 ft ceiling.
 _P = LIGHT_PRODUCT["hue"]
 items.append(dict(id="can_light_hall_mid", name=_P["name"], category="Lighting",
     system="electrical.lighting", room="Hall 2", layer="lighting", builder="can_light", size=[_P["dia"], 0.5],
     at=[14.4, 19.0, 9.0], facing=0, slope=0.0,
-    info=dict(model=_P["model"], price=_P.get("price"), links=_P.get("links", []), specs=_P["specs"] + [["Ceiling", "9.00 ft, flat"]],
-        notes=_P["notes"] + [LIGHT_PLAN_NOTE, "Added 11/30/2026 (Maxwell): the hall between the pocket door and the corner was dark. On the hall switch with the other three hall wafers. Position ASSUMED, not on U-11."],
+    info=dict(model=_P["model"], price=PRICE_PRIVATE if _P.get("price") else None, links=_P.get("links", []), specs=_P["specs"] + [["Ceiling", "9.00 ft, flat"]],
+        notes=_P["notes"] + [LIGHT_PLAN_NOTE, "Added 11/30/2026 (owner): the hall between the pocket door and the corner was dark. On the hall switch with the other three hall wafers. Position ASSUMED, not on U-11."],
         placement="Ceiling of the hall between the pocket door and the corner, x 14.4 ft, y 19.0 ft.")))
 
-# ------------------------------------------------------------------ lighting plan fixtures (Maxwell, 11/29/2026)
+# ------------------------------------------------------------------ lighting plan fixtures (owner, 11/29/2026)
 # Soft bounced layers, the study camera panels and the motorized shades from the plan doc. All on the Lighting layer.
 # Positions are the plan's, ASSUMED until the electrician marks the boxes. Wall faces: study east 31.07, living north
 # 22.866, clerestory north 34.616 and south 35.158, bedroom 1 east 42.542, bedroom 2 east 15.904, bedroom 3 east 11.779
@@ -1734,7 +1735,7 @@ HUE_A19 = ["Hue White Ambiance A19 2 pack", "https://www.philips-hue.com/en-us/p
 def light(id, name, room, builder, size, at, facing, model, specs, notes, glow=None, lm=600, price=None, links=None, **kw):
     items.append(dict(id=id, name=name, category="Lighting", system="electrical.lighting", room=room, layer="lighting", builder=builder,
         size=size, at=at, facing=facing, **kw,
-        info=dict(model=model, price=price, links=links or [], specs=specs, notes=notes + [LIGHT_PLAN_NOTE], placement=f"{room}, x {at[0]:.1f} ft, y {at[1]:.1f} ft.")))
+        info=dict(model=model, price=PRICE_PRIVATE if price else None, links=links or [], specs=specs, notes=notes + [LIGHT_PLAN_NOTE], placement=f"{room}, x {at[0]:.1f} ft, y {at[1]:.1f} ft.")))
     for g in (glow or []):
         LIGHTS_ADDED.append(dict(at=g, lm=lm, room=room))
 
@@ -1743,16 +1744,16 @@ for _id, _y, _role in (("study_panel_key", 1.6, "Key"), ("study_panel_fill", 5.4
     light(_id, f"Camera soft panel, {_role.lower()}", "Bedroom 4 / study", "soft_panel", [12, 40, 2.5], [31.07, _y, 3.33], 270,
           "Built in soft panel: about 2.5 m of CRI 95 strip in rows behind a deep opal diffuser, oak frame",
           [["Role", f"{_role} light" + (", window side, about twice the fill" if _role == "Key" else ", south side, about half the key")], ["Size", "12 in wide, 40 in tall, centre 5 ft up for sitting or standing"],
-           ["Light", "About 2,800 lm of white, 2700 to 6500 K"], ["CRI", "95+, R9 90, TLCI 97 (Yuji datasheet)"], ["Driver", "BTF-Lighting LM052 Zigbee, $26.99, no camera banding in testing"]],
+           ["Light", "About 2,800 lm of white, 2700 to 6500 K"], ["CRI", "95+, R9 90, TLCI 97 (Yuji datasheet)"], ["Driver", "BTF-Lighting LM052 Zigbee, no camera banding in testing"]],
           ["You face east at the desk; the camera looks west. Each panel sits about 2 ft to the side of your face line at about 3 ft, roughly 35 degrees off camera, "
            "which is where a face key belongs. The 10.8 ft sloped ceiling is too steep for that.", "Bound to the study switch; a double tap runs the On camera scene in HA. "
            "About 4500 to 5000 K for calls, 3500 K or warmer in the evening.", "The LM052 was the only Zigbee controller in The Smart Home Hookup's 15 controller camera test with "
            "no banding at any dim level (its PWM was too fast for their meter). It always powers on to on, which suits smart bulb mode."],
-          glow=[[30.5, _y, 5.0]], lm=900 if _role == "Key" else 500, price="Strip $193.68 per 5 m reel (about half a reel each), driver $26.99, diffuser and frame built", links=[YUJI, LM052])
+          glow=[[30.5, _y, 5.0]], lm=900 if _role == "Key" else 500, price=PRICE_PRIVATE, links=[YUJI, LM052])
 
-# living room ceiling coves: two runs facing each other, both about 15 ft up, washing the sloped ceiling (Maxwell 11/29/2026: both)
+# living room ceiling coves: two runs facing each other, both about 15 ft up, washing the sloped ceiling (owner 11/29/2026: both)
 _cove_specs = [["Strip", "Yuji CRI 95 strip, white channels, 2700 to 6500 K"], ["Driver", "BTF-Lighting LM052 Zigbee, one per run"], ["Length", "About 13 ft 5 in"]]
-# Slim ledge (Maxwell 11/30/2026: the 6 x 6 in trough read as a bulky crown): a 3 1/2 in shelf with a 3/4 in upstand at its front
+# Slim ledge (owner 11/30/2026: the 6 x 6 in trough read as a bulky crown): a 3 1/2 in shelf with a 3/4 in upstand at its front
 # edge, 1 1/2 in tall in all, on a small cleat. The strip sits in a 45 degree corner channel where the shelf meets the wall, so the
 # upstand hides it from anyone below while the light clears it from about 10 degrees above level and reaches the whole slope.
 _cove_profile = ["Profile", "3 1/2 in deep, 1 1/2 in tall: 1x4 shelf, 3/4 in upstand at the front, 3/4 in cleat under it (ASSUMED build)"]
@@ -1769,7 +1770,7 @@ light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_
       "CRI 95 tunable LED strip in an aluminium channel with an opal lens, under the upper cabinets", [["Strip", "Yuji CRI 95 strip, 2700 to 6500 K"], ["Driver", "BTF-Lighting LM052 Zigbee"], ["Length", "About 4 ft 6 in, under both uppers"]],
       ["High CRI where food color matters. On the kitchen switch's config button, or its own paddle."], glow=[[9.2, 36.3, 4.3]], lm=500, links=[YUJI, LM052])
 
-# Hood box blend mockups (Maxwell, 12/1/2026): lights that even out the wall round the drywall box over the cooktop, which
+# Hood box blend mockups (owner, 12/1/2026): lights that even out the wall round the drywall box over the cooktop, which
 # catches the pendants and stands out. HOOD_LIGHTS env or [kitchen.hood] lights, a comma list of:
 #   shelf  LED strip under the open shelves, routed into the solid oak 2 in off the wall, the wire through the shelf's back edge into
 #          the wall behind it, so the wall between the shelves gets as much light as the box face
@@ -1787,17 +1788,17 @@ if "shelf" in _HL:
         light(_id, "Under shelf LED strip", "Kitchen", "strip_light", [round(_len * 12, 1), 0.5, 0.5], [round(v, 3) for v in _at], _fc,
               "CRI 95 LED strip in a shallow aluminium channel routed into the underside of the solid oak shelf, opal lens flush", [["Strip", "Yuji CRI 95 strip, 2700 to 6500 K, dimmed to about 50 lm per foot"], ["Where", "2 in off the wall, so it washes the wall below the shelf"],
               ["Wiring", "A 1/4 in slot in the shelf's back edge carries the wire straight into the wall behind it; nothing shows"], ["Driver", "BTF-Lighting LM052 Zigbee, shared with the fridge wall strip"]],
-              [_note, "Mockup (Maxwell, 12/1/2026): lifts the wall between the shelves so the hood box does not stand out."], lm=0, lumens=round(50 * _len), links=[YUJI, LM052])
+              [_note, "Mockup (owner, 12/1/2026): lifts the wall between the shelves so the hood box does not stand out."], lm=0, lumens=round(50 * _len), links=[YUJI, LM052])
 if "wash" in _HL:
     for _id, _y in (("can_light_wash_n", 45.4), ("can_light_wash_s", 48.6)):
         _z = round(11.99 - (_y - 46.0) * 0.1667 - 0.01, 3)
         items.append(dict(id=_id, name="Adjustable wall wash wafer, 4 in", category="Lighting", system="electrical.lighting", room="Kitchen", layer="lighting",
             builder="can_light", size=[5.0, 0.6], at=[3.0, _y, _z], facing=0, slope=0.1667, aim=[-0.574, 0, -0.819], beam=50, lumens=700,
-            info=dict(model="4 in canless gimbal wafer, tilts up to 35 degrees (ASSUMED model)", price="about $35 (estimate)", links=[], specs=[["Aim", "35 degrees toward the cooktop wall"]],
-                notes=["Mockup (Maxwell, 12/1/2026): washes the cooktop wall so the hood box is not the brightest thing on it.", LIGHT_PLAN_NOTE],
+            info=dict(model="4 in canless gimbal wafer, tilts up to 35 degrees (ASSUMED model)", price=PRICE_PRIVATE, links=[], specs=[["Aim", "35 degrees toward the cooktop wall"]],
+                notes=["Mockup (owner, 12/1/2026): washes the cooktop wall so the hood box is not the brightest thing on it.", LIGHT_PLAN_NOTE],
                 placement=f"Kitchen ceiling, x 3.0 ft, y {_y} ft.")))
 if "corner" in _HL:
-    # Maxwell, 12/1/2026: a spot for each front corner of the box, out on the 45 degree line from the wall and up on the ceiling so
+    # The owner, 12/1/2026: a spot for each front corner of the box, out on the 45 degree line from the wall and up on the ceiling so
     # it shines down at about 45 degrees, lighting the curved side and the face together so the side does not fall into shadow.
     import math as _mm
     _tz, _tx = 6.4, 0.5417 + 1.281 + 0.125                    # mid height of the box, its front (draft face, half way up)
@@ -1808,9 +1809,9 @@ if "corner" in _HL:
         _a = [_tx - _x, _ty - _y, _tz - _z]; _n = _mm.sqrt(sum(v * v for v in _a)); _a = [round(v / _n, 4) for v in _a]
         items.append(dict(id=_id, name="Adjustable spot wafer, 4 in", category="Lighting", system="electrical.lighting", room="Kitchen", layer="lighting",
             builder="can_light", size=[5.0, 0.6], at=[round(_x, 3), round(_y, 3), _z], facing=0, slope=0.1667, aim=_a, beam=36, lumens=450,
-            info=dict(model="4 in canless gimbal wafer, 35 to 40 degree beam, tilts up to 45 degrees (ASSUMED model)", price="about $35 (estimate)", links=[],
+            info=dict(model="4 in canless gimbal wafer, 35 to 40 degree beam, tilts up to 45 degrees (ASSUMED model)", price=PRICE_PRIVATE, links=[],
                 specs=[["Aim", "At the hood box's front corner, about 45 degrees down and 45 degrees off the wall"]],
-                notes=["Mockup (Maxwell, 12/1/2026): lights the side and the face of the hood box evenly so its curved side does not go dark.", LIGHT_PLAN_NOTE],
+                notes=["Mockup (owner, 12/1/2026): lights the side and the face of the hood box evenly so its curved side does not go dark.", LIGHT_PLAN_NOTE],
                 placement=f"Kitchen ceiling, x {_x:.1f} ft, y {_y:.1f} ft.")))
 
 # wall sconces with E26 smart bulbs, on the room's always hot circuit, bound to the room switch. None on the dining side of the clerestory
@@ -1826,10 +1827,10 @@ for _id, _rm, _x, _y, _z, _f, _note in (
         ("sconce_bed3", "Bedroom 3", 11.779, 16.38, 4.75, 270, "Bedside, over the nightstand.")):
     _fx, _fy = {180: (0, 0.5), 270: (-0.5, 0)}[_f]
     light(_id, "Wall sconce", _rm, "sconce", [6, 10, 7], [_x, _y, _z], _f, _sc[0], _sc[1], [_note] + _sc[2],
-          glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.5, 2)]], lm=400, price="Bulbs $48.99 for 2 (Hue); fixture style to pick", links=[HUE_A19])
+          glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.5, 2)]], lm=400, price=PRICE_PRIVATE, links=[HUE_A19])
 
-# bathroom vanity lights (Maxwell 12/1/2026: sconces at every vanity, brass hardware in the bathrooms). Satin brass with an opal
-# glass cylinder, same family in all three, flanking the mirrors (Maxwell 12/1/2026: on the sides, not a bar over the top).
+# bathroom vanity lights (owner 12/1/2026: sconces at every vanity, brass hardware in the bathrooms). Satin brass with an opal
+# glass cylinder, same family in all three, flanking the mirrors (owner 12/1/2026: on the sides, not a bar over the top).
 # The hall bath vanity runs into its south wall, so its mirror is 20 in wide to leave room for the south sconce.
 # at = the back of the fixture on the wall, z its bottom; the glass centre is about 5 1/2 in up and 5 in out.
 _bsc = ("Bathroom wall sconce, satin brass, opal glass cylinder, E26 socket, damp rated (style to pick)",
@@ -1840,35 +1841,35 @@ for _id, _rm, _x, _y, _z, _f, _note in (
         ("sconce_powder_n", "Powder", 5.914, 29.245, 4.95, 90, "Guest bath, north of the mirror over the vanity."),
         ("sconce_powder_s", "Powder", 5.914, 31.445, 4.95, 90, "Guest bath, south of the mirror, toward the toilet."),
         ("sconce_bath2_n", "Bath 2", 22.581, 7.67, 4.95, 270, "Hall bath, north of the mirror over the vanity."),
-        ("sconce_bath2_s", "Bath 2", 22.581, 10.04, 4.95, 270, "Hall bath, south of the mirror. The vanity runs into the south wall, so the mirror is 20 in wide to leave this one about 7 in off the corner (Maxwell 12/1/2026: sconces at the sides, not a bar over the top)."),
+        ("sconce_bath2_s", "Bath 2", 22.581, 10.04, 4.95, 270, "Hall bath, south of the mirror. The vanity runs into the south wall, so the mirror is 20 in wide to leave this one about 7 in off the corner (owner 12/1/2026: sconces at the sides, not a bar over the top)."),
         ("sconce_bath1_n", "Bath 1", 31.581, 23.49, 5.0, 90, "Master bath, north end of the vanity, outside the north mirror."),
         ("sconce_bath1_m", "Bath 1", 31.581, 25.9075, 5.0, 90, "Master bath, between the two mirrors (they are 21 in wide to make room)."),
         ("sconce_bath1_s", "Bath 1", 31.581, 28.32, 5.0, 90, "Master bath, south end of the vanity, outside the south mirror.")):
     _fx, _fy = {90: (0.45, 0), 180: (0, 0.45), 270: (-0.45, 0)}[_f]
     light(_id, "Vanity sconce", _rm, "sconce", [5, 11, 6], [_x, _y, _z], _f, _bsc[0], _bsc[1], [_note] + _bsc[2], style="bath",
-          glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.45, 2)]], lm=400, price="Bulbs $48.99 for 2 (Hue); fixture style to pick", links=[HUE_A19])
+          glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.45, 2)]], lm=400, price=PRICE_PRIVATE, links=[HUE_A19])
 
 # front door lantern, south of the entry door on the east wall
-# matched pair either side of the front door (Maxwell 11/29/2026: two of the same kind or one, never two kinds)
+# matched pair either side of the front door (owner 11/29/2026: two of the same kind or one, never two kinds)
 for _id, _y, _side in (("porch_lantern", 42.05, "south"), ("porch_lantern_n", 36.85, "north")):
     light(_id, f"Front door wall light, {_side}", "Porch", "porch_lantern", [7, 11, 7], [43.161, _y, 5.6], 90,
           "Philips Hue Lucca outdoor wall light, black (Zigbee, RGB plus white)", [["Light", "810 lm, RGB scenes plus white"], ["CRI", "80+"], ["Rating", "IP44"]],
-          ["RGB at the front door (Maxwell 11/29/2026). One of a matched pair flanking the door, both on the porch switch."], glow=[[43.7, _y, 6.0]], lm=500, price="$114.99 (Philips Hue, 11/29/2026)",
+          ["RGB at the front door (owner 11/29/2026). One of a matched pair flanking the door, both on the porch switch."], glow=[[43.7, _y, 6.0]], lm=500, price=PRICE_PRIVATE,
           links=[["Hue Lucca outdoor wall light", "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-lucca-outdoor-wall-light/046677609603"]])
 
-# motorized Zigbee roller shades, hardwired 24 V from the attic (Maxwell 11/29/2026)
+# motorized Zigbee roller shades, hardwired 24 V from the attic (owner 11/29/2026)
 _CLR = CFG["clerestory"]
-_sh_notes = ["Hardwired 24 V (Maxwell 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
+_sh_notes = ["Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
              "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
              "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size."]
 for _k in range(_CLR["count"]):
     _cx = round(_CLR["first_center_x"] + _k * _CLR["spacing"], 3)
     _over = "Living" if 16.66 <= _cx <= 31.12 else ("Loft" if _cx > 31.12 else ("Hall 1" if _cx > 12.12 else "Attic"))
-    if _over == "Attic":                         # Maxwell 12/1/2026: no shades on the windows that light the attic
+    if _over == "Attic":                         # The owner 12/1/2026: no shades on the windows that light the attic
         continue
     items.append(dict(id=f"shade_clerestory_{_k + 1}", name=f"Clerestory shade {_k + 1}", category="Window shade", system="electrical.shades", room=_over, layer="lighting",
         builder="roller_shade", size=[_CLR["width"] * 12 + 3, 3.5, 3.75], at=[_cx, 34.616, _CLR["head"] + 0.32], facing=0, drop_in=8, full_drop=round((_CLR["head"] - _CLR["sill"]) * 12 + 1.5, 2),
-        info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric", price="from $179.99 listed; about $250 to $400 by size (estimate)",
+        info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric", price=PRICE_PRIVATE,
                   links=[SMARTWINGS], specs=[["Window", f"W30-30 awning, sill {_CLR['sill']:.0f} ft, head {_CLR['head']:.0f} ft"], ["Fabric", "Light filtering or 5% solar screen (south facing)"],
                                              ["Group", "The clerestory shades move together on a sun and temperature schedule (none on the attic windows)"]],
                   notes=_sh_notes + [
@@ -1878,15 +1879,15 @@ for _id, _nm, _rm, _o, _w in (("shade_study", "Study window shade", "Bedroom 4 /
     _op = next(o for o in CFG["openings"] if o["id"] == _o)
     items.append(dict(id=_id, name=_nm, category="Window shade", system="electrical.shades", room=_rm, layer="lighting", builder="roller_shade",
         size=[_w, 3.5, 3.75], at=[round((_op["start"] + _op["end"]) / 2, 3), 0.5417, round(_op["head"] + 0.32, 3)], facing=180, drop_in=6, blackout=True, full_drop=round((_op["head"] - _op["sill"]) * 12 + 1.5, 2),
-        info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric", price="about $300 to $500 by size (estimate)", links=[SMARTWINGS],
-                  specs=[["Window", f"{_o.split()[0]} casement"], ["Fabric", "Blackout (Maxwell 11/29/2026)"],
+        info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric", price=PRICE_PRIVATE, links=[SMARTWINGS],
+                  specs=[["Window", f"{_o.split()[0]} casement"], ["Fabric", "Blackout (owner 11/29/2026)"],
                          ["Scene", "Closes for the On camera scene" if _id == "shade_study" else "Closes at bedtime, opens on a wake up scene"]],
                   notes=_sh_notes + ["Outside mount clears the casement crank; Sierra Pacific's Encore folding handle may also allow an inside mount."],
                   placement=f"North wall, over the {_o.split()[0]} window.")))
 FAN_META["lights_added"] = LIGHTS_ADDED
 
 # ------------------------------------------------------------------ study temperature sensor
-# The booster fan, motorized damper and their outlet box were removed (Maxwell, 11/19/2026): two wall registers carry the load on
+# The booster fan, motorized damper and their outlet box were removed (owner, 11/19/2026): two wall registers carry the load on
 # their own. The sensor spot stays, because it shows whether the fixed airflow is right and is what a later motorized damper would use.
 items += [
  dict(id="study_temp_sensor", name="Study temperature sensor spot", category="Controls", system="controls", room="Bedroom 4 / study", layer="mechanical",
@@ -1899,8 +1900,8 @@ items += [
 ]
 
 # ------------------------------------------------------------------ electrical and low voltage (sealed sheets U-11 and U-12)
-# Device positions were read from the vector symbols on Andy's sealed utility plans (06/14/2026) by tools/extract_electrical.py,
-# into model/data/electrical_plan.json. Plain outlets sit at 16 in per the U-11 legend (Maxwell, 11/19/2026); the labelled
+# Device positions were read from the vector symbols on the architect's sealed utility plans (06/14/2026) by tools/extract_electrical.py,
+# into model/data/electrical_plan.json. Plain outlets sit at 16 in per the U-11 legend (owner, 11/19/2026); the labelled
 # ones (44 in GFI, 24 in GFI, 72 in TV) keep their own heights. Switches 44 in per the legend.
 _EP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "electrical_plan.json")))
 _SNAP_P = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "electrical_snap.json")
@@ -1913,7 +1914,7 @@ def _room(x, y, level):
         return "Loft" if a <= x <= c and b <= y <= d else "Attic"
     if 0.5 <= x <= 12.12 and 28.241 < y <= 29.03:   # the utility room really ends at 28.241 (traced A-11); the strip south of it is the pantry and powder
         return "Pantry" if x < 5.6 else "Powder"
-    if 30.25 <= x <= 31.12 and 10.7 <= y <= 15.03:   # bedroom 1's L, west of its main rectangle (A-11; door wall moved to x 30.25, Maxwell 11/19/2026)
+    if 30.25 <= x <= 31.12 and 10.7 <= y <= 15.03:   # bedroom 1's L, west of its main rectangle (A-11; door wall moved to x 30.25, the owner 11/19/2026)
         return "Bedroom 1"
     for r in _ROOMS:
         a, b, c, d = r["rect"]
@@ -1922,7 +1923,7 @@ def _room(x, y, level):
     return "Outside"
 def _roof_under(y):
     return (_R["north_wall_height"] + y * _PN) if y <= YC2 else (_R["south_wall_height"] + (_HD - y) * _PS)
-_SHEET = "Andy Roehl's sealed utility plans, 06/14/2026: "
+_SHEET = "The architect's sealed utility plans, 06/14/2026: "
 _FIELD = "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this."
 _FACE = {0: "north", 90: "east", 180: "south", 270: "west"}
 _n = {}
@@ -1933,7 +1934,7 @@ def _eid(kind):
 # and the vacuum builder only draws the charger plugged into it.
 VAC_OY = VAC_Y - 7 / 12
 _EP["devices"].append(dict(kind="outlet", x=VAC_WALL, y=round(VAC_OY, 3), z_in=18, facing=270, level="main", src="added #vacuum",
-    note="Not on U-11. Added for the stick vacuum's charger in the hall closet, just north of its dock (Maxwell, 11/19/2026: the vacuum moved here from the utility room)."))
+    note="Not on U-11. Added for the stick vacuum's charger in the hall closet, just north of its dock (owner, 11/19/2026: the vacuum moved here from the utility room)."))
 _tagq = []
 def _tag(n0=None, src=None):                    # every electrical item carries its sheet symbol, for the snap tool
     if _tagq:
@@ -1989,7 +1990,7 @@ for dv in _EP["devices"]:
         items.append(dict(id=_eid("switch"), name=f"{gangs} gang light switch, 44 in" if gangs > 1 else "Light switch, 44 in", category="Electrical", system="electrical.lighting", room=room, layer="electrical",
             builder="switch_plate", size=[2.75 + 1.81 * (gangs - 1), 4.5, 0.3], gangs=gangs, at=[x, y, round(floor + (44 - 2.25) / 12, 3)], facing=dv["facing"], smart=True,
             info=dict(model=(f"{gangs} gang plate of Inovelli Blue Series 2-1 Zigbee switches" if gangs > 1 else "Inovelli Blue Series 2-1 Zigbee switch (dimmer or on/off)"),
-                price="$60 each, $540 for a 10 pack (inovelli.com, 11/29/2026)",
+                price=PRICE_PRIVATE,
                 links=[["Inovelli Blue Series 2-1", "https://inovelli.com/products/zigbee-matter-blue-series-smart-2-1-on-off-dimmer-switch"]],
                 specs=[["Height", "44 in to the centre"], ["On", f"The {wall} wall"],
                        ["Mode", "Normal mode: it cuts real power to a plain light" if room in ("Pantry", "Utility", "Laundry", "Closet 1", "Garage", "Attic") else
@@ -2003,10 +2004,10 @@ for dv in _EP["devices"]:
             system="low_voltage", room=room, layer="lowvolt", builder="data_jack", size=[2.75, 4.5, 0.3], at=[x, y, round(floor + (z_in - 2.25) / 12, 3)], facing=dv["facing"],
             info=dict(model="Two port network outlet, CAT-6 (U-11 draws cable TV and CAT-5; CAT-6 costs about the same now)",
                 specs=[["Height", f"{z_in} in to the centre"], ["Jacks", "Two network jacks, no coax"]],
-                notes=notes + ["No coax anywhere in the house (Maxwell, 11/19/2026): each U-11 cable TV and CAT-5 outlet becomes two network jacks, each with its own cable back to the network spot.", "Every network cable runs back to one spot. U-11 does not say where; the utility room or the mechanical platform by the electric panel are the usual choices."])))
-        if k == "tv_data" and dv.get("mount", True):   # mount false: jack only, no TV mount (SE corner, Maxwell 11/21/2026)
+                notes=notes + ["No coax anywhere in the house (owner, 11/19/2026): each U-11 cable TV and CAT-5 outlet becomes two network jacks, each with its own cable back to the network spot.", "Every network cable runs back to one spot. U-11 does not say where; the utility room or the mechanical platform by the electric panel are the usual choices."])))
+        if k == "tv_data" and dv.get("mount", True):   # mount false: jack only, no TV mount (SE corner, the owner 11/21/2026)
             tv = dv.get("tv", False)
-            tv_in = dv.get("tv_in", 70)                 # living room TV: 70 in (Maxwell 11/21/2026), was a generic 65
+            tv_in = dv.get("tv_in", 70)                 # living room TV: 70 in (owner 11/21/2026), was a generic 65
             tv_w, tv_h = round(tv_in * 0.8716 + 0.7, 1), round(tv_in * 0.4903 + 1.2, 1)   # 16:9 panel plus a thin bezel
             ty = 30.65 if tv else y                    # the living room TV centres between its outlet and data jack
             items.append(dict(id=_eid("tv"), name=f"{tv_in} in TV on its wall mount" if tv else "TV mount", category="Low voltage", system="low_voltage", room=room, layer="lowvolt",
@@ -2014,10 +2015,10 @@ for dv in _EP["devices"]:
                 info=dict(model="Flat screen TV mount at 72 in, wall blocking behind it, 2 in sleeve down to a single gang box (U-11 legend)",
                     specs=[["Height", "72 in to the TV centre, confirm with the owner"], ["Blocking", "Needed in the wall before drywall"]],
                     notes=notes + ["The bracket is drawn generic: the TV and its mount are not picked yet. A recessed power and cable box behind the TV hides the cords."]
-                        + ([f"The TV is a generic {tv_in} in set (about {tv_w:.0f} x {tv_h:.0f} in), the size Maxwell asked for 11/21/2026 (Andy's site plan furniture showed a 65). Its centre is at 72 in as U-11 draws it, which is high for watching from the couch; 42 to 48 in is more usual, so confirm before the blocking goes in."] if tv else []))))
+                        + ([f"The TV is a generic {tv_in} in set (about {tv_w:.0f} x {tv_h:.0f} in), the size the owner asked for 11/21/2026 (the architect's site plan furniture showed a 65). Its centre is at 72 in as U-11 draws it, which is high for watching from the couch; 42 to 48 in is more usual, so confirm before the blocking goes in."] if tv else []))))
 
 
-# ERV boost controls (Maxwell, 11/20/2026: add them to the model). One push button timer in each room the ERV exhausts, in its own
+# ERV boost controls (owner, 11/20/2026: add them to the model). One push button timer in each room the ERV exhausts, in its own
 # low voltage box beside the room's light switch on the side away from the door, so the line voltage switch box stays as drawn.
 # Each gets its own thin cable up the wall and across the attic to the ERV's boost terminals. Cable lengths are rough.
 _ERV_AT = next(it_["at"] for it_ in items if it_["id"] == "erv")
@@ -2030,12 +2031,12 @@ for _sw_src, _room_n, _side, _bath in (("U-11 #24", "Bath 2", 1, "bath 2"), ("U-
     _len = abs(_bx - _ERV_AT[0]) + abs(_by - _ERV_AT[1]) + (CEIL - 44 / 12) + (_ERV_AT[2] - CEIL) + 6
     items.append(dict(id=f"erv_boost_{_room_n.lower().replace(' ', '')}", name="ERV boost timer, 44 in", category="Electrical", system="hvac.ventilation", room=_room_n, layer="electrical",
         builder="boost_timer", size=[2.75, 4.5, 0.3], at=[_bx, _by, _sw["at"][2]], facing=_f, src="added #erv_boost",
-        info=dict(model="Broan VBATHW 20/40/60 minute push button control for the ERV", price="About $34",
+        info=dict(model="Broan VBATHW 20/40/60 minute push button control for the ERV", price=PRICE_PRIVATE,
             specs=[["Does", "One press runs the ERV on high for 20 minutes, two for 40, three for 60, then it drops back to its continuous low. The lights show which"],
                    ["Height", "44 in to the centre, beside the light switch"],
                    ["Wiring", f"Its own low voltage cable to the ERV's boost terminals in the attic, about {round(_len / 5) * 5} ft: up this wall into the attic and across the deck to the unit. Thin thermostat style cable, no line voltage"],
                    ["Box", "A low voltage mounting ring (no box), about 1 in from the light switch plate"]],
-            notes=[f"Added for the {_bath} (Maxwell, 11/20/2026): the ERV does all the bathroom exhaust, so this is the bathroom's fan button. Not on U-11.",
+            notes=[f"Added for the {_bath} (owner, 11/20/2026): the ERV does all the bathroom exhaust, so this is the bathroom's fan button. Not on U-11.",
                    "Every control's cable goes back to the ERV on its own; check Broan's wiring diagram for how many controls its boost terminals take and which cable it calls for. "
                    "The electrician pulls these at rough in, with the walls open.",
                    "Boost pulls harder from every bathroom grille at once. The litter box branch stays at 20 CFM on its flow limiter."],
@@ -2049,7 +2050,7 @@ if SP:
     import sys as _sys
     _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from grade import ground                     # web_ground.json plus the 11/22/2026 regrade near the buildings (model/grade.py)
-    PHOTO = "Traced from Maxwell's drone photo of 10/29/2026 (DJI_0218), lined up on the four slab corners, so the spot is good to about a foot."
+    PHOTO = "Traced from the owner's drone photo of 10/29/2026 (DJI_0218), lined up on the four slab corners, so the spot is good to about a foot."
     def tree(id, name, kind, xy, h_ft, model, notes, seed):
         x, y = xy
         items.append(dict(id=id, name=name, category="Planted tree" if kind != "taxus" else "Planted shrub", system="site.plantings", room="Yard",
@@ -2060,17 +2061,17 @@ if SP:
     SPRUCE = "Norway spruce (Picea abies)"
     SPRUCE_NOTES = ["Grows about 1 to 2 ft a year once settled, to 40 to 60 ft tall and 25 to 30 ft wide. Drawn at planting size."]
     tree("tree_white_pine", "White pine", "pine", SP["white_pine"], SP["pine_height_ft"], "Eastern white pine (Pinus strobus)",
-         ["West end of the line of five north of the house (Maxwell, 11/19/2026).", "Grows fast, to 50 to 80 ft tall and 20 to 40 ft wide. Drawn at planting size.",
-          "Found in the photo by its long morning shadow, about 70 ft west of the first spruce, as Maxwell described."], 1)
+         ["West end of the line of five north of the house (owner, 11/19/2026).", "Grows fast, to 50 to 80 ft tall and 20 to 40 ft wide. Drawn at planting size.",
+          "Found in the photo by its long morning shadow, about 70 ft west of the first spruce, as the owner described."], 1)
     for k, xy in enumerate(SP["north_spruces"]):
         tree(f"tree_spruce_n{k + 1}", f"Norway spruce {k + 1} of the north row", "spruce", xy, SP["spruce_height_ft"], SPRUCE,
-             ["One of four Norway spruces east of the white pine in the line north of the house (Maxwell, 11/19/2026)."] + SPRUCE_NOTES, 2 + k)
+             ["One of four Norway spruces east of the white pine in the line north of the house (owner, 11/19/2026)."] + SPRUCE_NOTES, 2 + k)
     for k, xy in enumerate(SP["east_spruces"]):
         tree(f"tree_spruce_e{k + 1}", f"Norway spruce {k + 1} by the woods", "spruce", xy, SP["spruce_height_ft"] * 1.1, SPRUCE,
-             ["One of two Norway spruces east of the drive, by the woods (Maxwell, 11/19/2026)."] + SPRUCE_NOTES, 7 + k)
+             ["One of two Norway spruces east of the drive, by the woods (owner, 11/19/2026)."] + SPRUCE_NOTES, 7 + k)
     for k, xy in enumerate(SP["taxus"]):
         tree(f"taxus_{k + 1}", f"Taxus {k + 1} of 7", "taxus", xy, SP["taxus_height_ft"], "Taxus (also sold as yew), variety not known",
-             ["Seven taxus in a line along the woods edge, north to south (Maxwell, 11/19/2026).",
+             ["Seven taxus in a line along the woods edge, north to south (owner, 11/19/2026).",
               "Every part of a taxus but the red flesh of the berry is poisonous to people, dogs and horses. Keep clippings away from animals."], 11 + k)
     tx, ty = SP["transformer"]
     items.append(dict(id="pad_transformer", name="Pad mounted transformer", category="Electric service", system="electrical.service", room="Yard",
@@ -2078,7 +2079,7 @@ if SP:
         info=dict(model="Single phase pad mounted utility transformer, green, on a pad. Owned by the utility",
           specs=[["Size drawn", "About 38 W x 42 D x 34 H in on a 48 x 52 in pad, typical of 25 to 50 kVA units. ASSUMED"],
                  ["Clearances", "Utilities usually want about 10 ft clear in front of the doors and 3 ft at the sides and back. Check with the utility before planting closer."]],
-          notes=["The green box at the south end of the taxus line (Maxwell, 11/19/2026). It feeds the house service underground.", PHOTO],
+          notes=["The green box at the south end of the taxus line (owner, 11/19/2026). It feeds the house service underground.", PHOTO],
           placement=f"{round(tx)} ft east and {round(ty)} ft south of the slab's NW corner, doors toward the drive (ASSUMED).")))
     # gravel drive: a smooth centreline, cross sections every 2 ft laid on the ground with a shallow crown and shoulders
     cl = SP["drive_centerline"]; W = SP["drive_width_ft"]
@@ -2118,13 +2119,13 @@ _tag()
 trusses = dict(id="floor_trusses", name="Open web floor trusses", category="Structure", system="structure.floor", regions=FLAT, loft_regions=[LOFT],
     z0=CEIL, depth_in=TRUSS_IN, spacing_in=CFG["floor_trusses"]["spacing_in"], deck_in=DECK_IN, grid_x0=TG, xs=[truss_xs(r) for r in FLAT + [LOFT]], solid_ends=TENDS, chord_w_in=CFG["floor_trusses"].get("chord_w_in", 3.5), web_in=CFG["floor_trusses"].get("web_in", 1.5), web_pitch_in=CFG["floor_trusses"].get("web_pitch_in"), web_y0=TWEB0, web_y0_region=[_reg_web0(truss_xs(r), r) for r in FLAT + [LOFT]], max_cross_in=CFG["floor_trusses"]["max_round_duct_in"],
     info=dict(model="11-7/8 in open web floor trusses",
-      specs=[["Depth", "11-7/8 in (Maxwell, 11/16/2026)"], ["Chords", "2.5 in wide, webs 1.5 x 1.5 in (Maxwell, 11/20/2026)"], ["Web openings", "Triangles 19.5 in along the chord, 13 in legs, 8.5 in high inside: a 7 in round duct passes (Maxwell, 11/20/2026)"], ["Floor top", f"{DECK:.2f} ft above the slab with 3/4 in decking"],
-             ["Spacing", "16 in on centre from the west wall, doubled at the east wall (Maxwell, 11/20/2026)"], ["Span", "North to south, continuous over the interior walls"], ["Ends", "Solid trimmable ends at the bearing walls, open webs between (Maxwell's photo, 11/20/2026)"]],
+      specs=[["Depth", "11-7/8 in (owner, 11/16/2026)"], ["Chords", "2.5 in wide, webs 1.5 x 1.5 in (owner, 11/20/2026)"], ["Web openings", "Triangles 19.5 in along the chord, 13 in legs, 8.5 in high inside: a 7 in round duct passes (owner, 11/20/2026)"], ["Floor top", f"{DECK:.2f} ft above the slab with 3/4 in decking"],
+             ["Spacing", "16 in on centre from the west wall, doubled at the east wall (owner, 11/20/2026)"], ["Span", "North to south, continuous over the interior walls"], ["Ends", "Solid trimmable ends at the bearing walls, open webs between (owner's photo, 11/20/2026)"]],
       notes=["The attic deck and the loft floor sit on these, about 3 in higher in the attic and 2 in higher in the loft than the sealed plans.",
              "The loft railing, pony wall, ladder and furniture come from the last Blender export and still sit at the old height, about 2 in low, until the next export."]))
 
 # ------------------------------------------------------------------ threading the truss webs
-# Maxwell, 11/27/2026: the trusses are measured, so the ducts follow them. A round duct crossing the trusses has to pass
+# The owner, 11/27/2026: the trusses are measured, so the ducts follow them. A round duct crossing the trusses has to pass
 # through one row of web triangles, and the webs are laid out as site/equipment.js draws them (measured 21 in triangles,
 # lined up truss to truss from web_y0). Each straight east-west run that crosses trusses is moved, within 9 in north or
 # south and up or down between the chords, to where it clears every chord and web it passes by the most; a grille at its
@@ -2263,7 +2264,7 @@ def _thread_ducts():
 _thread_ducts()
 
 # Wall grilles were placed against the A-11 faces of the partitions. make_house.py builds the walls A-11 draws as a bare
-# 3 1/2 in stud a 2x4 plus 5/8 in drywall each side thick (Maxwell 11/21/2026), so those faces moved about 5/8 in into the
+# 3 1/2 in stud a 2x4 plus 5/8 in drywall each side thick (owner 11/21/2026), so those faces moved about 5/8 in into the
 # rooms (house.json meta.partitions). Move each wall grille on such a face out with it, keeping its offset from the face.
 def _follow_drywall():
     parts = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "models", "house.json")))["meta"].get("partitions", [])
@@ -2290,15 +2291,15 @@ def _follow_drywall():
 
 
 # ------------------------------------------------------------------ return stacks through the truss bearing plates
-# Maxwell, 11/24/2026: the attic floor trusses bear on the top plate of the hall 2 north wall (bedrooms 2 and 3 and the study)
+# The owner, 11/24/2026: the attic floor trusses bear on the top plate of the hall 2 north wall (bedrooms 2 and 3 and the study)
 # and of bedroom 1's south wall, so every low return stack in those walls goes through a bearing plate. He chose (11/24/2026,
 # over a ceiling or high return and over transfer grilles to hall 2) to keep the low grilles and strap the plates: each stack
 # is narrowed to the part of its stud bay that sits between two trusses (about 12 in, so no truss bears over the cut), and a
 # 16 ga x 1 1/2 in strap runs across the cut on the face of each top plate, 6 in past it each side with eight 10d nails each
 # side (IRC R602.6.1: more than half the plate's width removed in a bearing wall).
-# 11/27/2026 (Maxwell): bath 2's 10 in supply stack goes up through the same hall 2 wall plates, so it gets the same straps,
+# 11/27/2026 (owner): bath 2's 10 in supply stack goes up through the same hall 2 wall plates, so it gets the same straps,
 # and make_house.py now cuts every top plate where a stack passes.
-STRAP_NOTE = ("Top plate straps (Maxwell, 11/24/2026): the attic trusses bear on the top plate of this wall, so each stack sits between two trusses (the "
+STRAP_NOTE = ("Top plate straps (owner, 11/24/2026): the attic trusses bear on the top plate of this wall, so each stack sits between two trusses (the "
               "returns are narrowed to about 12 in for it), and a 16 ga x 1 1/2 in galvanized strap crosses the cut on each of the two top plates, 6 in past it each side "
               "with eight 10d nails each side (IRC R602.6.1). Framer and truss supplier to confirm.")
 def _strap_return_stacks():
@@ -2319,7 +2320,7 @@ def _strap_return_stacks():
         L = round(w2 + 12)
         hall = abs(y - 10.8) < 0.1
         if not hall and any(abs(ln["at"] - 15.262) < 0.1 for ln in CFG.get("framing", {}).get("two_by_six", [])):
-            continue                               # wall C is 2x6 (Maxwell 11/30/2026): a 2 1/2 in cut is under half its 5 1/2 in plate, no strap needed
+            continue                               # wall C is 2x6 (owner 11/30/2026): a 2 1/2 in cut is under half its 5 1/2 in plate, no strap needed
         face = 10.8 + 1.75 / 12 + 0.01 if hall else 15.26 - 1.75 / 12 - 0.01   # the hall 2 face, or the closet 1 face
         for k, z in enumerate([CEIL - 1.5 / 12, CEIL - 3.0 / 12]):
             items.append(dict(id=f"plate_strap_{sid}_{k}", name="Top plate strap", category="Framing", system="framing", layer="ducts", builder="plate_strap",
@@ -2337,7 +2338,7 @@ _follow_drywall()
 
 out = dict(
     meta=dict(units="plan feet for positions, inches for sizes", generated_by="model/make_equipment.py",
-              sources=["M-10 mechanical plan 07/30/2026 (preliminary)", "U-11 and U-12 sealed utility plans", "Geo-Hydro quotes MMUL8476-4 and MMUL8476-5", "Appliance shortlist 11/15/2026"],
+              sources=["M-10 mechanical plan 07/30/2026 (preliminary)", "U-11 and U-12 sealed utility plans", "Geo-Hydro quotes the supplier's quotes", "Appliance shortlist 11/15/2026"],
               **FAN_META),
     levels=[dict(id="main", name="Main floor", cut_ft=8.85), dict(id="truss", name="Floor trusses", cut_ft=round(CEIL + TRUSS_IN / 12 - 0.03, 2)),
             dict(id="upper", name="Loft and attic", cut_ft=16.0), dict(id="all", name="Whole house", cut_ft=None)],

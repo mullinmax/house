@@ -36,14 +36,14 @@ def flight(T, z0, nr, ri, go, td, w, treads=None, u_lo=-0.04, u_hi=None, leg=Fal
     zn = lambda u: z0 + ri + u * sl
     zt = lambda u: min(zn(u) + 0.1, z0 + nr * ri - 0.01)
     zb = lambda u: max(z0, zn(u) + 0.1 - sdepth)
-    # carriage (Maxwell 11/21/2026): the wall side stringer (v = w - SW) runs under the treads, its top touching each tread's back, so the
+    # carriage (owner 11/21/2026): the wall side stringer (v = w - SW) runs under the treads, its top touching each tread's back, so the
     # treads reach the wall; the open side stringer (v = 0) rides high beside the treads, only deep enough to catch their backs, to keep headroom below
     zt_w = lambda u: max(z0 + 0.35, min(zn(u) - td * sl - 0.12, z0 + nr * ri - 0.13))    # never thinner than a 4 in shoe at the foot
     zb_w = lambda u: max(z0 + 0.004, zn(u) - td * sl - 0.12 - (1.2 if SW < 0.08 else 1.6))   # plumb depth: 2x10 class board (about 9 1/4 in square to the slope) or a 7 in plate
     zb_o = lambda u: max(z0 + 0.004, zn(u) - td * sl - 0.12 - 0.1)
     tv = tread_v or ((SW + 0.005, w - 0.005) if carriage == "under" else (0.005, w - 0.005) if carriage == "tube" else (SW + 0.005, w - SW - 0.005))
     if carriage == "tube":
-        # Stock rectangular tube stringers under the treads (Maxwell 11/21/2026): top face on the line through the tread backs. Each tread sits on two
+        # Stock rectangular tube stringers under the treads (owner 11/21/2026): top face on the line through the tread backs. Each tread sits on two
         # laser cut 1/4 in brackets: a web bolted to the tube's inner face behind the back edge of the tread below, with a bent seat under the tread.
         TW, TDp = LOFT.get("ladder_tube_in", [2.0, 3.0])
         TW, pl = TW / 12, TDp / 12 / math.cos(math.atan(sl))    # width, and depth measured plumb
@@ -141,7 +141,7 @@ def mono_ladder(WX, WY):
     nx, nz = math.sin(G.ANG), -math.cos(G.ANG)
 
     def pr(mat, pts, d, smooth=False):
-        """round 18 (Maxwell 11/27/2026, the polygon outlines on the brackets): a flat outline of (a, b, z) points pushed along d
+        """round 18 (owner 11/27/2026, the polygon outlines on the brackets): a flat outline of (a, b, z) points pushed along d
         (a, b, z), one closed solid instead of fan slabs"""
         prism(mat, [P(*p_) for p_ in pts], (-d[0] / 12, -d[1] / 12, d[2] / 12), smooth)
 
@@ -153,10 +153,10 @@ def mono_ladder(WX, WY):
         """a (u, z) outline in flight f from v0 to v1"""
         fpr(mat, [f.p(u, v0, z) for u, z in uz], f.p(0, v0, 0), f.p(0, v1, 0))
     SOCKETS = False
-    ZN = "Stainless"                                     # bolt heads, nuts and anchors: every joint is bolted, nothing welded (Maxwell 11/22/2026)
+    ZN = "Stainless"                                     # bolt heads, nuts and anchors: every joint is bolted, nothing welded (owner 11/22/2026)
 
     def bolt(a, b, z, axis, sign=1, d=0.66, h=0.21, kind="socket"):
-        """socket button head (round, Allen key) or, kind 'hex', a hex head or nut: no square heads (Maxwell 11/22/2026)"""
+        """socket button head (round, Allen key) or, kind 'hex', a hex head or nut: no square heads (owner 11/22/2026)"""
         if kind == "hex":
             d, h = (0.65, 0.33) if d >= 0.6 else (0.5, 0.25)
             r, n, th0, quads = d / math.sqrt(3), 6, 0.0, ((0, 1, 2, 3), (3, 4, 5, 0))
@@ -180,7 +180,7 @@ def mono_ladder(WX, WY):
         bolt(a, b, z, axis, sign, kind="hex", **kw)
 
     def cyl(mat, p0, p1, r, n=None):
-        """round bar from p0 to p1 (a, b, z): a many sided prism as fan quads (round 17, Maxwell 11/27/2026 "pretty low poly": a side
+        """round bar from p0 to p1 (a, b, z): a many sided prism as fan quads (round 17, the owner 11/27/2026 "pretty low poly": a side
         every 1/5 in of girth, 20 to 48 sides)"""
         n = n or min(48, max(20, round(2 * math.pi * r / 0.2)))
         d_ = [q - p for q, p in zip(p1, p0)]; L_ = math.sqrt(sum(x * x for x in d_)); u_ = [x / L_ for x in d_]
@@ -191,7 +191,7 @@ def mono_ladder(WX, WY):
         rg = lambda c: [tuple(c[j] + r * (math.cos(2 * math.pi * i / n) * e1[j] + math.sin(2 * math.pi * i / n) * e2[j]) for j in range(3)) for i in range(n)]
         pr(mat, rg(p0), d_, True)                        # round 18: one solid, sides shaded round
 
-    PIPE = G.MONO and not G.CONT_RAIL and G.RAIL_STYLE == "pipe"   # round 15 (Maxwell 11/27/2026): round pipe railing kit chosen
+    PIPE = G.MONO and not G.CONT_RAIL and G.RAIL_STYLE == "pipe"   # round 15 (owner 11/27/2026): round pipe railing kit chosen
 
     def fbolt(f, u, v, z, axis, sign=1, **kw):
         a, b, _ = f.p(u, v, z)
@@ -296,7 +296,7 @@ def mono_ladder(WX, WY):
             ua_, v0_, v1_ = uk + G.WEB0, G.ARM_END, G.WN - G.ARM_END
             so_ = G.strip_outline(zk - e)                    # the strip: also the top of the riser below (round 7: bottom end corners rounded)
             fpr(ST, [f.p(ua_ - BT, v_, z_) for v_, z_ in so_], f.p(ua_ - BT, 0, 0), f.p(ua_ - e, 0, 0))
-            for vt_ in (v0_ + G.STRIP_TAB, v1_ - G.STRIP_TAB):          # screw tab at each end, folded toward the back of the tread (Maxwell 11/23/2026)
+            for vt_ in (v0_ + G.STRIP_TAB, v1_ - G.STRIP_TAB):          # screw tab at each end, folded toward the back of the tread (owner 11/23/2026)
                 gh(ST, f, [(ua_ + e, zk - BT), (ua_ + 1.25, zk - BT), (ua_ + 1.25, zk - e), (ua_ + e, zk - e)], vt_ - 0.9, vt_ + 0.9)
                 fbolt(f, ua_ + 0.7, vt_, zk - BT, "z", -1, d=0.5, h=0.15)
             gh(OAK, f, [(uk, zk), (uk + G.TD, zk), (uk + G.TD, zk + G.TT), (uk, zk + G.TT)], 0.05, G.WN - 0.05)
@@ -344,12 +344,12 @@ def mono_ladder(WX, WY):
             fbolt(f, G.SAD_BOLT[0], VC - G.TW / 2 - BT, G.SAD_BOLT[1], "v", -1); fnut(f, G.SAD_BOLT[0], VC + G.TW / 2 + BT, G.SAD_BOLT[1], "v", 1)
     ur = G.TD - G.GO
     gh(OAK, G.UPPER, [(ur + e, ZP - TT), (ur + G.RT, ZP - TT), (ur + G.RT, ZP + G.RH), (ur + e, ZP + G.RH)], 0.05 + e, G.WN - 0.05 - e)
-    # one continuous open side rail, lower flight to the bath 1 wall, every post tucked under it (Maxwell 11/22/2026 round 3)
+    # one continuous open side rail, lower flight to the bath 1 wall, every post tucked under it (owner 11/22/2026 round 3)
     if G.CONT_RAIL:
         fr = G.rail_frames()
         for (p0, p1, zt0, zb0), (q0, q1, zt1, zb1) in zip(fr, fr[1:]):
             hexa(ST, [P(*p0, zb0), P(*p1, zb0), P(*p1, zt0), P(*p0, zt0), P(*q0, zb1), P(*q1, zb1), P(*q1, zt1), P(*q0, zt1)])
-    else:                                                # straight rails between the posts (Maxwell 11/24/2026)
+    else:                                                # straight rails between the posts (owner 11/24/2026)
         for nm_, a0, a1, b0, b1, z0_, z1_, ax in G.straight_rails():
             if G.OAK_TOP and nm_ in ("guard_west_top_rail", "guard_north_top_rail"):
                 continue                                 # round 16b: the oak is the balcony guard's top rail
@@ -621,13 +621,13 @@ def _ladder_options():
                                  (ox + 0.2, yb_ + 0.12, FL - 0.62), (ox + 0.45, yb_ + 0.12, FL - 0.5), (EDGE_X, yb_ + 0.12, FL - 2.6), (EDGE_X, yb_ + 0.12, FL - 2.9)])
         RAIL_SPAN = (yp1 + 0.06, LY1 - 0.1)
     elif DESIGN == "corner":
-        n_lo = int(LOFT.get("ladder_lower_risers", 5))           # risers up to the corner landing (Maxwell 11/21/2026 mockup: 4, three treads before the landing)
+        n_lo = int(LOFT.get("ladder_lower_risers", 5))           # risers up to the corner landing (owner 11/21/2026 mockup: 4, three treads before the landing)
         wn = LOFT.get("ladder_width_in", 24.0) / 12              # 24 in overall = 20 3/8 in clear between 1 13/16 in stringers (20 in min, R311.7.12). With 4 lower risers the foot stays put and the 5 in saved widens the ladder to 29 in
         zp = n_lo * RI
         gap = LOFT.get("ladder_wall_gap_in", 1.2) / 12           # upper flight's stringer to the bath 1 wall
-        mono = LOFT.get("ladder_stringer", "") == "mono"         # one centre tube stringer, 4 in riser lips, no landing nosings (Maxwell 11/22/2026): drawn by mono_ladder() from tools/ladder_drawings/ladder_geom.py
+        mono = LOFT.get("ladder_stringer", "") == "mono"         # one centre tube stringer, 4 in riser lips, no landing nosings (owner 11/22/2026): drawn by mono_ladder() from tools/ladder_drawings/ladder_geom.py
         nose = LOFT.get("ladder_landing_nosing_in", (TD - GO) * 12) / 12     # oak nosing past each platform's edge; 0 = the platform edge is the top nosing
-        tube = mono or LOFT.get("ladder_stringer", "") == "tube"  # stock rectangular tube stringers under the treads, laser cut brackets (Maxwell 11/21/2026)
+        tube = mono or LOFT.get("ladder_stringer", "") == "tube"  # stock rectangular tube stringers under the treads, laser cut brackets (owner 11/21/2026)
         steel = tube or LOFT.get("ladder_stringer_in", 1.8) < 1.0    # steel stringers (black) instead of white oak
         wall_under = LOFT.get("ladder_wall_stringer_under", False)   # wall side stringer under the treads (tried 11/21/2026: no seat for the overlapping treads, dropped)
         under = wall_under or steel                              # tight to both walls, wall side rails on brackets 1 1/2 in off the walls
@@ -649,7 +649,7 @@ def _ladder_options():
         orv = -0.25 / 12 if mono else 0.03125 if tube else SW    # open side rail's inner face, in from the open edge (mono: on posts outside it)
         if not mono:
           flight(lad_T(XL - ul, sy1 - wn, (1, 0)), 0.0, n_lo, RI, GO, TD, wn, smat=smat, rail_v=(orv - RW / 2,) if under else None, carriage=car, tuck=LOFT.get("ladder_tube_in", [2.0, 3.0])[1] / 12 + 0.12 if tube else 0.4)
-        wall_rails = under and LOFT.get("ladder_wall_rail", True)    # Maxwell 11/22/2026 round 3: hidden for now (code wants them, see config.toml)
+        wall_rails = under and LOFT.get("ladder_wall_rail", True)    # The owner 11/22/2026 round 3: hidden for now (code wants them, see config.toml)
         if wall_rails:
             wall_rail(lad_T(XL - ul, sy1 - wn, (1, 0)), 0.0, n_lo, wn, wl, (n_lo - 1) * GO + TD - GO)
         yl0 = sy1 - wn - 0.1
@@ -694,7 +694,7 @@ def _ladder_options():
                                   ["Clear width", (f"{ftin(wn + gap - RC - RW / 2 - orv)} between the rails, {ftin(wn - (0 if tube else SW * (1 if wall_under else 2)))} treads (20 in min at and below the rails)" if under else ftin(wn - 2 * SW) + " between the stringers and rails (20 in min)")], ["Overall width", ftin(wn)],
                                   ["Corner landing", f"{ftin(zp)} up"], ["Top landing", f"{ftin(wn + 0.1)} balcony at loft level, {ftin(LY1 - yt1)} from the south wall"],
                                   ["Foot", f"{ftin(XL - ul - DOOR_X)} east of the living room opening's jamb"], ["Handrails", f"both sides, {ftin(HR)} above the nosings"]]
-        r_lad["info"]["notes"] = ["Maxwell's pick 11/21/2026: the straight to code ladder stood 13 in past the living room opening.",
+        r_lad["info"]["notes"] = ["The owner's pick 11/21/2026: the straight to code ladder stood 13 in past the living room opening.",
                                   "Code limits (IRC R311.7.12, Residential Code of Ohio): riser 9 1/2 in max, going 5 in min, going + nosing 8 1/2 in min, 20 in clear at and below the handrails, handrails both sides 30 to 34 in. A ships ladder may serve a loft of 200 sq ft or less (this one is 134).",
                                   "The code section says nothing about landings; both are sized to the ladder width. The balcony needs brackets off the bath 1 wall: builder to confirm."]
         print("corner ladder: foot x", round(XL - ul, 3), "landing", round(zp * 12, 1), "in up; top landing y", round(yt0, 2), round(yt1, 2), "XL", round(XL, 2))

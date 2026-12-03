@@ -5,7 +5,7 @@
                                                               (2048 px) and white_oak_plain_normal.jpg (1024 px)
     python tools/make_white_oak.py OUT_DIR [variant ...]      the mockups, wo_<variant>.jpg (no variant = all of them)
 
-Maxwell picked C, plain sawn under a water based clear satin (12/1/2026), for the trim, windows, doors, kitchen
+The owner picked C, plain sawn under a water based clear satin (12/1/2026), for the trim, windows, doors, kitchen
 cabinets and the guest bath vanity. The other variants stay here for comparison.
 
 Built from how the board is cut out of the log rather than from a photo, so the figure is right for each cut:

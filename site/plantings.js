@@ -1,4 +1,4 @@
-// Things on the site that are there now: the trees Maxwell planted, the pad mounted transformer and the gravel drive.
+// Things on the site that are there now: the trees the owner planted, the pad mounted transformer and the gravel drive.
 // Built in three.js like the appliances in equipment.js, from items in models/equipment.json (model/make_equipment.py,
 // positions in config.toml [site_plantings], traced from the 10/29/2026 drone photo).
 // Same local frame as every builder there: inches, +x to the right, +y up, +z out of the front, origin at the centre of

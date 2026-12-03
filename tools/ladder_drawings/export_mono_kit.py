@@ -48,7 +48,7 @@ PARTS = []                    # dict(file, name, qty, thick, material, bends, no
 
 
 def round_outline(shp, r, bends=(), inner=0.0, keep=0.45):
-    """round 7 (Maxwell 11/24/2026): round every convex outline corner to r (laser cut, costs nothing), except corners within keep of a
+    """round 7 (owner 11/24/2026): round every convex outline corner to r (laser cut, costs nothing), except corners within keep of a
     bend line (bend reliefs and flange roots stay as drawn); inner > 0 also fills concave corners to that radius (flat plates only)."""
     from shapely.geometry import LineString
     if inner:

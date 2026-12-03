@@ -273,12 +273,12 @@ def sheet(num, name):
     fline(fig, tx, 0.25, tx, H_ - 0.25, lw=1.0)
     ftxt(fig, tx + 0.15, H_ - 0.5, "LOFT SHIPS LADDER", fontsize=12, fontweight="bold")
     ftxt(fig, tx + 0.15, H_ - 0.8, "Corner landing design, as modeled" if not TAG else f"Corner landing, {N_LO - 1} treads below it (option)", fontsize=7.5)
-    ftxt(fig, tx + 0.15, H_ - 0.98, "Heilman Mullin residence", fontsize=7.5)
+    ftxt(fig, tx + 0.15, H_ - 0.98, "Loft ships ladder", fontsize=7.5)
     fline(fig, tx, H_ - 1.3, W_ - 0.25, H_ - 1.3)
     gen = ["Drawn from the owner's 3D house model",
            "(config.toml [loft] and ladder_options.py,",
            "design \"corner\", as of 11/21/2026) for",
-           "the architect to redraw into the",
+           "The architect to redraw into the",
            "permit set.", "",
            "NOT FOR CONSTRUCTION.",
            "Architect and engineer of record to",

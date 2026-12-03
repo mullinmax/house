@@ -1,4 +1,4 @@
-# Heilman-Mullin Residence, 1671 State Route 343
+# The house, as numbers
 # Single source of truth for the 3D model. Edit a value, then rebuild:
 #   python model/make_house.py          (walkthrough house, site/models/house.json)
 #   python model/make_equipment.py      (appliances, equipment, ducts, site/models/equipment.json)
@@ -7,7 +7,7 @@
 # Source for every number is noted. "ASSUMED" means not on the plans yet: confirm or change.
 
 [project]
-name = "Heilman-Mullin Residence"
+name = "Residence"
 plan_set = "Moonlight Architecture sealed set 06/14/2026"
 true_north_offset_deg = 0.0     # drone photos show plan north = true north within ~0.5 deg
 
@@ -21,14 +21,14 @@ slab_thickness = 0.333
 
 [roof]
 north_wall_height = 9.0         # 9'-0" panel height (A-30)
-north_pitch = 3.82              # rise per 12. Was 3.88 on A-30, revised 9/15/2026 (Andy Roehl email)
+north_pitch = 3.82              # rise per 12. Was 3.88 on A-30, revised 9/15/2026 (the architect email)
 clerestory_wall_y = 34.616      # north face of the clerestory bearing wall (A-11 / A-12)
 south_wall_height = 11.0        # 11'-0" panel height (A-30)
 south_pitch = 2.0               # 2:12 (A-13)
 panel_thickness = 0.854         # 10-1/4" roof SIP (A-13)
 overhang = 1.0                  # 12" O.H. (A-13)
 fascia_height = 1.0             # 12" fascia (A-20 notes)
-roofing = "standing_seam"       # standing seam metal (Maxwell)
+roofing = "standing_seam"       # standing seam metal (owner)
 seam_spacing_in = 16.0          # ASSUMED 16" panels, 1" ribs
 
 [ceilings]
@@ -37,68 +37,68 @@ flat_height = 9.0               # 9'-0" CLG rooms (A-11). Everything else is vau
 flat_rooms = [
   [0.5, 10.95, 12.12, 22.41],   # Bed 3
   [12.12, 10.95, 23.4, 15.03],  # Hall 2
-  [23.4, 10.95, 30.25, 15.03],  # Hall 2 east leg to the master bedroom door: 9' ceiling + attic over it (Maxwell 11/13). Stops at bedroom 1's west wall, moved from x 28.12 to 30.25 (Maxwell 11/19/2026)
+  [23.4, 10.95, 30.25, 15.03],  # Hall 2 east leg to the master bedroom door: 9' ceiling + attic over it (owner 11/13). Stops at bedroom 1's west wall, moved from x 28.12 to 30.25 (owner 11/19/2026)
   # South edges at 22.86, just behind the living room's north wall face (22.866): at 22.87 the ceiling and attic deck poked
-  # through that wall into the living room (Maxwell, 11/19/2026)
+  # through that wall into the living room (owner, 11/19/2026)
   [12.12, 15.03, 16.66, 22.86], # Hall 2 / linen
   [16.66, 15.03, 28.12, 22.86], # Laundry (mech platform above)
   [28.12, 15.49, 31.12, 22.86], # Laundry east end, south of bedroom 1's south wall (y 15.03-15.49)
-  [31.12, 15.49, 42.5, 22.86],  # Closet 1. Starts at the attic side of bedroom 1's south wall: from 15.03 the deck showed through the bedroom's vaulted wall (Maxwell, 11/18/2026)
+  [31.12, 15.49, 42.5, 22.86],  # Closet 1. Starts at the attic side of bedroom 1's south wall: from 15.03 the deck showed through the bedroom's vaulted wall (owner, 11/18/2026)
   [0.5, 22.86, 12.11, 29.03],   # Utility. East edge 1/8 in inside the hall 1 west wall: at 12.12 its deck edge lay flush with the wall pieces over the measured utility door (11/30/2026) and flickered
   [0.5, 29.03, 12.12, 34.62],   # Pantry + Powder
 ]
 attic_floor = true              # walkable attic deck on top of every flat ceiling; decks bridge over walls between flat rooms (one attic). ASSUMED
-walls_stop_at_attic = true      # interior walls with flat ceilings on both sides stop at the attic deck (Maxwell 11/13)
+walls_stop_at_attic = true      # interior walls with flat ceilings on both sides stop at the attic deck (owner 11/13)
 
 [floor_trusses]                 # open web floor trusses under the attic deck and the loft (builder's choice, so returns can be ducted)
-depth_in = 11.875               # 11-7/8" (Maxwell 11/16/2026)
+depth_in = 11.875               # 11-7/8" (owner 11/16/2026)
 deck_in = 0.75                  # ASSUMED 3/4" decking
-spacing_in = 16.0               # MEASURED by Maxwell 11/20/2026: 16 in on centre (was ASSUMED 24)
-span = "ns"                     # north to south: Maxwell 11/20/2026 lays them out from the west wall eastward
-max_round_duct_in = 7.0        # largest round duct through the webs. Maxwell measured a web opening 11/20/2026: inside 19.5 in base, 13 in legs, 8.5 in high, so a 7.4 in circle fits; 7 in round passes
-grid_x0 = 0.656                 # Maxwell 11/20/2026: the westernmost truss sits tight to the west wall's SIP plywood (face 0.542 + half a 2.5 in chord + 1/8 in), every truss on one 16 in grid from here
-chord_w_in = 2.5                # Maxwell 11/20/2026: top and bottom chords 2.5 in wide
-web_in = 1.5                    # webs 1.5 x 1.5 in (Maxwell 11/20/2026)
-web_pitch_in = 21.0             # one web triangle along the chord: 19.5 in inside plus the webs (Maxwell 11/20/2026)
-extra_x = [42.427]              # Maxwell 11/20/2026: a second truss tight to the east wall's SIP plywood, about 4 in from the last one on the grid
-solid_ends = [ [0, 0, 10.95, 30.0], [1, 8, 10.95, 7.0], [9, 17, 10.95, 32.0], [18, 20, 10.95, 7.0], [21, 30, 15.41, 25.0], [31, 31, 15.41, 89.4], [23, 31, 34.846, -12.0], [0, 8, 34.616, -9.0] ]   # Maxwell 11/20/2026: solid trimmable ends at the hall 2 north wall (south face y 10.95). [first truss, last truss] counted from the west (0 = the one on the west wall), wall face y, inches they reach south. The truss on the west wall reaches 2 ft 6 in (Maxwell first left it out of his count), then 8 reach 7 in, 9 reach 2 ft 8 in, 3 reach 7 in; the web triangles still line up across all of them. Over bedroom 1 / closet 1 (Maxwell, 11/20/2026, measured from the south face of the laundry / bedroom 1 wall framing, y 15.41, no drywall): 10 trusses reach 2 ft 1 in, the second to last is solid its whole length to the closet 1 south wall, the last one (extra_x) reaches 2 ft 1 in.. A negative length reaches north: the south ends of the 9 grid trusses over the utility, pantry and powder room are solid 9 in north of the clerestory wall (north face 34.616), and the south ends of the 10 trusses from bedroom 1 over the loft are solid 1 ft north of the entry cubby header's back face (header 3 3/4 in thick, flush to the clerestory wall's south face 35.158, so its back is at y 34.846; Maxwell 11/20/2026)
-solid_ends_x = [ [42.427, 15.41, 25.0], [42.427, 34.846, -12.0], [11.89, 22.86, 7.0] ]   # the east wall truss, like its neighbours; the truss on the hall 1 west wall: 7 in solid from its north end (it ends at a web peak), none at its south end (Maxwell 11/20/2026)
-extra_trusses = [ [11.89, 22.86, 34.62] ]   # Maxwell 11/20/2026: one more truss over the utility and powder room, right on the top plate of their east wall (the hall 1 west wall, x 11.89), off the 16 in grid. It starts at the south face of the hall 1 pocket door framing (y 22.87), on three 2x4s that frame that door (Maxwell 11/20/2026)   # the east wall truss, like its neighbours (Maxwell 11/20/2026)
+spacing_in = 16.0               # MEASURED by the owner 11/20/2026: 16 in on centre (was ASSUMED 24)
+span = "ns"                     # north to south: the owner 11/20/2026 lays them out from the west wall eastward
+max_round_duct_in = 7.0        # largest round duct through the webs. The owner measured a web opening 11/20/2026: inside 19.5 in base, 13 in legs, 8.5 in high, so a 7.4 in circle fits; 7 in round passes
+grid_x0 = 0.656                 # The owner 11/20/2026: the westernmost truss sits tight to the west wall's SIP plywood (face 0.542 + half a 2.5 in chord + 1/8 in), every truss on one 16 in grid from here
+chord_w_in = 2.5                # The owner 11/20/2026: top and bottom chords 2.5 in wide
+web_in = 1.5                    # webs 1.5 x 1.5 in (owner 11/20/2026)
+web_pitch_in = 21.0             # one web triangle along the chord: 19.5 in inside plus the webs (owner 11/20/2026)
+extra_x = [42.427]              # The owner 11/20/2026: a second truss tight to the east wall's SIP plywood, about 4 in from the last one on the grid
+solid_ends = [ [0, 0, 10.95, 30.0], [1, 8, 10.95, 7.0], [9, 17, 10.95, 32.0], [18, 20, 10.95, 7.0], [21, 30, 15.41, 25.0], [31, 31, 15.41, 89.4], [23, 31, 34.846, -12.0], [0, 8, 34.616, -9.0] ]   # The owner 11/20/2026: solid trimmable ends at the hall 2 north wall (south face y 10.95). [first truss, last truss] counted from the west (0 = the one on the west wall), wall face y, inches they reach south. The truss on the west wall reaches 2 ft 6 in (owner first left it out of his count), then 8 reach 7 in, 9 reach 2 ft 8 in, 3 reach 7 in; the web triangles still line up across all of them. Over bedroom 1 / closet 1 (owner, 11/20/2026, measured from the south face of the laundry / bedroom 1 wall framing, y 15.41, no drywall): 10 trusses reach 2 ft 1 in, the second to last is solid its whole length to the closet 1 south wall, the last one (extra_x) reaches 2 ft 1 in.. A negative length reaches north: the south ends of the 9 grid trusses over the utility, pantry and powder room are solid 9 in north of the clerestory wall (north face 34.616), and the south ends of the 10 trusses from bedroom 1 over the loft are solid 1 ft north of the entry cubby header's back face (header 3 3/4 in thick, flush to the clerestory wall's south face 35.158, so its back is at y 34.846; the owner 11/20/2026)
+solid_ends_x = [ [42.427, 15.41, 25.0], [42.427, 34.846, -12.0], [11.89, 22.86, 7.0] ]   # the east wall truss, like its neighbours; the truss on the hall 1 west wall: 7 in solid from its north end (it ends at a web peak), none at its south end (owner 11/20/2026)
+extra_trusses = [ [11.89, 22.86, 34.62] ]   # The owner 11/20/2026: one more truss over the utility and powder room, right on the top plate of their east wall (the hall 1 west wall, x 11.89), off the 16 in grid. It starts at the south face of the hall 1 pocket door framing (y 22.87), on three 2x4s that frame that door (owner 11/20/2026)   # the east wall truss, like its neighbours (owner 11/20/2026)
 
 [loft]                          # 134 sf loft over Bath 1 (A-12)
 enabled = true
 rect = [31.12, 22.87, 42.5, 34.62]
-floor_height = 10.052           # 9' plate + 11-7/8" open web trusses + 3/4" subfloor (Maxwell 11/16/2026). Was 9.9 with the 2x10 floor on A-30
-pony_wall_height = 0.0          # Maxwell 11/13: wall stops level with the loft floor (A-12 showed a high pony wall), railing above
+floor_height = 10.052           # 9' plate + 11-7/8" open web trusses + 3/4" subfloor (owner 11/16/2026). Was 9.9 with the 2x10 floor on A-30
+pony_wall_height = 0.0          # The owner 11/13: wall stops level with the loft floor (A-12 showed a high pony wall), railing above
 railing = true                  # 36" guard along the open loft edge. ASSUMED
 railing_height = 3.0625         # 36 3/4 in, level with the balcony guard (round 16b/17)
 railing_style = "steel_oak"     # black steel posts and balusters, white oak cap. ASSUMED
-ships_ladder = [25.828, 31.92, 31.12, 34.48]   # [x0, y0, x1, y1]: x0 is the first riser, x1 the bath 1 west wall it lands on. Steepest ships ladder the RCO / IRC R311.7.12 allows (Maxwell 11/21/2026): 13 risers (9.5 in max), 5 in going (min), 8.5 in treads (tread + nosing min), so x1 - x0 = 12 x 5 in + 3.5 in landing nosing. Was [27.7, 32.0, 31.12, 34.56] on A-11 (11 treads, 10 in risers, 3.7 in going: not to code). Moved 1 in north so the wall side handrail clears the clerestory wall by 1.5 in
-ladder_design = "corner"          # Maxwell 11/21/2026: narrow ships ladder (24 in overall, 20 3/8 in clear) east along the south wall from just inside the living room opening's jamb, a landing in the south east corner, then north along the bath 1 wall to a balcony at loft level. "code" = the straight ladder above (its foot stood 13 in past the jamb). Other mockups in model/ladder_options.py: pullout, flip, lturn, side, winder, alt
-furniture = "chest"               # loft furniture, placement ASSUMED (Maxwell 11/21/2026): loveseat on the north wall, compact wood console piano on the south wall, swivel armchair, a full size cabinet bed (Arason Creden-ZzZ, 58 x 23 x 39 in, opens to 76 in) in the south east corner, and bookshelves along the east wall framing the window with a sit on top under it. No 6 ft table (it filled the room). "sleeper" is the alternative mockup: one IKEA FRIHETEN sleeper sofa under the east window instead of the loveseat and the cabinet bed. "none" leaves the loft empty; bed_open = true draws the bed down
+ships_ladder = [25.828, 31.92, 31.12, 34.48]   # [x0, y0, x1, y1]: x0 is the first riser, x1 the bath 1 west wall it lands on. Steepest ships ladder the RCO / IRC R311.7.12 allows (owner 11/21/2026): 13 risers (9.5 in max), 5 in going (min), 8.5 in treads (tread + nosing min), so x1 - x0 = 12 x 5 in + 3.5 in landing nosing. Was [27.7, 32.0, 31.12, 34.56] on A-11 (11 treads, 10 in risers, 3.7 in going: not to code). Moved 1 in north so the wall side handrail clears the clerestory wall by 1.5 in
+ladder_design = "corner"          # The owner 11/21/2026: narrow ships ladder (24 in overall, 20 3/8 in clear) east along the south wall from just inside the living room opening's jamb, a landing in the south east corner, then north along the bath 1 wall to a balcony at loft level. "code" = the straight ladder above (its foot stood 13 in past the jamb). Other mockups in model/ladder_options.py: pullout, flip, lturn, side, winder, alt
+furniture = "chest"               # loft furniture, placement ASSUMED (owner 11/21/2026): loveseat on the north wall, compact wood console piano on the south wall, swivel armchair, a full size cabinet bed (Arason Creden-ZzZ, 58 x 23 x 39 in, opens to 76 in) in the south east corner, and bookshelves along the east wall framing the window with a sit on top under it. No 6 ft table (it filled the room). "sleeper" is the alternative mockup: one IKEA FRIHETEN sleeper sofa under the east window instead of the loveseat and the cabinet bed. "none" leaves the loft empty; bed_open = true draws the bed down
 ladder_risers = 13
-ladder_lower_risers = 5           # corner design: risers up to the corner landing. 4 (three treads before the landing, Maxwell's 11/21/2026 mockup) lowers the landing to 3'-1 1/8" and frees 5 in, which widens the ladder
+ladder_lower_risers = 5           # corner design: risers up to the corner landing. 4 (three treads before the landing, the owner's 11/21/2026 mockup) lowers the landing to 3'-1 1/8" and frees 5 in, which widens the ladder
 ladder_width_in = 24.45           # corner design: overall width. Was 24 with housed oak stringers (20 3/8 in clear). 24.45 with the 3/4 in wall gap keeps the foot where it was; with tube stringers under them the treads run the full width and the rails are 21 7/8 in apart
-ladder_stringer = "mono"          # corner design: "mono" = ONE 4 x 4 x 1/4 in square tube under the middle of the treads, bracket pairs each side, a 2 in oak riser lip behind every tread under a 2 in steel strip (Maxwell 11/22/2026). "tube" = two 2 x 3 tubes under the tread ends
+ladder_stringer = "mono"          # corner design: "mono" = ONE 4 x 4 x 1/4 in square tube under the middle of the treads, bracket pairs each side, a 2 in oak riser lip behind every tread under a 2 in steel strip (owner 11/22/2026). "tube" = two 2 x 3 tubes under the tread ends
 ladder_mono_in = [4.0, 4.0]       # mono stringer width and depth
-ladder_landing_nosing_in = 0.0    # corner design: oak nosing past the landing and balcony edges. 0 = each platform's own edge is the top nosing, so the foot sits 3 1/2 in further from the living room opening and the balcony 3 1/2 in further south (Maxwell 11/22/2026). Remove for the 3 1/2 in lips
-ladder_rail_continuous = false  # open side rail: true = round 3's one continuous curved rail; false = straight rails between the posts (Maxwell 11/24/2026: back to straight)
-ladder_wall_rail = false          # wall side handrails hidden (Maxwell 11/22/2026 round 3). A ships ladder needs a rail on both sides to pass inspection (R311.7.12), so set true for the inspection drawings
-#ladder_stringer = "tube"          # corner design: "tube" = stock 2 x 3 x 3/16 in rectangular steel tube stringers under the treads with laser cut tread brackets (Maxwell 11/21/2026: the plate stringers were too long for SendCutSend). Remove for the plate or oak stringers below
+ladder_landing_nosing_in = 0.0    # corner design: oak nosing past the landing and balcony edges. 0 = each platform's own edge is the top nosing, so the foot sits 3 1/2 in further from the living room opening and the balcony 3 1/2 in further south (owner 11/22/2026). Remove for the 3 1/2 in lips
+ladder_rail_continuous = false  # open side rail: true = round 3's one continuous curved rail; false = straight rails between the posts (owner 11/24/2026: back to straight)
+ladder_wall_rail = false          # wall side handrails hidden (owner 11/22/2026 round 3). A ships ladder needs a rail on both sides to pass inspection (R311.7.12), so set true for the inspection drawings
+#ladder_stringer = "tube"          # corner design: "tube" = stock 2 x 3 x 3/16 in rectangular steel tube stringers under the treads with laser cut tread brackets (owner 11/21/2026: the plate stringers were too long for SendCutSend). Remove for the plate or oak stringers below
 ladder_tube_in = [2.0, 3.0]       # tube width and depth
-ladder_stringer_in = 0.375        # corner design: stringer thickness. Under 1 = black steel plates (3/8 in, Maxwell's pick 11/21/2026); 1.8 = white oak
+ladder_stringer_in = 0.375        # corner design: stringer thickness. Under 1 = black steel plates (3/8 in, the owner's pick 11/21/2026); 1.8 = white oak
 ladder_wall_gap_in = 0.75         # corner design: ladder edge to the bath 1 wall and the clerestory wall. 3/4 in leaves room for the bolt heads and wall tabs on the wall side tubes
 ladder_wall_stringer_under = false # corner design: wall side stringers under the treads. Tried 11/21/2026 and dropped: the overlapping treads leave no seat. With steel plates both stringers sit beside the treads, treads on bolt on angle clips, wall side rails on brackets, wall plates lagged to blocking
 ladder_going_in = 5.0             # nosing to nosing
 ladder_tread_in = 8.5             # each tread overlaps the next by 3.5 in; the loft edge gets a 3.5 in oak nosing over the top tread
-ladder_tread_strips = "decor"     # round 13 (Maxwell 11/25/2026): locked in the decorative angle option (no strip structure, 1 3/4 oak on the bracket seats, 5/16 lags, a stock L 2 x 1 x 1/8 under each tread nose). false = plain no strip, true = structural strips
+ladder_tread_strips = "decor"     # round 13 (owner 11/25/2026): locked in the decorative angle option (no strip structure, 1 3/4 oak on the bracket seats, 5/16 lags, a stock L 2 x 1 x 1/8 under each tread nose). false = plain no strip, true = structural strips
 ladder_tread_thick_in = 1.75      # tread oak with no strips (the landing and balcony decks stay 1.44)
-ladder_seat_tab_in = 1.5         # round 14 (Maxwell 11/25/2026 "can we make them smaller?"): bracket seat 1.5 in wide, was 2.5. Solid FEA (3/16 plate): 300 lb on the seat 11.5 ksi vs 19.1, stiffer too (shorter lever to the bend)
-ladder_rail_style = "pipe"        # round 15 (Maxwell 11/27/2026): round pipe railing kit (1 1/2 sch 40 posts, 1 1/4 sch 40 rails, slip on kit fittings, railing flanges). "straps" = square tube with straps, "hidden" = square tube with tongue plates
-ladder_guard_top = "oak"         # round 16b (Maxwell 11/27/2026 "Solid oak rail, pickets into it"): no top pipe on the balcony guard, a 3 1/2 x 2 white oak rail with the pickets in it, screwed down to upside down railing flanges on the SW and NW post tops (moment tight NW corner) and an angle clip on the NE post. "cap" = round 16 oak cap on a 1 1/4 pipe top rail
-ladder_loft_rail = "match"       # round 17 (Maxwell 11/27/2026): the loft railing matches the balcony guard (oak top at the same height, pickets, 1 1/4 pipe bottom rail, 1 1/2 schedule 80 pipe posts on railing flanges); the balcony NE guard post goes and its rails run on to the loft corner post. "" = the old placeholder loft railing
-ladder_handrail_in = 34.0         # top of rail above the nosing line, 30 to 34 in allowed. Round 16 (Maxwell 11/27/2026): 34, the stair guard minimum (R312.1.2), so the open side rail is also the guard top
-attic_access = { east_gap = 2.05, width = 2.96, door = { top_in = 60 } }   # walk through opening in the loft north wall onto the attic deck: east edge 1 ft off the inside face of the east wall (Maxwell, 11/19/2026). Width kept from the A-11 gap (x 34.37-37.33) that used to be the way in, now walled above the loft floor. Moved 12 5/8 in west 11/21/2026 (Maxwell) so the 23 in deep bookcase in the loft's north east corner has solid wall behind it; was east_gap = 1.0. door: a short leaf (top_in above the loft floor) swinging into the attic, low enough to clear the roof when open 90 degrees (Maxwell 11/21/2026)
+ladder_seat_tab_in = 1.5         # round 14 (owner 11/25/2026 "can we make them smaller?"): bracket seat 1.5 in wide, was 2.5. Solid FEA (3/16 plate): 300 lb on the seat 11.5 ksi vs 19.1, stiffer too (shorter lever to the bend)
+ladder_rail_style = "pipe"        # round 15 (owner 11/27/2026): round pipe railing kit (1 1/2 sch 40 posts, 1 1/4 sch 40 rails, slip on kit fittings, railing flanges). "straps" = square tube with straps, "hidden" = square tube with tongue plates
+ladder_guard_top = "oak"         # round 16b (owner 11/27/2026 "Solid oak rail, pickets into it"): no top pipe on the balcony guard, a 3 1/2 x 2 white oak rail with the pickets in it, screwed down to upside down railing flanges on the SW and NW post tops (moment tight NW corner) and an angle clip on the NE post. "cap" = round 16 oak cap on a 1 1/4 pipe top rail
+ladder_loft_rail = "match"       # round 17 (owner 11/27/2026): the loft railing matches the balcony guard (oak top at the same height, pickets, 1 1/4 pipe bottom rail, 1 1/2 schedule 80 pipe posts on railing flanges); the balcony NE guard post goes and its rails run on to the loft corner post. "" = the old placeholder loft railing
+ladder_handrail_in = 34.0         # top of rail above the nosing line, 30 to 34 in allowed. Round 16 (owner 11/27/2026): 34, the stair guard minimum (R312.1.2), so the open side rail is also the guard top
+attic_access = { east_gap = 2.05, width = 2.96, door = { top_in = 60 } }   # walk through opening in the loft north wall onto the attic deck: east edge 1 ft off the inside face of the east wall (owner, 11/19/2026). Width kept from the A-11 gap (x 34.37-37.33) that used to be the way in, now walled above the loft floor. Moved 12 5/8 in west 11/21/2026 (owner) so the 23 in deep bookcase in the loft's north east corner has solid wall behind it; was east_gap = 1.0. door: a short leaf (top_in above the loft floor) swinging into the attic, low enough to clear the roof when open 90 degrees (owner 11/21/2026)
 
 # ---------------------------------------------------------------- OPENINGS
 # wall = N, S, E, W (exterior) or C (clerestory wall). start/end measured along the wall
@@ -170,7 +170,7 @@ start = 37.866
 end = 41.033
 sill = 9.04
 head = 12.07                     # north jamb
-head_end = 11.58                 # south jamb: the top follows the roof slope on the A-20 west elevation (Maxwell, 11/17/2026)
+head_end = 11.58                 # south jamb: the top follows the roof slope on the A-20 west elevation (owner, 11/17/2026)
 [[openings]]
 id = "W60-20 Bed 1 east"
 wall = "E"
@@ -209,7 +209,7 @@ head_end = 17.67                # south jamb (was a square head at 17.67 over y 
 id = "W60-50 Kitchen folding"
 wall = "S"
 kind = "casement_pair"
-interior_color = "#7B8770"   # Sherwin-Williams Dried Thyme SW 6186 inside (Maxwell 11/13), white oak elsewhere
+interior_color = "#7B8770"   # Sherwin-Williams Dried Thyme SW 6186 inside (owner 11/13), white oak elsewhere
 start = 7.039
 end = 13.039
 sill = 3.0
@@ -240,24 +240,24 @@ sill = 16.0                     # A-20 south elevation
 head = 19.0
 # Openings through the clerestory wall at floor level (A-11): [x_start, x_end, head]
 # First (pantry) opening narrowed from A-11 [0.5, 4.414] to fit a 2'-6" door that stops 2" short of the fridge panel. ASSUMED
-# Mudroom cubby and entry closet (Maxwell 11/17/2026): the partition between them moved 6" west (closet 2'-6 1/2" to 3'-0 1/2"
+# Mudroom cubby and entry closet (owner 11/17/2026): the partition between them moved 6" west (closet 2'-6 1/2" to 3'-0 1/2"
 # inside, cubby 8'-1" to 7'-7"), and the closet door is now 2'-6" x 8'-0", the same height as the cubby opening. Was [31.581, 39.664, 8.0], [40.164, 42.289, 6.67]
-passages = [[0.743, 3.443, 6.67],[12.174, 16.206, 7.75], [21.165, 27.165, 7.71], [31.633, 39.164, 7.75], [39.56, 42.167, 7.75]]   # the living room opening stops 1 in under its header (bottom 7' 9 1/2", Maxwell 11/20/2026); the entry cubby and entry closet sit under the cubby beam (bottom 7' 9 3/4", Maxwell's tape 11/30/2026), so they stop at 7'-9" (Maxwell 11/20/2026: the beam showed through). The hall 1 opening was 8 ft: its header bottom is 7' 9 3/4" (Maxwell 11/30/2026), so it stops at 7'-9" too
-untrimmed = [12.174]            # passages (by x_start) left as plain drywall wrapped openings, no casing: the hall 1 opening (Maxwell 11/28/2026). Its west side starts at the hall 1 west wall's drywall face (12.174 since that wall became 2x6 plus drywall, 11/30/2026), not the framing at 12.122, so the wall runs flush through the opening (Maxwell 12/01/2026: there was a 5/8 in lip). The baseboard wraps their wall ends
-# The cubby passage starts at the living room east wall's drywall face (31.633 since that wall became 2x6 plus drywall, 11/30/2026), not the framing at 31.581, so the wall runs flush into the cubby (Maxwell 12/01/2026)
+passages = [[0.743, 3.443, 6.67],[12.174, 16.206, 7.75], [21.165, 27.165, 7.71], [31.633, 39.164, 7.75], [39.56, 42.167, 7.75]]   # the living room opening stops 1 in under its header (bottom 7' 9 1/2", the owner 11/20/2026); the entry cubby and entry closet sit under the cubby beam (bottom 7' 9 3/4", the owner's tape 11/30/2026), so they stop at 7'-9" (owner 11/20/2026: the beam showed through). The hall 1 opening was 8 ft: its header bottom is 7' 9 3/4" (owner 11/30/2026), so it stops at 7'-9" too
+untrimmed = [12.174]            # passages (by x_start) left as plain drywall wrapped openings, no casing: the hall 1 opening (owner 11/28/2026). Its west side starts at the hall 1 west wall's drywall face (12.174 since that wall became 2x6 plus drywall, 11/30/2026), not the framing at 12.122, so the wall runs flush through the opening (owner 12/01/2026: there was a 5/8 in lip). The baseboard wraps their wall ends
+# The cubby passage starts at the living room east wall's drywall face (31.633 since that wall became 2x6 plus drywall, 11/30/2026), not the framing at 31.581, so the wall runs flush into the cubby (owner 12/01/2026)
 
-[entry_closet]                  # Maxwell's builder, 11/19/2026: the (2) LVL beam over the mudroom cubby (S-11) needs two 2x4 posts under its
+[entry_closet]                  # The owner's builder, 11/19/2026: the (2) LVL beam over the mudroom cubby (S-11) needs two 2x4 posts under its
 # east end, beside the closet, so the closet opening shrinks to 18 in (hinge jamb kept on the east). Closet inside stays 3'-0" x 1'-6".
-style = "open"                  # open (Maxwell 11/19/2026: no closet, the cubby runs to a 6 in post wall at the east wall) | coat (Maxwell 11/19/2026: B as a coat cabinet) | cabinet (built-in, shelves) | closet (oak door) | pullout (pull-out coat tower) | split (door + cabinet above)
+style = "open"                  # open (owner 11/19/2026: no closet, the cubby runs to a 6 in post wall at the east wall) | coat (owner 11/19/2026: B as a coat cabinet) | cabinet (built-in, shelves) | closet (oak door) | pullout (pull-out coat tower) | split (door + cabinet above)
 open_to = 42.0                  # open style: the cubby's east jamb, 6 in short of the east wall's inside face (42.5) for (3) 2x4 posts under its header
 open_post_plies = 3
 open_bench = { x = 36.79, w = 10.34, bays = 4, hooks = 7, cubbies = 3, glass_doors = 10, cull_old = [31.55, 33.05, 42.1, 34.65, 8.0] }   # unit runs 31.62 to 41.96
 rod_z = 5.6                     # coat rod height
-merge_cubby = true              # no oak trim between the cubby and the built-in: one piece, wall strip faced in sage (Maxwell 11/19/2026)
-opening = [39.56, 42.167]       # clear opening, plan x, from just east of the posts to the cubby beam's east jacks (three 2x4s against the east wall, Maxwell 11/20/2026; was 42.289, to the wall) (Maxwell 11/19/2026: take out most of the
+merge_cubby = true              # no oak trim between the cubby and the built-in: one piece, wall strip faced in sage (owner 11/19/2026)
+opening = [39.56, 42.167]       # clear opening, plan x, from just east of the posts to the cubby beam's east jacks (three 2x4s against the east wall, the owner 11/20/2026; was 42.289, to the wall) (owner 11/19/2026: take out most of the
                                 # wall to the cubby, so coats go in and out easily). The passage above must match it. Was 18 in, [40.789, 42.289]
 interior = [39.227, 42.497, 33.116, 34.616]   # closet inside faces: x0 (the divider panel), x1, y0 (back), y1 (clerestory wall north face). Was 39.501 at the old partition
-divider = [39.164, 39.227]      # Maxwell 11/19/2026: no wall between the cubby and the coat cabinet (not structural, the header carries it): a 3/4 in panel
+divider = [39.164, 39.227]      # The owner 11/19/2026: no wall between the cubby and the coat cabinet (not structural, the header carries it): a 3/4 in panel
 divider_top = 7.98
 posts = [39.164, 39.414]        # (2) 2x4 posts, plan x, under the beam end at the cubby's east jamb. ASSUMED position
 post_top = 8.0                  # underside of the beam (cubby opening head)
@@ -265,44 +265,44 @@ split_at = 6.67                 # split style: door head, cabinet above it
 
 [plan_edits]                    # interior walls moved from where A-11 draws them, by decision
 # at = a plan point inside the wall (ft, as traced), dx/dy = how far it moves
-wall_shift = [ { at = [39.81, 34.0], dx = -0.5, note = "cubby / entry closet partition, 6 in west so the closet is wider (Maxwell 11/17/2026)" },
-               # bedroom 1 door wall, 2 ft 1 1/2 in east (Maxwell 11/19/2026, the builder can move it): the study's south wall then has room for two
+wall_shift = [ { at = [39.81, 34.0], dx = -0.5, note = "cubby / entry closet partition, 6 in west so the closet is wider (owner 11/17/2026)" },
+               # bedroom 1 door wall, 2 ft 1 1/2 in east (owner 11/19/2026, the builder can move it): the study's south wall then has room for two
                # return stacks between its door and that wall, each in its own floor truss bay (27.7 and 29.7 on the ASSUMED 24 in truss grid)
                { at = [28.25, 11.2], dx = 2.13, note = "bedroom 1 door wall, north end" },
                { at = [28.25, 14.8], dx = 2.13, note = "bedroom 1 door wall, south end" },
-               # closet 1 stub walls, 4 1/4 in east of A-11's 5'-5 1/2" so the door casings fit (Maxwell 11/21/2026). A-11 puts the north stub's
+               # closet 1 stub walls, 4 1/4 in east of A-11's 5'-5 1/2" so the door casings fit (owner 11/21/2026). A-11 puts the north stub's
                # face less than 1/2 in from the measured bedroom 1 pocket door jack (x 36.96), so its casing was cut off; the closet 1 to bath 1
                # door (east edge 37.04) needs the same room on the south stub. The east bay is about 4'-9 5/8" inside, was 5'-2"
                { at = [37.2, 17.0], dx = 0.3542, note = "closet 1 north stub wall" },
                { at = [37.2, 21.9], dx = 0.3542, note = "closet 1 south stub wall (its traced rect runs on through the bath 1 wall; wall_ends trims it back and closes that wall behind it)" } ]
-# door edges in the hall 2 north wall as framed (Maxwell's stud readings 11/20/2026, [framing] stud_lines): the bedroom 2, bath 2
+# door edges in the hall 2 north wall as framed (owner's stud readings 11/20/2026, [framing] stud_lines): the bedroom 2, bath 2
 # and study doors are 1 1/2 to 2 in east of A-11 and 32 to 32 1/2 in rough openings
 wall_ends = [ { at = [8.0, 10.8], x1 = 12.938, note = "bedroom 2 door west edge (148.75 in)" },
               { at = [16.0, 10.8], x0 = 15.646, x1 = 16.667, note = "bedroom 2 door east edge (181 in) and bath 2 door west edge (193.5 in)" },
               { at = [21.0, 10.8], x0 = 19.333, x1 = 23.521, note = "bath 2 door east edge (225.5 in) and study door west edge (275.75 in)" },
               { at = [28.0, 10.8], x0 = 26.188, note = "study door east edge (32 in rough opening)" },
-              { at = [33.0, 15.26], x1 = 34.291, note = "closet 1 pocket door: a 32 in door against the east jacks, x 34.29 to 36.96 (Maxwell's stud readings 11/20/2026)" },
+              { at = [33.0, 15.26], x1 = 34.291, note = "closet 1 pocket door: a 32 in door against the east jacks, x 34.29 to 36.96 (owner's stud readings 11/20/2026)" },
               { at = [38.0, 15.26], x0 = 36.958, note = "closet 1 pocket door east edge" },
               { at = [37.5, 21.9], y1 = 22.408, note = "closet 1 south stub, moved 4 1/4 in east: it stops at the closet face of the bath 1 wall" },
               { at = [40.0, 22.6], x0 = 37.039, note = "the bath 1 / closet 1 wall runs on west to the closet 1 to bath 1 door's east edge, where the stub's corner was" },
-              # hall 2 to laundry pocket door as framed (Maxwell's tape 11/30/2026): opening x 20.066 to 25.504, a 32 in door at its west end, the pocket east of it
-              { at = [18.0, 15.26], x1 = 20.066, note = "laundry door west edge, 46 in east of wall C's west end (Maxwell 11/30/2026)" },
+              # hall 2 to laundry pocket door as framed (owner's tape 11/30/2026): opening x 20.066 to 25.504, a 32 in door at its west end, the pocket east of it
+              { at = [18.0, 15.26], x1 = 20.066, note = "laundry door west edge, 46 in east of wall C's west end (owner 11/30/2026)" },
               { at = [28.0, 15.26], x0 = 22.733, note = "laundry door east edge: a 32 in leaf from its west edge, the pocket runs on east inside the wall to the opening's east jacks (x 25.504)" },
-              # hall 1 west wall doors as framed (Maxwell's tape 11/30/2026), measured north from the clerestory wall's framing at the hall corner. READ as the
-              # south (living room) face of that framing, y 35.116 (Maxwell confirmed 11/30/2026: the far side of the hall opening's 2x6 jacks). Chain 34 3/4 + 39 1/2 + 29 1/2 = 103 3/4 in closes
-              { at = [11.89, 23.2], y1 = 23.303, note = "utility door north edge: 38 in north of its south edge (Maxwell 11/30/2026)" },
+              # hall 1 west wall doors as framed (owner's tape 11/30/2026), measured north from the clerestory wall's framing at the hall corner. READ as the
+              # south (living room) face of that framing, y 35.116 (owner confirmed 11/30/2026: the far side of the hall opening's 2x6 jacks). Chain 34 3/4 + 39 1/2 + 29 1/2 = 103 3/4 in closes
+              { at = [11.89, 23.2], y1 = 23.303, note = "utility door north edge: 38 in north of its south edge (owner 11/30/2026)" },
               { at = [11.89, 27.8], y0 = 26.470, note = "utility door south edge 103 3/4 in and powder door north edge (35 + 39 1/2 in) north of the clerestory wall framing; he taped a hair over 29 1/2 in between them (29 1/2 here)" },
               { at = [11.89, 28.95], y1 = 28.928, note = "the same wall piece south of the utility / powder partition: it stops at the powder door's north edge" },
-              { at = [11.89, 33.5], y0 = 32.220, note = "powder door south edge, 34 3/4 in north of the clerestory wall framing's living room face (Maxwell 11/30/2026, rechecked; first read 35 in)" } ]
+              { at = [11.89, 33.5], y0 = 32.220, note = "powder door south edge, 34 3/4 in north of the clerestory wall framing's living room face (owner 11/30/2026, rechecked; first read 35 in)" } ]
 no_gap = [ [35.7, 22.64] ]          # the closet 1 to bath 1 door (door_add) now lines up wall to wall since the closet stub moved; it is hung once, by door_add
-wall_remove = [ { at = [39.31, 34.0], note = "that partition is gone: a 3/4 in panel of the coat cabinet divides it from the cubby ([entry_closet] divider, Maxwell 11/19/2026)" } ]
+wall_remove = [ { at = [39.31, 34.0], note = "that partition is gone: a 3/4 in panel of the coat cabinet divides it from the cubby ([entry_closet] divider, the owner 11/19/2026)" } ]
 
-[barn_door]                     # living room "large French barn door" (Maxwell 11/12/2026), D60-80 on A-11
+[barn_door]                     # living room "large French barn door" (owner 11/12/2026), D60-80 on A-11
 enabled = true
 center_x = 24.15                # picks the clerestory wall opening nearest this x (passage 21.165 to 27.165, moved 3 in east to the measured framing 11/30/2026)
 side = "south"                  # hung on the dining side of the wall. ASSUMED
 open = 1.0                      # 0 closed, 1 slid fully open (open keeps the fly-through path clear)
-panel = "oak"                   # opaque solid white oak panels (Maxwell 11/13/2026); "glass" for glazed
+panel = "oak"                   # opaque solid white oak panels (owner 11/13/2026); "glass" for glazed
 lites_high = 1                  # panels stacked per leaf (rails between them). ASSUMED
 
 # ---------------------------------------------------------------- OTHER STRUCTURES
@@ -311,19 +311,19 @@ enabled = true
 rect = [63.0833, 15.0, 95.0833, 43.0]
 south_wall_height = 9.0         # A-31 section 2: 9'-0" south, 13'-8" north at 2:12 (was 10.0 ASSUMED from the A-20 scale)
 pitch = 2.0                     # 2:12 down to the south (A-13)
-roof_thick_in = 16              # Maxwell 11/22/2026: 16 in like the breezeway roof, one continuous roof with it
+roof_thick_in = 16              # The owner 11/22/2026: 16 in like the breezeway roof, one continuous roof with it
 overhead_doors = [[5.5, 9.0], [17.5, 9.0]]   # [start from garage west, width], 8' tall (D90-80)
 north_windows = [5.5, 11.5, 17.5, 23.5]      # W30-30 awnings, start from garage west
 north_window_sill = 9.13        # A-21 north elevation (head 12'-1 1/2")
 north_window_height = 3.0       # W30-30 = 3'-0" x 3'-0"
 man_door_y = [37.9, 40.9]       # D30-68 into porch (west wall)
 driveway_depth = 25.0           # 25' pad in front of the garage (A-11)
-driveway_material = "Gravel"    # Maxwell 11/12/2026: driveway is gravel, not concrete
-drive_follow_trees = true       # Maxwell 11/13: gravel drive runs parallel to the woodlot edge east of the house (house stays on true N-S)
+driveway_material = "Gravel"    # The owner 11/12/2026: driveway is gravel, not concrete
+drive_follow_trees = true       # The owner 11/13: gravel drive runs parallel to the woodlot edge east of the house (house stays on true N-S)
 drive_offset_ft = 10.0          # drive edge this far west of the canopy drip line. ASSUMED
 drive_width_ft = 14.0           # ASSUMED
 
-[garage.pole_barn]              # Maxwell 11/22/2026: the garage is a pole barn (post frame). Typical sizes, ASSUMED until the barn builder's drawings
+[garage.pole_barn]              # The owner 11/22/2026: the garage is a pole barn (post frame). Typical sizes, ASSUMED until the barn builder's drawings
 post_name = "6x6 treated posts"
 post_in = 5.5
 post_spacing_ft = 8.0           # along every wall, plus one at each side of every door
@@ -338,24 +338,24 @@ rect = [43.0833, 26.7, 63.0833, 42.6]
 high_height = 11.0              # underside of the roof at the north edge. ASSUMED; ignored while the garage is on (the roof follows the garage roof plane)
 pitch = 2.0
 posts_x = [49.75, 56.3]
-roof_thick_in = 16              # Maxwell's builder, 11/22/2026: the breezeway roof is 16 in thick (the ceiling stays put, it grows upward)
-floor = "brick"                 # Maxwell 11/22/2026: brick patio floor between the house and the garage
+roof_thick_in = 16              # The owner's builder, 11/22/2026: the breezeway roof is 16 in thick (the ceiling stays put, it grows upward)
+floor = "brick"                 # The owner 11/22/2026: brick patio floor between the house and the garage
 brick_in = [8, 4, 2.25]         # clay brick paver, length x width x thickness. ASSUMED
-brick_pattern = "herringbone"   # ASSUMED (Maxwell OK 11/22/2026)
+brick_pattern = "herringbone"   # ASSUMED (owner OK 11/22/2026)
 brick_color = "#8E4A35"         # red clay. ASSUMED
 roof_on_pockets = "both"        # the breezeway roof sits on the two beams in the measured wall pockets below. "both": the garage roof follows the same plane so it stays one roof
-                                # (Maxwell 11/22/2026), which lifts the garage roof off the A-31 heights; "porch": only the breezeway moves (a step where it meets the garage); "off": the old 2:12 garage plane
+                                # (owner 11/22/2026), which lifts the garage roof off the A-31 heights; "porch": only the breezeway moves (a step where it meets the garage); "off": the old 2:12 garage plane
 
-[porch.pockets]                 # beam pockets cut in the house's east SIP wall where the breezeway roof beams bear (soffit not built yet). MEASURED by Maxwell on site 11/30/2026
-measured = "11/30/2026 by Maxwell: both pockets 4 in wide and 12 in tall. South pocket bottom 97 1/2 in above the slab (about 1/2 in over the entry/family window head), its window side edge 5 1/2 in north of that window's north edge. North pocket bottom 131 1/2 in above the slab, centred north to south on the north edge of the loft window"
+[porch.pockets]                 # beam pockets cut in the house's east SIP wall where the breezeway roof beams bear (soffit not built yet). MEASURED by the owner on site 11/30/2026
+measured = "11/30/2026 by the owner: both pockets 4 in wide and 12 in tall. South pocket bottom 97 1/2 in above the slab (about 1/2 in over the entry/family window head), its window side edge 5 1/2 in north of that window's north edge. North pocket bottom 131 1/2 in above the slab, centred north to south on the north edge of the loft window"
 width_in = 4.0
 height_in = 12.0
-depth = "skin_and_foam"         # MEASURED 11/30/2026 (Maxwell): 6 in deep into the 6 1/2 in SIP, so through the outer skin and the foam (6 1/16 in drawn), the inner skin left as the bearing back
+depth = "skin_and_foam"         # MEASURED 11/30/2026 (owner): 6 in deep into the 6 1/2 in SIP, so through the outer skin and the foam (6 1/16 in drawn), the inner skin left as the bearing back
 beam_in = [3.5, 11.875]         # beam in each pocket, width x depth. ASSUMED: (2) 1 3/4 x 11 7/8 LVL, the size that fits a 4 x 12 pocket
-south = { bottom_in = 97.5, ref = "W60-50 Entry/Family", gap_in = 5.5 }   # the pocket's south edge (the side toward the window) 5 1/2 in north of the window's north rough opening edge in the SIP (window not installed). Confirmed by Maxwell 11/30/2026
+south = { bottom_in = 97.5, ref = "W60-50 Entry/Family", gap_in = 5.5 }   # the pocket's south edge (the side toward the window) 5 1/2 in north of the window's north rough opening edge in the SIP (window not installed). Confirmed by the owner 11/30/2026
 north = { bottom_in = 131.5, ref = "W40-40 Loft", centred = true }         # centred on the loft window's north rough opening edge
 
-[grade]                         # floor levels and finished grade, inches below the house slab top (Maxwell 11/22/2026)
+[grade]                         # floor levels and finished grade, inches below the house slab top (owner 11/22/2026)
 # The sealed set gives no real elevations: S-10 note 7 leaves the slab height to the site and the owner, detail 2/S-10
 # wants grade 8 in under the house slab, note 5 wants 6 in of fall in the first 10 ft.
 patio_drop_in = 4               # one small step down from the house entry door onto the brick
@@ -369,28 +369,28 @@ fade_ft = [36.0, 56.0]          # beyond this distance from the buildings the we
 garage_min_above_natural_in = 4 # the check: the garage slab must clear the lidar ground within buffer_ft by this much
 
 [greenhouse]                    # delegated design / deferred submittal
-enabled = false                 # removed for now (Maxwell 11/13); set true to bring it back
+enabled = false                 # removed for now (owner 11/13); set true to bring it back
 rect = [0.0, 52.0, 43.0833, 72.0]
 north_height = 9.5              # ASSUMED from A-20 dashed outline
 south_height = 6.3              # ASSUMED
 
 # ---------------------------------------------------------------- KITCHEN
-# Layout follows Danielle Gross (Carter Lumber) "Design Start Plan" elevations, 11/10/2026.
-# Erin's redline (11/12/2026) applied per Maxwell 11/13/2026: long pulls, 2 island drawers, drawer over the sheet pan
+# Layout follows the kitchen designer (Carter Lumber) "Design Start Plan" elevations, 11/10/2026.
+# The owners' redline (11/12/2026) applied per the owner 11/13/2026: long pulls, 2 island drawers, drawer over the sheet pan
 # pullout, one tall utensil drawer, deeper microwave upper, pantry door instead of the tall cabinet, beverage fridge
 # facing the dining room, 15" seating overhang.
 [kitchen]
 island = [6.0, 42.52, 14.0, 46.27]      # 96" top (A-11), deepened to 45" for a 15" seating overhang (redline)
-island_overhang = 1.25                   # 15" seating overhang on the north side (Erin asked for 12" or more)
-island_color = "#7B8770"                 # Sherwin-Williams Dried Thyme SW 6186, the same sage as inside the sink window (Maxwell 12/1/2026: island, window and guest bath walls all match). Was #56614A, the olive Carter rendered
-cabinet_wood = "#B29373"                 # white oak, same texture as the windows and trim (Maxwell 11/19/2026: Danielle's lighter tone read too bright). Plain sawn white oak, clear satin (Maxwell 12/1/2026). Unused: the texture carries the colour
-cabinet_map = "white_oak_plain.jpg"      # white_oak_plain.jpg = plain sawn white oak, clear satin, same as the windows and trim (Maxwell 12/1/2026, tools/make_white_oak.py) | white_oak.jpg = the old texture | cabinet_natural.jpg = Danielle's 11/19/2026 rendering
+island_overhang = 1.25                   # 15" seating overhang on the north side (owners asked for 12" or more)
+island_color = "#7B8770"                 # Sherwin-Williams Dried Thyme SW 6186, the same sage as inside the sink window (owner 12/1/2026: island, window and guest bath walls all match). Was #56614A, the olive Carter rendered
+cabinet_wood = "#B29373"                 # white oak, same texture as the windows and trim (owner 11/19/2026: the kitchen designer's lighter tone read too bright). Plain sawn white oak, clear satin (owner 12/1/2026). Unused: the texture carries the colour
+cabinet_map = "white_oak_plain.jpg"      # white_oak_plain.jpg = plain sawn white oak, clear satin, same as the windows and trim (owner 12/1/2026, tools/make_white_oak.py) | white_oak.jpg = the old texture | cabinet_natural.jpg = the kitchen designer's 11/19/2026 rendering
 island_finish = "paint"                  # paint (Dried Thyme sage, island_color) | wood (same wood as the other cabinets)
 counter_color = "#ECE8E0"                # ASSUMED light quartz
 hardware_color = "#B8B8B4"               # brushed nickel: faucet, lever handles and appliance handles
-pull_color = "#C9A465"                   # satin brass bar pulls on every kitchen cabinet (Maxwell 11/20/2026; was matte black #1A1A1A from Danielle's 11/19/2026 rendering)
-island_top = "quartz"                    # quartz: same counter as the rest of the kitchen (Maxwell 11/20/2026, was butcher block) | butcher (edge grain butcher block)
-wide_drawer_pulls = 1                    # Erin redline 11/12: one long pull on wide drawers (2 = Carter drawing)
+pull_color = "#C9A465"                   # satin brass bar pulls on every kitchen cabinet (owner 11/20/2026; was matte black #1A1A1A from the kitchen designer's 11/19/2026 rendering)
+island_top = "quartz"                    # quartz: same counter as the rest of the kitchen (owner 11/20/2026, was butcher block) | butcher (edge grain butcher block)
+wide_drawer_pulls = 1                    # The owners' redline 11/12: one long pull on wide drawers (2 = Carter drawing)
 upper_bottom = 4.6                       # underside of the uppers on the fridge wall (from elevation)
 tall_height = 8.0                        # top of tall cabinets incl. crown (from elevation)
 oven_face_bottom = 1.22                  # bottom of the wall oven's face above the floor, ft. The drawer below and the doors above fit round it.
@@ -399,22 +399,22 @@ oven_face_height_in = 50.75              # Frigidaire Gallery GCWD3067AF face he
 # and units as [start, end, type] measured along the wall (x for S/N runs, y for W run).
 # Types: blind, door1, doors2, drawers2, drawers3, drawer_door, drawer_doors2, dishwasher,
 #        pullout, oven_tower, tall_pantry, fridge, tray, beverage, panel
-[kitchen.hood]                           # fume hood style range hood (Maxwell 11/20/2026, after the video at https://www.youtube.com/watch?v=Qs4wis82NAE)
+[kitchen.hood]                           # fume hood style range hood (owner 11/20/2026, after the video at https://www.youtube.com/watch?v=Qs4wis82NAE)
 span = [44.5, 49.0]                      # along the west wall: from the oven tower's side (it hems in the north end) to 6-1/2 in past the cooktop. 54 in for a 30-11/16 in cooktop
 depth_in = 24                            # covers the front burners (an 18 in cabinet depth hood would not)
 above_counter_in = 27                    # bottom of the doors over the cooktop; the valance below brings the edge to 24 in, the PM600SSV minimum. Mock up head height before building
 box_height_in = 30                       # the inverted bathtub that holds the smoke: up to the crown line, level with the oven tower top
-cheek_drop_in = 3                        # a level valance this deep runs under the doors and the end panel (Maxwell 11/20/2026: was a 6 in drop on the south side only)
-style = "shelf_wrap"                     # shelf_wrap (Maxwell 11/21/2026: the default, version 2) | doors_flush (Maxwell 11/20/2026: working upper, doors level with the oven tower, power pack in its floor) | shelf_box (mockup 11/21/2026) | shelf_wrap (wraparound shelf mockups 11/21/2026, wrap_variant 1 to 3) | doors | farmhouse | ss_* | stainless | box | plaster | oak | cabinets | steel; HOOD_STYLE=... overrides
-lip_in = 3                               # doors_flush (Maxwell 11/20/2026: prefers the 3 in lip): a level oak lip under the doors, in (3 brings the fan to 26.6 in over the cooktop)
-insert_setback_in = 6.25                 # doors_flush: back of the power pack off the wall. 6-1/4 in centres it front to back over the cooktop (Maxwell 11/20/2026 asked; Broan leaves depth to local code)
-wrap_variant = 2                         # shelf_wrap: 1 deep to the oven tower, S curve south | 2 centred, S curves, low box on a 3-1/4 x 10 duct | 3 centred, straight tapers, chase to the ceiling. Maxwell 11/21/2026 picked 2, upper shelf raised onto the box
-blend = "deep"                          # Maxwell 12/1/2026: upper shelf reaches 4 in past the hood box face so the box sits in its shadow (mockups: deep, draft, wide, oak; HOOD_BLEND overrides)
+cheek_drop_in = 3                        # a level valance this deep runs under the doors and the end panel (owner 11/20/2026: was a 6 in drop on the south side only)
+style = "shelf_wrap"                     # shelf_wrap (owner 11/21/2026: the default, version 2) | doors_flush (owner 11/20/2026: working upper, doors level with the oven tower, power pack in its floor) | shelf_box (mockup 11/21/2026) | shelf_wrap (wraparound shelf mockups 11/21/2026, wrap_variant 1 to 3) | doors | farmhouse | ss_* | stainless | box | plaster | oak | cabinets | steel; HOOD_STYLE=... overrides
+lip_in = 3                               # doors_flush (owner 11/20/2026: prefers the 3 in lip): a level oak lip under the doors, in (3 brings the fan to 26.6 in over the cooktop)
+insert_setback_in = 6.25                 # doors_flush: back of the power pack off the wall. 6-1/4 in centres it front to back over the cooktop (owner 11/20/2026 asked; Broan leaves depth to local code)
+wrap_variant = 2                         # shelf_wrap: 1 deep to the oven tower, S curve south | 2 centred, S curves, low box on a 3-1/4 x 10 duct | 3 centred, straight tapers, chase to the ceiling. The owner 11/21/2026 picked 2, upper shelf raised onto the box
+blend = "deep"                          # The owner 12/1/2026: upper shelf reaches 4 in past the hood box face so the box sits in its shadow (mockups: deep, draft, wide, oak; HOOD_BLEND overrides)
 [kitchen.runs.south]                     # sink wall, elevation 1
 axis = "x"
 back = 51.458
 facing = -1
-# lazy Susan in the SW corner (Maxwell 11/20/2026): 36 in on each wall; replaced the blind corner, the 12 in pullout here and the sheet pan pullout at the end of the cooktop run
+# lazy Susan in the SW corner (owner 11/20/2026): 36 in on each wall; replaced the blind corner, the 12 in pullout here and the sheet pan pullout at the end of the cooktop run
 units = [[0.5417, 3.5417, "lazy_susan"], [3.5417, 4.7, "drawers3"], [4.7, 6.2, "drawer_door"],
          [6.2, 8.3, "dishwasher"], [8.3, 11.3, "doors2"], [11.3, 14.0, "drawers3"]]
 sink_x = [8.6, 11.0]
@@ -428,13 +428,13 @@ cooktop_y = [45.6, 48.4]
 axis = "x"
 back = 35.158
 facing = 1
-# Danielle Gross's 11/24/2026 design plan (HEILMAN_MULLINS DESIGN PLAN 11.24.pdf), read off the plan at 14.8 px/in, inches east of the
+# The kitchen designer's 11/24/2026 design plan (HEILMAN_MULLINS DESIGN PLAN 11.24.pdf), read off the plan at 14.8 px/in, inches east of the
 # west wall's inside face: 1 in filler, WTP362490 hidden pantry 1 to 37, REP 1-1/2 37 to 38.5, 36 in fridge opening 38.5 to 74.5,
 # REP 1-1/2 74.5 to 76, 1 in filler, base + WMC272136 microwave cabinet 77 to 104.3, B27 + W2736 104.3 to 131.4. Was fridge [3.9, 7.05].
 units = [[3.625, 6.875, "fridge"], [6.958, 9.233, "drawers3"], [9.233, 11.492, "drawer_doors2"]]
-uppers = [[6.958, 9.233, "microwave", 1.75], [9.233, 11.492, "glass", 1.1]]   # [start, end, type, depth ft]; microwave cabinet 21 in deep (Danielle 11/19/2026 and 11/24/2026 plan). Order from Danielle's 11/19/2026 rendering: microwave by the fridge, glass at the east end
-pantry_style = "shelf"                   # Maxwell 11/19/2026 picked shelf, as a spice rack. The deep Murphy cabinet can't swing past the fridge and wall. Options: flush (thin door dressed as tall pantry doors, swings out) | pocket (slides into the wall behind the fridge) | shelf (shallow Murphy shelf door, swings into the pantry) | murphy (the deep one, PR 53) | door (Erin's redline oak slab)
-shelf_swing = "out"                      # spice rack door: out into the kitchen, hinged at its front west corner (Maxwell 11/19/2026) | in (into the pantry)
+uppers = [[6.958, 9.233, "microwave", 1.75], [9.233, 11.492, "glass", 1.1]]   # [start, end, type, depth ft]; microwave cabinet 21 in deep (the kitchen designer 11/19/2026 and 11/24/2026 plan). Order from the kitchen designer's 11/19/2026 rendering: microwave by the fridge, glass at the east end
+pantry_style = "shelf"                   # The owner 11/19/2026 picked shelf, as a spice rack. The deep Murphy cabinet can't swing past the fridge and wall. Options: flush (thin door dressed as tall pantry doors, swings out) | pocket (slides into the wall behind the fridge) | shelf (shallow Murphy shelf door, swings into the pantry) | murphy (the deep one, PR 53) | door (owners' redline oak slab)
+shelf_swing = "out"                      # spice rack door: out into the kitchen, hinged at its front west corner (owner 11/19/2026) | in (into the pantry)
 alcove_head = 6.67                       # underside of the upper cabinet over the pantry doorway (flush, pocket, shelf)
 murphy_split = 4.6                       # door line on the Murphy cabinet's face, in line with the underside of the uppers
 murphy_swing = 92                        # degrees it opens, hinged at the west front corner, parking along the west wall. ASSUMED
@@ -442,8 +442,8 @@ pantry_door = [0.743, 3.443]             # redline: door into the pantry where C
 pantry_door_leaf = 2.5                   # 2'-6" x 6'-8" white oak slab. ASSUMED (a 2'-8" leaf leaves no room for casing against the west wall)
 pantry_casing_east = 0.292               # 3-1/2" casing; its outer edge stops 2" (0.167 ft) short of the fridge side panel at x = 3.9
 pantry_casing_west = 0.20                # trimmed to 2-3/8" so it dies into the west wall face at x = 0.542
-fridge_panels = 0.125                    # Danielle 11/24/2026: REP 1-1/2 x 90 refrigerator end panels, 36 in clear between them. The GRFC2353AF case is 35.6 in wide (Frigidaire asks 3/8 in sides and top, 1 in rear), so about 3/16 in a side: tight against the 3/8 in ask. Was 3/4 in panels, 36.3 in clear
-fridge_panel_depth = 2.0                 # flush with the 24 in cabinet faces (Danielle's plan). Frigidaire's top view recommends 28 7/8 in deep side panels (doors nearly flush with them); 2.4 would show that. Was 27.8 in
+fridge_panels = 0.125                    # The kitchen designer 11/24/2026: REP 1-1/2 x 90 refrigerator end panels, 36 in clear between them. The GRFC2353AF case is 35.6 in wide (Frigidaire asks 3/8 in sides and top, 1 in rear), so about 3/16 in a side: tight against the 3/8 in ask. Was 3/4 in panels, 36.3 in clear
+fridge_panel_depth = 2.0                 # flush with the 24 in cabinet faces (the kitchen designer's plan). Frigidaire's top view recommends 28 7/8 in deep side panels (doors nearly flush with them); 2.4 would show that. Was 27.8 in
 fridge_panel_height = 7.75               # full height, floor to the top of the over fridge cabinet (REP ... .90). Was 6 ft
 [kitchen.runs.island]                    # island working side faces south (elevation 4)
 axis = "x"
@@ -463,12 +463,12 @@ x = [0.54, 6.7]
 heights = [5.4, 6.7]
 depth = 0.9
 
-[pantry]                                 # walk-in pantry behind the spice rack door (Maxwell 11/20/2026). Inside faces: x 0.542 (west wall) to 5.456 (powder wall), y 28.533 (utility wall) to 34.616 (clerestory wall)
+[pantry]                                 # walk-in pantry behind the spice rack door (owner 11/20/2026). Inside faces: x 0.542 (west wall) to 5.456 (powder wall), y 28.533 (utility wall) to 34.616 (clerestory wall)
 inside = [0.5417, 5.456, 28.533, 34.616]
-# Chest freezer Maxwell owns: 24.5 in along the back wall, 21.5 in out from it, 33 in tall. The lid hinges on the long back edge (a 24.5 in side) and lifts toward the wall.
+# Chest freezer the owner owns: 24.5 in along the back wall, 21.5 in out from it, 33 in tall. The lid hinges on the long back edge (a 24.5 in side) and lifts toward the wall.
 freezer_gap_in = 3.5                     # off the back wall, for the hinges and the condenser air
 freezer_size = [24.5, 33, 21.5]          # width along the wall, height, depth from the wall (in)
-layout = "right"                         # right (Maxwell's mockup 11/20/2026: freezer in the back left corner, deep shelves on the right and over the freezer) | u (shelves on three walls, freezer centred)
+layout = "right"                         # right (owner's mockup 11/20/2026: freezer in the back left corner, deep shelves on the right and over the freezer) | u (shelves on three walls, freezer centred)
 # Simple open shelves (ASSUMED build): 3/4 in white oak on wall cleats. wall = W | E | N, run = [from, to] in plan ft along that wall,
 # depth and tops in inches, kinds = what the Belongings layer stocks each shelf with (bulk, bins, cans, jars, baking, boxes, mixer, paper).
 # Back wall shelves start at 64 in in both layouts so the open freezer lid (top about 55 in) clears them.
@@ -490,23 +490,23 @@ shelves = [
 
 # ---------------------------------------------------------------- MATERIALS
 [materials]
-siding_color = "#5D6250"        # LP SmartSide "Garden Sage", hex from LP's site (Maxwell, 11/17/2026)
+siding_color = "#5D6250"        # LP SmartSide "Garden Sage", hex from LP's site (owner, 11/17/2026)
 siding_albedo = "#4E5545"       # material colour tuned so a sunlit wall renders as siding_color
 siding_style = "board_and_batten"
 batten_spacing_in = 12.0        # ASSUMED 12" o.c.
 batten_width_in = 2.5
 batten_thickness_in = 0.75      # battens are modeled as real geometry
-trim_color = "#1D2222"          # LP "Abyss Black", hex from LP's site (Maxwell, 11/17/2026)
+trim_color = "#1D2222"          # LP "Abyss Black", hex from LP's site (owner, 11/17/2026)
 trim_albedo = "#212928"         # material colour tuned so sunlit trim renders as trim_color
-roof_color = "#2B2D2F"          # standing seam, charcoal (Maxwell OK 11/12/2026)
+roof_color = "#2B2D2F"          # standing seam, charcoal (owner OK 11/12/2026)
 window_exterior_color = "#141414"   # black clad
 window_interior = "white_oak"       # natural white oak, clear topcoat. Sash, jambs and casing all oak inside; black clad shows only outside
 window_grids = false
 floor_color = "#7A3B26"         # red-brown "leather" stained concrete
 floor_color_2 = "#5A2A1A"       # mottling
 floor_gloss = 0.35              # roughness (lower = shinier sealer)
-floor_cut_pattern = "diamond"   # both diagonals (Maxwell 11/12/2026)
-floor_cut_spacing = 9.0        # 9' x 9' diamonds, point to point 12'-8 3/4" (Maxwell saw-cut layout)
+floor_cut_pattern = "diamond"   # both diagonals (owner 11/12/2026)
+floor_cut_spacing = 9.0        # 9' x 9' diamonds, point to point 12'-8 3/4" (owner saw-cut layout)
 floor_cut_origin = [23.875, 52.0]   # a diamond point sits at the rear (south) door center, 23'-10 1/2" from the west slab edge
 wall_paint = "#EEEAE3"
 interior_door = "white_oak"
@@ -521,14 +521,14 @@ septic_color = "#C8551E"
 show_surface_markers = true     # paint the routes on the ground in renders
 
 # ---------------------------------------------------------------- PLANTINGS, TRANSFORMER, DRIVE (as built)
-# Traced from Maxwell's drone photo DJI_0218 (10/29/2026, straight down from about 400 ft), lined up on the four slab
+# Traced from the owner's drone photo DJI_0218 (10/29/2026, straight down from about 400 ft), lined up on the four slab
 # corners (fit within about 2 in), so these are plan feet like everything else (x east, y south of the slab NW corner).
 # Built in the browser by site/plantings.js from equipment.json (model/make_equipment.py), standing on the terrain via
 # model/data/terrain/web_ground.json (node tools/ground_grid.mjs). Sizes are read off the photo and ASSUMED.
 [site_plantings]
-# All positions confirmed by Maxwell 11/19/2026.
+# All positions confirmed by the owner 11/19/2026.
 # 5 trees in an east-west line about 115 ft north of the house: white pine at the west end, then 4 Norway spruces
-white_pine = [-33.1, -103.1]             # found by its long morning shadow, about 70 ft west of spruce 1 (Maxwell 11/19/2026: nearly as far as spruce 1 to 4)
+white_pine = [-33.1, -103.1]             # found by its long morning shadow, about 70 ft west of spruce 1 (owner 11/19/2026: nearly as far as spruce 1 to 4)
 north_spruces = [[35.1, -115.4], [58.1, -126.5], [76.6, -111.1], [103.6, -118.9]]
 # 2 Norway spruces east of the drive, by the woods
 east_spruces = [[156.3, -70.6], [158.1, -44.3]]
@@ -560,14 +560,14 @@ center_plan_xy = [21.54, 26.0]  # center of the modeled square
 area_ft = 1000.0                # modeled square, feet on a side
 grid_ft = 2.0                   # terrain mesh spacing
 ortho_px = 2000                 # orthophoto resolution across the square
-slab_top_elev_ft = 1035.51      # slab top, feet NAVD88. Was 1034.93 (lidar ground at the slab edge + 8 in); raised 7 in on 11/22/2026 so the garage slab, 8 in below the house floor, stays 4 in above the lidar ground (Maxwell OK). See [grade]. No survey
+slab_top_elev_ft = 1035.51      # slab top, feet NAVD88. Was 1034.93 (lidar ground at the slab edge + 8 in); raised 7 in on 11/22/2026 so the garage slab, 8 in below the house floor, stays 4 in above the lidar ground (owner OK). See [grade]. No survey
 slab_reveal_ft = 0.67           # slab top above finished grade (8")
 grade_buffer_ft = 3.0           # flat graded pad around slab / garage / porch / greenhouse
 grade_blend_ft = 25.0           # blend from the graded pad back to natural ground
-lawn_radius_ft = 0.0            # Maxwell 11/13: NAIP photo right up to the house (was 90 ft of lawn shader)
+lawn_radius_ft = 0.0            # The owner 11/13: NAIP photo right up to the house (was 90 ft of lawn shader)
 lawn_blend_ft = 40.0
 min_tree_height_ft = 12.0
-max_tree_height_ft = 95.0       # cap on lidar tree heights; 150 ft lidar hits are outliers (Maxwell: some tall trees, none that tall)
+max_tree_height_ft = 95.0       # cap on lidar tree heights; 150 ft lidar hits are outliers (owner: some tall trees, none that tall)
 tree_min_spacing_ft = 14.0
 tree_density = 1.0              # fraction of lidar-detected trees to place (0..1)
 plot_outline = [[-1160, -420], [150, -395], [110, 960], [-1230, 945], [-1233, 617], [-520, 617], [-520, 100], [-1233, 100]]   # our ~34 acre field around the 7.5 acre farm (SW), traced on NAIP 2023. ASSUMED
@@ -599,44 +599,44 @@ baseboard_height_in = 4.5          # ASSUMED, white oak to match casings
 casing_width_in = 3.5
 # interior door frames (11/28/2026): door heads in this file (6.67, 8.0) are the nominal slab, 6'-8" or 8'-0". The model hangs a
 # real 80 in (or 96 in) slab: undercut off the floor, a gap at the top, a 3/4 in head jamb. A 6'-8" door's jamb top is then
-# 81 5/8 in, under the 83 in headers Maxwell measured (11/20/2026), leaving 1 3/8 in to shim. Was drawn 80 in to the jamb top
+# 81 5/8 in, under the 83 in headers the owner measured (11/20/2026), leaving 1 3/8 in to shim. Was drawn 80 in to the jamb top
 # with a 78 5/8 in leaf, about 1 1/2 in short. Undercut ASSUMED
 door_frame = { undercut_in = 0.75, top_gap_in = 0.125, jamb_in = 0.75 }
 gutters = true
 exterior_lights = true
-door_add = [ { axis = "x", g0 = 34.372, g1 = 37.039, t0 = 22.408, t1 = 22.866, head = 6.67, name = "Pocket door, closet 1 to bath 1", note = "Closet 1 to bath 1 pocket door (Maxwell 11/20/2026). It slides west into the pocket the framing shows (header 31' 4\" to 37' 3\")." },
+door_add = [ { axis = "x", g0 = 34.372, g1 = 37.039, t0 = 22.408, t1 = 22.866, head = 6.67, name = "Pocket door, closet 1 to bath 1", note = "Closet 1 to bath 1 pocket door (owner 11/20/2026). It slides west into the pocket the framing shows (header 31' 4\" to 37' 3\")." },
              { axis = "y", g0 = 15.491, g1 = 18.158, t0 = 31.122, t1 = 31.581, head = 6.67, note = "laundry to Closet 1, A-11 D28-68" },   # ASSUMED leaf 2'-4"
-             { axis = "x", g0 = 39.56, g1 = 42.167, t0 = "clerestory", head = 7.75, header = false, name = "Door, entry closet", note = "Entry closet, A-11 D20-68. 1'-6\" wide since the builder added the beam posts on its west side (11/19/2026); was 2'-6\" x 8'-0\" (Maxwell 11/17/2026). Swing door hinged on the east jamb, opening out into the entry" } ]
+             { axis = "x", g0 = 39.56, g1 = 42.167, t0 = "clerestory", head = 7.75, header = false, name = "Door, entry closet", note = "Entry closet, A-11 D20-68. 1'-6\" wide since the builder added the beam posts on its west side (11/19/2026); was 2'-6\" x 8'-0\" (owner 11/17/2026). Swing door hinged on the east jamb, opening out into the entry" } ]
 door_remove = [ [37.19, 19.99], [38.27, 25.45] ]   # 2nd: Bath 1 wet-room opening (x 38.12-38.41, y 23.95-26.95) is open, no leaf
-door_pocket = [ [14.16, 22.64, -1], [35.7, 22.64, -1], [22.08, 15.26, 1], [16.43, 24.97, 1], [35.7, 29.18, -1], [35.7, 15.26, -1], [31.35, 16.82, 1] ]   # first: Maxwell 11/13. The rest are drawn as pocket doors on A-11 (leaf in the opening, pocket in the wall): laundry, living, bath 1 water closet, closet 1 north and west (11/17/2026)
+door_pocket = [ [14.16, 22.64, -1], [35.7, 22.64, -1], [22.08, 15.26, 1], [16.43, 24.97, 1], [35.7, 29.18, -1], [35.7, 15.26, -1], [31.35, 16.82, 1] ]   # first: the owner 11/13. The rest are drawn as pocket doors on A-11 (leaf in the opening, pocket in the wall): laundry, living, bath 1 water closet, closet 1 north and west (11/17/2026)
 # hinge side and swing from the A-11 door arcs (11/17/2026): [x, y near the opening, hinge end N/S/E/W, swings toward N/S/E/W]
 # doors not listed keep the default: hinge at the west or north jamb, swinging south or east (closets 2 and 3 already match A-11)
 door_swing = [ [41.23, 34.9, "E", "S"], [14.14, 10.8, "E", "N"], [17.9, 10.8, "W", "N"], [24.7, 10.8, "W", "N"], [30.4, 13.0, "S", "E"], [16.43, 20.64, "S", "W"],
-               [11.97, 12.99, "N", "W"], [11.89, 25.1, "N", "E"], [11.89, 30.6, "N", "W"] ]   # utility door: still hinged on the north jamb but swings OUT into hall 1 (Maxwell, 11/19/2026)   # door between the bedroom wing and the common space: pocket door sliding west into the wall (Maxwell 11/13)   # opening inside Closet 1: left open, no door (Maxwell 11/13)
-cat_door = { at = [11.89, 25.1], frame_w_in = 9.5, frame_h_in = 11.75, open_w_in = 7.0, open_h_in = 9.25, bottom_in = 5.0 }   # flapped cat door in the utility room door, for the litter box (Maxwell, 11/20/2026). Medium cat flap class, ASSUMED size; the flap blocks most of the room's sound
+               [11.97, 12.99, "N", "W"], [11.89, 25.1, "N", "E"], [11.89, 30.6, "N", "W"] ]   # utility door: still hinged on the north jamb but swings OUT into hall 1 (owner, 11/19/2026)   # door between the bedroom wing and the common space: pocket door sliding west into the wall (owner 11/13)   # opening inside Closet 1: left open, no door (owner 11/13)
+cat_door = { at = [11.89, 25.1], frame_w_in = 9.5, frame_h_in = 11.75, open_w_in = 7.0, open_h_in = 9.25, bottom_in = 5.0 }   # flapped cat door in the utility room door, for the litter box (owner, 11/20/2026). Medium cat flap class, ASSUMED size; the flap blocks most of the room's sound
 items = [
   # ---- living room (vaulted, x 16.7-31.1, y 22.9-34.6)
-  # L couch from the corner landing ladder mockup (option E), which Maxwell picked 11/21/2026: 9'-6" along the north wall by 7'-6" along
+  # L couch from the corner landing ladder mockup (option E), which the owner picked 11/21/2026: 9'-6" along the north wall by 7'-6" along
   # the bath 1 wall, its south end under the ladder's upper flight. It replaces the 7 ft sofa; the rug and coffee table move west and
   # south into the L, the side table and lamp move to the couch's west arm, and the north lounge chair (where the long leg now is) goes.
   { id = "l_couch", type = "l_couch", web = true, corner = [30.99, 23.0], nl = 9.5, el = 7.5, d = 3.1 },
   # 6 ft person on the couch's south end, back against the back cushion and shoulder at the arm: as close to the ladder as
-  # anyone can sit (Maxwell 11/21/2026, head clearance check). web = false hides it.
+  # anyone can sit (owner 11/21/2026, head clearance check). web = false hides it.
   { id = "sit_test", type = "seated_person", web = true, x = 30.29, y = 29.12, facing = 270, seat = 1.45 },
   { id = "living_rug", type = "rug", x = 24.0, y = 28.5, w = 7.5, l = 9.0, facing = 270, color = "#B9AE9A", moved_from = [26.4, 27.8, 270] },
   { id = "sofa", type = "model", model = "sofa_03", x = 29.7, y = 27.8, facing = 270, len = 7.0, removed = true },
   { id = "coffee_table", type = "model", model = "modern_coffee_table_01", x = 25.0, y = 28.4, facing = 270, len = 4.0, moved_from = [26.4, 27.8, 270] },
   { id = "lounge_chair_n", type = "model", model = "mid_century_lounge_chair", x = 24.4, y = 24.9, facing = 120, len = 2.8, removed = true },
-  { id = "lounge_chair_s", type = "model", model = "mid_century_lounge_chair", x = 26.2, y = 32.0, facing = 20, len = 2.8, removed = true },   # swivel chair taken out (Maxwell 11/21/2026)
+  { id = "lounge_chair_s", type = "model", model = "mid_century_lounge_chair", x = 26.2, y = 32.0, facing = 20, len = 2.8, removed = true },   # swivel chair taken out (owner 11/21/2026)
   { id = "side_table_n", type = "model", model = "side_table_01", x = 20.85, y = 23.65, facing = 270, len = 1.3, moved_from = [30.3, 23.65, 270] },
   { id = "living_lamp", type = "table_lamp", web = true, x = 20.85, y = 23.65, z = 1.3, on = "side_table_n", cull_old = [29.8, 23.1, 30.8, 24.2, 3.2] },
   { id = "pillows", type = "model", model = "throw_pillows_01", x = 29.9, y = 27.8, z = 1.45, facing = 270, len = 4.5, removed = true },
   { id = "floor_lamp", type = "floor_lamp", x = 17.6, y = 33.8 },
   { id = "plant_living", type = "model", model = "potted_plant_01", x = 19.3, y = 33.9, facing = 90, len = 2.0, moved_from = [17.5, 31.6, 90] },   # out from under the TV for the console (11/21/2026)
-  { id = "tv_console", type = "tv_console", web = true, x = 17.45, y = 30.65, facing = 90, w = 5.5 },   # under the 70 in TV, centred on it (Maxwell 11/21/2026). Size and style ASSUMED
+  { id = "tv_console", type = "tv_console", web = true, x = 17.45, y = 30.65, facing = 90, w = 5.5 },   # under the 70 in TV, centred on it (owner 11/21/2026). Size and style ASSUMED
   { id = "art_living", type = "model", model = "hanging_picture_frame_01", x = 26.4, y = 23.0, z = 4.6, facing = 180, len = 3.0, wall = true },
-  # ---- dining: centred between the D120 bi-parting doors (south wall) and the barn doors (Maxwell 11/13)
-  # Shaker style set from Maxwell's reference photo (11/21/2026), replacing the Gallinera table and six chairs: honey maple
+  # ---- dining: centred between the D120 bi-parting doors (south wall) and the barn doors (owner 11/13)
+  # Shaker style set from the owner's reference photo (11/21/2026), replacing the Gallinera table and six chairs: honey maple
   # table 84 x 40 in, eight chairs (three a side, one at each end). Pulled out 2 ft, the west end chair still leaves about
   # 3 ft to the island and every other chair 4 ft or more to the walls. 9 x 12 jute rug under it. Sizes ASSUMED
   { id = "dining_rug", type = "jute_rug", web = true, x = 23.9, y = 43.3, l = 12.0, w = 9.0, facing = 0 },
@@ -652,21 +652,21 @@ items = [
   { id = "fruit_bowl", type = "fruit_bowl", web = true, x = 23.9, y = 43.3, z = 2.5 },
   { id = "dining_pendant", type = "pendant", model = "modern_ceiling_lamp_01", x = 23.9, y = 43.3, z = 6.6, len = 1.5 },
   { id = "vase_dining", type = "model", model = "ceramic_vase_02", x = 23.9, y = 43.3, on = "dining_table", facing = 0, len = 0.6, removed = true },   # a bowl of apples instead, as in the photo
-  # built-in entry bench filling the north-wall alcove by the entry (x 31.58-39.16 since 11/17/2026, was to 39.66; back wall y 33.12). Maxwell 11/13, ASSUMED 15" deep, 18" seat.
-  # Mudroom unit after Maxwell's reference photo (11/17/2026), adapted to the 8'-1" x 1'-6" alcove under its 8'-0" head:
+  # built-in entry bench filling the north-wall alcove by the entry (x 31.58-39.16 since 11/17/2026, was to 39.66; back wall y 33.12). The owner 11/13, ASSUMED 15" deep, 18" seat.
+  # Mudroom unit after the owner's reference photo (11/17/2026), adapted to the 8'-1" x 1'-6" alcove under its 8'-0" head:
   # 2 ft base cabinet + stone counter + tall cabinet on the west (left seen from the entry), 6 ft bench open below in 3 bays
   # with rubber boot trays and dividers, paneled back, 5 hooks, 2 open cubbies, glass door uppers. Painted light sage. ASSUMED sizes
   { id = "entry_bench", type = "bench", web = true, x = 35.37, y = 33.75, w = 7.5, d = 1.25, h = 1.5, facing = 180, alcove_d = 1.5, top = 7.95, cab_w = 2.0, bays = 3, tray_slots = 2, hooks = 5, cubbies = 2, glass_doors = 8, cull_old = [31.55, 33.05, 39.7, 34.65, 8.0] },
-  # ---- reading nook, great room SE corner (Maxwell 11/13). ASSUMED
+  # ---- reading nook, great room SE corner (owner 11/13). ASSUMED
   { id = "nook_rug", type = "rug", x = 40.0, y = 48.6, w = 5.0, l = 6.0, facing = 180, color = "#9C8F78" },
   { id = "nook_chair", type = "model", model = "mid_century_lounge_chair", x = 39.9, y = 48.4, facing = 135, len = 2.8 },
   { id = "nook_table", type = "model", model = "side_table_01", x = 41.8, y = 47.3, facing = 270, len = 1.3 },
   { id = "nook_lamp", type = "floor_lamp", x = 38.3, y = 50.6 },
   { id = "nook_shelf", type = "bookshelf", x = 41.95, y = 50.3, w = 2.0, d = 1.0, h = 3.5, facing = 270 },
   { id = "nook_plant", type = "model", model = "potted_plant_04", x = 41.8, y = 47.3, on = "nook_table", facing = 0, len = 0.6 },
-  { id = "plant_entry", type = "model", model = "potted_plant_02", x = 41.6, y = 36.3, facing = 270, len = 2.2, removed = true },   # taken out (Maxwell 11/17/2026)
+  { id = "plant_entry", type = "model", model = "potted_plant_02", x = 41.6, y = 36.3, facing = 270, len = 2.2, removed = true },   # taken out (owner 11/17/2026)
   # ---- kitchen
-  # counter stools after Maxwell's photo (11/21/2026): cognac leather, channel stitched low back, black tapered legs, footrest. 26 in seat for the 36 in counter
+  # counter stools after the owner's photo (11/21/2026): cognac leather, channel stitched low back, black tapered legs, footrest. 26 in seat for the 36 in counter
   { id = "stool_1", type = "bar_stool", web = true, x = 7.4, y = 41.75, facing = 180, seat_in = 26.0, foot_in = 9.0 },
   { id = "stool_2", type = "bar_stool", web = true, x = 9.7, y = 41.75, facing = 180, seat_in = 26.0, foot_in = 9.0 },
   { id = "stool_3", type = "bar_stool", web = true, x = 12.0, y = 41.75, facing = 180, seat_in = 26.0, foot_in = 9.0 },
@@ -677,12 +677,12 @@ items = [
   # ---- bedroom 1 (x 31.4-42.5, y 0.5-11.0): bed headboard on the east wall under the high awning windows
   { id = "bed1", type = "bed", x = 38.8, y = 6.0, w = 5.3, l = 7.0, facing = 270, color = "#F1EEE8", accent = "#56614A" },
   { id = "ns1_n", type = "model", model = "painted_wooden_nightstand", x = 41.75, y = 2.55, facing = 270, len = 1.7 },
-  { id = "ns1_s", type = "model", model = "painted_wooden_nightstand", x = 41.75, y = 9.45, facing = 270, len = 1.7 },   # the master keeps both (Maxwell 11/17/2026)
+  { id = "ns1_s", type = "model", model = "painted_wooden_nightstand", x = 41.75, y = 9.45, facing = 270, len = 1.7 },   # the master keeps both (owner 11/17/2026)
   { id = "lamp1_n", type = "table_lamp", x = 41.75, y = 2.55, on = "ns1_n" },
   { id = "lamp1_s", type = "table_lamp", x = 41.75, y = 9.45, on = "ns1_s" },
   { id = "dresser1", type = "model", model = "modern_wooden_cabinet", x = 32.3, y = 5.0, facing = 90, len = 5.0 },
   { id = "art_bed1", type = "model", model = "hanging_picture_frame_02", x = 31.45, y = 5.0, z = 4.9, facing = 90, len = 2.6, wall = true },
-  # ---- bedroom 2 (x 5.9-16.0, y 0.5-10.7). Maxwell 11/16: queen bed, nightstands clear of the doors. Headboard on the
+  # ---- bedroom 2 (x 5.9-16.0, y 0.5-10.7). The owner 11/16: queen bed, nightstands clear of the doors. Headboard on the
   # east wall (Bath 2 side) so the closet door (west wall, y 1.86-4.18) and the hall door (south wall, hinge x 12.9)
   # swing free. web = true: built in the browser by make_house.py; cull_old = [x0, y0, x1, y1, z_top] removes the old
   # piece from the baked furniture export; moved_from = the old [x, y, facing] of a baked piece that is only moved.
@@ -690,19 +690,19 @@ items = [
   # since the partitions grew to 4 3/4 in (PR 97) (tools/clash_audit.mjs)
   { id = "bed2", type = "bed", web = true, size = "queen", x = 12.34, y = 3.23, w = 5.25, l = 7.0, facing = 270, color = "#F1EEE8", accent = "#9A6B4A", cull_old = [5.9, 1.2, 13.2, 9.2, 4.6] },
   { id = "ns2_n", type = "nightstand", web = true, x = 15.3, y = 1.3, w = 1.4, d = 1.3, h = 2.0, facing = 270, removed = true },
-  { id = "ns2_s", type = "nightstand", web = true, x = 15.2, y = 6.6, w = 1.4, d = 1.3, h = 2.0, facing = 270 },   # bedrooms 2 and 3: one bedside table, bed pushed into the corner (Maxwell 11/17/2026)
+  { id = "ns2_s", type = "nightstand", web = true, x = 15.2, y = 6.6, w = 1.4, d = 1.3, h = 2.0, facing = 270 },   # bedrooms 2 and 3: one bedside table, bed pushed into the corner (owner 11/17/2026)
   { id = "lamp2", type = "table_lamp", web = true, x = 15.2, y = 6.6, on = "ns2_s" },
   { id = "dresser2", type = "model", model = "modern_wooden_cabinet", x = 6.7, y = 8.4, facing = 90, len = 4.2, moved_from = [15.2, 3.2, 270] },
   # ---- bedroom 3 (x 0.5-12.1, y 11.0-22.4): queen, headboard on the east wall, slid south so the north nightstand clears
-  # the hall door (east wall, y 11.75-14.23). Maxwell 11/16
+  # the hall door (east wall, y 11.75-14.23). The owner 11/16
   { id = "bed3", type = "bed", web = true, size = "queen", x = 8.23, y = 19.67, w = 5.25, l = 7.0, facing = 270, color = "#F1EEE8", accent = "#7D8A6C", cull_old = [4.4, 12.4, 11.9, 20.4, 4.6] },
   { id = "ns3_n", type = "nightstand", web = true, x = 11.08, y = 16.33, w = 1.4, d = 1.3, h = 2.0, facing = 270 },
-  { id = "ns3_s", type = "nightstand", web = true, x = 11.18, y = 21.7, w = 1.4, d = 1.3, h = 2.0, facing = 270, removed = true },   # one bedside table per bed (Maxwell 11/17/2026)
+  { id = "ns3_s", type = "nightstand", web = true, x = 11.18, y = 21.7, w = 1.4, d = 1.3, h = 2.0, facing = 270, removed = true },   # one bedside table per bed (owner 11/17/2026)
   { id = "lamp3", type = "table_lamp", web = true, x = 11.08, y = 16.33, on = "ns3_n" },
   { id = "dresser3", type = "model", model = "modern_wooden_cabinet", x = 2.7, y = 21.65, facing = 0, len = 4.0, moved_from = [5.6, 21.65, 0] },
   { id = "plant_bed3", type = "model", model = "potted_plant_01", x = 1.2, y = 16.55, facing = 90, len = 1.8, moved_from = [1.4, 21.4, 90] },
-  # ---- study (x 23.0-31.1, y 0.5-10.7): Maxwell's own desk, off the window (Maxwell 11/16). UPLIFT V2 L-shaped standing
-  # desk, order SO778262 (04/2022): 60" main x 60" return, return on the right, 1" walnut laminate (main 59.6 x 30,
+  # ---- study (x 23.0-31.1, y 0.5-10.7): the owner's own desk, off the window (owner 11/16). UPLIFT V2 L-shaped standing
+  # desk, the desk order (04/2022): 60" main x 60" return, return on the right, 1" walnut laminate (main 59.6 x 30,
   # return 30 x 27.5), black V2 C-frame, 3 legs, advanced keypad. Main top along the east wall, you sit facing east,
   # the return runs west from its south end. Desk height ASSUMED 29" (seated).
   { id = "desk", type = "l_desk", web = true, corner = [31.12, 1.0], main = [59.6, 30.0], ret = [30.0, 27.5], top_in = 1.0, height_in = 29.0, side = "right", facing = 0, cull_old = [24.3, 0.6, 29.8, 3.3, 3.2] },
@@ -710,40 +710,40 @@ items = [
   { id = "desk_lamp", type = "desk_lamp", web = true, x = 30.7, y = 1.5, on = "desk", removed = true },   # the camera soft panels on the east wall replace it; it stood in front of the key panel (lighting plan, 11/29/2026)
   { id = "art_study", type = "model", model = "hanging_picture_frame_03", x = 23.1, y = 5.5, z = 4.6, facing = 90, len = 2.2, wall = true },
   # ---- laundry
-  # one GE Profile UltraFast Combo washer dryer replaces the pair (Maxwell 11/17/2026); it is modeled in model/make_equipment.py,
+  # one GE Profile UltraFast Combo washer dryer replaces the pair (owner 11/17/2026); it is modeled in model/make_equipment.py,
   # which also drops the baked washer and dryer. These two entries only feed the archived Blender build.
   { id = "washer", type = "washer", x = 26.15, y = 21.25, facing = 0 },
   { id = "dryer", type = "dryer", x = 28.75, y = 21.25, facing = 0 },
   # ---- bath 2 (x 16.3-22.6, y 0.6-10.7): alcove tub on the north wall
-  { id = "tub2", type = "tub", x0 = 16.25, x1 = 21.83, y0 = 0.54, y1 = 3.0, curtain = { x = [16.32, 21.77], y = 2.88, rod_z = 6.6, bottom_z = 1.95, drawn = 0.7, color = "#DCD6C8", replaces = "tub_glass_panel" } },   # fabric shower curtain on a straight rod instead of the glass panel (Maxwell 11/21/2026); colour ASSUMED
-  # Vanities (Maxwell 11/26/2026): one Shaker design from his Wyndham Beckett 84 in photo (navy, brushed gold pulls, white
+  { id = "tub2", type = "tub", x0 = 16.25, x1 = 21.83, y0 = 0.54, y1 = 3.0, curtain = { x = [16.32, 21.77], y = 2.88, rod_z = 6.6, bottom_z = 1.95, drawn = 0.7, color = "#DCD6C8", replaces = "tub_glass_panel" } },   # fabric shower curtain on a straight rod instead of the glass panel (owner 11/21/2026); colour ASSUMED
+  # Vanities (owner 11/26/2026): one Shaker design from his Wyndham Beckett 84 in photo (navy, brushed gold pulls, white
   # quartz top), with fewer sections in the smaller rooms. back = drywall face, span = alcove along the wall (raycast in the
   # walkthrough), sections left to right as you face it. Each builds its own mirror; cull takes out the baked vanity and mirror.
   # Hall bath: 42 in (layout of the Ariel Hepburn 42 photo) from the south wall to 18 in off the toilet's centre.
-  { id = "vanity2", type = "vanity", web = true, x = 21.71, y = 8.86, back = 22.581, span = [7.106, 10.606], facing = 270, sections = ["drawers", "sink", "drawers"], widths_in = [11.0, 20.0, 11.0], color = "#2B3A55", color_name = "navy", mirror = { w = 1.667, h = 2.75, bottom = 3.85 }, cull = [[20.75, 6.95, 0.02, 22.6, 10.6, 7.6]], notes = ["Same design as the master vanity with three sections (Maxwell 11/26/2026). 42 in fits between the south wall and 18 in off the toilet's centre (15 in is the code minimum).", "Sink centre is about 1 in south of where the old 3 ft 6 in vanity had it."] },
+  { id = "vanity2", type = "vanity", web = true, x = 21.71, y = 8.86, back = 22.581, span = [7.106, 10.606], facing = 270, sections = ["drawers", "sink", "drawers"], widths_in = [11.0, 20.0, 11.0], color = "#2B3A55", color_name = "navy", mirror = { w = 1.667, h = 2.75, bottom = 3.85 }, cull = [[20.75, 6.95, 0.02, 22.6, 10.6, 7.6]], notes = ["Same design as the master vanity with three sections (owner 11/26/2026). 42 in fits between the south wall and 18 in off the toilet's centre (15 in is the code minimum).", "Sink centre is about 1 in south of where the old 3 ft 6 in vanity had it."] },
   { id = "mirror2", type = "mirror", x = 22.56, y = 8.75, z = 3.9, w = 3.0, h = 3.0, facing = 270 },   # baked; the vanity builds its own now
-  { id = "toilet2", type = "toilet", web = true, x = 21.4, y = 5.6, back = 22.581, facing = 270, cull = [[19.9, 4.5, 0.0, 22.58, 6.7, 3.2]] },   # elongated (Maxwell 11/27/2026)
+  { id = "toilet2", type = "toilet", web = true, x = 21.4, y = 5.6, back = 22.581, facing = 270, cull = [[19.9, 4.5, 0.0, 22.58, 6.7, 3.2]] },   # elongated (owner 11/27/2026)
   { id = "towel2", type = "towel", x = 16.3, y = 6.4, z = 4.0, w = 2.0, facing = 90, color = "#E9E4DA" },
   # ---- bath 1 (x 31.6-42.5, y 22.9-34.6): double vanity on the west wall, shower in the NE corner
   # Master: the west wall alcove is 73 in (closet wall face y 22.866 to the water closet wall face y 28.949). Moreno Bath Carla 72
-  # in White Oak (Maxwell 11/29/2026): 71 in top on two 36 in bases, freestanding, centred with about 1 in open at each end.
+  # in White Oak (owner 11/29/2026): 71 in top on two 36 in bases, freestanding, centred with about 1 in open at each end.
   # Replaced the VIV 72 picked 11/28/2026, which had replaced the 72 in navy Shaker from 11/26/2026.
-  { id = "vanity1", type = "vanity", web = true, style = "carla", x = 32.4, y = 25.91, back = 31.581, span = [22.866, 28.949], facing = 90, mirror = { w = 1.75, h = 2.75, bottom = 3.85 }, cull = [[31.55, 22.9, 0.02, 33.45, 28.92, 7.6]], notes = ["Moreno Bath Carla 72 in White Oak, from Maxwell's link (11/29/2026). The spec sheet makes it two 36 in bases (894 mm each) under a 71 in top.", "The alcove is 73 in, so it fits with about 1 in open at each end, left open (Maxwell 11/29/2026: no filler strips). Mirrors and lighting over it are not decided yet; the two mirrors are placeholders.", "Sinks are about 21 in in from each end of the top (measured off the listing photo), about 28 3/4 in apart and about 22 1/4 in from each alcove wall. The 72 in Shaker had them about 21 3/8 in from each wall, so each drain and its supplies sit about 3/4 in further toward the middle.", "Counter is 35 1/2 in high (the Shaker was 34 1/2 in) and the vanity is 19 3/4 in deep (was 22 in)."] },
+  { id = "vanity1", type = "vanity", web = true, style = "carla", x = 32.4, y = 25.91, back = 31.581, span = [22.866, 28.949], facing = 90, mirror = { w = 1.75, h = 2.75, bottom = 3.85 }, cull = [[31.55, 22.9, 0.02, 33.45, 28.92, 7.6]], notes = ["Moreno Bath Carla 72 in White Oak, from the owner's link (11/29/2026). The spec sheet makes it two 36 in bases (894 mm each) under a 71 in top.", "The alcove is 73 in, so it fits with about 1 in open at each end, left open (owner 11/29/2026: no filler strips). Mirrors and lighting over it are not decided yet; the two mirrors are placeholders.", "Sinks are about 21 in in from each end of the top (measured off the listing photo), about 28 3/4 in apart and about 22 1/4 in from each alcove wall. The 72 in Shaker had them about 21 3/8 in from each wall, so each drain and its supplies sit about 3/4 in further toward the middle.", "Counter is 35 1/2 in high (the Shaker was 34 1/2 in) and the vanity is 19 3/4 in deep (was 22 in)."] },
   { id = "mirror1", type = "mirror", x = 31.62, y = 26.0, z = 3.9, w = 4.8, h = 3.0, facing = 90 },   # baked; the vanity builds its own now
-  { id = "toilet1", type = "toilet", web = true, x = 32.75, y = 31.1, back = 31.581, facing = 90, cull = [[31.58, 30.0, 0.0, 34.3, 32.2, 3.2]] },   # elongated (Maxwell 11/27/2026); toilet room south of the D28-68 door (A-11 position)
-  { id = "wetroom1", type = "wetroom", x0 = 38.41, x1 = 42.5, y0 = 22.87, y1 = 32.82, drain_y = 27.1, wet_from = 22.87, head_x = 40.45, bench = "north", bench_h = 1.5, bench_d = 1.083, head_y = 29.82, valves_y = [28.1, 28.6, 29.1], slide_y = [29.75, 30.95], ceiling = 9.0, entry_tile = false, walk_in = [23.95, 26.95], walk_in_head = 9.0 },   # Maxwell 11/13: open doorway (A-11 D28-68 gap x 34.37-37.04 at y 29.4), linear drain E-W at its south edge, tiled wet zone south of it with shower on the south wall + tiled bench. ASSUMED
-  { id = "towel1", type = "towel", x = 42.45, y = 25.2, z = 4.0, w = 2.0, facing = 270, color = "#E9E4DA", moved_from = [34.3, 28.9, 180], move_node = "towel001" },   # was floating in the WC pocket door opening; now on the A-11 towel warmer, bath 1 east wall (Maxwell, 11/17/2026)
+  { id = "toilet1", type = "toilet", web = true, x = 32.75, y = 31.1, back = 31.581, facing = 90, cull = [[31.58, 30.0, 0.0, 34.3, 32.2, 3.2]] },   # elongated (owner 11/27/2026); toilet room south of the D28-68 door (A-11 position)
+  { id = "wetroom1", type = "wetroom", x0 = 38.41, x1 = 42.5, y0 = 22.87, y1 = 32.82, drain_y = 27.1, wet_from = 22.87, head_x = 40.45, bench = "north", bench_h = 1.5, bench_d = 1.083, head_y = 29.82, valves_y = [28.1, 28.6, 29.1], slide_y = [29.75, 30.95], ceiling = 9.0, entry_tile = false, walk_in = [23.95, 26.95], walk_in_head = 9.0 },   # The owner 11/13: open doorway (A-11 D28-68 gap x 34.37-37.04 at y 29.4), linear drain E-W at its south edge, tiled wet zone south of it with shower on the south wall + tiled bench. ASSUMED
+  { id = "towel1", type = "towel", x = 42.45, y = 25.2, z = 4.0, w = 2.0, facing = 270, color = "#E9E4DA", moved_from = [34.3, 28.9, 180], move_node = "towel001" },   # was floating in the WC pocket door opening; now on the A-11 towel warmer, bath 1 east wall (owner, 11/17/2026)
   { id = "warmer1", type = "towel_warmer", web = true, x = 42.5, y0 = 24.15, y1 = 26.25, z0 = 2.0, z1 = 4.9, facing = 270 },   # A-11 towel warmer on the bath 1 east wall (ASSUMED model); its old bar in the WC doorway is culled
   # ---- powder room
-  # Powder: on the west wall facing east (Maxwell 11/27/2026), north of the toilet. 30 in leaves 18 in from its side to the
-  # toilet's centre (a 36 in would need the toilet drain moved; Maxwell picked 30 in 11/27/2026). Sink offset south (Maxwell 11/27/2026) toward
+  # Powder: on the west wall facing east (owner 11/27/2026), north of the toilet. 30 in leaves 18 in from its side to the
+  # toilet's centre (a 36 in would need the toilet drain moved; the owner picked 30 in 11/27/2026). Sink offset south (owner 11/27/2026) toward
   # the toilet with the drawer stack and open counter in the north corner. The door's swing no longer reaches it.
-  { id = "vanity_p", type = "vanity", web = true, x = 6.83, y = 29.835, back = 5.914, span = [28.595, 31.095], facing = 90, sections = ["sink", "drawers"], widths_in = [18.0, 12.0], finish = "white_oak", color_name = "white oak", mirror = { w = 1.5, h = 2.5, bottom = 3.85 }, cull = [[5.9, 28.55, 0.02, 9.05, 30.5, 7.6]], notes = ["Same Shaker design as the hall bath vanity with two sections, sink offset for counter space beside it (Maxwell 11/26/2026). Turned to face east on the west wall (Maxwell 11/27/2026).", "White oak, the same as the kitchen cabinets and trim, against Dried Thyme sage walls (Maxwell 12/1/2026; it was the island's olive green).", "The sink drain and supplies move from the north wall to the west wall (check the rough-in)."] },
+  { id = "vanity_p", type = "vanity", web = true, x = 6.83, y = 29.835, back = 5.914, span = [28.595, 31.095], facing = 90, sections = ["sink", "drawers"], widths_in = [18.0, 12.0], finish = "white_oak", color_name = "white oak", mirror = { w = 1.5, h = 2.5, bottom = 3.85 }, cull = [[5.9, 28.55, 0.02, 9.05, 30.5, 7.6]], notes = ["Same Shaker design as the hall bath vanity with two sections, sink offset for counter space beside it (owner 11/26/2026). Turned to face east on the west wall (owner 11/27/2026).", "White oak, the same as the kitchen cabinets and trim, against Dried Thyme sage walls (owner 12/1/2026; it was the island's olive green).", "The sink drain and supplies move from the north wall to the west wall (check the rough-in)."] },
   { id = "mirror_p", type = "mirror", x = 7.6, y = 28.57, z = 3.9, w = 2.2, h = 2.8, facing = 180 },   # baked; the vanity builds its own now
-  { id = "toilet_p", type = "toilet", web = true, x = 7.1, y = 32.6, back = 5.914, facing = 90, cull = [[5.914, 31.5, 0.0, 8.6, 33.7, 3.2]] },   # elongated (Maxwell 11/27/2026)
+  { id = "toilet_p", type = "toilet", web = true, x = 7.1, y = 32.6, back = 5.914, facing = 90, cull = [[5.914, 31.5, 0.0, 8.6, 33.7, 3.2]] },   # elongated (owner 11/27/2026)
   { id = "towel_p", type = "towel", x = 9.6, y = 28.57, z = 4.2, w = 1.2, facing = 180, color = "#D9CFBF" },
 ]
-# Bathroom hardware in satin brass (Maxwell 12/1/2026: all the bathroom hardware brass, the faucets brushed nickel). Built by
+# Bathroom hardware in satin brass (owner 12/1/2026: all the bathroom hardware brass, the faucets brushed nickel). Built by
 # make_house.py (bath hardware). wall = [axis, face, side]: axis "x" = a wall running north-south at x = face, "y" = one running
 # east-west at y = face; side = +1 if the room is on the + side of it. at = the centre along the wall, z = height in ft.
 # replaces = baked towel nodes the new ones stand in for; cull_old = box [x0, y0, z0, x1, y1, z1] round the old baked nickel bar. Positions ASSUMED (typical heights: towel bars 4 ft, paper 26 in, hooks 5 1/2 ft).
@@ -758,95 +758,95 @@ bath_hardware = [
 ]
 
 # window treatments: opening id -> kind (roller shade drop fraction, or curtain panels)
-shades = []                       # none for now (Maxwell 11/13); v2 list in git history
+shades = []                       # none for now (owner 11/13); v2 list in git history
 curtains = []
 # exterior: wall lights (Poly Haven industrial_wall_lamp), outlets and hose bibs. wall = N/S/E/W, u along the wall, z height
 exterior_fixtures = [
-  # E wall light by the front door (u 36.9) is now one of the matched Hue Lucca pair in the Lighting layer (Maxwell 11/29/2026)
+  # E wall light by the front door (u 36.9) is now one of the matched Hue Lucca pair in the Lighting layer (owner 11/29/2026)
   { type = "light", wall = "W", u = 42.0, z = 7.0 },
   { type = "light", wall = "S", u = 16.9, z = 8.6 },
   { type = "light", wall = "S", u = 30.7, z = 8.6 },
   # the E and W outlets that were here (u 42.2 and 36.6) were Blender era guesses; U-11 #104 and #105 draw them, and the
-  # electrical layer (electrical_plan.json) builds those, so they went (Maxwell 11/21/2026: two boxes touching by the west door).
-  # The N wall outlet (u 21.0) went too: U-11 draws no outlet there (Maxwell 11/21/2026)
+  # electrical layer (electrical_plan.json) builds those, so they went (owner 11/21/2026: two boxes touching by the west door).
+  # The N wall outlet (u 21.0) went too: U-11 draws no outlet there (owner 11/21/2026)
   { type = "hose_bib", wall = "W", u = 30.0, z = 1.3 },
-  { type = "hose_bib", wall = "N", u = 22.35, z = 1.3, note = "Tapped off the bath 2 tub and shower supply in the pipe chase at the tub's valve end (x 22.12-22.58), since nothing comes up through the slab at the old spot by the NW corner (Maxwell 11/17/2026)" },
+  { type = "hose_bib", wall = "N", u = 22.35, z = 1.3, note = "Tapped off the bath 2 tub and shower supply in the pipe chase at the tub's valve end (x 22.12-22.58), since nothing comes up through the slab at the old spot by the NW corner (owner 11/17/2026)" },
   { type = "hose_bib", wall = "E", u = 20.0, z = 1.3 },
 ]
 
 # ---------------------------------------------------------------- LIGHTING (night)
-[framing]                       # as-built framing on its own layer (Maxwell 11/20/2026), read off the 11/19/2026 drone photos (DJI_0276 to 0294)
+[framing]                       # as-built framing on its own layer (owner 11/20/2026), read off the 11/19/2026 drone photos (DJI_0276 to 0294)
 # NEEDS MEASURING: only aerial shots so far, every size and height here is estimated from them (confidence per header). Better ground photos
 # with a tape will firm them up. A header entry matches an opening by its plan point "at" (within r, default 1.6 ft).
 enabled = true
 stud_w_in = 1.5
 stud_d_in = 3.5                 # 2x4 partitions at 16 in o.c. (photos)
-drywall_in = 0.625             # drywall on each face of the partitions (Maxwell 11/21/2026). Walls A-11 draws as a bare 3 1/2 in stud are built this much thicker each side
+drywall_in = 0.625             # drywall on each face of the partitions (owner 11/21/2026). Walls A-11 draws as a bare 3 1/2 in stud are built this much thicker each side
 stud_oc_in = 16
 top_plates = 2                  # double top plate (photos)
-plate_height_in = 108           # top of the top plates, 9 ft above the slab. MEASURED by Maxwell at the bedroom 1 closet header, 11/20/2026
+plate_height_in = 108           # top of the top plates, 9 ft above the slab. MEASURED by the owner at the bedroom 1 closet header, 11/20/2026
 header_default = { depth_in = 11.25, plies = 2, jacks = 1, kings = 1, flat_top = true, head_gap_in = 2.5, depth_by_span = [] }   # what the built walls show: (2) 2x12 class, flat 2x and cripples above
 clerestory_default = { type = "LVL", depth_in = 11.875, tight = true }
 # Walls standing in the 11/19 photos. axis "x" = a wall running east-west at y = at, from/to along it. Everything else is a bottom plate only.
 built = [ { axis = "x", at = 22.64, from = 0.5, to = 42.5, note = "Wall B (living / laundry line), full width, framed to the top plates in the 11/19/2026 drone photos." },
           { axis = "x", at = 15.26, from = 16.2, to = 42.5, note = "Wall C (hall 2 / laundry / bedroom 1 south wall), framed from x 16' 2\" east in the 11/19/2026 drone photos." },
           { axis = "y", at = 11.89, from = 22.8, to = 34.7, note = "Hall 1 west wall, framed in the 11/19/2026 drone photos." },
-          { axis = "x", at = 10.80, from = 22.6, to = 31.42, note = "Study south wall (hall 2 side), framed in Maxwell's 11/20/2026 photo: the door at its west end, a short bay, then 16 in bays east. How far west of the study it is framed is not known yet." } ]
-all_built = "Framed by 11/20/2026 (Maxwell's site photos show nearly every interior wall standing). Stud positions are typical 16 in o.c. until measured."
-stud_lines = [ { axis = "x", at = 10.8, x0 = 0.5417, right_edges_in = [1.5, 14, 15.5, 46.75, 48.25, 64.25, 80.5, 96.5, 113, 129, 145.75, 147.25, 148.75, 182.5, 184, 192, 193.5, 227, 228.5, 240.75, 256.5, 272.25, 274.25, 275.75], note = "MEASURED by Maxwell 11/20/2026: the hall 2 / bedroom 3 north wall (the bedroom 2, bath 2 and study wall), the east edge of every stud in inches east of the inside of the west wall, from the west wall to the study door. 184 / 192 are the bedroom 2 door's east and the bath 2 door's west framing; 275.75 is the study door's west edge" },
-               { axis = "x", at = 10.8, x0 = 26.188, right_edges_in = [1.5, 3, 12.25, 28.75, 44.5, 59.75, 62.5], note = "MEASURED by Maxwell 11/20/2026: the study's hall wall east of its door, hooked on the west face of the door's east jack, east edges of the studs in inches. That face is x 26.19: the door's west edge at 275.75 in on the long wall reading (x 23.52) plus its 32 in rough opening (the model's door sits about 2 in further west, 23.37 to 26.00)" },
-               { axis = "x", at = 15.26, x0 = 42.5417, west_edges_in = [1.5, 9.25, 25, 40.75, 57.5, 64, 65.5, 67, 133.5, 135.125, 136.5], note = "MEASURED by Maxwell 11/20/2026: bedroom 1's south wall, hooked on the east wall (SIP face, no drywall) and read west, the WEST edge of each stud in inches. 64 / 65.5 / 67 and 133.5 / 135.125 / 136.5 are the closet 1 pocket door's king and two jacks each side" } ]
-door_heads = [ [14.16, 22.64, 6.67], [37.54, 19.99, 6.67] ]   # hall 1 pocket door: the as-built header sits at 6'-11" (83 in), so the door is 6'-8" (Maxwell 11/20/2026), not the 8 ft A-11 shows. Closet 1 east bay opening: kept at 6'-8" after its stub walls moved east (11/21/2026)
-two_by_six = [ { axis = "x", at = 22.637, from = 0.4, to = 42.6, note = "wall B: the living room north wall and the utility / bedroom 3 wall, the whole line (Maxwell 11/30/2026)" },
-               { axis = "x", at = 15.262, from = 16.1, to = 42.6, note = "wall C: the hall 2 south wall, on east past the laundry to the master bedroom / closet wall (Maxwell 11/30/2026)" },
-               { axis = "y", at = 31.352, from = 22.8, to = 34.7, note = "the living room east wall (the master bath's west wall) (Maxwell 11/30/2026)" },
-               { axis = "y", at = 11.893, from = 22.8, to = 34.7, note = "the hall 1 west wall. North of wall B, between bedroom 3 and hall 2, it is 2x4 (Maxwell 11/30/2026)" } ]
-# 2x4 per Maxwell 11/30/2026: the bedroom 3 / hall 2 wall and the utility / powder wall. Walls A-11 draws 5 1/2 in that he did not name keep 5 1/2 in
-clerestory_wall = { built = true, stud_d_in = 5.5, plate_in = 108.5, note = "Wall A: a stick framed wall stands on the clerestory line, top of its top plate 9 ft 0 1/2 in (Maxwell 11/20/2026). The model's SIP clerestory wall is drawn around it until we know what goes on top. Stud size ASSUMED 2x6." }
+          { axis = "x", at = 10.80, from = 22.6, to = 31.42, note = "Study south wall (hall 2 side), framed in the owner's 11/20/2026 photo: the door at its west end, a short bay, then 16 in bays east. How far west of the study it is framed is not known yet." } ]
+all_built = "Framed by 11/20/2026 (owner's site photos show nearly every interior wall standing). Stud positions are typical 16 in o.c. until measured."
+stud_lines = [ { axis = "x", at = 10.8, x0 = 0.5417, right_edges_in = [1.5, 14, 15.5, 46.75, 48.25, 64.25, 80.5, 96.5, 113, 129, 145.75, 147.25, 148.75, 182.5, 184, 192, 193.5, 227, 228.5, 240.75, 256.5, 272.25, 274.25, 275.75], note = "MEASURED by the owner 11/20/2026: the hall 2 / bedroom 3 north wall (the bedroom 2, bath 2 and study wall), the east edge of every stud in inches east of the inside of the west wall, from the west wall to the study door. 184 / 192 are the bedroom 2 door's east and the bath 2 door's west framing; 275.75 is the study door's west edge" },
+               { axis = "x", at = 10.8, x0 = 26.188, right_edges_in = [1.5, 3, 12.25, 28.75, 44.5, 59.75, 62.5], note = "MEASURED by the owner 11/20/2026: the study's hall wall east of its door, hooked on the west face of the door's east jack, east edges of the studs in inches. That face is x 26.19: the door's west edge at 275.75 in on the long wall reading (x 23.52) plus its 32 in rough opening (the model's door sits about 2 in further west, 23.37 to 26.00)" },
+               { axis = "x", at = 15.26, x0 = 42.5417, west_edges_in = [1.5, 9.25, 25, 40.75, 57.5, 64, 65.5, 67, 133.5, 135.125, 136.5], note = "MEASURED by the owner 11/20/2026: bedroom 1's south wall, hooked on the east wall (SIP face, no drywall) and read west, the WEST edge of each stud in inches. 64 / 65.5 / 67 and 133.5 / 135.125 / 136.5 are the closet 1 pocket door's king and two jacks each side" } ]
+door_heads = [ [14.16, 22.64, 6.67], [37.54, 19.99, 6.67] ]   # hall 1 pocket door: the as-built header sits at 6'-11" (83 in), so the door is 6'-8" (owner 11/20/2026), not the 8 ft A-11 shows. Closet 1 east bay opening: kept at 6'-8" after its stub walls moved east (11/21/2026)
+two_by_six = [ { axis = "x", at = 22.637, from = 0.4, to = 42.6, note = "wall B: the living room north wall and the utility / bedroom 3 wall, the whole line (owner 11/30/2026)" },
+               { axis = "x", at = 15.262, from = 16.1, to = 42.6, note = "wall C: the hall 2 south wall, on east past the laundry to the master bedroom / closet wall (owner 11/30/2026)" },
+               { axis = "y", at = 31.352, from = 22.8, to = 34.7, note = "the living room east wall (the master bath's west wall) (owner 11/30/2026)" },
+               { axis = "y", at = 11.893, from = 22.8, to = 34.7, note = "the hall 1 west wall. North of wall B, between bedroom 3 and hall 2, it is 2x4 (owner 11/30/2026)" } ]
+# 2x4 per the owner 11/30/2026: the bedroom 3 / hall 2 wall and the utility / powder wall. Walls A-11 draws 5 1/2 in that he did not name keep 5 1/2 in
+clerestory_wall = { built = true, stud_d_in = 5.5, plate_in = 108.5, note = "Wall A: a stick framed wall stands on the clerestory line, top of its top plate 9 ft 0 1/2 in (owner 11/20/2026). The model's SIP clerestory wall is drawn around it until we know what goes on top. Stud size ASSUMED 2x6." }
 
 [[framing.headers]]             # A1, pantry door
 at = [2.09, 34.89]
-ro = [0.5, 4.375]               # MEASURED 11/30/2026 (Maxwell): 46 1/2 in clear, from the west SIP face (the header sits in a pocket in the SIP) to the east jacks
+ro = [0.5, 4.375]               # MEASURED 11/30/2026 (owner): 46 1/2 in clear, from the west SIP face (the header sits in a pocket in the SIP) to the east jacks
 type = "LVL"
 size = "LVL (dark brown, about 12 to 14 in)"
-bottom_in = 96.5                # MEASURED 11/30/2026 (Maxwell): 96 1/2 in from the slab to the bottom of the header (was 94 1/2 from the photos)
+bottom_in = 96.5                # MEASURED 11/30/2026 (owner): 96 1/2 in from the slab to the bottom of the header (was 94 1/2 from the photos)
 tight = true
 jacks_ends = [0, 2]             # MEASURED 11/30/2026: west end in a pocket in the west SIP wall (no jack), east end on two 2x6s
 kings = 0
-measured = "11/30/2026 by Maxwell: 46 1/2 in wide inside to inside, 96 1/2 in from the slab to the bottom of the header, two 2x6s under the east end, the west end in a pocket in the SIP wall"
+measured = "11/30/2026 by the owner: 46 1/2 in wide inside to inside, 96 1/2 in from the slab to the bottom of the header, two 2x6s under the east end, the west end in a pocket in the SIP wall"
 confidence = "high"
-source = "Tape 11/30/2026 (Maxwell). Drone photos 11/19/2026: header runs to the west SIP face, tight under the plates"
+source = "Tape 11/30/2026 (owner). Drone photos 11/19/2026: header runs to the west SIP face, tight under the plates"
 notes = ["The framed opening (46 1/2 x 96 1/2 in) is much bigger than the model's 2 ft 6 in x 6 ft 8 in Murphy door and runs about 5 1/2 in past the fridge's side panel (x 3.9). Door size or filler framing still to confirm."]
 
 [[framing.headers]]             # A2, hall 1 passage
 at = [14.16, 34.89]
-ro = [12.122, 16.206]           # MEASURED 11/30/2026 (Maxwell): 49 in inside to inside, the same as the model's passage
+ro = [12.122, 16.206]           # MEASURED 11/30/2026 (owner): 49 in inside to inside, the same as the model's passage
 type = "LVL"
 size = "LVL (dark brown, about 10 to 12 in)"
-bottom_in = 93.75               # MEASURED 11/30/2026 (Maxwell): 93 3/4 in from the slab to the bottom of the header (the photo read 96 in)
+bottom_in = 93.75               # MEASURED 11/30/2026 (owner): 93 3/4 in from the slab to the bottom of the header (the photo read 96 in)
 tight = true
 jacks = 1                       # MEASURED 11/30/2026: 2x6s on either side (count per side ASSUMED one jack and one king)
-measured = "11/30/2026 by Maxwell: 49 in wide inside to inside, 93 3/4 in from the slab to the bottom of the header, 2x6s on either side"
+measured = "11/30/2026 by the owner: 49 in wide inside to inside, 93 3/4 in from the slab to the bottom of the header, 2x6s on either side"
 confidence = "high"
-source = "Tape 11/30/2026 (Maxwell). Drone photos 11/19/2026: about 50 in wide, tight under the plates"
+source = "Tape 11/30/2026 (owner). Drone photos 11/19/2026: about 50 in wide, tight under the plates"
 
 [[framing.headers]]             # A3, living room barn door opening
 at = [23.91, 34.89]
-ro = [20.832, 27.499]           # MEASURED: 80 in wide (Maxwell 11/20/2026); west edge 55 1/2 in east of the hall 1 opening's east edge and 244 in east of the west SIP's inside face (Maxwell 11/30/2026, the two agree within 1/32 in). Was [20.58, 27.25]
-measured = "11/20/2026 by Maxwell: 80 in wide, 7 ft 9 1/2 in from the slab to the bottom of the header. 11/30/2026: west edge 244 in from the west wall's inside face"
+ro = [20.832, 27.499]           # MEASURED: 80 in wide (owner 11/20/2026); west edge 55 1/2 in east of the hall 1 opening's east edge and 244 in east of the west SIP's inside face (owner 11/30/2026, the two agree within 1/32 in). Was [20.58, 27.25]
+measured = "11/20/2026 by the owner: 80 in wide, 7 ft 9 1/2 in from the slab to the bottom of the header. 11/30/2026: west edge 244 in from the west wall's inside face"
 size = "built-up 2x (pale, about 7 to 9 in)"
-bottom_in = 93.5               # MEASURED 11/20/2026 (Maxwell): 7' 9 1/2"
+bottom_in = 93.5               # MEASURED 11/20/2026 (owner): 7' 9 1/2"
 tight = true
 confidence = "medium"
 source = "Drone photos 11/19/2026: 72 in opening (the photos' scale), the shallowest header, tight under the plates"
 
 [[framing.headers]]             # A4, entry cubby beam
 at = [36.79, 34.89]
-ro = [31.583, 42.167]           # MEASURED 11/20/2026 (Maxwell): 127 in jack to jack; the east jacks are three 2x4s against the east wall's SIP, 4 1/2 in deep, so their face is at 42.167
-measured = "11/20/2026 by Maxwell: 127 in jack to jack, two 2x6 jacks at the west end, three 2x4s at the east end against the east wall (face 4 1/2 in off it). 11/30/2026: 93 3/4 in from the slab to the bottom of the beam"
+ro = [31.583, 42.167]           # MEASURED 11/20/2026 (owner): 127 in jack to jack; the east jacks are three 2x4s against the east wall's SIP, 4 1/2 in deep, so their face is at 42.167
+measured = "11/20/2026 by the owner: 127 in jack to jack, two 2x6 jacks at the west end, three 2x4s at the east end against the east wall (face 4 1/2 in off it). 11/30/2026: 93 3/4 in from the slab to the bottom of the beam"
 type = "LVL"
 size = "LVL (pale, about 11 7/8 in), doubled post at the west end"
-bottom_in = 93.75               # MEASURED 11/30/2026 (Maxwell): 93 3/4 in from the slab to the bottom of the beam (was 94 from the photos)
+bottom_in = 93.75               # MEASURED 11/30/2026 (owner): 93 3/4 in from the slab to the bottom of the beam (was 94 from the photos)
 tight = true
 jacks = 2
 kings = 0
@@ -860,7 +860,7 @@ type = "LVL"
 size = "LVL (dark brown, about 11 to 13 in)"
 depth_in = 12
 bottom_in = 83                  # MEASURED 11/20/2026: 83 in to the bottom of the header
-measured = "11/20/2026 by Maxwell: 83 in to the bottom of the header, 79 in wide"
+measured = "11/20/2026 by the owner: 83 in to the bottom of the header, 79 in wide"
 pocket = true
 confidence = "low-medium"
 source = "Drone photos 11/19/2026: 5 to 6 1/2 ft opening, flat 2x and 3 to 6 in cripples above"
@@ -872,123 +872,123 @@ axis = "x"
 at = [34.25, 22.64]
 band = [22.41, 22.87]
 head = 6.67
-ro = [31.622, 37.039]           # 65 in between the jacks, header about 71 1/4 in (Maxwell 11/20/2026: same as the bedroom 1 closet door). East end on the door's east edge (the pocket runs west)
+ro = [31.622, 37.039]           # 65 in between the jacks, header about 71 1/4 in (owner 11/20/2026: same as the bedroom 1 closet door). East end on the door's east edge (the pocket runs west)
 size = "(2) 2x12 class, pale built-up 2x"
 bottom_in = 83                  # MEASURED 11/20/2026: 83 in to the bottom of the header
 jacks = 2                       # MEASURED 11/20/2026: two 2x4s under each end
 kings = 0
-measured = "11/20/2026 by Maxwell: 83 in to the bottom of the header, 65 in between the jacks (header about 71 1/4 in long), two jacks under each end"
+measured = "11/20/2026 by the owner: 83 in to the bottom of the header, 65 in between the jacks (header about 71 1/4 in long), two jacks under each end"
 confidence = "medium"
 source = "Drone photos 11/19/2026: about 5 1/2 ft opening, 6'8\" door class, flat 2x and cripples above"
 notes = ["A-11 shows this as an open gap under the loft; the framing has a door-height header across it."]
 
 [[framing.headers]]             # C1, hall 2 to laundry pocket door
 at = [22.08, 15.26]
-ro = [20.066, 25.504]           # MOVED 11/30/2026 (Maxwell's tape): west edge 46 in east of wall C's west end framing (x 16.206), east edge 72 1/8 in west of the master bedroom closet pocket door opening (x 31.542). Those two give 65.9 in; kept his 11/20 width of 65 1/4 in, centred between them. Was [20.75, 26.188]. 11/20 note: 65 1/4 in between the jacks (Maxwell 11/20/2026: like the bedroom 1 closet door but about 1/4 in longer, a small gap left between header and studs), header about 71 1/2 in on two jacks each end. West end on the door opening's west edge (the pocket runs east)
+ro = [20.066, 25.504]           # MOVED 11/30/2026 (owner's tape): west edge 46 in east of wall C's west end framing (x 16.206), east edge 72 1/8 in west of the master bedroom closet pocket door opening (x 31.542). Those two give 65.9 in; kept his 11/20 width of 65 1/4 in, centred between them. Was [20.75, 26.188]. 11/20 note: 65 1/4 in between the jacks (owner 11/20/2026: like the bedroom 1 closet door but about 1/4 in longer, a small gap left between header and studs), header about 71 1/2 in on two jacks each end. West end on the door opening's west edge (the pocket runs east)
 type = "LVL"
 size = "LVL (dark brown, about 10 to 14 in)"
 depth_in = 12
 bottom_in = 83                  # MEASURED 11/20/2026: 83 in to the bottom of the header
 jacks = 2                       # MEASURED 11/20/2026: two 2x4s under each end
 kings = 0
-measured = "11/20/2026 by Maxwell: 83 in to the bottom of the header, 65 in between the jacks (header about 71 1/4 in long), two jacks under each end"
+measured = "11/20/2026 by the owner: 83 in to the bottom of the header, 65 in between the jacks (header about 71 1/4 in long), two jacks under each end"
 pocket = true
 confidence = "low"
 source = "Drone photos 11/19/2026: about 6 ft opening, header bottom not visible"
 
 [[framing.headers]]             # C2, bedroom 1 to closet 1 pocket door
 at = [35.7, 15.26]
-ro = [31.542, 36.958]           # MEASURED 11/20/2026 stud by stud from the east wall: 65 in between the jacks (a 32 in pocket door frame). The header on top is about 71 1/4 in long (Maxwell)
+ro = [31.542, 36.958]           # MEASURED 11/20/2026 stud by stud from the east wall: 65 in between the jacks (a 32 in pocket door frame). The header on top is about 71 1/4 in long (owner)
 jacks = 2                       # MEASURED 11/20/2026: two 2x4s under each end of the header
 kings = 1                       # a full height stud beside the jacks at each end (stud readings 11/20/2026)
-measured = "11/20/2026 by Maxwell: 83 in to the bottom of the header, two 2x4s under each end; stud readings put the jacks at 65 in apart, x 31.54 to 36.96"
+measured = "11/20/2026 by the owner: 83 in to the bottom of the header, two 2x4s under each end; stud readings put the jacks at 65 in apart, x 31.54 to 36.96"
 size = "(2) 2x12 class, pale built-up 2x"
-bottom_in = 83                  # MEASURED 11/20/2026 (Maxwell, on site): 83 in from the slab to the bottom of the header
+bottom_in = 83                  # MEASURED 11/20/2026 (owner, on site): 83 in from the slab to the bottom of the header
 pocket = true
 confidence = "medium"
 source = "Drone photos 11/19/2026: about 5 1/2 ft opening (door plus pocket, west), flat 2x and cripples above. Tape 11/20/2026: header bottom 83 in, top plate 9 ft"
 
 [[framing.headers]]             # H1, utility room door (hall 1 west wall)
 at = [11.89, 25.1]
-ro = [23.303, 26.470]           # MEASURED 11/30/2026 (Maxwell): 38 in wide inside to inside, south edge 103 3/4 in north of the clerestory wall framing (its living room face, y 35.116)
+ro = [23.303, 26.470]           # MEASURED 11/30/2026 (owner): 38 in wide inside to inside, south edge 103 3/4 in north of the clerestory wall framing (its living room face, y 35.116)
 size = "flat 2x6 on single 2x6 jacks"
 plies = 1
 depth_in = 1.5
 flat_header = true              # the header IS a 2x6 laid flat: no second flat 2x on it, cripples straight up to the plates
-bottom_in = 82.5                # MEASURED 11/30/2026 (Maxwell): 82 1/2 in from the slab to the bottom of the header, same as the powder room door
+bottom_in = 82.5                # MEASURED 11/30/2026 (owner): 82 1/2 in from the slab to the bottom of the header, same as the powder room door
 jacks = 1                       # MEASURED 11/30/2026: a single 2x6 under each end
 kings = 1                       # ASSUMED: a full height stud beside each jack
-measured = "11/30/2026 by Maxwell: 38 in wide inside to inside, 82 1/2 in to the bottom of the header, a horizontal (flat) 2x6 header on single 2x6 supports each side, not an LVL"
+measured = "11/30/2026 by the owner: 38 in wide inside to inside, 82 1/2 in to the bottom of the header, a horizontal (flat) 2x6 header on single 2x6 supports each side, not an LVL"
 confidence = "high"
-source = "Tape 11/30/2026 (Maxwell)"
+source = "Tape 11/30/2026 (owner)"
 
 [[framing.headers]]             # H2, powder room door (hall 1 west wall)
 at = [11.89, 30.6]
-ro = [28.928, 32.220]           # MEASURED 11/30/2026 (Maxwell): 39 1/2 in wide inside to inside, south edge 34 3/4 in north of the living room face of the hall opening's 2x6 jacks (y 35.116); his first reading was 35 in
+ro = [28.928, 32.220]           # MEASURED 11/30/2026 (owner): 39 1/2 in wide inside to inside, south edge 34 3/4 in north of the living room face of the hall opening's 2x6 jacks (y 35.116); his first reading was 35 in
 size = "flat 2x6 on single 2x6 jacks"
 plies = 1
 depth_in = 1.5
 flat_header = true
-bottom_in = 82.5                # MEASURED 11/30/2026 (Maxwell): 82 1/2 in from the slab to the bottom of the header
+bottom_in = 82.5                # MEASURED 11/30/2026 (owner): 82 1/2 in from the slab to the bottom of the header
 jacks = 1                       # MEASURED 11/30/2026: a single 2x6 under each end
 kings = 1                       # ASSUMED
-measured = "11/30/2026 by Maxwell: 39 1/2 in wide inside to inside, 82 1/2 in to the bottom of the header, a horizontal (flat) 2x6 header on single 2x6 supports each side, not an LVL"
+measured = "11/30/2026 by the owner: 39 1/2 in wide inside to inside, 82 1/2 in to the bottom of the header, a horizontal (flat) 2x6 header on single 2x6 supports each side, not an LVL"
 confidence = "high"
-source = "Tape 11/30/2026 (Maxwell)"
+source = "Tape 11/30/2026 (owner)"
 
 [[framing.headers]]             # S1, study door (hall 2 north wall)
 at = [24.69, 10.80]
-ro = [23.521, 26.188]           # MEASURED 11/30/2026 (Maxwell): 32 in inside to inside. West edge from his 11/20/2026 stud readings (275.75 in on the long wall reading)
+ro = [23.521, 26.188]           # MEASURED 11/30/2026 (owner): 32 in inside to inside. West edge from his 11/20/2026 stud readings (275.75 in on the long wall reading)
 size = "(2) 2x9 with OSB sandwiched between"
 plies = 2
-depth_in = 8.25                 # ASSUMED: Maxwell said 2x9; 8 1/4 in drawn until the board depth is confirmed
-bottom_in = 82.5                # MEASURED 11/30/2026 (Maxwell): 82 1/2 in from the slab to the bottom of the header, the same for every door on this wall
+depth_in = 8.25                 # ASSUMED: the owner said 2x9; 8 1/4 in drawn until the board depth is confirmed
+bottom_in = 82.5                # MEASURED 11/30/2026 (owner): 82 1/2 in from the slab to the bottom of the header, the same for every door on this wall
 jacks = 1                       # MEASURED 11/30/2026: a single 2x4 each side
 kings = 1                       # MEASURED 11/30/2026: "in addition to the normal stud"
-measured = "11/30/2026 by Maxwell: 32 in wide inside to inside, 82 1/2 in to the bottom of the header, two 2x9s with OSB between on a single 2x4 jack plus the normal stud each side"
+measured = "11/30/2026 by the owner: 32 in wide inside to inside, 82 1/2 in to the bottom of the header, two 2x9s with OSB between on a single 2x4 jack plus the normal stud each side"
 confidence = "high"
-source = "Tape 11/30/2026 (Maxwell). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
+source = "Tape 11/30/2026 (owner). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
 
 [[framing.headers]]             # S2, bath 2 (hall bath) door
 at = [18.0, 10.80]
-ro = [16.667, 19.333]           # MEASURED 11/30/2026 (Maxwell): 32 in inside to inside. Edges from his 11/20/2026 stud readings (193.5 to 225.5 in)
+ro = [16.667, 19.333]           # MEASURED 11/30/2026 (owner): 32 in inside to inside. Edges from his 11/20/2026 stud readings (193.5 to 225.5 in)
 size = "(2) 2x9 with OSB sandwiched between"
 plies = 2
-depth_in = 8.25                 # ASSUMED: Maxwell said 2x9; 8 1/4 in drawn until the board depth is confirmed
-bottom_in = 82.5                # MEASURED 11/30/2026 (Maxwell): 82 1/2 in from the slab to the bottom of the header, the same for every door on this wall
+depth_in = 8.25                 # ASSUMED: the owner said 2x9; 8 1/4 in drawn until the board depth is confirmed
+bottom_in = 82.5                # MEASURED 11/30/2026 (owner): 82 1/2 in from the slab to the bottom of the header, the same for every door on this wall
 jacks = 1                       # MEASURED 11/30/2026: a single 2x4 each side
 kings = 1                       # MEASURED 11/30/2026: "in addition to the normal stud"
-measured = "11/30/2026 by Maxwell: 32 in wide inside to inside, 82 1/2 in to the bottom of the header, two 2x9s with OSB between on a single 2x4 jack plus the normal stud each side"
+measured = "11/30/2026 by the owner: 32 in wide inside to inside, 82 1/2 in to the bottom of the header, two 2x9s with OSB between on a single 2x4 jack plus the normal stud each side"
 confidence = "high"
-source = "Tape 11/30/2026 (Maxwell). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
+source = "Tape 11/30/2026 (owner). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
 
 [[framing.headers]]             # S3, bedroom 2 door
 at = [14.29, 10.80]
-ro = [12.938, 15.646]           # MEASURED 11/30/2026 (Maxwell): 32 in inside to inside. His 11/20/2026 stud readings give 148.75 to 181 in (32 1/4); drawn 32 1/2 so the A-11 door frame (to x 15.646) still fits
+ro = [12.938, 15.646]           # MEASURED 11/30/2026 (owner): 32 in inside to inside. His 11/20/2026 stud readings give 148.75 to 181 in (32 1/4); drawn 32 1/2 so the A-11 door frame (to x 15.646) still fits
 size = "(2) 2x9 with OSB sandwiched between"
 plies = 2
-depth_in = 8.25                 # ASSUMED: Maxwell said 2x9; 8 1/4 in drawn until the board depth is confirmed
-bottom_in = 82.5                # MEASURED 11/30/2026 (Maxwell): 82 1/2 in from the slab to the bottom of the header, the same for every door on this wall
+depth_in = 8.25                 # ASSUMED: the owner said 2x9; 8 1/4 in drawn until the board depth is confirmed
+bottom_in = 82.5                # MEASURED 11/30/2026 (owner): 82 1/2 in from the slab to the bottom of the header, the same for every door on this wall
 jacks = 1                       # MEASURED 11/30/2026: a single 2x4 each side
 kings = 1                       # MEASURED 11/30/2026: "in addition to the normal stud"
-measured = "11/30/2026 by Maxwell: 32 in wide inside to inside, 82 1/2 in to the bottom of the header, two 2x9s with OSB between on a single 2x4 jack plus the normal stud each side"
+measured = "11/30/2026 by the owner: 32 in wide inside to inside, 82 1/2 in to the bottom of the header, two 2x9s with OSB between on a single 2x4 jack plus the normal stud each side"
 confidence = "high"
-source = "Tape 11/30/2026 (Maxwell). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
+source = "Tape 11/30/2026 (owner). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
 
 [[framing.headers]]             # S4, closet 3 door (in bedroom 3, west end of the same wall)
 at = [3.04, 10.80]
-ro = [1.799, 4.278]           # MEASURED 11/30/2026 (Maxwell): 29 3/4 in inside to inside. Centre kept from A-11
+ro = [1.799, 4.278]           # MEASURED 11/30/2026 (owner): 29 3/4 in inside to inside. Centre kept from A-11
 size = "(2) 2x9 with OSB sandwiched between"
 plies = 2
-depth_in = 8.25                 # ASSUMED: Maxwell said 2x9; 8 1/4 in drawn until the board depth is confirmed
-bottom_in = 82.5                # MEASURED 11/30/2026 (Maxwell): 82 1/2 in from the slab to the bottom of the header, the same for every door on this wall
+depth_in = 8.25                 # ASSUMED: the owner said 2x9; 8 1/4 in drawn until the board depth is confirmed
+bottom_in = 82.5                # MEASURED 11/30/2026 (owner): 82 1/2 in from the slab to the bottom of the header, the same for every door on this wall
 jacks = 1                       # MEASURED 11/30/2026: a single 2x4 each side
 kings = 1                       # MEASURED 11/30/2026: "in addition to the normal stud"
-measured = "11/30/2026 by Maxwell: 29 3/4 in wide inside to inside, 82 1/2 in to the bottom of the header, two 2x9s with OSB between on a single 2x4 jack plus the normal stud each side"
+measured = "11/30/2026 by the owner: 29 3/4 in wide inside to inside, 82 1/2 in to the bottom of the header, two 2x9s with OSB between on a single 2x4 jack plus the normal stud each side"
 confidence = "high"
-source = "Tape 11/30/2026 (Maxwell). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
+source = "Tape 11/30/2026 (owner). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
 
-[closet1]                        # master closet shelving (Maxwell 11/21/2026: fill it with shelves and clothes). Layout follows A-11's
+[closet1]                        # master closet shelving (owner 11/21/2026: fill it with shelves and clothes). Layout follows A-11's
 # CLOTHES SHELVING: the west room's west wall, and a U in the east bay. rect = [x0, y0, x1, y1] plan ft, back = wall it stands on,
 # kind = double (rods at 3'-6" and 7'-0"), long (rod at 5'-8"), shelves. Finish and heights ASSUMED
 enabled = true
@@ -998,7 +998,7 @@ units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18
           { id = "east", name = "Closet shelving, east bay east", rect = [40.542, 17.491, 42.542, 22.408], back = "E", kind = "long" },
           { id = "south", name = "Shelf tower, east bay south", rect = [37.737, 20.908, 40.542, 22.408], back = "S", kind = "shelves" } ]
 
-[study]                          # Maxwell 11/29/2026: his desktop moves to a rack mount case in the attic server rack, with fiber cables to the study desk
+[study]                          # The owner 11/29/2026: his desktop moves to a rack mount case in the attic server rack, with fiber cables to the study desk
 pc_in_attic = true               # true: one study supply register, the high return and one low return, and a 2 in cable conduit in the freed stack bay.
                                  # false: the 11/19/2026 layout for about 1 kW of computers in the room (two registers, three returns)
 
@@ -1008,7 +1008,7 @@ pc_in_attic = true               # true: one study supply register, the high ret
 room = "Powder"
 name = "Sherwin-Williams Dried Thyme SW 6186"
 color = "#7B8770"
-note = "Guest bath walls in the same sage as the kitchen sink window and the island (Maxwell 12/1/2026). Ceiling stays white."
+note = "Guest bath walls in the same sage as the kitchen sink window and the island (owner 12/1/2026). Ceiling stays white."
 faces = [ ["x", 5.914, 1, 28.585, 34.616], ["y", 28.585, 1, 5.914, 11.612], ["x", 11.612, -1, 28.585, 34.616], ["y", 34.616, -1, 5.914, 11.612] ]
 z = [0.0, 9.0]
 holes = [ ["x", 11.612, 28.928, 32.22, 0.0, 6.802] ]

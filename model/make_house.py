@@ -28,6 +28,7 @@ skips them when site/models/equipment.json has the real appliance.
 import json, math, os, sys
 import tomllib
 
+PRICE_PRIVATE = "private"   # prices live in the private house-notes repo (costs.md); the card links there
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get("HOUSE_OUT") or os.path.join(HERE, "..", "site", "models", "house.json")
 with open(os.path.join(HERE, "config.toml"), "rb") as _f:
@@ -46,13 +47,13 @@ OH, TH = R["overhang"], R["panel_thickness"]
 MM = C["materials"]
 FU = C.get("furnishings", {})
 CL = C["clerestory"]
-EC = C.get("entry_closet", {})                  # entry closet built around the beam posts (Maxwell's builder, 11/19/2026)
+EC = C.get("entry_closet", {})                  # entry closet built around the beam posts (owner's builder, 11/19/2026)
 EC_STYLE = EC.get("style", "closet")
 EC_OPEN = tuple(EC.get("opening", [40.789, 42.289]))
 # a built-in in the closet opening and the mudroom unit read as one piece: no oak casing leg between them, the strip of wall
-# over the beam posts faced in the cabinet paint (Maxwell 11/19/2026)
+# over the beam posts faced in the cabinet paint (owner 11/19/2026)
 EC_MERGE = bool(EC) and EC.get("merge_cubby", True) and EC_STYLE in ("cabinet", "pullout", "coat")
-if EC_STYLE == "open":                          # no closet: the cubby runs on east to a short wall of posts at the east wall (Maxwell 11/19/2026)
+if EC_STYLE == "open":                          # no closet: the cubby runs on east to a short wall of posts at the east wall (owner 11/19/2026)
     _cub = min((p_ for p_ in CL["passages"] if p_[1] <= EC_OPEN[0] + 0.01), key=lambda p_: EC_OPEN[0] - p_[1])
     CL["passages"] = [p_ for p_ in CL["passages"] if abs(p_[0] - EC_OPEN[0]) > 0.01]
     _cub[1] = EC["open_to"]
@@ -211,10 +212,10 @@ MATERIALS = {
     "Tile Wall": dict(color="#FFFFFF", rough=0.17, map="tile_wall.jpg", tile=1.0),   # same texture as the baked wet room tile
     "Trim": dict(color=MM.get("trim_albedo", MM["trim_color"]), rough=0.5),
     "Window Frame": dict(color=MM["window_exterior_color"], rough=0.35, metal=0.3),
-    # Plain sawn white oak under a water based clear satin (Maxwell 12/1/2026, option C): tools/make_white_oak.py
+    # Plain sawn white oak under a water based clear satin (owner 12/1/2026, option C): tools/make_white_oak.py
     "White Oak": dict(color="#FFFFFF", rough=0.48, map="white_oak_plain.jpg", normal="white_oak_plain_normal.jpg", normal_scale=0.45, tile=0.8, grain="long"),
-    # light natural wood of Danielle Gross's 11/19/2026 north wall rendering (tools/make_cabinet_texture.py)
-    # Maxwell 11/19/2026: the cabinets use the same white oak as the windows and trim (cabinet_map = "cabinet_natural.jpg" is Danielle's lighter tone)
+    # light natural wood of the kitchen designer's 11/19/2026 north wall rendering (tools/make_cabinet_texture.py)
+    # The owner 11/19/2026: the cabinets use the same white oak as the windows and trim (cabinet_map = "cabinet_natural.jpg" is the kitchen designer's lighter tone)
     "Cabinet Wood": dict(color="#FFFFFF", rough=0.48, map=K.get("cabinet_map", "white_oak_plain.jpg"), normal="white_oak_plain_normal.jpg", normal_scale=0.45, tile=0.8, grain="long"),
     "Island": dict(color=K["island_color"], rough=0.5),
     "Counter": dict(color="#FFFFFF", rough=0.17, map="quartz.jpg", tile=1.6),
@@ -231,8 +232,8 @@ MATERIALS = {
     "Mug Terracotta": dict(color="#B4583A", rough=0.25), "Mug Cream": dict(color="#EFE6D2", rough=0.25),
     "Dishware": dict(color="#F2F0EA", rough=0.2),                                                 # plates and mugs in the glass door upper
     "Cabinet Pull": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),
-    "Bath Brass": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),       # satin brass bathroom hardware (Maxwell 12/1/2026), same as the pulls        # satin brass bar pulls on every kitchen cabinet (Maxwell 11/20/2026)
-    "Butcher Block": dict(color="#FFFFFF", rough=0.5, map=K.get("island_top_map", "butcher_block.jpg"), tile=0.8, grain="long"),   # island top (Maxwell 11/20/2026)
+    "Bath Brass": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),       # satin brass bathroom hardware (owner 12/1/2026), same as the pulls        # satin brass bar pulls on every kitchen cabinet (owner 11/20/2026)
+    "Butcher Block": dict(color="#FFFFFF", rough=0.5, map=K.get("island_top_map", "butcher_block.jpg"), tile=0.8, grain="long"),   # island top (owner 11/20/2026)
     "Black Metal": dict(color="#151515", rough=0.4, metal=0.6),
     "Aluminum": dict(color="#B9BCBE", rough=0.35, metal=1.0),
     "Gutter": dict(color=MM.get("trim_albedo", MM["trim_color"]), rough=0.45, metal=0.4),
@@ -275,7 +276,7 @@ rec("slab", "slab", "Slab and stained concrete floor", "interior", room="Whole h
     info=dict(model=f"{ftin(C['house']['slab_thickness'])} slab, stained and sealed concrete",
               specs=[["Size", f"{ftin(HW)} x {ftin(HD)}"], ["Stain", f"Red brown leather, {MM['floor_color']} mottled with {MM.get('floor_color_2', '')}"],
                      ["Saw cuts", f"{MM.get('floor_cut_pattern', 'diamond')}, {ftin(MM.get('floor_cut_spacing', 9.0))} grid, a point at the south door centre"]],
-              notes=["Saw cut layout from Maxwell, 11/12/2026."]))
+              notes=["Saw cut layout from the owner, 11/12/2026."]))
 box("Stained Concrete", 0, HW, 0, HD, -C["house"]["slab_thickness"], 0)
 for (a0, a1, b0, b1) in ((-0.02, HW + 0.02, -0.02, 0.0), (-0.02, HW + 0.02, HD, HD + 0.02), (-0.02, 0.0, 0, HD), (HW, HW + 0.02, 0, HD)):
     box("Concrete", a0, a1, b0, b1, -0.62, 0.0)                 # exposed slab edge is plain concrete
@@ -301,7 +302,7 @@ CLER = [{"id": f"W30-30 clerestory {k + 1}", "wall": "C", "kind": "awning",
 
 
 def beam_pockets():
-    """[porch.pockets]: the breezeway beam pockets Maxwell taped in the east SIP wall (11/30/2026), as
+    """[porch.pockets]: the breezeway beam pockets the owner taped in the east SIP wall (11/30/2026), as
     dict(name, u0, u1, z0, z1) with u = plan y along the east wall, z above the slab"""
     PK = C.get("porch", {}).get("pockets")
     if not PK or not C["porch"].get("enabled", True):
@@ -553,7 +554,7 @@ for p_ in POCKETS:                      # the breezeway beam pockets, after the 
         info=dict(model=f"Beam pocket in the east SIP wall, {C['porch']['pockets']['width_in']:g} x {C['porch']['pockets']['height_in']:g} in",
                   specs=[["Bottom", f"{p_['z0'] * 12:g} in above the slab"], ["Top", f"{p_['z1'] * 12:g} in"],
                          ["Along the wall", f"plan y {p_['u0']:.3f} to {p_['u1']:.3f}"],
-                         ["Depth", "6 in, through the outer skin and foam (Maxwell 11/30/2026)"], ["Status", "Measured"]],
+                         ["Depth", "6 in, through the outer skin and foam (owner 11/30/2026)"], ["Status", "Measured"]],
                   notes=["MEASURED " + C["porch"]["pockets"]["measured"],
                          "The breezeway roof beam bears here. The soffit is not built yet (11/30/2026)."]))
     x_in = HW - (E0 + SIP_T - OSB)                      # back of the pocket: the inner skin's outside face
@@ -640,7 +641,7 @@ def wall_between_flats(x0, x1, y0, y1, alongx=None):
             # A short, nearly square block (a wall stub between a corner and a door, once a 2x6 wall grows to 6 3/4 in)
             # has no clear direction: going by its longer side tested the wrong pair of rooms, and the hall 1 west wall's
             # stub north of the utility opening stopped at the deck and left a slot above it by the server rack
-            # (Maxwell 12/01/2026). It stops at the deck only when every side that is not buried in another wall
+            # (owner 12/01/2026). It stops at the deck only when every side that is not buried in another wall
             # faces a flat room (or the outside).
             def buried(px, py):                               # another wall covers the middle of this side, just outside it
                 return any(o != (x0, x1, y0, y1) and o[0] <= px <= o[1] and o[2] <= py <= o[3] for o in INT_RECTS)
@@ -705,7 +706,7 @@ for ed in C.get("plan_edits", {}).get("wall_remove", []):     # partitions taken
         raise SystemExit(f"plan_edits.wall_remove: no interior wall at {ed['at']}")
     INT_RECTS.remove(hit[0])
 
-# Real drywall on the partitions (Maxwell 11/21/2026: studs showed through the bedroom walls). A-11 draws most bedroom
+# Real drywall on the partitions (owner 11/21/2026: studs showed through the bedroom walls). A-11 draws most bedroom
 # and hall partitions 3 1/2 in thick, the bare 2x4, so the drywall box was the stud's own thickness and the studs sat
 # 1/16 in behind its faces, close enough to bleed through on screen. Those walls are now a 2x4 plus a sheet of drywall
 # each side ([framing] drywall_in, 5/8 in), grown evenly about the A-11 centre line, so each face moves 5/8 in into the
@@ -715,7 +716,7 @@ DW = C.get("framing", {}).get("drywall_in", 0.625) / 12
 _SD = C.get("framing", {}).get("stud_d_in", 3.5) / 12
 
 
-# 2x6 partitions (Maxwell on site 11/30/2026): A-11 draws them 5 1/2 in, the bare 2x6. They grow like the 2x4 walls
+# 2x6 partitions (owner on site 11/30/2026): A-11 draws them 5 1/2 in, the bare 2x6. They grow like the 2x4 walls
 # to a 2x6 plus 5/8 in drywall each side. [framing] two_by_six lists them by wall line.
 _2X6 = C.get("framing", {}).get("two_by_six", [])
 
@@ -835,7 +836,7 @@ WALL_PIECES = [pc for r_ in INT_RECTS for pc in split_by_attic(*r_)]
 # Attic access from the loft: a walk through opening in the loft's north wall onto the attic deck (both sit at the same
 # height). A-11's gap in that wall line (the bath 1 / closet 1 opening, x 34.37-37.33) used to run straight up and was the
 # way in; it is now walled above the loft floor, and the opening sits with its east edge [loft] attic_access.east_gap off
-# the inside face of the east wall (Maxwell, 11/19/2026). The extra pieces go on the end so other wall ids keep their numbers.
+# the inside face of the east wall (owner, 11/19/2026). The extra pieces go on the end so other wall ids keep their numbers.
 ATTIC_ACCESS, LOFT_GAP_FILLS = None, []
 if LOFT["enabled"] and LOFT.get("attic_access"):
     _aa = LOFT["attic_access"]
@@ -859,7 +860,7 @@ if LOFT["enabled"] and LOFT.get("attic_access"):
 
 # Seams: two drywall boxes that only butt end to end leave a hairline crack on screen where their faces meet (the GPU
 # rounds the shared edge a little differently for each), and the dark inside of the wall shows through it, over doors
-# most of all (Maxwell 11/21/2026). So each piece runs JOIN past its end into the piece it meets, where that piece is at
+# most of all (owner 11/21/2026). So each piece runs JOIN past its end into the piece it meets, where that piece is at
 # least as tall there, so the overlap stays hidden inside it. Same material, so the overlap never flickers.
 JOIN = 0.125 / 12
 
@@ -997,7 +998,7 @@ for k, ((x0, x1, y0, y1), top) in enumerate(WALL_PIECES):
 # Attic corners: where a wall running north/south meets one running east/west and both rise above the attic deck, the
 # corner square they share has to be solid too. A wall that stops at the deck on one side of the corner (wall B west of
 # the hall 1 wall) can leave that square open above the deck, and the attic side then shows two corners a few inches
-# apart instead of one (Maxwell 12/01/2026, by the server rack). Fill what the two pieces leave of it, from the deck up.
+# apart instead of one (owner 12/01/2026, by the server rack). Fill what the two pieces leave of it, from the deck up.
 _DECK = FH + FLOOR_T - DECK_T
 _hi = [(r_, t_) for (r_, t_) in WALL_PIECES if t_((r_[0] + r_[1]) / 2, (r_[2] + r_[3]) / 2) > _DECK + 0.2]
 _done = set()
@@ -1042,7 +1043,7 @@ for k, (x0, x1, y0, y1) in enumerate(LOFT_GAP_FILLS):
     rec(f"wall.loft_fill.{k}", "wall", "Loft north wall over the closet 1 opening", "interior",
         info=dict(model="Drywall from the ceiling up to the roof", specs=[["Width", ftin(x1 - x0)]],
                   notes=["A-11 leaves this part of the wall open from the slab to the roof. Below the ceiling it is the opening between bath 1 and closet 1, "
-                         "which stays. Above it, it was the way into the attic from the loft until the attic access moved east (Maxwell, 11/19/2026)."]))
+                         "which stays. Above it, it was the way into the attic from the loft until the attic access moved east (owner, 11/19/2026)."]))
     sealed_box((x0, x1, y0, y1), wall_top(x0, x1, y0, y1, True), FH)
 if ATTIC_ACCESS:
     x0, x1, y0, y1 = ATTIC_ACCESS
@@ -1053,13 +1054,13 @@ if ATTIC_ACCESS:
                          ["Opening", f"x {ftin(x0)} to {ftin(x1)} from the west wall"],
                          ["Clear height", f"{ftin(_aa['door']['top_in'] / 12 + 0.0725)} to the head of the short attic door" if _aa.get("door") else f"{ftin(roof_under(y0) - FL_)} on the attic side, up to the roof"],
                          ["Sill", "Flush: the loft floor and the attic deck are both at " + ftin(FL_)]],
-                  notes=["Moved from the A-11 gap at x 34' 4 1/2\" to 37' 4\" (Maxwell, 11/19/2026). Width kept from that gap.",
+                  notes=["Moved from the A-11 gap at x 34' 4 1/2\" to 37' 4\" (owner, 11/19/2026). Width kept from that gap.",
                          "The plans ask for a gasketed attic access panel (general notes)." + (" A short door hangs in it (see its card)." if _aa.get("door") else "")]))
     box("Drywall", x0, x1, y0, y1, 0, 9, ztop=lambda x, y: FL_ - LOFT_FIN)
     box("White Oak", x0, x1, y0, y1, FL_ - LOFT_FIN, FL_)               # threshold, flush with the loft floor and the deck
     _ad = _aa.get("door")
     if _ad:
-        # Short door into the attic (Maxwell 11/21/2026): it cannot swing out into the loft (the loveseat and the bookcase sit
+        # Short door into the attic (owner 11/21/2026): it cannot swing out into the loft (the loveseat and the bookcase sit
         # either side) and a full height leaf swinging into the attic would hit the roof, which drops toward the north. So the
         # leaf is short enough to swing a full 90 degrees north under the roof. Hinged on the east jamb, so it parks along the
         # east side and leaves the walkway to the west clear. Leaf in the attic side of the jambs, casing on the loft side.
@@ -1082,7 +1083,7 @@ if ATTIC_ACCESS:
                                   ["Roof clearance", f"{clear * 12:.1f} in over the leaf when it is open all the way (its free edge is {ftin(hy - reach)} into the attic, where the roof is {ftin(roof_under(reach) - FL_)} above the deck)"],
                                   ["Tallest that swings", f"About {door_max:.0f} in, with nothing to spare"],
                                   ["Seal", "Weatherstrip on the stops and a door sweep (the plans ask for a gasketed attic access)"]],
-                           notes=["Maxwell 11/21/2026: it cannot swing out into the loft furniture, and a full height door swinging into the attic would hit the roof, so it is short.",
+                           notes=["The owner 11/21/2026: it cannot swing out into the loft furniture, and a full height door swinging into the attic would hit the roof, so it is short.",
                                   "Hinged on the east so the open leaf parks against the east side and the walkway west to the heat pump stays clear. A wall stop or a hinge stop keeps it from going past 90 degrees.",
                                   f"Duck through: the head is {ftin(head)} above the loft floor. The attic just inside is about {ftin(roof_under(y0) - FL_)} high at this wall and drops to the north.",
                                   "Size and hardware ASSUMED."]))
@@ -1104,7 +1105,7 @@ if ATTIC_ACCESS:
                 box("Brushed Nickel", lx - 0.06, lx + 0.06, min(b0, b1), max(b0, b1), FL_ + 2.95, FL_ + 3.12)
                 box("Brushed Nickel", lx, lx + 0.32, min(b1, b2), max(b1, b2), FL_ + 3.0, FL_ + 3.06)
 
-# ------------------------------------------------------------------ as-built framing (Framing layer, Maxwell 11/20/2026)
+# ------------------------------------------------------------------ as-built framing (Framing layer, the owner 11/20/2026)
 # What the build photos show standing: interior walls framed to the top plates (studs, plates, kings, jacks, headers),
 # walls that are still only a bottom plate on the slab, and the stick framed bearing wall on the clerestory line.
 # Hidden inside the walls until the Drywall walls layer is off. [framing] in config.toml says which walls are up and what
@@ -1197,7 +1198,7 @@ if FR.get("enabled", True):
         c, u0, u1 = ((y0 + y1) / 2, x0, x1) if alongx else ((x0 + x1) / 2, y0, y1)
         return abs(c - ln["at"]) < ln.get("tol", 0.35) and u1 > ln["from"] + 0.05 and u0 < ln["to"] - 0.05
 
-    ALL_BUILT = FR.get("all_built")          # Maxwell's 11/20/2026 photos: nearly every interior wall is framed
+    ALL_BUILT = FR.get("all_built")          # The owner's 11/20/2026 photos: nearly every interior wall is framed
 
     def is_built(alongx, x0, x1, y0, y1):
         ln = next((ln for ln in BUILT if on_line(ln, alongx, x0, x1, y0, y1)), None)
@@ -1333,7 +1334,7 @@ if FR.get("enabled", True):
                 skip.append((op_["r0"] - kk * SW, op_["r1"] + kk * SW))
         bottom_plate(alongx, a, b, v0, v1, [(op_["r0"] - FACE_IN, op_["r1"] + FACE_IN) for op_ in OPEN if lines_up(op_, alongx, t0, t1)])
         us = [a + OC * i for i in range(0, int((b - a) / OC) + 1)] + [b - SW]
-        # where Maxwell taped the studs ([framing] stud_lines), draw them where they really are: the duct stacks sit in
+        # where the owner taped the studs ([framing] stud_lines), draw them where they really are: the duct stacks sit in
         # the measured bays, so the typical 16 in layout put studs straight through them
         meas, spans = [], []
         for sl in FR.get("stud_lines", []):
@@ -1362,7 +1363,7 @@ if FR.get("enabled", True):
 
     # ---- the clerestory line: stick framed to the top plate in the photos (shown inside the SIP wall's thickness)
     CLB = FR.get("clerestory_wall", {})
-    CPT = CLB.get("plate_in", FR.get("plate_height_in", 109)) * IN   # its own measured top plate (9' 0 1/2", Maxwell 11/20/2026)
+    CPT = CLB.get("plate_in", FR.get("plate_height_in", 109)) * IN   # its own measured top plate (9' 0 1/2", the owner 11/20/2026)
     if CLB.get("built"):
         a, b = T, HW - T
         v0, v1 = band(YC, YC2, CLB.get("stud_d_in", 5.5) * IN)
@@ -1535,9 +1536,9 @@ if LOFT["enabled"]:
     rec("loft.floor", "floor", "Loft floor", "interior", room="Loft",
         info=dict(model="134 sq ft loft over bath 1 (A-12)", specs=[["Floor", f"{ftin(FL)} above the slab"], ["Build up", f"9' plate + {_ft['depth_in'] if _ft else ''}\" open web trusses + {_ft['deck_in'] if _ft else ''}\" subfloor"],
                                                                      ["Finish", "White oak"]],
-                  notes=["Raised from 9' 10 3/4\" (2x10 floor on A-30) to the 11 7/8\" trusses, Maxwell 11/16/2026."]))
+                  notes=["Raised from 9' 10 3/4\" (2x10 floor on A-30) to the 11 7/8\" trusses, the owner 11/16/2026."]))
     # The loft edge wall's drywall face runs up to the finish floor. The floor structure and the ceiling under it start
-    # inside that wall, so nothing of the floor shows in front of the drywall from the living room (Maxwell 11/17/2026:
+    # inside that wall, so nothing of the floor shows in front of the drywall from the living room (owner 11/17/2026:
     # the floor edge used to stand a hair proud of the wall and read as wood between the drywall and the railing).
     EDGE_X = min([r_[0] for r_ in INT_RECTS if abs(r_[0] - LX0) < 0.3 and r_[3] > LY0 + 1] or [LX0])
     IN_X = EDGE_X + 0.25
@@ -1546,7 +1547,7 @@ if LOFT["enabled"]:
     rec("ceiling.loft", "ceiling", "Flat ceiling under the loft", "ceiling",
         info=dict(model=f"Drywall on the underside of the loft floor, {ftin(FL - FLOOR_T)}", specs=[["Rooms", "Bath 1, the mudroom cubby and the entry closet"]]))
     box("Drywall", IN_X, LX1, LY0, LY1, FL - FLOOR_T, FL - FLOOR_T + 0.04)
-    # Ships ladder, the steepest the RCO / IRC R311.7.12 allows (Maxwell 11/21/2026): risers of 9.5 in or less, 5 in going
+    # Ships ladder, the steepest the RCO / IRC R311.7.12 allows (owner 11/21/2026): risers of 9.5 in or less, 5 in going
     # nosing to nosing, treads 8.5 in deep (going + nosing), 20 in clear width, handrails on both sides 30 to 34 in up.
     # Nosing k (1 = bottom tread) sits at x0 + (k - 1) * going, k * rise up; the loft edge is nosing 13, a 3.5 in oak
     # nosing proud of the bath 1 west wall, and the top tread tucks under it against the wall.
@@ -1620,7 +1621,7 @@ if LOFT["enabled"]:
                 yb_ += 0.33
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "loft_furniture.py")).read())
-# ------------------------------------------------------------------ kitchen (Carter Lumber design start plan, Erin's redline)
+# ------------------------------------------------------------------ kitchen (Carter Lumber design start plan, the owners' redline)
 BASE_D, CTR_D, FRONT_T, REV = 1.9, 2.08, 0.06, 0.012
 KICK, CTR_Z, CTR_T = 0.33, 3.0, 0.125
 TALL = K.get("tall_height", 8.0)
@@ -1660,7 +1661,7 @@ class Run:
 
 
 def pull(run, uc, zc, length, d, vertical=False, mat="Cabinet Pull"):
-    """a bar pull. Cabinets get satin brass pulls (Maxwell 11/20/2026); appliances pass their own metal."""
+    """a bar pull. Cabinets get satin brass pulls (owner 11/20/2026); appliances pass their own metal."""
     if vertical:
         run.box(mat, uc - 0.02, uc + 0.02, d, d + 0.07, zc - length / 2, zc + length / 2)
     else:
@@ -1699,7 +1700,7 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
             zc = z1 - min(0.25, h / 2) if h > 0.62 else (z0 + z1) / 2
             if w > 2.4 and K.get("wide_drawer_pulls", 2) == 2:
                 pull(run, u0 + w * 0.25, zc, 0.5, dp); pull(run, u0 + w * 0.75, zc, 0.5, dp)
-            else:      # one bar about half the drawer's width, as on Danielle's 11/19/2026 rendering
+            else:      # one bar about half the drawer's width, as on the kitchen designer's 11/19/2026 rendering
                 pull(run, (u0 + u1) / 2, zc, max(0.33, min(1.6, w * 0.5)), dp)
         elif kind == "door":
             uc = u1 - 0.12 if hinge == "L" else u0 + 0.12
@@ -1711,7 +1712,7 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
 
 def hollow(run, u0, u1, d, z0, z1, mat, shelves=None):
     """an open cabinet case (back, sides, bottom, top, shelves) behind doors that open, so it reads as storage inside.
-    shelves: heights, or None for one shelf when the box is over 1.4 ft tall (Maxwell 11/19/2026)."""
+    shelves: heights, or None for one shelf when the box is over 1.4 ft tall (owner 11/19/2026)."""
     ct = 0.06
     run.box(mat, u0, u1, 0, ct, z0, z1)
     for (b0, b1) in ((u0, u0 + ct), (u1 - ct, u1)):
@@ -1747,7 +1748,7 @@ def placeholder(run, rn, k, for_id, name):
 
 
 def lazy_susan(run, r, u0, u1, mat):
-    """36 x 36 in pie cut lazy Susan in the southwest corner (Maxwell 11/20/2026). It sits at the west end of the sink
+    """36 x 36 in pie cut lazy Susan in the southwest corner (owner 11/20/2026). It sits at the west end of the sink
     wall run and fills the end of the cooktop wall run too. Two L doors ride the turntable: a tap turns the whole
     carousel 90 degrees, so the cooktop side leaf swings onto the sink wall face and a shelf of pots faces the room."""
     W = Run("west", RUNS["west"])
@@ -1789,7 +1790,7 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
     nm = f"{UNIT_NAMES.get(typ, typ)}, {RUN_NAMES.get(rn, rn)}"
     r = rec(rid, "cabinet", nm, "interior", room="Kitchen",
             info=dict(model=f"{UNIT_NAMES.get(typ, typ)}, {ftin(u1 - u0)} wide", specs=[["Run", RUN_NAMES.get(rn, rn)], ["Finish", FINISH(mat)], ["Hardware", PULL_NAME]],
-                      notes=["From the Carter Lumber design start plan (Danielle Gross, 11/10/2026) with Erin's 11/12 redline. Wood, door style and pulls from Danielle's 11/19/2026 north wall rendering."]))
+                      notes=["From the Carter Lumber design start plan (the kitchen designer, 11/10/2026) with the owners' 11/12 redline. Wood, door style and pulls from the kitchen designer's 11/19/2026 north wall rendering."]))
     if typ == "lazy_susan":
         lazy_susan(run, r, u0, u1, mat); return
     if typ in ("oven_tower", "tall_pantry"):
@@ -1819,7 +1820,7 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         fp = run.run.get("fridge_panels", 0.0)
         a0_, a1_ = (u0 + fp + 0.02, u1 - fp - 0.02) if fp else (u0 + 0.03, u1 - 0.03)
         if fp:
-            # Danielle Gross's 11/24/2026 plan: REP 1-1/2 x 90 refrigerator end panels, full height, flush with the 24 in
+            # The kitchen designer's 11/24/2026 plan: REP 1-1/2 x 90 refrigerator end panels, full height, flush with the 24 in
             # cabinet faces (fridge_panel_depth), and a WR3621 (36 x 21 x 24 in) over the fridge between them.
             pd_ = run.run.get("fridge_panel_depth", BASE_D + 0.42)
             ph_ = run.run.get("fridge_panel_height", 6.0)
@@ -1896,9 +1897,9 @@ for k, up in enumerate(RUNS["north"].get("uppers", [])):
     u0, u1, typ = up[:3]; ud = up[3] if len(up) > 3 else 1.1
     r = rec(f"cabinet.north.upper.{k}", "cabinet", "Glass door upper, fridge wall" if typ == "glass" else "Microwave upper, fridge wall", "interior", room="Kitchen",
             info=dict(model=f"{'Glass door' if typ == 'glass' else 'Microwave'} upper, {ftin(u1 - u0)} wide, {ftin(ud)} deep", specs=[["Underside", ftin(UB)], ["Top", ftin(TALL)], ["Finish", FINISH("Cabinet Wood")]],
-                      notes=(["Microwave upper deepened per Erin's redline."] if typ != "glass" else []) + ["Order from Danielle's 11/19/2026 rendering: microwave beside the fridge, glass doors at the east end."]))
+                      notes=(["Microwave upper deepened per the owners' redline."] if typ != "glass" else []) + ["Order from the kitchen designer's 11/19/2026 rendering: microwave beside the fridge, glass doors at the east end."]))
     if typ == "glass":
-        # a hollow case with two shelves of mugs, glasses and plates behind the glass (Maxwell 11/19/2026, as in Danielle's rendering)
+        # a hollow case with two shelves of mugs, glasses and plates behind the glass (owner 11/19/2026, as in the kitchen designer's rendering)
         ct, zt_ = 0.06, TALL - 0.25
         nr.box("Cabinet Wood", u0, u1, 0, ct, UB, zt_)                                   # back
         for (b0, b1) in ((u0, u0 + ct), (u1 - ct, u1)):
@@ -1910,7 +1911,7 @@ for k, up in enumerate(RUNS["north"].get("uppers", [])):
             nr.box("Cabinet Wood", u0 + ct, u1 - ct, ct, ud - 0.05, zz, zz + 0.06)
         n_ = max(2, int((u1 - u0 - 2 * ct) / 0.42))
         MUGS = ["Mug Blue", "Mug Mustard", "Mug Sage", "Mug Terracotta", "Mug Cream"]
-        for j in range(n_):                                                              # colored mugs on the bottom, glasses on the first shelf (Maxwell 11/19/2026)
+        for j in range(n_):                                                              # colored mugs on the bottom, glasses on the first shelf (owner 11/19/2026)
             uc = u0 + ct + (u1 - u0 - 2 * ct) * (j + 0.5) / n_
             cx, cy = nr.at(uc, 0.45)
             cyl(MUGS[j % len(MUGS)], cx, cy, UB + ct, UB + ct + 0.32, 0.15, 0.15)
@@ -1933,7 +1934,7 @@ for k, up in enumerate(RUNS["north"].get("uppers", [])):
 
 PANTRY_STYLE = RUNS["north"].get("pantry_style", "door")
 if RUNS["north"].get("pantry_door") and PANTRY_STYLE == "murphy":
-    # Danielle Gross's 11/19/2026 north wall rendering: the tall pantry cabinet left of the fridge is a Murphy door. The whole
+    # The kitchen designer's 11/19/2026 north wall rendering: the tall pantry cabinet left of the fridge is a Murphy door. The whole
     # cabinet (case, faux door fronts, crown) swings out into the kitchen on a hinge at its west front corner and parks
     # along the west wall, so the fridge stays reachable; behind it is the 6'-8" passage into the pantry.
     px0, px1, phd = min(CL["passages"], key=lambda p: p[0])
@@ -1945,7 +1946,7 @@ if RUNS["north"].get("pantry_door") and PANTRY_STYLE == "murphy":
             info=dict(model=f"Murphy door made as a tall pantry cabinet, {ftin(mx1 - mx0)} wide x {ftin(mdf)} deep x {ftin(TALL)} tall",
                       specs=[["Opening behind it", f"{ftin(px1 - px0)} x {ftin(phd)} passage into the pantry"], ["Finish", FINISH("Cabinet Wood")],
                              ["Hardware", f"{PULL_NAME}, heavy duty pivot hinge at the west front corner (ASSUMED)"]],
-                      notes=["Danielle Gross's 11/19/2026 north wall rendering shows a tall pantry cabinet here; Maxwell: it is a Murphy door.",
+                      notes=["The kitchen designer's 11/19/2026 north wall rendering shows a tall pantry cabinet here; the owner: it is a Murphy door.",
                              "The whole cabinet swings into the kitchen and parks along the west wall. Which side it hinges on and which way it swings is ASSUMED. "
                              "Open, it stands partly in front of the glass kitchen door on the west wall.",
                              "The four doors on its face are drawn shut; whether they open onto shelves is not decided."]))
@@ -1964,7 +1965,7 @@ if RUNS["north"].get("pantry_door") and PANTRY_STYLE == "murphy":
         box("White Oak", a0, a1, YC, YC2, 0, phd)
     box("White Oak", px0, px1, YC, YC2, phd - 0.06, phd)
 elif RUNS["north"].get("pantry_door") and PANTRY_STYLE in ("flush", "pocket", "shelf"):
-    # Pantry doorway options after Maxwell found the deep Murphy cabinet could not swing past the fridge and wall (11/19/2026).
+    # Pantry doorway options after the owner found the deep Murphy cabinet could not swing past the fridge and wall (11/19/2026).
     # All three keep the cabinet run reading as one: a wood end panel on the west wall, an upper cabinet over the doorway
     # in line with the fridge cabinet, and the fridge bay's own side panel on the east.
     #   flush:  a 1 3/4 in door dressed as a pair of tall pantry doors, flush with the cabinet faces, swinging out (west hinge)
@@ -1978,17 +1979,17 @@ elif RUNS["north"].get("pantry_door") and PANTRY_STYLE in ("flush", "pocket", "s
     PANTRY_NOTES = {
         "flush": ("Pantry door, cabinet front", "A 1-3/4 in solid door dressed as a pair of tall shaker pantry doors, flush with the cabinet faces. It hinges on the west and swings into the kitchen, lying flat along the west wall when open. Nothing deep swings, so it clears the fridge and the wall."),
         "pocket": ("Pantry pocket door", "A shaker slab door in the wall opening that slides east into the wall behind the fridge. The wall is a 2x6 bearing wall, so the pocket needs a header sized by the builder."),
-        "shelf": ("Pantry spice rack Murphy door", "A shallow Murphy door made as a spice rack: jar shelves about 5 in deep, its face nearly flush with the fridge cabinet. It hinges on the west and swings out into the kitchen, parking against the west end panel (Maxwell's pick, 11/19/2026). The latch: push the gold lidded \"Open Sesame\" jar on the east side at hand height; it is fixed over a push-to-open catch."),
+        "shelf": ("Pantry spice rack Murphy door", "A shallow Murphy door made as a spice rack: jar shelves about 5 in deep, its face nearly flush with the fridge cabinet. It hinges on the west and swings out into the kitchen, parking against the west end panel (owner's pick, 11/19/2026). The latch: push the gold lidded \"Open Sesame\" jar on the east side at hand height; it is fixed over a push-to-open catch."),
     }
     nm_, note_ = PANTRY_NOTES[PANTRY_STYLE]
-    HW_ = ("Rockler InvisiDoor pivot bookcase hinge kit, with the Rockler InvisiDoor secret book latch triggered by the Open Sesame jar (Maxwell 11/19/2026)"
+    HW_ = ("Rockler InvisiDoor pivot bookcase hinge kit, with the Rockler InvisiDoor secret book latch triggered by the Open Sesame jar (owner 11/19/2026)"
            if PANTRY_STYLE == "shelf" else PULL_NAME)
     LINKS_ = ([["Rockler InvisiDoor Pivot Bookcase Hinge Kit", "https://rockler.com/invisidoor-pivot-bookcase-hinge-kit"],
                ["Rockler Secret Book Latch for InvisiDoor", "https://rockler.com/secret-book-latch-for-invisidoortrade-pivot-bookcase-hinge-kit"]]
               if PANTRY_STYLE == "shelf" else [])
     r = rec("door.pantry", "door", nm_, "interior", room="Kitchen",
             info=dict(model=nm_, specs=[["Opening", f"{ftin(px1 - px0)} x {ftin(phd)} passage into the pantry"], ["Finish", FINISH("Cabinet Wood")], ["Hardware", HW_]], links=LINKS_,
-                      notes=[note_, "One of three pantry doorway options (config [kitchen.runs.north] pantry_style = flush | pocket | shelf), Maxwell 11/19/2026."]))
+                      notes=[note_, "One of three pantry doorway options (config [kitchen.runs.north] pantry_style = flush | pocket | shelf), the owner 11/19/2026."]))
     # fixed surround: west end panel, upper cabinet over the doorway, crown
     nr_.box("Cabinet Wood", mx0, mx0 + 0.06, 0, mdf + FRONT_T, 0, TALL - 0.25)
     hollow(nr_, mx0 + 0.06, mx1, mdf, ah, TALL - 0.25, "Cabinet Wood")
@@ -2015,8 +2016,8 @@ elif RUNS["north"].get("pantry_door") and PANTRY_STYLE in ("flush", "pocket", "s
             nr_.box("Cabinet Wood", lx0, lx1, -0.34, -0.26, 0.03, phd - 0.07)
             shaker(nr_, r, lx0, lx1, 0.03, phd - 0.07, -0.26, "Cabinet Wood", "door", "R")
     else:
-        # spice rack Murphy door (Maxwell 11/19/2026): 5 in deep, its face nearly flush with the fridge cabinet. shelf_swing = "out"
-        # (Maxwell's pick): hinged at its front west corner, it swings out into the kitchen and parks along the west end panel;
+        # spice rack Murphy door (owner 11/19/2026): 5 in deep, its face nearly flush with the fridge cabinet. shelf_swing = "out"
+        # (owner's pick): hinged at its front west corner, it swings out into the kitchen and parks along the west end panel;
         # its back east corner clears the fridge panel by about 5/8 in. "in": hinged at the back west corner, it swings
         # through the alcove and the wall opening into the pantry (checked in plan, no corner crosses the wall).
         sd = 0.42
@@ -2024,7 +2025,7 @@ elif RUNS["north"].get("pantry_door") and PANTRY_STYLE in ("flush", "pocket", "s
         f1 = mdf + FRONT_T - 0.02                              # rack face, 1/4 in behind the cabinet faces
         f0 = f1 - sd
         lt = phd - 0.09                                        # it passes under the wood head of the 6-8 wall opening
-        out_ = RUNS["north"].get("shelf_swing", "out") == "out"     # Maxwell 11/19/2026: out into the kitchen, simpler hinges
+        out_ = RUNS["north"].get("shelf_swing", "out") == "out"     # The owner 11/19/2026: out into the kitchen, simpler hinges
         lf = op(r, "door.pantry.leaf", nm_, "swing", nr_.at(lx0, f1 if out_ else f0) + (0,), angle=-100 if out_ else 90)
         with into(lf["parts"]):
             nr_.box("Cabinet Wood", lx0, lx1, f0, f0 + 0.06, 0.03, lt)                           # back
@@ -2042,7 +2043,7 @@ elif RUNS["north"].get("pantry_door") and PANTRY_STYLE in ("flush", "pocket", "s
                 for j in range(n_):
                     cx, cy = nr_.at(lx0 + 0.2 + j * (lx1 - lx0 - 0.4) / (n_ - 1), (f0 + f1) / 2 + 0.02)
                     if k_ == zkey and j == n_ - 1:
-                        # "Open Sesame": the one fake jar, glued down over a push-to-open catch on the latch edge (Maxwell 11/19/2026)
+                        # "Open Sesame": the one fake jar, glued down over a push-to-open catch on the latch edge (owner 11/19/2026)
                         cyl("Sesame", cx, cy, zz + 0.05, zz + 0.33, 0.075)
                         cyl("Gold Lid", cx, cy, zz + 0.33, zz + 0.39, 0.078)
                         lx_, ly_ = nr_.at(lx0 + 0.2 + j * (lx1 - lx0 - 0.4) / (n_ - 1), (f0 + f1) / 2 + 0.02 + 0.074)
@@ -2057,7 +2058,7 @@ elif RUNS["north"].get("pantry_door"):
     lx0 = (px0 + px1) / 2 - leaf / 2; lx1 = lx0 + leaf
     r = rec("door.pantry", "door", "Pantry door", "interior", room="Pantry",
             info=dict(model=f"{ftin(leaf)} x {ftin(phd)} white oak slab door", specs=[["Opening", f"{ftin(px1 - px0)} in the clerestory wall"], ["Hardware", "Brushed nickel lever"]],
-                      notes=["Erin's redline: a door into the pantry where Carter drew a tall cabinet. Leaf size ASSUMED so the casing stops 2\" short of the fridge panel."]))
+                      notes=["The owners' redline: a door into the pantry where Carter drew a tall cabinet. Leaf size ASSUMED so the casing stops 2\" short of the fridge panel."]))
     lf = op(r, "door.pantry.leaf", "Pantry door", "swing", (lx0, YC + 0.27, 0), angle=90)
     with into(lf["parts"]):
         box("White Oak", lx0, lx1, YC + 0.2, YC + 0.34, 0.03, phd - 0.06)
@@ -2069,7 +2070,7 @@ elif RUNS["north"].get("pantry_door"):
     for (a0, a1, z0_, z1_) in ((px0 - cw, px0 + 0.02, 0, phd), (px1 - 0.02, px1 + ce, 0, phd), (px0 - cw, px1 + ce, phd, phd + 0.29)):
         box("White Oak", a0, a1, YC2, YC2 + 0.06, z0_, z1_)
 
-# plates in the middle drawer of the easternmost sink wall drawer stack (Maxwell 11/19/2026): an open drawer box that
+# plates in the middle drawer of the easternmost sink wall drawer stack (owner 11/19/2026): an open drawer box that
 # slides out with the front, holding a stack of dinner plates and one of salad plates
 _pd = K.get("plate_drawer", ["cabinet.south.6", 1])
 if _pd and _pd[0] in BYID and len(BYID[_pd[0]].get("ops", [])) > _pd[1]:
@@ -2111,7 +2112,7 @@ def bar_u(mat, run, uc, w, d0, z0, d1, z1, t=0.05):
 
 
 # the deep drawer under the cooktop: wood dividers front to back, skillets and pans on edge, lids at the end
-# (Maxwell 11/20/2026, from a photo of a pan drawer "with enough space for lids")
+# (owner 11/20/2026, from a photo of a pan drawer "with enough space for lids")
 _pn = K.get("pan_drawer", ["cabinet.west.2", 1])
 if _pn and _pn[0] in BYID and len(BYID[_pn[0]].get("ops", [])) > _pn[1]:
     _r = BYID[_pn[0]]; _o = _r["ops"][_pn[1]]
@@ -2120,7 +2121,7 @@ if _pn and _pn[0] in BYID and len(BYID[_pn[0]].get("ops", [])) > _pn[1]:
     _zb = KICK + 0.08; _ztop = KICK + (_zt - KICK) / 2 - 0.1                       # inside the lower of the two drawers
     _r["name"] += ", pans in the lower drawer"
     _o["slide"] = [rnd(v) for v in _rw.outward(1.6) + (0,)]                                  # full extension slides, so every pan clears the counter
-    _r.setdefault("info", {}).setdefault("notes", []).append("Lower drawer: wood pan dividers with skillets and pans on edge and lids at the end (Maxwell 11/20/2026).")
+    _r.setdefault("info", {}).setdefault("notes", []).append("Lower drawer: wood pan dividers with skillets and pans on edge and lids at the end (owner 11/20/2026).")
     with into(_o["parts"]):
         _rw.box("Cabinet Wood", _u0 + 0.1, _u1 - 0.1, 0.2, BASE_D - 0.02, _zb, _zb + 0.04)               # drawer bottom
         for (_b0, _b1) in ((_u0 + 0.1, _u0 + 0.14), (_u1 - 0.14, _u1 - 0.1)):
@@ -2155,7 +2156,7 @@ sr.box("Brushed Nickel", (sx0 + sx1) / 2 - 0.04, (sx0 + sx1) / 2 + 0.04, 0.15, 0
 wr = Run("west", RUNS["west"]); cy0, cy1 = RUNS["west"]["cooktop_y"]
 rec("kitchen.cooktop.placeholder", "appliance", "Cooktop (placeholder)", "interior", placeholder_for="cooktop", info=dict(model="Placeholder"))
 wr.box("Black Glass", cy0, cy1, 0.15, 1.85, CTR_Z + 0.004, CTR_Z + 0.035)
-# Range hood (Maxwell, 11/20/2026): built as a fume hood, following Matt Risinger's style "kitchen exhaust" advice in the video he
+# Range hood (owner, 11/20/2026): built as a fume hood, following Matt Risinger's style "kitchen exhaust" advice in the video he
 # picked (link on the card). Wider than the cooktop, deep enough to cover the front burners, low, hemmed in at the sides (the oven
 # tower on the north, a wood cheek on the south), an open box above it to hold the smoke while the fan catches up, and a power pack
 # insert with a heat sensor so it runs every time someone cooks. Nothing to store inside it.
@@ -2166,7 +2167,7 @@ HB = CTR_Z + HOOD.get("above_counter_in", 27) / 12  # underside of the front edg
 HT_ = HB + HOOD.get("box_height_in", 24) / 12
 CHK = HOOD.get("cheek_drop_in", 6) / 12           # the south cheek hangs this far below the front edge
 WT = 0.06
-VIDEO = ["Video Maxwell picked: kitchen hood design", "https://www.youtube.com/watch?v=Qs4wis82NAE"]
+VIDEO = ["Video the owner picked: kitchen hood design", "https://www.youtube.com/watch?v=Qs4wis82NAE"]
 rec("kitchen.hood", "fixture", "Range hood", "interior", room="Kitchen",
     info=dict(model="Hidden hood: fake white oak cabinet doors over a power pack insert with a heat sensor (Broan PM600SSV suggested)",
               specs=[["Width", f"{ftin(HU1 - HU0)} (cooktop 30-11/16 in)"], ["Depth", f"{ftin(HD_)}, covers the front burners"],
@@ -2174,16 +2175,16 @@ rec("kitchen.hood", "fixture", "Range hood", "interior", room="Kitchen",
                      ["Sides", f"Oven tower on the north, an end panel on the south; a level {round(CHK * 12)} in valance runs under the doors and round the end"],
                      ["Fan", "Inside the hood, about 0.5 sone on normal, turns itself on and off by sensing heat. 8 in duct out the west wall"]],
               links=[VIDEO],
-              notes=["Designed to the advice in the video Maxwell picked (11/20/2026): wider than the cooktop (36 in minimum for a 30 in cooktop, wider is better), "
+              notes=["Designed to the advice in the video the owner picked (11/20/2026): wider than the cooktop (36 in minimum for a 30 in cooktop, wider is better), "
                      "24 in deep so it covers the front burners, mounted low, sides hemmed in so smoke can only be pushed back toward the wall and up, a big "
                      "inverted bathtub to catch it, quiet enough to run every time, real HVI certified airflow, and it turns on by itself.",
                      "Nothing inside the hood: no shelf, oil or spices. Anything in there gets coated in grease within a week.",
                      "No microwave hood. The microwave lives elsewhere.",
                      "The bottom edge is 24 in over the cooktop, the insert's minimum. Mock it up in cardboard first to check head height for the tallest cook.",
-                     "Hidden behind two fixed shaker doors that match the kitchen, with the oven tower's crown carried across (Maxwell, 11/20/2026). "
+                     "Hidden behind two fixed shaker doors that match the kitchen, with the oven tower's crown carried across (owner, 11/20/2026). "
                      "The doors do not open: behind them is the capture box, lined with stainless. A plain drywall chase above the crown hides the duct.",
                      "Hide the drywall and walls layers to see the duct."]))
-# Four looks over the same capture box (Maxwell, 11/20/2026: "very boxy", try 3 or 4 designs). Every style keeps the
+# Four looks over the same capture box (owner, 11/20/2026: "very boxy", try 3 or 4 designs). Every style keeps the
 # same 54 x 24 in footprint, the 27 in underside, the 24 in tall box and the south cheek, so the airflow is the same.
 #   box       plain white oak box and chimney (first version)
 #   plaster   sloped front in warm limewash plaster, full width to the ceiling, white oak lip
@@ -2191,7 +2192,7 @@ rec("kitchen.hood", "fixture", "Range hood", "interior", room="Kitchen",
 #   cabinets  painted hood (island green) with shallow white oak glass door cabinets above it, lit inside
 #   steel     blackened steel, sloped front, satin brass band along the bottom edge, slim steel chimney
 #   stainless number 4 in appliance stainless with a level lip all round the bottom
-#   doors     hidden: fake white oak shaker doors and the oven tower crown carried across, drywall chase above (Maxwell's pick)
+#   doors     hidden: fake white oak shaker doors and the oven tower crown carried across, drywall chase above (owner's pick)
 FARM = None
 WRAP = None
 import os as _os
@@ -2222,7 +2223,7 @@ def pucks(z, d=HD_ / 2, n=3):                      # LED puck lights in the unde
         cyl("Lamp Glass", WX0 + d, uu, z - 0.03, z - 0.01, 0.12, 0.12)
 
 if HSTYLE == "doors":
-    # Hidden hood (Maxwell, 11/20/2026: "fake cabinet doors, the best hidden way"). From the room it reads as one more white
+    # Hidden hood (owner, 11/20/2026: "fake cabinet doors, the best hidden way"). From the room it reads as one more white
     # oak upper: two shaker fronts that match the kitchen, the oven tower's crown carried straight across, and an end panel on
     # the south side that drops 6 in lower. The doors are fixed. Behind them is the capture box, taller than before because it
     # now runs right up under the crown, with the power pack at its top, a stainless lining and LED lights in the underside.
@@ -2232,7 +2233,7 @@ if HSTYLE == "doors":
     wr.box(K_WOOD := "Cabinet Wood", HU0, HU1, 0, HD_, CRN0 - WT, CRN0)                                 # top of the box
     wr.box(K_WOOD, HU0, HU1 - WT, HD_ - WT, HD_, HB, CRN0 - WT)                                         # face frame behind the doors
     wr.box(K_WOOD, HU1 - WT, HU1, 0, HD_ + FRONT_T, HB - CHK, CRN0)                                      # south end panel
-    wr.box(K_WOOD, HU0, HU1 - WT, HD_ - WT, HD_ + FRONT_T, HB - CHK, HB)                                  # valance: one level band under the doors, flush with them, the same depth as the end panel (Maxwell, 11/20/2026)
+    wr.box(K_WOOD, HU0, HU1 - WT, HD_ - WT, HD_ + FRONT_T, HB - CHK, HB)                                  # valance: one level band under the doors, flush with them, the same depth as the end panel (owner, 11/20/2026)
     um = (HU0 + HU1 - WT) / 2
     shaker(wr, rdoor, HU0, um, HB, CRN0, HD_, K_WOOD, "door", "L")
     shaker(wr, rdoor, um, HU1 - WT, HB, CRN0, HD_, K_WOOD, "door", "R")
@@ -2293,7 +2294,7 @@ elif HSTYLE == "cabinets":
     CUR[0] = BYID["kitchen.hood"]["parts"]
     to_ceiling("Cabinet Wood", _cc - 0.6, _cc + 0.6, 0, 1.2, CZ1 + 0.25)                                   # chase for the duct to the wall exit
 elif HSTYLE == "doors_func":
-    # Working cabinet over a slim hood (Maxwell, 11/20/2026: the door version again, but with cabinets you can use, the hood
+    # Working cabinet over a slim hood (owner, 11/20/2026: the door version again, but with cabinets you can use, the hood
     # mostly in the band at the bottom and the duct straight out the wall). The power pack fills a 12 in oak band whose
     # underside is 24 in over the cooktop (the PM600SSV minimum), lined with stainless. Above it is an ordinary upper with two
     # doors that open: the 8 in duct rises off the back of the power pack at the back centre of the cabinet floor, turns once
@@ -2310,7 +2311,7 @@ elif HSTYLE == "doors_func":
     if not _os.environ.get("HOOD_DOORS_OFF"):     # renders only: leave the doors off to show inside
         doors(wr, rdoor, HU0, UE, CB, CRN0, HD_, K_WOOD, 2)
     wr.box(K_WOOD, HU0, HU1 + 0.05, 0, BASE_D + 0.22, CRN0, CRN1)                                        # crown, carried on from the oven tower
-    # no chase: the bare duct and its elbow show when the doors are open, so the free space is plain (Maxwell, 11/20/2026)
+    # no chase: the bare duct and its elbow show when the doors are open, so the free space is plain (owner, 11/20/2026)
     wr.box("Stainless", HU0, UE, 0, HD_ - WT, CB - 0.025, CB - 0.008)                                    # stainless underside of the band
     wr.box("Stainless", HU0, UE, HD_ - WT - 0.02, HD_ - WT, LB + 0.02, CB - 0.03)                         # lining behind the band front
     wr.box("Lamp Glass", HU0 + 0.1, UE - 0.1, HD_ - 0.2, HD_ - 0.12, LB + 0.005, LB + 0.03)              # LED strip just inside the bottom edge
@@ -2323,14 +2324,14 @@ elif HSTYLE == "doors_func":
                ["Cabinet", f"Two doors that open, inside about {round(IW * 12)} W x {round(ID_ * 12)} D x {round(IH * 12)} H in, about {FREE:.0f} cu ft free"],
                ["Duct", "8 in round up off the power pack at the back centre, one elbow, straight out the west wall. Left bare inside the cabinet"]],
         links=[VIDEO],
-        notes=["Maxwell, 11/20/2026: the cabinet door look, but the cabinets work. Only the 12 in band at the bottom is hood.",
+        notes=["The owner, 11/20/2026: the cabinet door look, but the cabinets work. Only the 12 in band at the bottom is hood.",
                "Storage: either side of the duct holds tall things (about 19 in), and in front of it about 13 in deep. Keep this cabinet for "
                "things heat will not hurt: sheet pans, cutting boards, trays. No oils or spices.",
                "Trade-off: there is no big box above the fan to hold smoke while it catches up, which the video recommends. Expect more to escape on "
                "high heat searing than with a deep hood; the heat sensor still turns it on every time.",
                "The duct could go away with the PM600SSV's rear 3-1/4 x 10 in outlet straight into the wall, at some cost in airflow."])
 elif HSTYLE == "shelf_box":
-    # Shelf hood (Maxwell, 11/21/2026: "a shelf with a box behind it"). A thick white oak shelf, 24 in deep, is the hood's
+    # Shelf hood (owner, 11/21/2026: "a shelf with a box behind it"). A thick white oak shelf, 24 in deep, is the hood's
     # underside: 30 in over the cooktop glass, centred on the cooktop and about 6 in past it each side, so it stops short of
     # the oven tower. A white oak box against the wall sits on the shelf and holds the power pack (against the wall, its
     # faceplate flush with the shelf's stainless underside) and the 8 in duct, which turns inside and goes out the west wall.
@@ -2365,11 +2366,11 @@ elif HSTYLE == "shelf_box":
                ["Box", f"{round(BW * 12)} in wide, up to the oven tower's top at {ftin(BT)}"],
                ["Fan", "Against the wall in the box, faceplate flush with the shelf's stainless underside, 8 in duct up, one elbow, out the west wall"]],
         links=[VIDEO],
-        notes=["Maxwell, 11/21/2026: a shelf with a box behind it, 30 in over the cooktop, narrower so it does not touch the oven tower, centred.",
+        notes=["The owner, 11/21/2026: a shelf with a box behind it, 30 in over the cooktop, narrower so it does not touch the oven tower, centred.",
                "The front 10 in of the shelf is a usable shelf, but it sits over the cooktop: heat proof things only.",
                "Trade-off: a flat shelf with no sides holds less smoke than a box hood, and 30 in is Broan's highest mount. The heat sensor still turns it on."])
 elif HSTYLE == "shelf_wrap":
-    # Wraparound shelf hood (Maxwell, 11/21/2026). The lower open shelf runs from the sink wall round the corner and along the
+    # Wraparound shelf hood (owner, 11/21/2026). The lower open shelf runs from the sink wall round the corner and along the
     # cooktop wall to the oven tower, its underside level with the hood: 30 in over the cooktop glass. Over the cooktop the same
     # shelf just gets deeper (24 in, counter depth) with a smooth transition, and the power pack drops into it, faceplate flush
     # with a stainless sheet on the underside. Behind it a drywall box, painted like the walls, hugs the power pack and its duct.
@@ -2416,7 +2417,7 @@ elif HSTYLE == "shelf_wrap":
             seg("Stainless", ua, ub, cut, SB - 0.008, SB - 0.002)
     # drywall box round the power pack and its duct
     q = 1 / 12                                     # 1/2 in drywall on light framing
-    WG = 1.5 / 12                                  # wiggle room inside the box round the power pack (Maxwell 11/21/2026: room for error)
+    WG = 1.5 / 12                                  # wiggle room inside the box round the power pack (owner 11/21/2026: room for error)
     BD = 0.12 + 11.4375 / 12 + WG + q
     B0, B1 = _cc - PW / 2 - WG - q, _cc + PW / 2 + WG + q
     PT = SB - 0.015 + 10.5625 / 12                 # top of the power pack
@@ -2430,9 +2431,9 @@ elif HSTYLE == "shelf_wrap":
     UP = None
     if BT:
         if WV == "2":
-            # Maxwell, 11/21/2026: curve the box to match the shelves. Its sides flare back to the wall in the same S curve as the
+            # The owner, 11/21/2026: curve the box to match the shelves. Its sides flare back to the wall in the same S curve as the
             # shelf transitions, outside the fan's clearance, so the box reads as a soft bump between the two shelves.
-            # Blend mockups (Maxwell, 12/1/2026: the box catches the pendant light and stands out from the wall; it cannot get
+            # Blend mockups (owner, 12/1/2026: the box catches the pendant light and stands out from the wall; it cannot get
             # smaller, so try growing it or the shelf). [kitchen.hood] blend or HOOD_BLEND, a comma list of:
             #   deep   the upper shelf reaches 4 in past the box face instead of 1 in, so the face sits in its shadow
             #   draft  the face leans out: the top is 3 in further out than the bottom, so it faces a little down
@@ -2460,7 +2461,7 @@ elif HSTYLE == "shelf_wrap":
             us = [u for u in us if u >= HU0 - 0.011]
             for ua, ub in zip(us, us[1:]):
                 segt(BMAT, ua, ub, 0, SB + ST, BT, depb, dept, shell=q if bL - 1e-4 <= ua and ub <= bR + 1e-4 else 0)
-            # Maxwell, 11/21/2026: the upper shelf comes down onto the box and runs right over it, so the box hides between the two
+            # The owner, 11/21/2026: the upper shelf comes down onto the box and runs right over it, so the box hides between the two
             # shelves. Over the box the upper shelf gets 1 in deeper than the box (4 in with "deep"), with the same S curves as the lower shelf.
             UP = BT
             DU = BD + DR + (4 if "deep" in BLEND else 1) / 12
@@ -2495,7 +2496,7 @@ elif HSTYLE == "shelf_wrap":
                ["Box", f"Drywall painted like the walls, {round((B1 - B0) * 12)} W x {round(BD * 12)} D in" + (f", up to {ftin(BT + (0 if UP else q))}" + (", sides curved back to the wall like the shelves, the upper shelf sits on it" if UP else "") if BT else ", up to the ceiling")],
                ["Version", vtxt]],
         links=[VIDEO],
-        notes=["Maxwell, 11/21/2026: the shelves wrap round the kitchen to the ovens and line up with the hood, the hood is just a deeper part of the "
+        notes=["The owner, 11/21/2026: the shelves wrap round the kitchen to the ovens and line up with the hood, the hood is just a deeper part of the "
                "shelf, and a minimal box the colour of the wall holds the power pack.",
                "Broan's PM400/600SSV guide has no rule on a lip, skirt, recess or hood size round the insert: the bottom of the hood 24 in minimum and 30 in "
                "recommended maximum over the cooktop, centred side to side over the burners, the unit inside an enclosure, its flange screwed up into at least "
@@ -2504,7 +2505,7 @@ elif HSTYLE == "shelf_wrap":
                "Trade-off: a flat shelf with nothing hanging down holds less smoke than a box hood, and 30 in is the highest mount. The heat sensor still turns it on."]
               + (["The 3-1/4 x 10 in duct (adapter on top of the unit) keeps the box low, but moves less air than 8 in round, which the video recommends."] if WV == "2" else []))
 elif HSTYLE == "doors_flush":
-    # Doors level with the oven tower's (Maxwell, 11/20/2026: "bottom of the doors level with the other cabinets ... seamless").
+    # Doors level with the oven tower's (owner, 11/20/2026: "bottom of the doors level with the other cabinets ... seamless").
     # The hood cabinet's doors run from the tower's upper door line to the crown, so the two read as one row. The power pack
     # drops into the cabinet floor (the way Broan's cabinet install works) inside a stainless liner box at the back centre;
     # the rest of the cabinet is storage. HOOD_LIP (in) adds a level oak lip under the doors to bring the fan lower.
@@ -2520,7 +2521,7 @@ elif HSTYLE == "doors_flush":
         wr.box(K_WOOD, HU0, UE, HD_ - WT, HD_ + FRONT_T, LB, DB)                                          # level lip under the doors
         wr.box("Stainless", HU0, UE, HD_ - WT - 0.012, HD_ - WT - 0.004, LB + 0.004, DB - 0.004)          # stainless lining: behind the lip,
         wr.box("Stainless", UE - 0.012, UE - 0.004, 0, HD_ - WT - 0.004, LB + 0.004, DB - 0.004)           # inside the end panel,
-        wr.box("Stainless", HU0 + 0.004, HU0 + 0.012, 0, HD_ - WT - 0.004, LB + 0.004, DB - 0.004)         # against the oven tower side (Maxwell 11/20/2026: line it in stainless)
+        wr.box("Stainless", HU0 + 0.004, HU0 + 0.012, 0, HD_ - WT - 0.004, LB + 0.004, DB - 0.004)         # against the oven tower side (owner 11/20/2026: line it in stainless)
     PW = 21.375 / 12                               # Broan PM600SSV: 21-3/8 W x 10-9/16 H x 11-7/16 D
     lu0, lu1 = _cc - PW / 2 - 0.06, _cc + PW / 2 + 0.06
     IB = HOOD.get("insert_setback_in", 1.44) / 12        # back of the power pack off the wall
@@ -2535,7 +2536,7 @@ elif HSTYLE == "doors_flush":
     for (b0, b1, e0, e1) in ((HU0, lu0, 0, HD_), (lu1, UE, 0, HD_), (lu0, lu1, LF, HD_), (lu0, lu1, 0, IB - 0.05)):   # stainless sheet on the underside: the cooktop
         wr.box("Stainless", b0, b1, e0, e1 - (WT if LIP and e1 == HD_ else 0), DB - 0.012, DB - 0.004)          # wants wood over it under 30 in protected
     if not _os.environ.get("HOOD_DOORS_OFF"):
-        um, MS = (HU0 + UE) / 2, 1.5 / 12           # a fixed 1-1/2 in centre stile between the doors (Maxwell 11/20/2026)
+        um, MS = (HU0 + UE) / 2, 1.5 / 12           # a fixed 1-1/2 in centre stile between the doors (owner 11/20/2026)
         wr.box(K_WOOD, um - MS / 2, um + MS / 2, HD_ - WT, HD_ + FRONT_T, DB, CRN0)
         shaker(wr, rdoor, HU0, um - MS / 2, DB, CRN0, HD_, K_WOOD, "door", "L", moves="door")
         shaker(wr, rdoor, um + MS / 2, UE, DB, CRN0, HD_, K_WOOD, "door", "R", moves="door")
@@ -2558,16 +2559,16 @@ elif HSTYLE == "doors_flush":
                ["Cabinet", f"Two doors that open, about {round(IW * 12)} W x {round(ID_ * 12)} D x {round(IH * 12)} H in inside, about {FREE:.0f} cu ft free"],
                ["Fan", "In a stainless liner box in the cabinet floor, centred over the cooktop side to side and front to back, 8 in duct up, one elbow, straight out the west wall"]],
         links=[VIDEO],
-        notes=["Maxwell, 11/20/2026: the doors line up with the oven tower's upper doors so the row looks seamless.",
+        notes=["The owner, 11/20/2026: the doors line up with the oven tower's upper doors so the row looks seamless.",
                "Broan (PM400/600SSV install guide): bottom of the hood 24 in minimum and 30 in maximum over the cooktop; under 30 in the insert must sit in a "
                "metal liner (the stainless box); centred side to side over the burners; 8 in round goes up only.",
                "Trade-off: the fan sits flush in the cabinet floor with no box below to hold smoke, and higher than the 24 in minimum, so it catches less on "
                "high heat than a deep hood. The heat sensor still turns it on every time.",
-               "Lined in stainless (Maxwell, 11/20/2026): the cabinet's whole underside and the inside of the lip, so no bare wood faces the cooktop "
+               "Lined in stainless (owner, 11/20/2026): the cabinet's whole underside and the inside of the lip, so no bare wood faces the cooktop "
                "(cooktop makers usually want 30 in to unprotected wood above). Worth a look at the LG installation manual too.",
                "Keep heat proof things in this cabinet (sheet pans, boards, trays), not oils or spices."])
 elif HSTYLE == "farmhouse":
-    # Farmhouse hood (Maxwell, 11/20/2026, from two photos he sent): a painted hood that tapers in on the front and both sides,
+    # Farmhouse hood (owner, 11/20/2026, from two photos he sent): a painted hood that tapers in on the front and both sides,
     # sitting on a white oak mantel beam (the cabinet and window oak) with a slim curved corbel under each end. The beam's
     # underside is 30 in over the cooktop (his number, also the PM600SSV's recommended maximum). An oak band trims the top.
     # The open shelves wrap round from the sink wall into the hood's south side, and a short shelf joins it to the oven tower.
@@ -2582,7 +2583,7 @@ elif HSTYLE == "farmhouse":
         "4": dict(paint="sage", top="cab", tw=30, td=16, chim=(20, 12, "sage")),
         "5": dict(paint="wall", top=9.25, tw=22, td=12, chim=None),
         "6": dict(paint="sage", top="cab", tw=28, td=14, chim=(24, 14, "wall")),
-        "7": dict(paint="steel", top="cab", tw=30, td=14, chim=None),                 # Maxwell 11/20/2026: try it in stainless
+        "7": dict(paint="steel", top="cab", tw=30, td=14, chim=None),                 # The owner 11/20/2026: try it in stainless
         "8": dict(paint="steel", top="ceiling", tw=20, td=12, chim=None),
         "9": dict(paint="plaster", top="ceiling", tw=40, td=23, chim=None),           # straight plaster box to the ceiling, no slopes
         "10": dict(paint="wall", top="cab", tw=30, td=14, chim=("flush", None, "wall")),   # 1 with a straight chimney flush with the oak band's outer edges
@@ -2593,7 +2594,7 @@ elif HSTYLE == "farmhouse":
     MATERIALS.setdefault("Hood Stainless", dict(color="#C4C6C7", rough=0.5, metal=0.55))
     PAINT = {"wall": "Drywall", "sage": "Hood Sage", "steel": "Hood Stainless", "plaster": "Hood Plaster", "oak": "White Oak"}
     PL, OAK = PAINT[V["paint"]], "White Oak"
-    FW = HOOD.get("farm_width_in", 42) / 12        # 42 in (Maxwell 11/20/2026: slimmer corbels, so pull the hood in and give the north shelf more room)
+    FW = HOOD.get("farm_width_in", 42) / 12        # 42 in (owner 11/20/2026: slimmer corbels, so pull the hood in and give the north shelf more room)
     FU0, FU1 = _cc - FW / 2, _cc + FW / 2
     FB = CTR_Z + 30 / 12                           # underside of the beam, 30 in over the cooktop
     BH, BF = 5 / 12, 3.5 / 12                      # beam height, depth of its front piece
@@ -2649,14 +2650,14 @@ elif HSTYLE == "farmhouse":
                ["Top", top_txt + (f", then a {V['chim_wd'][0]} x {V['chim_wd'][1]} in chimney to the ceiling" if V["chim"] else "")],
                ["Fan", "Power pack inside, about 0.5 sone on normal, turns itself on by sensing heat. 8 in duct up, one elbow, straight out the west wall"]],
         links=[VIDEO],
-        notes=["Mocked up from two photos Maxwell sent (11/20/2026): a painted hood tapering on three sides, a wood mantel beam and curved supports, "
+        notes=["Mocked up from two photos the owner sent (11/20/2026): a painted hood tapering on three sides, a wood mantel beam and curved supports, "
                "in the same white oak as the cabinets and windows.",
                "30 in over the cooktop is the PM600SSV's recommended maximum (24 to 30 in). The open shelves on either side meet the beam.",
                "The duct rises about 10 in off the power pack, turns once inside the hood and goes straight through the wall: the 8 in round outlet "
                "only points up (Broan install guide), and a short run with one elbow performs at least as well as a tall chimney.",
                "The corbels sit about 3 in from the cooktop's sides: fine for induction (no flame), but keep pan handles clear."])
 elif HSTYLE.startswith("ss_"):
-    # Lower, cleaner stainless shells around the Broan PM600SSV (Maxwell, 11/20/2026: the slope was too steep and looked big;
+    # Lower, cleaner stainless shells around the Broan PM600SSV (owner, 11/20/2026: the slope was too steep and looked big;
     # flatter, maybe curved, closer to the kitchen designer's square hood with a right angle into the duct cover). All 60 in
     # wide centred on the cooktop so they meet the oven tower, 24 in deep, one level bottom edge 24 in over the cooktop, a flat
     # top, and a 14 in square duct cover straight up to the ceiling. Profiles are (d, z) from the bottom front edge up to the top.
@@ -2684,7 +2685,7 @@ elif HSTYLE.startswith("ss_"):
     for k in range(3):                                                                                    # LED pucks in the underside
         cyl("Lamp Glass", WX0 + 1.4, S0 + 5 * (k + 0.5) / 3, TOP - WT - 0.03, TOP - WT - 0.01, 0.12, 0.12)
 elif HSTYLE == "stainless":
-    # Number 4 in stainless to match the appliances, with one level lip all the way round the bottom (Maxwell, 11/20/2026):
+    # Number 4 in stainless to match the appliances, with one level lip all the way round the bottom (owner, 11/20/2026):
     # no brass band and no side panel hanging lower than the front.
     MATERIALS.setdefault("Hood Stainless", dict(color="#C4C6C7", rough=0.5, metal=0.55))   # brushed, like the oven and fridge fronts
     LB = HB - CHK                                  # bottom edge, level on the front and the side
@@ -2717,7 +2718,7 @@ ix0, iy0, ix1, iy1 = K["island"]
 ir = RUNS["island"]
 rec("kitchen.island", "cabinet", "Kitchen island top and panels", "interior", room="Kitchen",
     info=dict(model=f"{ftin(ix1 - ix0)} x {ftin(iy1 - iy0)} island with a {ftin(K.get('island_overhang', 1.25))} seating overhang",
-              specs=[["Top", ISLAND_TOP_NAME], ["Body", FINISH(ISLAND_MAT)]], notes=["Deepened to 45\" for the overhang (Erin's redline)."]))
+              specs=[["Top", ISLAND_TOP_NAME], ["Body", FINISH(ISLAND_MAT)]], notes=["Deepened to 45\" for the overhang (owners' redline)."]))
 box(ISLAND_MAT, ir["units"][0][0], RUNS["island_east"]["back"] if "island_east" in RUNS else ir["units"][-1][1], ir["back"] - 0.06, ir["back"], 0, CTR_Z - CTR_T)
 box(ISLAND_MAT, ir["units"][0][0] - 0.06, ir["units"][0][0], ir["back"] - 0.06, ir["back"] + ir.get("depth", BASE_D) + FRONT_T, 0, CTR_Z - CTR_T)
 box(ISLAND_TOP, ix0, ix1, iy0, iy1, CTR_Z - CTR_T, CTR_Z)
@@ -2743,7 +2744,7 @@ for z in SHZ:
         box("White Oak", WX0, WX0 + SH["depth"], wb1, WRAP["uc"], z, z + 0.15)
 
 if WRAP:
-    # Curved white oak corbels under the shelves (Maxwell, 11/21/2026: the curved supports from the farmhouse mockups). The two
+    # Curved white oak corbels under the shelves (owner, 11/21/2026: the curved supports from the farmhouse mockups). The two
     # biggest frame the hood's deep part, about 3-1/2 in clear of the cooktop's sides; smaller ones every 2 ft or so carry the rest.
     import math as _m
     CT = 1.75 / 12                                 # 1-3/4 in thick, like the farmhouse corbels
@@ -2767,9 +2768,9 @@ if WRAP:
         specs=[["Heights", ", ".join(ftin(z) for z in SHZ) + " (the lower one level with the hood's underside, the upper one on the hood box)"],
                ["Depth", f"{round(SH['depth'] * 12, 1)} in, deeper over the cooktop where the lower one is the hood"],
                ["Supports", "Curved white oak corbels, 1-3/4 in thick: a 20 in pair frames the hood, 8 in ones about every 2 ft under the rest"]],
-        notes=["Maxwell, 11/21/2026: the shelves wrap round to the ovens and line up with the hood, with the curved supports from the farmhouse mockups."])
+        notes=["The owner, 11/21/2026: the shelves wrap round to the ovens and line up with the hood, with the curved supports from the farmhouse mockups."])
 
-# Pantry shelves (Maxwell 11/20/2026: "simple shelving"): 3/4 in white oak on 1x2 cleats, around a chest freezer on the back wall.
+# Pantry shelves (owner 11/20/2026: "simple shelving"): 3/4 in white oak on 1x2 cleats, around a chest freezer on the back wall.
 # They are built in, so they live with the house; what is on them is in the Belongings layer (make_equipment.py pantry_goods).
 PA = C.get("pantry")
 if PA:
@@ -2780,7 +2781,7 @@ if PA:
         info=dict(model="Open white oak shelves on wall cleats, ASSUMED build",
                   specs=[[WALLN[r["wall"]], f"{r['depth']} in deep, tops at {', '.join(str(t) for t in r['tops'])} in"] for r in rows]
                         + [["Layout", f"{PA['layout']} (config [pantry] layout = right | u)"]],
-                  notes=["Maxwell asked for simple shelving around the chest freezer (11/20/2026), then for a version with shelves only on the right and "
+                  notes=["The owner asked for simple shelving around the chest freezer (11/20/2026), then for a version with shelves only on the right and "
                          "on the back, deeper, so large items fit (layout right). Depths and heights are placeholders to adjust.",
                          "The back wall shelves start at 64 in so the freezer lid, about 55 in at its top when open, clears them by 8 in."]))
     TH, CL_ = 0.75 / 12, 1.5 / 12
@@ -2812,7 +2813,7 @@ if BD.get("enabled"):
     st = 0.29
     r = rec("door.barn", "door", "Living room barn doors", "interior", room="Living",
             info=dict(model="D60-80 French barn door pair, solid white oak", specs=[["Opening", f"{ftin(bx1 - bx0)} x {ftin(bhd)}"], ["Hardware", "Black steel track and hangers"]],
-                      notes=["Maxwell 11/12/2026. Hung on the dining side, ASSUMED."]))
+                      notes=["The owner 11/12/2026. Hung on the dining side, ASSUMED."]))
     for side, xc in (("L", bx0 + lw / 2 - 0.15), ("R", bx1 - lw / 2 + 0.15)):
         a0, a1 = xc - lw / 2, xc + lw / 2
         yy0, yy1 = sorted((yf, yf + sgn * 0.15))
@@ -2870,7 +2871,7 @@ if FU.get("enabled"):
     pas = [(p_[0], p_[1]) for p_ in CL["passages"]]
     segs += [("x", YC, T, HW - T, -1, pas), ("x", YC2, T, HW - T, 1, pas)]
     rec("trim.baseboard", "trim", "Baseboards", "interior", info=dict(model=f"{FU.get('baseboard_height_in', 4.5):g}\" white oak baseboard (ASSUMED)", notes=["Runs along every wall face, stopping at door openings."]))
-    # no baseboard inside the shower: the wet room is tiled floor to ceiling (Maxwell, 11/21/2026: trim showed in it)
+    # no baseboard inside the shower: the wet room is tiled floor to ceiling (owner, 11/21/2026: trim showed in it)
     WET_RECTS = [(it_["x0"], it_["x1"], it_["y0"], it_["y1"]) for it_ in FU.get("items", []) if it_.get("type") == "wetroom"] if FU.get("enabled") else []
     for s_ in segs:
         ax, c0, a0, a1, sgn = s_[:5]
@@ -2914,7 +2915,7 @@ if FU.get("enabled"):
             box("Drywall", da["t0"], da["t1"], da["g0"], da["g1"], da.get("head", 6.67), FH + FLOOR_T - DECK_T)
         else:
             box("Drywall", da["g0"], da["g1"], da["t0"], da["t1"], da.get("head", 6.67), FH + FLOOR_T - DECK_T)
-    # baseboard round the ends of walls (11/28/2026, Maxwell saw gaps): a wall end that stands free, faces a doorless opening,
+    # baseboard round the ends of walls (11/28/2026, the owner saw gaps): a wall end that stands free, faces a doorless opening,
     # or carries on the face of a wall it meets in an L got no baseboard, since only the long faces were trimmed and runs
     # under 3 in were dropped. Ends in a doorway with a door are skipped: the jamb covers them.
     def _in_rect(x, y, skip):
@@ -2974,7 +2975,7 @@ if FU.get("enabled"):
         r = rec(f"door.int.{nd_ + 1}", "door", dname, "interior",
                 info=dict(model=f"{lab + ' ' if lab else ''}white oak {'pocket' if pocket_dir else 'slab'} door{' pair' if len(leaves) > 1 else ''}",
                           specs=[["Opening", f"{ftin(wdt)} x {ftin(h)} to the top of the frame"], ["Leaf height", f"{ftin(h - DF_UNDER - DF_GAP - DF_JAMB)}, {DOOR_FRAME.get('undercut_in', 0.75):g} in off the floor"], ["Hardware", "Flush pulls" if pocket_dir else "Brushed nickel levers"]],
-                          notes=([DOOR_NOTES[(g0, g1, t0)]] if (g0, g1, t0) in DOOR_NOTES else ["Opening found where two traced A-11 wall ends line up."]) + ["Style ASSUMED (slab doors, white oak casing)."] + (["Pocket door, Maxwell 11/13/2026."] if pocket_dir else [])))
+                          notes=([DOOR_NOTES[(g0, g1, t0)]] if (g0, g1, t0) in DOOR_NOTES else ["Opening found where two traced A-11 wall ends line up."]) + ["Style ASSUMED (slab doors, white oak casing)."] + (["Pocket door, the owner 11/13/2026."] if pocket_dir else [])))
 
         def B(mat, a0, a1, b0, b1, z0, z1):
             if ax == "x":
@@ -3016,12 +3017,12 @@ if FU.get("enabled"):
                     B("White Oak", l0, l1, tm - 0.07, tm + 0.07, DF_UNDER, DOOR_LEAF_TOP.get((g0, g1), h) - DF_JAMB - DF_GAP)
                     cd_ = FU.get("cat_door")
                     if cd_ and math.hypot(cd_["at"][0] - gc[0], cd_["at"][1] - gc[1]) < 1.5:
-                        # flapped cat door through the leaf (Maxwell, 11/20/2026): a frame on each face, a smoked flap inside the
+                        # flapped cat door through the leaf (owner, 11/20/2026): a frame on each face, a smoked flap inside the
                         # opening, set toward the hinge side so it clears the lever. Sizes in inches from config [furnishings].cat_door
                         fw, fh, ow, oh, zb = (v / 12 for v in (cd_["frame_w_in"], cd_["frame_h_in"], cd_["open_w_in"], cd_["open_h_in"], cd_["bottom_in"]))
                         cc = (l0 + 0.95) if k_ == 0 else (l1 - 0.95)
                         r.setdefault("info", {}).setdefault("notes", []).append(
-                            f"Cat flap through the leaf for the litter box (Maxwell, 11/20/2026): about {cd_['open_w_in']:g} x {cd_['open_h_in']:g} in opening in a "
+                            f"Cat flap through the leaf for the litter box (owner, 11/20/2026): about {cd_['open_w_in']:g} x {cd_['open_h_in']:g} in opening in a "
                             f"{cd_['frame_w_in']:g} x {cd_['frame_h_in']:g} in frame, {cd_['bottom_in']:g} in off the floor, toward the hinge side, clear of the lever. "
                             "Pick one rated for a solid core door this thick, with a magnetic or brush seal: the flap keeps most of the room's sound out of the hall, "
                             "and it is one of the ways the air the litter box exhaust pulls out gets back into the room. Size and model ASSUMED.")
@@ -3050,7 +3051,7 @@ if FU.get("enabled"):
                 box("White Oak", d0, d1, YC - 0.045, YC2 + 0.045, 0, BB)
             continue
         # an opening whose jambs are partitions running north (the mudroom cubby) has no wall face on its north side to
-        # trim: casings there stood in the cubby and poked through its side walls (Maxwell 11/17/2026)
+        # trim: casings there stood in the cubby and poked through its side walls (owner 11/17/2026)
         abut = lambda xj: (EC_MERGE and abs(xj - EC["posts"][0]) < 0.05) or (EC_STYLE == "open" and abs(xj - EC["open_to"]) < 0.05) or any(r_[1] > r_[0] + 0.1 and r_[0] - 0.05 <= xj <= r_[1] + 0.05 and r_[3] >= YC - 0.05 and r_[2] < YC - 0.3 for r_ in INT_RECTS)
         for (b0, b1) in ((YC - 0.06, YC), (YC2, YC2 + 0.06)):
             if b1 <= YC and abut(x0) and abut(x1):
@@ -3086,7 +3087,7 @@ def entry_closet():
         rec("structure.beam_posts", "structure", f"Beam posts, {int(EC['post_plies'])} 2x4s", "interior",
             info=dict(model=f"({int(EC['post_plies'])}) 2x4 posts, nailed together, under the east end of the header over the mudroom cubby",
                       specs=[["Where", f"In the {ftin(HW - T - EC['open_to'])} of wall between the cubby and the east wall"], ["Height", f"Floor to the header, {ftin(ptop)}"]],
-                      notes=["Open version, no entry closet: the cubby runs on east to this short wall (Maxwell, 11/19/2026). Exact position ASSUMED."]))
+                      notes=["Open version, no entry closet: the cubby runs on east to this short wall (owner, 11/19/2026). Exact position ASSUMED."]))
         npl = int(EC["post_plies"])
         for k in range(npl):
             a = px0 + k * (px1 - px0) / npl
@@ -3095,7 +3096,7 @@ def entry_closet():
     rec("structure.beam_posts", "structure", "Beam posts, two 2x4s", "interior",
         info=dict(model="(2) 2x4 posts, nailed together, under the east end of the (2) 1 3/4 x 11 7/8 in LVL beam over the mudroom cubby",
                   specs=[["Where", "Inside the wall between the mudroom cubby and the entry closet"], ["Height", f"Floor to the beam, {ftin(ptop)}"]],
-                  notes=["Added by the builder (Maxwell, 11/19/2026): the drawings had no posts for the beam here. They take room from the closet opening, which is now 18 in wide.",
+                  notes=["Added by the builder (owner, 11/19/2026): the drawings had no posts for the beam here. They take room from the closet opening, which is now 18 in wide.",
                          "Shown inside the wall; turn Walls off to see them. Exact position ASSUMED."]))
     npl = int(EC.get("post_plies", 2))
     for k in range(npl):
@@ -3170,7 +3171,7 @@ def entry_closet():
                                  ["Rod", f"{ftin(ix1 - ix0)} long at {ftin(EC.get('rod_z', 5.6))}, 12 in off the back wall, so 17 1/2 in hangers fit"],
                                  ["Also", "shelf over the rod, top shelf behind the small doors, rubber boot tray on the floor"]]
                          + ([["Divider", "3/4 in cabinet panel to the mudroom cubby, in place of a wall; the rod socket screws into it, with blocking behind for the hooks on the cubby side"]] if EC.get("divider") else []),
-                          notes=["Maxwell, 11/19/2026: option B, with most of the wall between the cubby and the closet taken out so the doors are wide enough to get coats in and out. "
+                          notes=["The owner, 11/19/2026: option B, with most of the wall between the cubby and the closet taken out so the doors are wide enough to get coats in and out. "
                                  "The opening now runs from the beam posts to the east wall; the builder still has to confirm the header over it.",
                                  "The doors sit in the wall's thickness, so the cabinet is about 2 ft deep: enough for coats hung facing the doors."]))
         rz, ry = EC.get("rod_z", 5.6), iy0 + 1.0
@@ -3328,14 +3329,14 @@ if FU.get("enabled"):
             wbox("Brushed Nickel", w_, u_ - 0.1, u_ + 0.1, -BAT_T - 0.28, -BAT_T - 0.24, z_ + 0.05, z_ + 0.15)
 
 # ------------------------------------------------------------------ garage, porch, greenhouse
-# Floor levels (Maxwell 11/22/2026): one small step down from the house entry onto the brick breezeway, another down
+# Floor levels (owner 11/22/2026): one small step down from the house entry onto the brick breezeway, another down
 # into the garage. [grade] in config.toml; model/grade.py regrades the ground to suit.
 GR = C["grade"]
 PZ = -GR["patio_drop_in"] / 12          # top of the breezeway brick
 GF = -GR["garage_drop_in"] / 12         # top of the garage slab; every garage height in [garage] is above this
 GA = C["garage"]
 PB = GA.get("pole_barn", {})
-# Breezeway roof on the measured beam pockets (Maxwell 11/30/2026): a plane through the tops of the two beams that sit in
+# Breezeway roof on the measured beam pockets (owner 11/30/2026): a plane through the tops of the two beams that sit in
 # the east wall pockets. [porch] roof_on_pockets picks whether the garage roof follows it ("both") or keeps its A-31 plane.
 POCKET_ROOF = None
 _PK = C["porch"].get("pockets") if C["porch"].get("enabled") else None
@@ -3367,7 +3368,7 @@ if GA["enabled"]:
                   specs=[["South wall", f"{ftin(GA['south_wall_height'])} (A-31 section 2)"], ["Roof", f"{GA['pitch']:g}:12 down to the south"],
                          ["Frame", f"{PB.get('post_name', '6x6 treated posts')} about {ftin(PB.get('post_spacing_ft', 8.0))} apart, 2x4 girts {PB.get('girt_spacing_in', 24):g} in on centre, treated 2x8 splash board"],
                          ["Siding", "Board and batten on the girts, to match the house"]],
-                  notes=["Maxwell 11/22/2026: the garage is a pole barn. Post sizes, spacing, girts, trusses and purlins are typical post frame practice, ASSUMED until the barn builder's drawings come in.",
+                  notes=["The owner 11/22/2026: the garage is a pole barn. Post sizes, spacing, girts, trusses and purlins are typical post frame practice, ASSUMED until the barn builder's drawings come in.",
                          "Inside is left unfinished: you see the posts, girts, trusses and purlins."]))
     fN, fS, fW, fE = (gx0, gy0, 1, 0, 0, 1), (gx0, gy1, 1, 0, 0, -1), (gx0, gy0, 0, 1, 1, 0), (gx1, gy0, 0, 1, -1, 0)
     WS, WN = GF + GA["north_window_sill"], GF + GA["north_window_sill"] + GWH
@@ -3387,7 +3388,7 @@ if GA["enabled"]:
     rec("garage.slab", "slab", "Garage slab", "shell", info=dict(model="Concrete slab poured inside the posts",
         specs=[["Floor", f"{GR['garage_drop_in']:g} in below the house floor, {GR['garage_drop_in'] - GR['patio_drop_in']:g} in below the breezeway brick"],
                ["Grade", f"Ground {GR['garage_grade_in']:g} in below the slab all round"]],
-        notes=["Levels set 11/22/2026 (Maxwell): a small step down from the house onto the brick, another into the garage.",
+        notes=["Levels set 11/22/2026 (owner): a small step down from the house onto the brick, another into the garage.",
                "The sealed set gives no elevations (S-10 note 7 leaves them to the site and owner). With these steps the house slab had to sit about 7 in higher on the lidar ground than first guessed so the garage slab stays above the existing ground."]))
     box("Concrete", gx0, gx1, gy0, gy1, GF - 0.4, GF)
     box("Concrete", gx0 + SID, gx0 + PV1, my0, my1, GF, PZ - 0.04)       # the step at the man door: a curb up to the threshold
@@ -3411,7 +3412,7 @@ if GA["enabled"]:
         box("Trim", gx0 + s0, gx0 + s0 + 0.06, gy1 - 0.28, gy1, GF, GF + 8.06)
         box("Trim", gx0 + s0 + w - 0.06, gx0 + s0 + w, gy1 - 0.28, gy1, GF, GF + 8.06)
         box("Trim", gx0 + s0, gx0 + s0 + w, gy1 - 0.28, gy1, GF + 8.0, GF + 8.06)
-        # exterior casing on the siding, black like the house trim (Maxwell 11/22/2026), and a vinyl threshold seal on the slab
+        # exterior casing on the siding, black like the house trim (owner 11/22/2026), and a vinyl threshold seal on the slab
         for (a0, a1, b0, b1) in ((s0 - TRIM_W, s0, GF, GF + 8.0 + TRIM_W), (s0 + w, s0 + w + TRIM_W, GF, GF + 8.0 + TRIM_W), (s0 - TRIM_W, s0 + w + TRIM_W, GF + 8.0, GF + 8.0 + TRIM_W)):
             box("Trim", gx0 + a0, gx0 + a1, gy1, gy1 + BAT_T + 0.02, b0, b1)
         box("Plastic Grey", gx0 + s0 + 0.06, gx0 + s0 + w - 0.06, gy1 - 0.28, gy1 - 0.02, GF, GF + 0.03)
@@ -3423,7 +3424,7 @@ if GA["enabled"]:
             box("Trim", a0, a1, gy0 - BAT_T - 0.02, gy0, b0, b1)
     r = rec("garage.man_door", "door", "Garage door to the breezeway", "shell", info=dict(model="D30-68 man door", specs=[["Opening", f"{ftin(my1 - my0)} x 6' 8\""],
         ["Step", f"Threshold level with the brick, {GR['garage_drop_in'] - GR['patio_drop_in']:g} in step down onto the garage floor"]]))
-    r["info"]["specs"].append(["Frame", "Jambs and head lining the wall, black casing outside, pine casing inside, aluminium threshold (Maxwell 11/22/2026)"])
+    r["info"]["specs"].append(["Frame", "Jambs and head lining the wall, black casing outside, pine casing inside, aluminium threshold (owner 11/22/2026)"])
     DH, JW = PZ + 6.67, 0.07                                     # rough opening head; jamb thickness
     for (a0, a1) in ((my0, my0 + JW), (my1 - JW, my1)):          # jambs through the full wall
         box("Trim", gx0 + SID, gx0 + PV1, a0, a1, PZ + 0.06, DH - JW)
@@ -3445,7 +3446,7 @@ if GA["enabled"]:
         specs=[["Posts", f"{PB.get('post_name', '6x6 treated')}, about {ftin(PB.get('post_spacing_ft', 8.0))} on centre, set in the ground"],
                ["Girts", f"2x4 flat, {PB.get('girt_spacing_in', 24):g} in on centre"], ["Splash board", "Treated 2x8 at the bottom"],
                ["Trusses", f"Mono slope {GA['pitch']:g}:12, set between the north windows so none crosses one, about 4 to 6 ft apart"], ["Purlins", f"2x6 on edge, {PB.get('purlin_spacing_in', 24):g} in on centre"]],
-        notes=["Typical post frame sizes, ASSUMED until the barn builder's drawings come in (Maxwell 11/22/2026: the garage is a pole barn)."]))
+        notes=["Typical post frame sizes, ASSUMED until the barn builder's drawings come in (owner 11/22/2026: the garage is a pole barn)."]))
     SP_ = PB.get("post_spacing_ft", 8.0)
     def stations(lo, hi, must):
         n = max(1, math.ceil((hi - lo) / SP_ - 1e-6)); pts = [lo + (hi - lo) * k / n for k in range(n + 1)]
@@ -3502,7 +3503,7 @@ if GA["enabled"]:
     zb += GD - CH                                         # sits at the girder top, flush
     PUR = 5.5 / 12                                         # 2x6 purlins on edge for the up to 6 ft truss bays
     ttop = lambda y: gtop(y) - PUR                         # top chord top: purlins sit on it, roof deck on them
-    # trusses clear of the north windows (Maxwell 11/22/2026): one in each gap between windows, plus one at each end wall
+    # trusses clear of the north windows (owner 11/22/2026): one in each gap between windows, plus one at each end wall
     # and one beside the end windows, so none crosses a window and none is more than about 6 ft from the next
     lo, hi = PV0 + TW, W_ - PV0 - TW
     spans = sorted((s0 - TRIM_W - 0.1, s0 + 3 + TRIM_W + 0.1) for s0 in GA["north_windows"])
@@ -3531,9 +3532,9 @@ if GA["enabled"]:
         box("Lumber", gx0 + SID + 0.01, gx1 - SID - 0.01, yp - TW / 2, yp + TW / 2, ttop(yp) + 0.004, gtop(yp) - 0.004)
         yp -= PB.get("purlin_spacing_in", 24) / 12
 
-    RT = GA.get("roof_thick_in", 3) / 12                            # 16 in like the breezeway (Maxwell 11/22/2026)
+    RT = GA.get("roof_thick_in", 3) / 12                            # 16 in like the breezeway (owner 11/22/2026)
     rec("garage.roof", "roof", "Garage roof", "roof", info=dict(model=f"{GA['pitch']:g}:12 standing seam roof, {RT * 12:g} in thick",
-        notes=["Maxwell 11/22/2026: 16 in thick like the breezeway roof, and one continuous roof with it: same plane, same thickness, seams lined up."]))
+        notes=["The owner 11/22/2026: 16 in thick like the breezeway roof, and one continuous roof with it: same plane, same thickness, seams lined up."]))
     v0_ = (gx0 - 1, gx1 + 1); yy0, yy1 = gy0 - 1, gy1 + 1
     hexa("Trim", [(v0_[0], yy0, gtop(yy0)), (v0_[1], yy0, gtop(yy0)), (v0_[1], yy1, gtop(yy1)), (v0_[0], yy1, gtop(yy1)),
                   (v0_[0], yy0, gtop(yy0) + RT), (v0_[1], yy0, gtop(yy0) + RT), (v0_[1], yy1, gtop(yy1) + RT), (v0_[0], yy1, gtop(yy1) + RT)],
@@ -3547,24 +3548,24 @@ if PO["enabled"]:
     px0, py0, px1, py1 = PO["rect"]
     ptop = lambda y: PO["high_height"] - (y - py0) * PO["pitch"] / 12
     if GA["enabled"] and abs(GA["pitch"] - PO["pitch"]) < 1e-9:
-        ptop = gtop                                            # one continuous roof with the garage: the same plane (Maxwell 11/22/2026)
+        ptop = gtop                                            # one continuous roof with the garage: the same plane (owner 11/22/2026)
     if POCKET_ROOF:
-        ptop = POCKET_ROOF                                     # on the beams in the measured wall pockets (Maxwell 11/30/2026)
+        ptop = POCKET_ROOF                                     # on the beams in the measured wall pockets (owner 11/30/2026)
     PT = PO.get("roof_thick_in", 8.4) / 12
     BL, BW, BT = [v / 12 for v in PO.get("brick_in", [8, 4, 2.25])]
     MATERIALS["Brick Paver"] = dict(color=PO.get("brick_color", "#8E4A35"), rough=0.85, canvas="brick", brick=[BL, BW], pattern=PO.get("brick_pattern", "herringbone"))
     rec("porch.slab", "slab", "Breezeway brick patio", "shell", info=dict(model=f"{ftin(px1 - px0)} x {ftin(py1 - py0)} brick patio under the breezeway roof",
         specs=[["Brick", f"Clay pavers {PO.get('brick_in', [8, 4, 2.25])[0]:g} x {PO.get('brick_in', [8, 4, 2.25])[1]:g} in, {PO.get('brick_pattern', 'herringbone')} (ASSUMED)"],
                ["Level", f"{GR['patio_drop_in']:g} in step down from the house entry, then {GR['garage_drop_in'] - GR['patio_drop_in']:g} in down into the garage"],
-               ["Roof", f"{PO['pitch']:g}:12, {PO.get('roof_thick_in', 8.4):g} in thick (Maxwell's builder), continuous with the garage roof, underside {ftin(ptop(py0))} at the house end"],
+               ["Roof", f"{PO['pitch']:g}:12, {PO.get('roof_thick_in', 8.4):g} in thick (owner's builder), continuous with the garage roof, underside {ftin(ptop(py0))} at the house end"],
                ["Posts", f"{len(PO['posts_x'])} per beam"]],
-        notes=["Maxwell 11/22/2026: brick floor in the breezeway between the house and the garage, a small step down from the house and another into the garage.",
+        notes=["The owner 11/22/2026: brick floor in the breezeway between the house and the garage, a small step down from the house and another into the garage.",
                "The S-10 foundation detail already shows a slab support ledge on the house wall here for an exterior slab a few inches below the floor."]))
     e = 0.004
     box("Concrete", px0 + e, px1 - e, py0, py1, PZ - BT - 0.33, PZ - BT)
     box("Brick Paver", px0 + e, px1 - e, py0, py1, PZ - BT, PZ)
     if POCKETS and PO.get("pockets"):
-        # the two beams sit in the pockets Maxwell taped (11/30/2026): their west ends bear on the SIP's inner skin
+        # the two beams sit in the pockets the owner taped (11/30/2026): their west ends bear on the SIP's inner skin
         bw, bd = [v / 12 for v in PO["pockets"].get("beam_in", [3.5, 11.875])]
         xb0 = HW - (E0 + SIP_T - OSB) + 0.012
         beams = [((p_["u0"] + p_["u1"]) / 2 - bw / 2, (p_["u0"] + p_["u1"]) / 2 + bw / 2, p_["z0"], p_["z0"] + bd) for p_ in sorted(POCKETS, key=lambda q: q["u0"])]
@@ -3577,13 +3578,13 @@ if PO["enabled"]:
             info=dict(model=f"{ftin(px1 - 1.0 - xb0)} beam, {ftin(yb1 - yb0)} x {ftin(zb1 - zb0)}" + (" (size ASSUMED)" if POCKETS else " (ASSUMED)"),
                       specs=[["Bottom", f"{zb0 * 12:.1f} in above the house slab"], ["Top", f"{zb1 * 12:.1f} in"]]
                       + ([["Bearing", "West end in the measured pocket in the house's east SIP wall"]] if POCKETS else []),
-                      notes=(["Height and position from the wall pocket Maxwell taped 11/30/2026. Beam size ASSUMED: (2) 1 3/4 x 11 7/8 LVL fits the 4 x 12 in pocket."] if POCKETS else [])))
+                      notes=(["Height and position from the wall pocket the owner taped 11/30/2026. Beam size ASSUMED: (2) 1 3/4 x 11 7/8 LVL fits the 4 x 12 in pocket."] if POCKETS else [])))
         box("Trim", xb0, px1 - 1.0 - 0.01, yb0, yb1, zb0, zb1)
         for xp in PO["posts_x"]:
             yc = (yb0 + yb1) / 2
             box("Trim", xp - 0.25, xp + 0.25, yc - 0.25, yc + 0.25, PZ, zb0)
     rec("porch.roof", "roof", "Breezeway roof", "roof", info=dict(model=f"{PO['pitch']:g}:12 standing seam roof, {PO.get('roof_thick_in', 8.4):g} in thick",
-        notes=["Maxwell 11/22/2026: his builder says the breezeway roof is 16 in thick. The ceiling stays where it was and the roof grows upward.",
+        notes=["The owner 11/22/2026: his builder says the breezeway roof is 16 in thick. The ceiling stays where it was and the roof grows upward.",
                "It runs on into the garage roof as one roof: the same 2:12 plane and the same 16 in thickness, so the tops meet flush."]))
     rx1 = (GA["rect"][0] - 1.0) if GA["enabled"] else px1
     ry1 = (GA["rect"][3] + 1.0) if GA["enabled"] else py1 + 1
@@ -3684,7 +3685,7 @@ def web_nightstand(it):
 
 
 def web_tv_console(it):
-    """Low white oak media console under the living room TV (Maxwell 11/21/2026): slatted doors at both ends, an open
+    """Low white oak media console under the living room TV (owner 11/21/2026): slatted doors at both ends, an open
     middle bay for the network box and a game console, a soundbar on top, short black metal legs. Back against the wall."""
     w, d, h, leg = it.get("w", 5.5), it.get("d", 17 / 12), it.get("h", 22 / 12), it.get("leg", 4 / 12)
     fr = frame_at(it["x"], it["y"], it["facing"])
@@ -3777,10 +3778,10 @@ def web_office_chair(it):
         lbox("Black Metal", fr, a - 0.02, a + 0.17, -0.5, 0.45, 2.3, 2.4)
 
 
-# The baked site has a concrete pad under the kitchen's south service window that is not on the drawings (Maxwell,
+# The baked site has a concrete pad under the kitchen's south service window that is not on the drawings (owner,
 # 11/16/2026). The pads at the bi-parting door and the west door stay.
 WEB_META["cull"].append(dict(box=[6.9, 51.9, -1.0, 13.1, 56.1, 0.2], materials=["Concrete"], parts="site"))
-# The baked pad at the bi-parting door ran x 17-29, 10 in west of the D120-80 rough opening (x 17.81-29.81; Maxwell,
+# The baked pad at the bi-parting door ran x 17-29, 10 in west of the D120-80 rough opening (x 17.81-29.81; the owner,
 # 11/21/2026). Drop it and pour it here centred on the door, same 12 x 4 ft and same height.
 _sl = next(o_ for o_ in C["openings"] if o_["kind"] == "slider" and o_["wall"] == "S")
 WEB_META["cull"].append(dict(box=[16.9, 51.9, -1.0, 29.1, 56.1, 0.2], materials=["Concrete"], parts="site"))
@@ -3789,10 +3790,10 @@ _pc = (_sl["start"] + _sl["end"]) / 2
 rec("site.slider_pad", "slab", "Concrete pad at the bi-parting door", "shell", room="Yard",
     info=dict(model="Concrete landing pad outside the south bi-parting door (ASSUMED, not on the drawings)",
               specs=[["Size", f"{ftin(_pw)} x {ftin(_pd)}"], ["Position", "centred on the D120-80 door opening"]],
-              notes=["Centred on the door (Maxwell, 11/21/2026); the Blender pad sat 10 in to the west."]))
+              notes=["Centred on the door (owner, 11/21/2026); the Blender pad sat 10 in to the west."]))
 box("Concrete", _pc - _pw / 2, _pc + _pw / 2, HD + 0.0, HD + _pd, -0.6, -0.05)
 
-# ------------------------------------------------------------------ bath 1 wet room, built here (Maxwell, 11/21/2026)
+# ------------------------------------------------------------------ bath 1 wet room, built here (owner, 11/21/2026)
 # The baked wet room had its tile behind the drywall on the west and south walls (the partitions grew 5/8 in of drywall
 # each side, 11/21/2026), a bench 11 in short of the west wall, a bare vertical bar on the north wall, a rain head on a
 # wall arm, a flat disc through the south wall and a black square (an unlit niche) half in the east wall. All of it but
@@ -3809,7 +3810,7 @@ def _wet_faces(it):
 
 
 WET = []
-# "Shower Chrome" is now brushed nickel like the faucets (Maxwell 12/1/2026); it was polished chrome
+# "Shower Chrome" is now brushed nickel like the faucets (owner 12/1/2026); it was polished chrome
 MATERIALS.update({"Shower Chrome": dict(color=K.get("hardware_color", "#B8B8B4"), rough=0.3, metal=1.0), "Hose": dict(color="#C9CBCD", rough=0.25, metal=0.9)})
 for it in FURN:
     if it.get("type") != "wetroom":
@@ -3825,7 +3826,7 @@ for it in FURN:
     room = room_at((fx0 + fx1) / 2, (fy0 + fy1) / 2)
     rec(f"furniture.{it['id']}.tile", "furniture", "Shower wall tile", "furniture", tog="finish", room=room,
         info=dict(model="Wall tile, floor to ceiling on all four wet room walls (finish ASSUMED)",
-                  notes=["Stops at the shower side of the walk in opening; the jambs and the bath side stay painted drywall (Maxwell, 11/21/2026: the tile came out of the shower)."]))
+                  notes=["Stops at the shower side of the walk in opening; the jambs and the bath side stay painted drywall (owner, 11/21/2026: the tile came out of the shower)."]))
     o0, o1 = it.get("walk_in", [0, 0])
     box("Tile Wall", fx0, fx0 + tt, fy0, o0, 0.01, ztop)          # west wall, either side of the walk in opening
     box("Tile Wall", fx0, fx0 + tt, o1, fy1, 0.01, ztop)
@@ -3836,13 +3837,13 @@ for it in FURN:
     bd, bh = it.get("bench_d", 13 / 12), it.get("bench_h", 1.5)
     rec(f"furniture.{it['id']}.bench", "furniture", "Shower bench", "furniture", tog="finish", room=room,
         info=dict(model=f"Built in tiled bench, wall to wall across the north end, {ftin(bd)} deep, seat {ftin(bh)} high, quartz top (A-11 BENCH SEAT; finish ASSUMED)",
-                  notes=["Runs the full width of the shower (Maxwell, 11/21/2026: it stopped short of the west wall). It ends at the walk in opening's north jamb, as A-11 draws it."]))
+                  notes=["Runs the full width of the shower (owner, 11/21/2026: it stopped short of the west wall). It ends at the walk in opening's north jamb, as A-11 draws it."]))
     box("Tile Wall", fx0 + tt, fx1 - tt, fy0 + tt, fy0 + bd - 0.02, 0.01, bh - 0.07)
     box("Counter", fx0 + tt, fx1 - tt, fy0 + tt, fy0 + bd, bh - 0.07, bh)
     # rain head flush with the ceiling over the south half (A-11 RAIN HEAD), on a short ceiling arm
     hx, hy = it.get("head_x", (fx0 + fx1) / 2), it.get("head_y", 29.82)
     rec(f"furniture.{it['id']}.rain", "furniture", "Rain shower head", "furniture", tog="finish", room=room,
-        info=dict(model="12 in round ceiling mount rain head, brushed nickel (A-11 RAIN HEAD; finish per Maxwell 12/1/2026, model ASSUMED)",
+        info=dict(model="12 in round ceiling mount rain head, brushed nickel (A-11 RAIN HEAD; finish per the owner 12/1/2026, model ASSUMED)",
                   notes=["Where A-11 draws it, over the south half of the shower. It replaces the wall arm head on the south wall."]))
     cyl("Shower Chrome", hx, hy, ztop - 0.6, ztop, 0.035)
     cyl("Shower Chrome", hx, hy, ztop - 0.62, ztop - 0.58, 0.5, 0.48)
@@ -3851,7 +3852,7 @@ for it in FURN:
     xv = fx0 + tt
     rec(f"furniture.{it['id']}.valves", "furniture", "Shower valves and handheld", "furniture", tog="finish", room=room,
         info=dict(model="Thermostatic valve with two volume controls (rain head, handheld), and a handheld on a 30 in slide bar (A-11; models ASSUMED)",
-                  notes=["Valves and handheld on the west wall as A-11 draws them. The bar on the north wall is gone (Maxwell, 11/21/2026: he could not tell what it was)."]))
+                  notes=["Valves and handheld on the west wall as A-11 draws them. The bar on the north wall is gone (owner, 11/21/2026: he could not tell what it was)."]))
     for yv in it.get("valves_y", [28.1, 28.6, 29.1]):
         box("Shower Chrome", xv, xv + 0.03, yv - 0.17, yv + 0.17, 3.73, 4.07)       # square trim plate
         box("Shower Chrome", xv + 0.03, xv + 0.2, yv - 0.04, yv + 0.04, 3.86, 3.94)  # lever
@@ -3873,7 +3874,7 @@ for it in FURN:
         box("Hose", xv + 0.1, xv + 0.15, min(ya, yb2) - 0.02, max(ya, yb2) + 0.02, min(za, zb), max(za, zb))
 
 
-# ------------------------------------------------------------------ bath 2 tub: fabric shower curtain (Maxwell, 11/21/2026)
+# ------------------------------------------------------------------ bath 2 tub: fabric shower curtain (owner, 11/21/2026)
 def thin_panel(mat, p, q, z0, z1, t=0.01):
     """a thin vertical panel between plan points p and q"""
     dx, dy = q[0] - p[0], q[1] - p[1]
@@ -3893,8 +3894,8 @@ for it in FURN:
     fab = paint(cu.get("color", "#DCD6C8"))
     MATERIALS[fab].update(rough=0.92)
     rec(f"furniture.{it['id']}.curtain", "furniture", "Shower curtain", "furniture", tog="finish", room=room_at((x0c + x1c) / 2, yr),
-        info=dict(model="Fabric shower curtain (cotton or linen look, 72 x 72 in class, colour ASSUMED) on a straight satin brass rod, wall to wall (brass, Maxwell 12/1/2026)",
-                  notes=["Fabric curtain instead of the fixed glass panel (Maxwell, 11/21/2026). Shown drawn most of the way, open at the faucet end."]))
+        info=dict(model="Fabric shower curtain (cotton or linen look, 72 x 72 in class, colour ASSUMED) on a straight satin brass rod, wall to wall (brass, the owner 12/1/2026)",
+                  notes=["Fabric curtain instead of the fixed glass panel (owner, 11/21/2026). Shown drawn most of the way, open at the faucet end."]))
     box("Bath Brass", x0c, x1c, yr - 0.035, yr + 0.035, zr - 0.035, zr + 0.035)
     for xe in (x0c, x1c):                                                           # wall flanges
         cx_ = xe + (0.02 if xe == x0c else -0.02)
@@ -3911,7 +3912,7 @@ for it in FURN:
         box("Bath Brass", xs[k] - 0.02, xs[k] + 0.02, yr - 0.05, yr + 0.05, zr - 0.13, zr + 0.06)
 
 
-# ------------------------------------------------------------------ closet 1: shelves, rods and clothes (Maxwell, 11/21/2026)
+# ------------------------------------------------------------------ closet 1: shelves, rods and clothes (owner, 11/21/2026)
 # A-11 shows clothes shelving along the west room's west wall and around the east bay. Shelf and rod units are fixtures
 # (Cabinets, fixtures and trim); the clothes, folded stacks and shoes are Belongings.
 CL1 = C.get("closet1", {})
@@ -3939,7 +3940,7 @@ if CL1.get("enabled"):
             info=dict(model=f"Closet system, painted shelves and brushed nickel rods, {ftin(L1 - L0)} long, {ftin(dep)} deep (layout from A-11 CLOTHES SHELVING; details ASSUMED)",
                       specs=[["Hanging", {"double": "double hang, rods at 3'-6\" and 7'-0\"", "long": "long hang, rod at 5'-8\"", "shelves": "no rod"}[u["kind"]]],
                              ["Shelves", "top shelf at 7'-4\" and one over the long hang" if u["kind"] != "shelves" else "seven shelves, 12 in apart"]],
-                      notes=["Fills the master closet (Maxwell, 11/21/2026)."]))
+                      notes=["Fills the master closet (owner, 11/21/2026)."]))
         t_ = 0.06
         for a in (L0, L1 - t_):                                 # end panels
             U(sh, a, a + t_, 0, dep, 0, 7.5)
@@ -4005,7 +4006,7 @@ MATERIALS.update({
 
 
 def web_bench(it):
-    """Built-in mudroom unit filling the entry alcove, after Maxwell's reference photo (11/17/2026). Seen from the
+    """Built-in mudroom unit filling the entry alcove, after the owner's reference photo (11/17/2026). Seen from the
     front, left to right: a base cabinet with a stone counter and a tall cabinet over it, then the bench with open bays
     (a rubber boot tray with a divider in each), a paneled back with coat hooks, open cubbies above the hooks, and glass
     door cabinets across the top. u runs left to right seen from the front, v from the back wall out, z up."""
@@ -4108,7 +4109,7 @@ def web_towel_warmer(it):
 WEB_META["cull"].append(dict(box=[33.0, 28.8, 3.9, 35.6, 29.25, 4.1], materials=["Brushed Nickel"]))
 
 def web_l_couch(it):
-    """L sectional in the living room's north east corner, from the ships ladder mockup Maxwell picked (option E,
+    """L sectional in the living room's north east corner, from the ships ladder mockup the owner picked (option E,
     11/21/2026): the long leg along the north wall facing south, the short leg along the bath 1 wall facing west, its
     south end under the ladder's upper flight. Plain sage fabric, low black legs. corner = [x, y] of the outside
     corner (east end of the back, against the walls); nl, el = overall lengths along the north and east walls."""
@@ -4146,7 +4147,7 @@ def web_l_couch(it):
 
 
 def web_seated_person(it):
-    """A 6'-0" adult sitting upright, to check head clearance (Maxwell 11/21/2026: someone on the couch as close to the
+    """A 6'-0" adult sitting upright, to check head clearance (owner 11/21/2026: someone on the couch as close to the
     ladder as they can sit). x, y = the middle of the back where it meets the seat back; facing = compass direction
     they face; seat = seat cushion top (ft), they sink 3/4 in. Proportions are typical for a 6 ft man: sitting height
     (seat to crown) 37 1/2 in, shoulders 24 1/2 in over the seat, buttock to knee 24 1/2 in, knee 22 1/2 in up."""
@@ -4186,7 +4187,7 @@ def lhexa(mat, fr, corners):
 
 
 def web_dining_table(it):
-    """Shaker style solid maple table from Maxwell's reference photo (11/21/2026): plain thick top, a deep apron set
+    """Shaker style solid maple table from the owner's reference photo (11/21/2026): plain thick top, a deep apron set
     back under it, square legs tapered on their two inside faces. facing = the way the long axis runs (0 = east west)."""
     L, W, H = it.get("l", 7.0), it.get("w", 40 / 12), it.get("h", 30 / 12)
     T, AP, LG, FT, SET = 1.25 / 12, 4 / 12, 2.75 / 12, 1.5 / 12, 1.5 / 12      # top, apron depth, leg at the top and foot, apron setback
@@ -4275,7 +4276,7 @@ MATERIALS.update({
 
 
 def web_bar_stool(it):
-    """Counter stool after Maxwell's reference photo (11/21/2026): cognac leather seat with a curved low back that wraps
+    """Counter stool after the owner's reference photo (11/21/2026): cognac leather seat with a curved low back that wraps
     round the sides, vertical channel stitching on the back, four thin black tapered legs splayed a little, and a square
     footrest ring. Seat height to suit the 36 in island counter (counter height, not bar height). a runs to the sitter's
     right, b toward the front (facing), z up."""
@@ -4347,7 +4348,7 @@ def web_bar_stool(it):
         lbox("Plastic Grey", fr, bot[0] - 0.02, bot[0] + 0.02, bot[1] - 0.02, bot[1] + 0.02, 0.003, 0.012)
 
 
-# ------------------------------------------------------------------ bathroom vanities (Maxwell 11/26/2026)
+# ------------------------------------------------------------------ bathroom vanities (owner 11/26/2026)
 # One Shaker design in three sizes, from his reference photos: the Wyndham Beckett 84 in double vanity (navy, brushed
 # gold bar pulls, white quartz top, short square feet) is the master's style; the hall bath and powder room vanities are
 # the same design with fewer sections (sizes and layouts like the 42 in Ariel Hepburn and the 36 in allen + roth
@@ -4355,9 +4356,9 @@ def web_bar_stool(it):
 MATERIALS.update({
     "Vanity Mirror": dict(color="#DCE3E6", rough=0.03, metal=1.0),
     "Sink Porcelain": dict(color="#F4F3F0", rough=0.15),
-    # Moreno Bath Carla 72 in the master (Maxwell 11/29/2026) and its white reinforced acrylic top. Its White Oak was first
+    # Moreno Bath Carla 72 in the master (owner 11/29/2026) and its white reinforced acrylic top. Its White Oak was first
     # sampled from the listing photo (carla_white_oak.jpg, tools/make_cabinet_texture.py)
-    # (Maxwell 12/1/2026: matched to the house white oak, plain sawn clear satin, instead of the sampled factory colour)
+    # (owner 12/1/2026: matched to the house white oak, plain sawn clear satin, instead of the sampled factory colour)
     "Carla White Oak": dict(color="#FFFFFF", rough=0.48, map="white_oak_plain.jpg", normal="white_oak_plain_normal.jpg", normal_scale=0.45, tile=0.8, grain="long"),
     "Vanity Acrylic": dict(color="#F5F5F2", rough=0.12),
 })
@@ -4368,7 +4369,7 @@ VAN_MM = 1 / 304.8                                # Moreno's spec sheets are in 
 
 
 def web_vanity_carla(it):
-    """Moreno Bath Carla 72 in White Oak (Maxwell 11/29/2026): two Carla 36 bases side by side (36L on your left with
+    """Moreno Bath Carla 72 in White Oak (owner 11/29/2026): two Carla 36 bases side by side (36L on your left with
     its drawer stack on the outside, 36R mirrored) under one 71 in reinforced acrylic double sink top. Flat slab
     fronts on a recessed toe kick plinth. Sizes from the Moreno Carla spec sheet (36L, mm): base 894 wide, 495 deep,
     850 high; plinth 120 high; fronts 730 high; drawer stack 320 wide with fronts 185, 176, 176, 176 high; two doors
@@ -4381,7 +4382,7 @@ def web_vanity_carla(it):
     W0 = (WT - 2 * BW) / 2                        # top overhang past each end of the pair
     gap = ((s1 - s0) - WT) / 2                    # alcove left over at each end (open, it is freestanding)
     oak = "Carla White Oak"
-    PULL = "Cabinet Pull"                         # satin brass bar pulls in place of the matte black ones it ships with (Maxwell 12/1/2026)
+    PULL = "Cabinet Pull"                         # satin brass bar pulls in place of the matte black ones it ships with (owner 12/1/2026)
 
     def P(u, v):
         if fc == 90: return back + v, s1 - gap - u
@@ -4506,7 +4507,7 @@ def web_vanity_carla(it):
             vb("Stainless", su - 0.35 * I, su + 0.35 * I, CT, 2.75 * I, zs_, zs_ + 0.7 * I)
             vc("Stainless", su, 2.5 * I, zs_ + 0.7 * I, ZC, 0.2 * I)
             vb("Plastic Grey", su - 0.4 * I, su + 0.4 * I, 2.75 * I, 3.4 * I, zs_ - 0.1 * I, zs_ + 0.8 * I)
-        # single hole faucet, brushed nickel (Maxwell 12/1/2026; faucets are not included, model ASSUMED)
+        # single hole faucet, brushed nickel (owner 12/1/2026; faucets are not included, model ASSUMED)
         fu, fv, FN = hc, 1.8 * I, "Brushed Nickel"
         vc(FN, fu, fv, ZT, ZT + 0.3 * I, 1.0 * I)
         vc(FN, fu, fv, ZT, ZT + 11.5 * I, 0.6 * I)
@@ -4537,8 +4538,8 @@ def web_vanity(it):
     W = sum(wid)
     gap = ((s1 - s0) - W) / 2                     # side splashes fill what is left of the alcove, if anything
     paintc = "Cabinet Wood" if it.get("finish") == "white_oak" else paint(it.get("color", "#2B3A55"))
-    PULL, TOP = "Cabinet Pull", "Counter"        # satin brass pulls (bath hardware is brass, Maxwell 12/1/2026)
-    FAU = "Brushed Nickel"                       # faucets brushed nickel (Maxwell 12/1/2026)
+    PULL, TOP = "Cabinet Pull", "Counter"        # satin brass pulls (bath hardware is brass, the owner 12/1/2026)
+    FAU = "Brushed Nickel"                       # faucets brushed nickel (owner 12/1/2026)
 
     def P(u, v):                                  # u from your left as you face the vanity, v out from the wall
         if fc == 90: return back + v, s1 - gap - u
@@ -4574,7 +4575,7 @@ def web_vanity(it):
             bw = min(16 * I, w - 1 * I)
             holes.append((u + w / 2 - bw / 2, u + w / 2 + bw / 2))
         u += w
-    # the case is hollow behind the fronts (Maxwell 11/27/2026: the drawers and doors open): partitions full height at
+    # the case is hollow behind the fronts (owner 11/27/2026: the drawers and doors open): partitions full height at
     # the stiles, and inside each opening a back, a floor and a top. Drawer sections are open from the floor to the
     # top rail; a sink section is open below the false drawer, with the basins let into the solid block above it.
     edges = [0] + [c for a in opens for c in a] + [W]
@@ -4633,7 +4634,7 @@ def web_vanity(it):
     if gap > 0.001:                                # side splashes against both walls
         for u0 in (-gap, W):
             vb(TOP, u0, u0 + gap, 0, VO, ZT, ZT + 4 * I)
-    # fronts. Every drawer slides out on its box and the sink doors swing open (Maxwell 11/27/2026); the sink's top
+    # fronts. Every drawer slides out on its box and the sink doors swing open (owner 11/27/2026); the sink's top
     # front is a false drawer, as on the Beckett, and stays put.
     ax0, ax1, ou = P(0, 0), P(1, 0), P(0, 1)
     axv, outv = (ax1[0] - ax0[0], -(ax1[1] - ax0[1])), (ou[0] - ax0[0], -(ou[1] - ax0[1]))
@@ -4708,7 +4709,7 @@ def web_vanity(it):
 
 
 def web_toilet(it):
-    """Two piece toilet with an elongated bowl (Maxwell 11/27/2026: every toilet elongated). back = the drywall face it
+    """Two piece toilet with an elongated bowl (owner 11/27/2026: every toilet elongated). back = the drywall face it
     stands against, x or y = its centre along that wall, facing = which way you face sitting on it. 12 in rough-in, about
     30 in deep, 17 in seat (comfort height). Sizes ASSUMED, typical of an elongated two piece."""
     I = VAN_IN
@@ -4755,7 +4756,7 @@ def web_toilet(it):
 def vanity_info(it):
     if it.get("style") == "carla":
         return dict(model="Moreno Bath Carla 72 in freestanding double vanity, White Oak finish, reinforced acrylic double sink top (SKU CARLA-72D)",
-                    price="$1,499.99 on sale, $1,979.99 list (morenobath.com, 11/29/2026)",
+                    price=PRICE_PRIVATE,
                     links=[["Moreno Bath Carla 72 in", "https://morenobath.com/carla-72-freestanding-bathroom-vanity-with-double-sink/"],
                            ["Carla spec sheets (Google Drive)", "https://drive.google.com/file/d/1zabO5GkgqbsYFhSRFyPyCq2aMOTR1Tgt/view"]],
                     specs=[["Size", "71 in wide, 19 3/4 in deep, 35 1/2 in to the top of the counter"],
@@ -4763,7 +4764,7 @@ def vanity_info(it):
                            ["Each base, outside in", "four drawers (320 mm wide), then two doors (284 x 514 mm) over a wide drawer (570 mm)"],
                            ["Fronts", "flat slab, White Oak, on a recessed toe kick plinth 120 mm high"],
                            ["Sinks", "two rectangular acrylic bowls about 28 3/4 in apart, centre to centre (from the listing photo; bowl size ASSUMED)"],
-                           ["Pulls", "satin brass bars in place of the matte black ones it ships with (Maxwell 12/1/2026): 256 mm (10 1/16 in) and 160 mm (6 5/16 in) hole spacing to reuse the holes"],
+                           ["Pulls", "satin brass bars in place of the matte black ones it ships with (owner 12/1/2026): 256 mm (10 1/16 in) and 160 mm (6 5/16 in) hole spacing to reuse the holes"],
                            ["Not included", "faucets, drains, mirrors (brushed nickel single hole faucets and black framed mirrors shown, ASSUMED)"]],
                     notes=list(it.get("notes", [])))
     secs, wid = it["sections"], it["widths_in"]
@@ -4775,11 +4776,11 @@ def vanity_info(it):
     return dict(model=f"{W:g} in {'double' if sinks > 1 else 'single'} sink Shaker vanity, {colour}, satin brass pulls, white quartz top (style of the Wyndham Beckett; maker ASSUMED)",
                 specs=[["Size", f"{W:g} in wide, 22 in deep, 34 1/2 in to the counter"], ["Layout, left to right", lay],
                        ["Basin", f"{sinks} undermount rectangle, 16 x 12 in" if sinks > 1 else "undermount rectangle, 16 x 12 in"],
-                       ["Faucet", "single hole, brushed nickel (Maxwell 12/1/2026; model ASSUMED)"]],
+                       ["Faucet", "single hole, brushed nickel (owner 12/1/2026; model ASSUMED)"]],
                 notes=notes)
 
 
-# ------------------------------------------------------------------ bathroom hardware and painted walls (Maxwell 12/1/2026)
+# ------------------------------------------------------------------ bathroom hardware and painted walls (owner 12/1/2026)
 # Brass for every piece of bathroom hardware (towel bars and rings, paper holders, robe hooks, the towel warmer, the curtain
 # rod, pulls, toilet levers); faucets and shower trim brushed nickel. Config [furnishings] bath_hardware and [room_paint].
 def _wp(wall, a, v):
@@ -4813,7 +4814,7 @@ HW_MODEL = {"towel_bar": "24 in towel bar, satin brass, round posts", "towel_rin
 for hw in FU.get("bath_hardware", []):
     W_, a, z, k_ = hw["wall"], hw["at"], hw["z"], hw["kind"]
     rec(f"bath.hw.{hw['id']}", "furniture", HW_NAMES[k_], "furniture", room=hw.get("room") or room_at(*_wp(W_, a, 0.5)), tog="finish",
-        info=dict(model=HW_MODEL[k_] + " (maker ASSUMED; brass per Maxwell 12/1/2026)", notes=[hw.get("note", "")] if hw.get("note") else []))
+        info=dict(model=HW_MODEL[k_] + " (maker ASSUMED; brass per the owner 12/1/2026)", notes=[hw.get("note", "")] if hw.get("note") else []))
     if k_ == "towel_bar":
         L = hw.get("len_in", 24) / 12
         for e in (-1, 1):
@@ -4884,50 +4885,50 @@ WEB_BUILD = {"bed": web_bed, "nightstand": web_nightstand, "table_lamp": web_tab
              "bar_stool": web_bar_stool, "seated_person": web_seated_person, "vanity": web_vanity, "toilet": web_toilet}
 WEB_INFO = {
     "vanity": vanity_info,
-    "toilet": lambda it: dict(model="Two piece toilet, elongated bowl, comfort height (model ASSUMED)", specs=[["Bowl", "elongated, about 30 in from the wall to the front"], ["Seat", "about 17 in high"], ["Rough-in", "12 in (ASSUMED)"]], notes=["Every toilet in the house has an elongated bowl (Maxwell 11/27/2026)."]),
-    "dining_table": lambda it: dict(model=f"Shaker style solid maple dining table, honey finish, {round(it.get('l', 7.0) * 12)} x {round(it.get('w', 40 / 12) * 12)} in, {round(it.get('h', 2.5) * 12)} in high (style from Maxwell's reference photo; maker and size ASSUMED)",
+    "toilet": lambda it: dict(model="Two piece toilet, elongated bowl, comfort height (model ASSUMED)", specs=[["Bowl", "elongated, about 30 in from the wall to the front"], ["Seat", "about 17 in high"], ["Rough-in", "12 in (ASSUMED)"]], notes=["Every toilet in the house has an elongated bowl (owner 11/27/2026)."]),
+    "dining_table": lambda it: dict(model=f"Shaker style solid maple dining table, honey finish, {round(it.get('l', 7.0) * 12)} x {round(it.get('w', 40 / 12) * 12)} in, {round(it.get('h', 2.5) * 12)} in high (style from the owner's reference photo; maker and size ASSUMED)",
                                     specs=[["Seats", "8: three on each side and one at each end"], ["Legs", "square, tapered on the inside faces"], ["Clearance", "about 3 ft or more behind every chair pulled out"]],
-                                    notes=["Replaced the Gallinera table and six chairs (Maxwell 11/21/2026, from his reference photo)."]),
-    "dining_chair": lambda it: dict(model="Maple side chair to match the table: wide flat back panel and lower rail, sculpted seat, square legs with stretchers (style from Maxwell's reference photo, ASSUMED)",
+                                    notes=["Replaced the Gallinera table and six chairs (owner 11/21/2026, from his reference photo)."]),
+    "dining_chair": lambda it: dict(model="Maple side chair to match the table: wide flat back panel and lower rail, sculpted seat, square legs with stretchers (style from the owner's reference photo, ASSUMED)",
                                     specs=[["Size", f"{round(it.get('w', 18.5 / 12) * 12, 1)} in wide, {round(it.get('d', 19.5 / 12) * 12, 1)} in deep, seat {round(it.get('seat', 1.5) * 12)} in, back {round(it.get('back', 34 / 12) * 12)} in"]]),
     "fruit_bowl": lambda it: dict(model="Wooden bowl of green apples"),
     "jute_rug": lambda it: dict(model=f"Natural jute rug, {ftin(it['w'])} x {ftin(it['l'])} (ASSUMED)", notes=["Big enough that the chairs stay on it when pulled out."]),
-    "bar_stool": lambda it: dict(model="Counter stool, cognac leather with a channel stitched low back and black metal legs (style from Maxwell's photo, exact model ASSUMED)",
+    "bar_stool": lambda it: dict(model="Counter stool, cognac leather with a channel stitched low back and black metal legs (style from the owner's photo, exact model ASSUMED)",
                                  specs=[["Seat height", f"{it.get('seat_in', 26.0):g} in, for the 36 in island counter"], ["Footrest", f"{it.get('foot_in', 9.0):g} in off the floor"],
                                         ["Size", "about 18 in wide, 18 in deep, back about 37 in high"]],
-                                 notes=["Replaces the round wood bar stools (Maxwell, 11/21/2026). Counter height because the island is a standard 36 in counter; bar height stools (30 in seat) would sit too high."]),
+                                 notes=["Replaces the round wood bar stools (owner, 11/21/2026). Counter height because the island is a standard 36 in counter; bar height stools (30 in seat) would sit too high."]),
     "seated_person": lambda it: dict(model="A 6'-0\" adult sitting upright, for checking head clearance (mockup)",
                                      specs=[["Crown of the head", f"{ftin(it.get('seat', 1.45) - 0.06 + it.get('sitting_in', 37.5) / 12)} above the floor"],
                                             ["Sitting height", f"{it.get('sitting_in', 37.5):g} in, seat to crown"]],
-                                     notes=["Sat as close to the ladder as the couch allows (Maxwell 11/21/2026)."]),
+                                     notes=["Sat as close to the ladder as the couch allows (owner 11/21/2026)."]),
     "l_couch": lambda it: dict(model=f"L sectional, {ftin(it.get('nl', 9.5))} along the north wall by {ftin(it.get('el', 7.5))} along the bath 1 wall, {ftin(it.get('d', 3.1))} deep, seat 17 in, back 33 in (size from the ladder mockup, model ASSUMED)",
-                               notes=["The L couch from the corner landing ladder mockup (option E) that Maxwell picked 11/21/2026. Its short leg runs under the ladder's upper flight; the flight's underside is well above the couch back there."]),
-    "bed": lambda it: dict(model="Queen bed, 60 x 80 in mattress on a white oak platform (ASSUMED)", notes=["Queen, and placed so the side tables clear both doors (Maxwell, 11/16/2026)."]),
+                               notes=["The L couch from the corner landing ladder mockup (option E) that the owner picked 11/21/2026. Its short leg runs under the ladder's upper flight; the flight's underside is well above the couch back there."]),
+    "bed": lambda it: dict(model="Queen bed, 60 x 80 in mattress on a white oak platform (ASSUMED)", notes=["Queen, and placed so the side tables clear both doors (owner, 11/16/2026)."]),
     "nightstand": lambda it: dict(model=f"Nightstand, {ftin(it.get('w', 1.4))} wide (ASSUMED)"),
     "table_lamp": lambda it: dict(model="Table lamp (ASSUMED)"),
     "desk_lamp": lambda it: dict(model="UPLIFT E3 LED desk lamp, black (came with the desk order)"),
-    "l_desk": lambda it: dict(model="UPLIFT V2 L-shaped standing desk", price="$1,462.85 (04/2022, order SO778262)",
+    "l_desk": lambda it: dict(model="UPLIFT V2 L-shaped standing desk", price=PRICE_PRIVATE,
                               specs=[["Size", "60\" main x 60\" return, return on the right"], ["Top", "1\" walnut laminate, main 59.6 x 30 in, return 30 x 27.5 in"],
                                      ["Frame", "V2 C-frame, 3 legs, black"], ["Controls", "Advanced keypad"], ["Shown at", "29 in, seated height (it stands up to about 50 in)"]],
-                              notes=["Maxwell's own desk, from his UPLIFT order. Turned 90 degrees counterclockwise so you sit facing north toward the window (Maxwell, 11/17/2026).",
+                              notes=["The owner's own desk, from his UPLIFT order. Turned 90 degrees counterclockwise so you sit facing north toward the window (owner, 11/17/2026).",
                                      "The main top stands 6 in off the north wall so it clears the window stool when raised to standing height."]),
     "office_chair": lambda it: dict(model="Office chair (stand in, ASSUMED)"),
     "tv_console": lambda it: dict(model=f"Low white oak media console, {ftin(it.get('w', 5.5))} long (style and size ASSUMED)",
                                   specs=[["Size", f"{ftin(it.get('w', 5.5))} long, {round(it.get('d', 17 / 12) * 12)} in deep, {round(it.get('h', 22 / 12) * 12)} in high on {round(it.get('leg', 4 / 12) * 12)} in legs"],
                                          ["Inside", "Slatted doors at both ends, an open middle bay for the network box and a game console"],
                                          ["On top", f"A {ftin(it.get('soundbar', 3.0))} soundbar" if it.get("soundbar", 3.0) else "Nothing"]],
-                                  notes=["Under the 70 in TV, centred on it (Maxwell 11/21/2026). A console a little wider than the TV (about 62 in) reads best.",
+                                  notes=["Under the 70 in TV, centred on it (owner 11/21/2026). A console a little wider than the TV (about 62 in) reads best.",
                                          "The TV's centre is at 72 in as U-11 draws it, so there is about 2 ft 8 in of wall between the console and the TV. Lowering the TV to 42 to 48 in to its centre would close that up; the mount blocking has to be set before drywall.",
                                          "The 16 in outlet behind it (U-11 #64) is hidden by the console; run cords through holes in its back. The plant that stood here moved to the south wall."]),
-    "bench": lambda it: dict(model="Built-in mudroom unit, painted light sage (A-11 bench and cubbies; style from Maxwell's reference photo, details ASSUMED)",
+    "bench": lambda it: dict(model="Built-in mudroom unit, painted light sage (A-11 bench and cubbies; style from the owner's reference photo, details ASSUMED)",
                              specs=[["Size", f"{ftin(it.get('w', 8.0))} wide, up to {ftin(it.get('top', 7.95))}"],
                                     ["Bench", f"{ftin(it.get('w', 8.0) - it.get('cab_w', 2.0))} long, seat {ftin(it.get('h', 1.5))} high, {int(it.get('bays', 3))} open bays, each with a black rubber boot tray split by a divider"],
                                     ["Left side", "base cabinet with a drawer and stone counter, tall cabinet above"],
                                     ["Above the bench", f"paneled back, {int(it.get('hooks', 5))} black coat hooks, {int(it.get('cubbies', 2))} open cubbies, glass door cabinets across the top"]],
-                             notes=["Rubber boot trays with dividers instead of shoe cubbies, and the mudroom layout from his reference photo (Maxwell, 11/17/2026)."]),
-    "towel_warmer": lambda it: dict(model="Wall mounted towel warmer, satin brass (A-11; brass per Maxwell 12/1/2026, model ASSUMED)", notes=["Moved here from the WC doorway, where it hung in the air (Maxwell, 11/17/2026)."]),
+                             notes=["Rubber boot trays with dividers instead of shoe cubbies, and the mudroom layout from his reference photo (owner, 11/17/2026)."]),
+    "towel_warmer": lambda it: dict(model="Wall mounted towel warmer, satin brass (A-11; brass per the owner 12/1/2026, model ASSUMED)", notes=["Moved here from the WC doorway, where it hung in the air (owner, 11/17/2026)."]),
 }
-# Bolted down pieces show with the cabinets and trim, not with Belongings (Maxwell, 11/20/2026: anything bolted down is
+# Bolted down pieces show with the cabinets and trim, not with Belongings (owner, 11/20/2026: anything bolted down is
 # not a belonging).
 BUILT_IN = {"bench", "towel_warmer", "vanity", "toilet"}
 WEB_NAMES = {"bench": "Mudroom bench and cabinets", "bed": "Queen bed", "nightstand": "Nightstand", "table_lamp": "Table lamp", "desk_lamp": "Desk lamp", "l_desk": "L-shaped standing desk", "office_chair": "Office chair", "towel_warmer": "Towel warmer", "tv_console": "TV console", "l_couch": "L sectional couch",
@@ -4963,7 +4964,7 @@ for it in FURN:
         WEB_META.setdefault("lights_moved", {})[f"{it['id']} bulb"] = [it["x"], it["y"], rnd(top_of(it) + 1.2)]
 
 # ------------------------------------------------------------------ spawns (as in export_web.py), eye height above the floor
-EYE = C.get("web", {}).get("eye_height_ft", 5.58)       # 5'-7" eyes, for a 5'-10" person (Maxwell, 11/16/2026)
+EYE = C.get("web", {}).get("eye_height_ft", 5.58)       # 5'-7" eyes, for a 5'-10" person (owner, 11/16/2026)
 SPAWNS = C.get("web", {}).get("spawns", {
     "Kitchen": [[10.5, 48.5], [3.0, 44.0]], "Living": [[19.5, 28.0], [30.0, 28.0]], "Dining": [[41.5, 43.5], [34.0, 48.0]],
     "Bed1": [[34.0, 10.0], [41.5, 5.0]], "Bed2": [[14.2, 9.4], [7.0, 4.5]], "Bed3": [[3.0, 20.8], [11.0, 15.0]],

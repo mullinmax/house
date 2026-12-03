@@ -25,7 +25,7 @@ THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const F = 0.3048;
-const EYE = 5.58 * F;          // 5'-7" eyes, a 5'-10" person (Maxwell, 11/16/2026)
+const EYE = 5.58 * F;          // 5'-7" eyes, a 5'-10" person (owner, 11/16/2026)
 const CROUCH = 3.2 * F;        // eye height crouched (C)
 const DUCK_MIN = 2.4 * F;      // lowest the eyes go when ducking under a sloped roof
 const HEAD = 0.35 * F;         // top of the head above the eyes
@@ -48,7 +48,7 @@ const ROOMS = {
 // plane keeps enough depth precision. 4x MSAA on High and Medium: it softens jaggies and turns one pixel cracks
 // between pieces into faint lines instead of bright specks.
 // ?dpr=1.5 pins the render scale (no adaptive drops), handy for screenshots or a fast machine.
-// Quality (menu, remembered on this device; Maxwell 11/22/2026). Every level draws the scene once; they differ in
+// Quality (menu, remembered on this device; the owner 11/22/2026). Every level draws the scene once; they differ in
 // what is done with that one image (see post processing below), so the ~2,000 draw calls never double.
 // High: full screen resolution up to 1.5x, 4x MSAA, sharp shadows, ambient occlusion (soft darkening in corners,
 // under cabinets and along trim; costs a few full screen passes at half resolution, no extra draw calls).
@@ -220,7 +220,7 @@ async function loadAll() {
     if (eq) lights.build({ rooms: houseMeta.rooms, items: eq.items, manifestLights: man.lights, lightsMoved: houseMeta.lights_moved, lightsRemoved: houseMeta.lights_removed, records: houseRecords });
     console.log(`house: ${house.recs.length} records built from house.json`);
   }
-  // Trees load only once their layer is on (off by default, Maxwell 11/20/2026: save viewers' compute). The furniture parts
+  // Trees load only once their layer is on (off by default, the owner 11/20/2026: save viewers' compute). The furniture parts
   // also hold the baked toilets, vanities, tubs and lights, so they load (after the house) whenever Belongings or
   // Cabinets, fixtures and trim is on. A shared link that shows a layer loads it with the rest.
   const qs = new URLSearchParams(location.search), shown = new Set((qs.get('show') || '').toLowerCase().split(','));
@@ -291,7 +291,7 @@ const isLow = () => quality === 'low';
 
 const upperPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6);   // the slice: everything above it is cut away. 1e6 = nothing clipped
 // Section faces. With the slice on you look down into cut walls, and inside a wall the layers' faces lie flush (SIP skins
-// on the foam, drywall on the studs), so they flickered (Maxwell, 11/20/2026). A back face is only in view where a solid
+// on the foam, drywall on the studs), so they flickered (owner, 11/20/2026). A back face is only in view where a solid
 // has been cut open, so a back face is drawn as that solid's cut face: its own material, lit as if it faced up like the
 // cut, a little darker so the cut reads, and 2 mm toward the eye so it always beats a flush face of the next layer (a
 // ray inside the OSB shows OSB). Off when the slice is off.
@@ -416,7 +416,7 @@ function mergeEquipEdits() {
   if (em.lights_added) houseMeta.lights_added = [...(houseMeta.lights_added || []), ...em.lights_added];
 }
 
-// White oak in the baked furniture GLBs (Maxwell 12/1/2026: plain sawn, clear satin everywhere): the same texture
+// White oak in the baked furniture GLBs (owner 12/1/2026: plain sawn, clear satin everywhere): the same texture
 // as the house's White Oak and Cabinet Wood (tools/make_white_oak.py), keeping each GLB texture's own transform.
 const OAK_GLB = /^(White Oak|Cabinet Wood)$/, oakImg = {};
 function oakGlb(m) {
@@ -657,7 +657,7 @@ const RE_FIXTURE = /pendant|lamp|sconce|wall_light|ceiling_light|fixture|can_lig
 function partOf(o) { let p = o; while (p && p.parent && p.parent !== world) p = p.parent; return p && p.parent === world ? p : null; }
 
 // The baked furniture export mixes moved-in things with bolted-down ones (toilets, vanities, the tub, mirrors, wet zone
-// tile, ceiling lights). Belongings is only what moves in (Maxwell, 11/20/2026: anything bolted down is not a belonging),
+// tile, ceiling lights). Belongings is only what moves in (owner, 11/20/2026: anything bolted down is not a belonging),
 // so the bolted pieces join Cabinets and trim, the lights join Electrical and anything left of the washer and dryer joins
 // Appliances. The export merged some pieces into one mesh per material, so those are split triangle by triangle: what
 // lies in a bath, the powder room or the laundry (below the loft floor) is a fixture.
@@ -995,7 +995,7 @@ function targetAt(ndc, info = false) {
 }
 function opAt(ndc) { const t = targetAt(ndc); return t && t.op ? t.op : null; }
 // A tap works doors and drawers and nothing else, so turning the view can never open an info card by accident.
-// Press and hold on a thing brings up its card (Maxwell, 11/17/2026). A tap anywhere else puts the card away.
+// Press and hold on a thing brings up its card (owner, 11/17/2026). A tap anywhere else puts the card away.
 // A mouse click still shows the card, as it always has: a click is deliberate in a way a finger lift is not.
 function act(ndc, card = true) {
   if (measure.on) { measure.pick(ndc); return; }      // measuring: every click or tap is a pick
@@ -1017,7 +1017,7 @@ function toast(msg, ms = 2200) {
 function toggle(op) { if (op) op.target = op.target ? 0 : 1; }
 
 // ---------------------------------------------------------------- camera modes
-let mode = 'orbit';             // orbit by default (Maxwell, 11/16/2026); Walk is a button away
+let mode = 'orbit';             // orbit by default (owner, 11/16/2026); Walk is a button away
 let lastRoom = null, jumping = false, noclip = false;
 const look = new PointerLockControls(camera, renderer.domElement);
 const orbit = new OrbitControls(camera, renderer.domElement);
@@ -1041,7 +1041,7 @@ function setMode(m) {
     if (!jumping) { jumping = true; jump(lastRoom || 'Outside_SW'); jumping = false; }
   }
 }
-// Leaving the overhead view drops you straight down from where the camera is (Maxwell, 11/27/2026: Walk snapped to
+// Leaving the overhead view drops you straight down from where the camera is (owner, 11/27/2026: Walk snapped to
 // the orbit centre), facing the way the camera faced. Only when there is nothing to stand on under the camera (past
 // the edge of the terrain) does it fall back to the floor under the orbit centre. No clip stays exactly where the
 // camera is, looking the same way, and just starts flying.
@@ -1108,18 +1108,18 @@ function applyToggles() {
     const id = { drywall: 'Drywall', extwalls: 'Extwalls', openings: 'Openings', finish: 'Finish', framing: 'Framing', electrical: 'Electrical', appliances: 'Appliances' }[k];
     if (id) for (const o of list) show(o, layerOn(id) && (roofOn || !underRoof(o)));    // ceilings are drywall under the roof: both must be on
   }
-  // One Trees layer for everything that grows (Maxwell, 11/17/2026: no separate Distant trees). Low quality (or ?lite) leaves the far woods out, for slow devices
+  // One Trees layer for everything that grows (owner, 11/17/2026: no separate Distant trees). Low quality (or ?lite) leaves the far woods out, for slow devices
   for (const o of treeMeshes) show(o, layerOn('Trees') && !(isLow() && o.userData.fullCount >= 80));
   if (equip) {
     show(equip.layers.appliances, layerOn('Appliances'));
-    show(equip.layers.vehicles, layerOn('Furniture'));     // Belongings: furniture, cars and storage are one layer (Maxwell, 11/20/2026)
+    show(equip.layers.vehicles, layerOn('Furniture'));     // Belongings: furniture, cars and storage are one layer (owner, 11/20/2026)
     show(equip.layers.storage, layerOn('Furniture'));
     show(equip.layers.mechanical, layerOn('Mechanical'));
     show(equip.layers.fans, layerOn('Fans'));
     show(equip.layers.lighting, layerOn('Lighting'));
     show(equip.layers.electrical, layerOn('Electrical'));
     show(equip.layers.lowvolt, layerOn('Lowvolt'));
-    show(equip.layers.plantings, layerOn('Trees'));        // the trees Maxwell planted go with every other tree
+    show(equip.layers.plantings, layerOn('Trees'));        // the trees the owner planted go with every other tree
     show(equip.layers.ducts, layerOn('Ducts'));
     show(equip.layers.trusses, layerOn('Trusses'));
     for (const o of bakedDeck) show(o, house ? true : !layerOn('Trusses'));     // the baked house's thin deck gives way to the trusses' own
@@ -1487,7 +1487,7 @@ function setNight(on) {
   $('tTime').title = on ? 'Switch to day: the sun comes up and the room lights go off' : 'Switch to night: the sun goes down and the room lights come on';
   if (!manifest.sun_direction) sunDir.set(0.25, 0.55, 0.8).normalize();   // a mid-afternoon sun from the south
   // night: the sun light becomes a cool moon from the same side, enough to read the siding, the yard and the window
-  // frames from outside (Maxwell, 11/30/2026), and a little through the windows
+  // frames from outside (owner, 11/30/2026), and a little through the windows
   sun.intensity = on ? MOON : 2.6; sun.color.set(on ? 0x9fb4dc : sunColor); sun.userData.moon = on;   // (Photo mode reads moon as night)
   hemi.intensity = on ? 0.16 : 1.1; hemi.color.set(on ? 0x5a6a8a : 0xdfe8f2);
   fill.intensity = on ? 0.03 : 0.25;
@@ -1703,7 +1703,7 @@ function fly(dt) {
 }
 
 // Orbit: W A S D slide the point you orbit around across the ground, relative to the way you face. Space raises
-// that point and Shift lowers it, like flying up and down (Maxwell, 11/17/2026). The pace grows with the distance.
+// that point and Shift lowers it, like flying up and down (owner, 11/17/2026). The pace grows with the distance.
 const ORBIT_TOP = 60 * F;
 function panOrbit(dt) {
   let f = 0, r = 0, u = 0;
@@ -1743,7 +1743,7 @@ function walk(dt) {
   let move = vel.clone().multiplyScalar(dt);
   const p = camera.position;
   // On a ship's ladder the treads and the landing edge are too steep to step up one by one, so the climb follows the
-  // ladder's slope instead and walls are not checked until you are off it (Maxwell, 11/16/2026: could not step off the top).
+  // ladder's slope instead and walls are not checked until you are off it (owner, 11/16/2026: could not step off the top).
   const climbing = climbAt(p, RADIUS) !== null || climbAt(p.clone().add(move), RADIUS) !== null;
   for (let i = 0; i < 2 && !climbing && move.lengthSq() > 1e-10; i++) {    // slide along walls
     const len = move.length(), dir = move.clone().divideScalar(len);

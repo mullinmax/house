@@ -5,19 +5,16 @@
   "truss_rule": "Ducts through the open web floor trusses: 7 in round max (7 in only if verified). Use more runs, not bigger ones.",
   "over_limit": [],
   "quote": {
-   "ref": "MMUL8476-8",
-   "date": "11/19/2026",
-   "total": "$11,904.57",
-   "vendor": "Geo-Hydro Supply (Greg Beach)",
-   "terms": "Prices held through 12/31/2026. About 2 weeks from order to shipping. Freight $550 is an estimate, not a firm rate. Tax 6.75%."
+   "vendor": "Geo-Hydro Supply",
+   "private": "Quote number, prices and terms are in the private house-notes repo (hvac/equipment-and-orders.md)."
   }
  },
  "sections": [
   {
    "id": "order",
-   "title": "In the equipment order (MMUL8476-8)",
+   "title": "In the equipment order",
    "buy": "Geo-Hydro Supply",
-   "note": "Geo-Hydro Supply (Greg Beach), quote MMUL8476-8 of 11/19/2026, total $11,904.57. Prices held through 12/31/2026. About 2 weeks from order to shipping. Freight $550 is an estimate, not a firm rate. Tax 6.75%.",
+   "note": "Geo-Hydro Supply. Quote number, prices and terms are in the private house-notes repo (hvac/equipment-and-orders.md).",
    "rows": [
     {
      "item": "GZT048J11RM1CCS",
@@ -26,17 +23,17 @@
      "unit": "ea",
      "where": "",
      "note": "",
-     "price": "$9,979.20",
+     "price": "",
      "status": "On the quote"
     },
     {
      "item": "WD-RES1-1000",
-     "spec": "10 year parts only warranty (deducts $499.80, no labor allowance)",
+     "spec": "10 year parts only warranty (credit, no labor allowance)",
      "qty": 1,
      "unit": "ea",
      "where": "",
      "note": "",
-     "price": "-$499.80",
+     "price": "",
      "status": "On the quote"
     },
     {
@@ -46,7 +43,7 @@
      "unit": "ea",
      "where": "",
      "note": "It bolts onto the discharge: confirm it fits the end discharge this layout uses (the quote calls the package side discharge).",
-     "price": "$514.20",
+     "price": "",
      "status": "On the quote"
     },
     {
@@ -56,7 +53,7 @@
      "unit": "ea",
      "where": "",
      "note": "",
-     "price": "$132.00",
+     "price": "",
      "status": "On the quote"
     },
     {
@@ -66,7 +63,7 @@
      "unit": "ea",
      "where": "",
      "note": "",
-     "price": "$87.84 each",
+     "price": "",
      "status": "On the quote"
     },
     {
@@ -76,7 +73,7 @@
      "unit": "ea",
      "where": "",
      "note": "Needs 6-1/2 in under the unit, so the unit sits on a 6-1/2 in pad.",
-     "price": "$29.34",
+     "price": "",
      "status": "On the quote"
     },
     {
@@ -86,7 +83,7 @@
      "unit": "ea",
      "where": "",
      "note": "",
-     "price": "$271.20",
+     "price": "",
      "status": "On the quote"
     },
     {
@@ -96,7 +93,7 @@
      "unit": "ea",
      "where": "",
      "note": "A regional freight terminal pickup is cheaper.",
-     "price": "$550.00",
+     "price": "",
      "status": "On the quote"
     },
     {
@@ -105,9 +102,9 @@
      "qty": 1,
      "unit": "",
      "where": "",
-     "note": "Not on MMUL8476-8. The July loop quote MMUL8476-5 listed a GF-1366 1 in hose kit ($201), but Greg suggested holding it until the heat pump was picked. Check the barn box from the 7/31 pickup and ask Greg whether it fits the right hand GZT048.",
+     "note": "Not on the equipment order. The earlier loop materials order listed a GF-1366 1 in hose kit, held until the heat pump was picked. Check the barn box from the 7/31 pickup and ask the supplier whether it fits the right hand GZT048.",
      "price": "",
-     "status": "Ask Greg"
+     "status": "Ask the supplier"
     },
     {
      "item": "Flow center placement",
@@ -115,9 +112,9 @@
      "qty": 1,
      "unit": "",
      "where": "",
-     "note": "Asked Greg on 11/18, not answered yet. Confirm before ordering, or move it to the attic.",
+     "note": "Asked the supplier on 11/18, not answered yet. Confirm before ordering, or move it to the attic.",
      "price": "",
-     "status": "Ask Greg"
+     "status": "Ask the supplier"
     }
    ]
   },
@@ -125,7 +122,7 @@
    "id": "equipment",
    "title": "Buy separately: heat pump install parts",
    "buy": "Separately",
-   "note": "Not on Greg's quote and not drawn in the model yet.",
+   "note": "Not on the supplier's quote and not drawn in the model yet.",
    "rows": [
     {
      "item": "Secondary drain pan with float switch",
@@ -192,7 +189,7 @@
      "unit": "ea",
      "where": "",
      "note": "",
-     "price": "About $1,580 to $1,790",
+     "price": "",
      "status": ""
     },
     {
@@ -202,7 +199,7 @@
      "unit": "ea",
      "where": "",
      "note": "",
-     "price": "About $34 each",
+     "price": "",
      "status": ""
     },
     {
@@ -262,7 +259,7 @@
      "unit": "ea",
      "where": "",
      "note": "",
-     "price": "About $30 to $50",
+     "price": "",
      "status": ""
     },
     {
@@ -302,7 +299,7 @@
      "unit": "ea",
      "where": "",
      "note": "Opens whenever the hood runs on medium or high, and starts the fan.",
-     "price": "About $284 to $355",
+     "price": "",
      "status": ""
     },
     {
@@ -332,17 +329,17 @@
      "unit": "ea",
      "where": "",
      "note": "Speed control to trim it to the hood on high.",
-     "price": "About $300 to $500",
+     "price": "",
      "status": ""
     },
     {
      "item": "24 V relay, for example Functional Devices RIB2401B",
-     "spec": "Wired across the makeup air damper: starts the fan. Not wired to the blower (Maxwell, 11/21/2026)",
+     "spec": "Wired across the makeup air damper: starts the fan. Not wired to the blower (owner, 11/21/2026)",
      "qty": 1,
      "unit": "ea",
      "where": "",
      "note": "",
-     "price": "About $25 to $40",
+     "price": "",
      "status": ""
     },
     {
@@ -362,7 +359,7 @@
      "unit": "ea",
      "where": "",
      "note": "Stops supply air going backward out the makeup air duct.",
-     "price": "About $20 to $50",
+     "price": "",
      "status": ""
     },
     {
@@ -392,7 +389,7 @@
      "unit": "ea",
      "where": "",
      "note": "Replaces one of the ERV's two 8 in hoods. No damper in the hood.",
-     "price": "About $60 to $150",
+     "price": "",
      "status": ""
     },
     {
@@ -411,8 +408,8 @@
      "qty": 1,
      "unit": "ea",
      "where": "",
-     "note": "Broan requires a filter downstream; MERV 13 so nothing comes in unfiltered (Maxwell, 11/21/2026).",
-     "price": "About $80 to $180",
+     "note": "Broan requires a filter downstream; MERV 13 so nothing comes in unfiltered (owner, 11/21/2026).",
+     "price": "",
      "status": ""
     },
     {
@@ -422,7 +419,7 @@
      "unit": "ea",
      "where": "",
      "note": "One in it, one spare.",
-     "price": "About $30 to $45 each",
+     "price": "",
      "status": ""
     },
     {

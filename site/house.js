@@ -204,7 +204,7 @@ function cylinder(get, mat, cx, cy, z0, z1, r0, r1, seg = 20) {
   }
 }
 // a flat polygon pushed along a vector: one closed solid (caps triangulated, so a plate or a bracket is not a pile of fan slabs
-// whose shared faces and seams draw as lines, Maxwell 11/27/2026). smooth = 1 shades the sides round (a pipe, a bolt head):
+// whose shared faces and seams draw as lines, the owner 11/27/2026). smooth = 1 shades the sides round (a pipe, a bolt head):
 // a vertex normal is the mean of its two sides' normals where they meet at under 40 degrees.
 const _sn = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 function triN(bk, a, b, c, ns, long) {
@@ -293,10 +293,10 @@ function bucketMesh(bk, name) {
 }
 
 // ---------------------------------------------------------------- view layers
-// Which Layers checkbox a record answers to, so the finishes can come off and leave the framing (Maxwell, 11/20/2026).
+// Which Layers checkbox a record answers to, so the finishes can come off and leave the framing (owner, 11/20/2026).
 // '' = always shown (slab, floors, loft ladder and railing).
 // Drywall is its own layer wherever it hangs: the room side of the SIP and clerestory walls, the ceilings and the range
-// hood's drywall box all go off with the Drywall layer, whatever record they belong to (Maxwell, 11/27/2026: the
+// hood's drywall box all go off with the Drywall layer, whatever record they belong to (owner, 11/27/2026: the
 // clerestory wall's drywall stayed up around the barn doors). tools/layer_check.mjs fails a PR if any slips out.
 export const DRYWALL_MATS = new Set(['Drywall', 'Hood Plaster']);
 // painted walls ([room_paint] in config.toml, e.g. the guest bath's sage) are drywall too: "Wall Paint <room>"

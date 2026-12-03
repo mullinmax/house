@@ -13,7 +13,7 @@ The knee braces get gusset plates (knee_gusset_*) instead of clip angles, so the
 Round 8 (11/24/2026): the lower flight's foot bracket is gone. A floor shoe (floor_shoe_qty1: base under the stringer's level foot,
 two cheeks up outside the first bracket's webs on its lower bolt, one slab anchor through each end tab) takes the foot, so every
 tread has the same bracket (11 per hand). Balcony ledger gets a 4th bolt beside the head beam; drill the ledger holes tight.
-Maxwell chose the NO STRIP option (11/24/2026): this folder is that kit (1 3/4 in oak treads, no tread strips, brackets with no front
+The owner chose the NO STRIP option (11/24/2026): this folder is that kit (1 3/4 in oak treads, no tread strips, brackets with no front
 flange and a 2 1/2 in seat with 3 x 11/32 holes for 5/16 x 1 1/2 lags). The older strip version is in ../sendcutsend_strips/.
 Cost pass (11/24/2026): tread brackets are 3/16 in A36 (solid FEA 10 to 12 ksi away from corners, about half of 0.6 Fy); bend
 deduction taken as 0.30 in for them, check the seat flange in SendCutSend's preview. Everything else stays 1/4 or 3/8.
@@ -25,12 +25,12 @@ R 2, riser corner R 1, and the seat ends where the round starts. South knee post
 rounded triangle on that line. The balcony deck grows to the rail lines (north and west); the old L plates are replaced by
 balcony_corner_plate_qty2 (SW and NW, mirror pair: bend one each way), whose flange bolts up through the end beam.
 The NE guard post runs down as the north knee post (one tube), so the north frame has only top and foot gussets.
-Round 11 (11/24/2026): the post bases go back to a small square plate (Maxwell: the stock angle bases looked overbuilt).
+Round 11 (11/24/2026): the post bases go back to a small square plate (owner: the stock angle bases looked overbuilt).
 post_base_plate_qty3 (1/2 in, 7 x 7, corners R 0.75) is one part under all three slab posts: four wedge anchors at the corners, and two
 countersunk holes for 3/8 flat heads that go up into two clip angles cut from stock L 2 x 2 x 3/8, 3 in long (buy as angle, not in this
 kit). One through bolt crosses the post and both clips. The south knee frame's corner plate is now an L with 2 bolts in the post and 2 in
 the head beam (no pivot). Both knee braces are now the same part: level top cut bearing under the frame at its west edge, plumb foot cut.
-Round 11b (11/25/2026): Maxwell asked whether the balcony's west beam is needed. It is not (frame model passes either way), so it is
+Round 11b (11/25/2026): the owner asked whether the balcony's west beam is needed. It is not (frame model passes either way), so it is
 gone, and the head arm runs out to the west edge under the brace top. The clip angles stay at 18.
 Every part is now attached: tools/ladder_drawings/check_attached.py --strict passes for the default and decor options. To get there
 the post bases use 2 through bolts each (clips are L 3 x 2 x 3/8, 3 in long, long leg up), the rail clips and post straps are replaced by
@@ -45,6 +45,6 @@ stringer post keeps post_base_plate (now qty 1) and its two clips.
 
 Round 14 (11/25/2026): tread bracket seats 1 1/2 in wide (were 2 1/2).
 
-Round 15 (11/27/2026): Maxwell chose the round pipe railing kit (config ladder_rail_style = "pipe"). The rail straps and the two rail post
+Round 15 (11/27/2026): the owner chose the round pipe railing kit (config ladder_rail_style = "pipe"). The rail straps and the two rail post
 bases leave the kit: the rail posts are 1 1/2 in schedule 40 pipe on stock railing flanges and the rails 1 1/4 in schedule 40 pipe joined by
 slip on kit fittings with set screws, all bought, none cut here.
