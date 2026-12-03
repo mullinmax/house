@@ -116,7 +116,6 @@ Trunks, plenums and boxes are usually made to measure by a sheet metal shop once
 | 34 x 20 in main return grille collar | Fabricated | 1 | piece | 0.6 ft, 0 turns | 1 in acoustic liner |
 | 14 x 36 in main return drop box | part of Main return (M-10) | 1 | piece | 2.9 ft, 0 turns | 1 in acoustic liner |
 | 34 x 14 in main return trunk | part of Main return (M-10) | 1 | piece | 4.8 ft, 0 turns | 1 in acoustic liner |
-| 12 x 12 in utility room transfer sleeve | Fabricated | 1 | piece | 1.0 ft, 0 turns | 1 in acoustic liner |
 | 14 x 24 in return plenum box | Fabricated | 1 | piece | 3.2 ft, 0 turns |  |
 | 50 x 10 in bedroom 1 return header box | part of Bedroom 1 return | 1 | piece | 0.6 ft, 0 turns |  |
 | 20 x 4 in study high return boot | Fabricated | 1 | piece | 1.4 ft, 0 turns |  |
@@ -151,7 +150,6 @@ Sidewall supply registers in the door walls should be long throw types aimed acr
 | 6 in round adjustable exhaust valve, metal, with mounting collar (ceiling) | Exhaust | 1 | ea |  |  |
 | 6 in round adjustable exhaust valve, metal, with mounting collar (sidewall) | Exhaust | 1 | ea |  |  |
 | 6 x 6 in ceiling exhaust grille | Exhaust | 1 | ea |  |  |
-| 12 x 12 in ceiling transfer grille | Return | 2 | ea |  |  |
 | 14 x 8 in sidewall return grille | Return | 6 | ea |  |  |
 | 22 x 4-1/2 in sidewall return grille | Return | 1 | ea |  |  |
 | 34 x 20 in sidewall return grille | Return | 1 | ea |  |  |
@@ -170,7 +168,7 @@ Estimated from the joint and length counts above.
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| Duct mastic, water based, UL 181 |  | 6 | gal | About 229 joints |  |
+| Duct mastic, water based, UL 181 |  | 6 | gal | About 227 joints |  |
 | Foil tape, UL 181A-P / 181B-FX |  | 10 | roll |  |  |
 | #8 x 1/2 in self drilling sheet metal screws | 3 per joint | 700 | ea |  |  |
 | Flex duct clamps or nylon duct ties | 2 per flex connection | 24 | ea |  |  |
@@ -195,7 +193,6 @@ Estimated from the joint and length counts above.
 | Return plenum box | Return |  | 14 x 24 in | 3.2 |  |  |  |  |
 | Study return | Return |  | 6 in round | 34.9 |  | yes | 14 | 1 |
 | Study high return | Return | Bedroom 4 / study | 20 x 4 in | 1.4 |  |  |  |  |
-| Utility room transfer grille | Return |  | 12 x 12 in | 1.0 |  |  |  |  |
 | Supply to Bath 1 | Supply | Bath 1 | 6 in round | 11.3 | 49 |  |  |  |
 | Supply to Bath 2 | Supply | Bath 2 | 6 in round | 2.0 | 37 |  |  | 1 |
 | Supply to Bedroom 1 | Supply | Bedroom 1 | 8 in round | 0.8 | 138 |  |  |  |

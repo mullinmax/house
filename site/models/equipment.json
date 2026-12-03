@@ -2263,9 +2263,9 @@
     ],
     "notes": [
      "The architect's plan names a ClimateMaster Tranquility 30 as the basis of design and assumes a downflow unit. This is the unit the supplier quoted and the owner sent the architect on 8/14/2026.",
-     "The supplier's the quote is for GZT048J11LM1CCS, which is a left hand return. This layout needs the right hand return version: standing at the water connection end, the return and filter are on the right. The unit is not ordered yet, so ask the supplier to quote the right hand model and confirm which side the service panels are on.",
+     "Ordered 11/25/2026 as the right hand return version (the first quote was a left hand return): standing at the water connection end, the return and filter are on the right. The supplier confirms the discharge can be changed in the field, out the end or out the side opposite the return. This layout uses the end.",
      "Service access from the GZT manual (p.17): 2 ft clear in front of the controls and compressor panel, which is the south (connection) end; 2 ft beside the blower door, which with end discharge is on the west side at the north end; working room for the reversing valve and heat exchanger on the west side and for the TXV and filter drier on the east side, both near the south end. The west aisle is 2 ft, the return plenum stops at the coil so the TXV corner is open, and the insulated ERV exhaust duct runs along the west wall about 4-1/2 ft above the deck, so the aisle is clear below that. The ERV hangs 2 ft south of the controls end.",
-     "Condensate: the drain is at the north end, the EZ-Trap needs 6-1/2 in of height so the unit sits on a 6-1/2 in pad, and the unit tilts 1/4 to 1/2 in toward the drain (p.19, p.35). Over a finished ceiling a secondary drain pan under the unit is the usual code answer; the manual shows it as optional.",
+     "Condensate goes to the washer drain in the laundry south wall (owner, 12/3/2026). The line is not drawn yet: the straight way east through the truss space is blocked by the 10 in bedroom return and the 7 in living room supply, so the route needs working out. The drain is at the north end, the EZ-Trap needs 6-1/2 in of height so the unit sits on a 6-1/2 in pad, and the unit tilts 1/4 to 1/2 in toward the drain (p.19, p.35). Over a finished ceiling a secondary drain pan under the unit is the usual code answer; the manual shows it as optional.",
      "Turned 90 degrees (owner, 11/18/2026): supply out the north end toward the trunk, water and desuperheater connections on the south end right above the flow center, return and filter on the east side, service panels facing a 2 ft aisle along the west wall."
     ],
     "placement": "On the attic deck over the utility room, where the architect drew HP-01, lengthwise north to south."
@@ -24303,62 +24303,6 @@
    "info_of": "return_main"
   },
   {
-   "id": "transfer_utility",
-   "name": "Utility room transfer grille",
-   "category": "HVAC return duct",
-   "system": "hvac.return",
-   "type": "return",
-   "points": [
-    [
-     9.323,
-     27.3,
-     9.0
-    ],
-    [
-     9.323,
-     27.3,
-     10.022083333333335
-    ]
-   ],
-   "parent": null,
-   "calc": false,
-   "shape": "rect",
-   "size": [
-    12,
-    12
-   ],
-   "info": {
-    "model": "12 x 12 in ceiling grille and lined sleeve up through the trusses to a grille in the attic deck",
-    "notes": [
-     "The utility room has a solid door (to keep equipment noise out of the hall), a supply register and no return, so the air it is given had no way out. The owner, 11/18/2026: give it a transfer grille to the attic. The sleeve sits in one truss bay between the water heater and the door. Lining the sleeve keeps light and tank noise from carrying. The attic is inside the SIP roof and has no return opening of its own, so the architect should confirm how air gets from the attic back to the heat pump. ASSUMED size and position. Since the litter box exhaust (11/20/2026) pulls 20 CFM from the room against its 18 CFM supply, air now comes DOWN this grille, a little, instead of going up, so the litter smell does not reach the attic."
-    ]
-   },
-   "grilles": [
-    {
-     "at": [
-      9.323,
-      27.3,
-      8.98
-     ],
-     "size": [
-      12,
-      12
-     ]
-    },
-    {
-     "at": [
-      9.323,
-      27.3,
-      10.072083333333333
-     ],
-     "size": [
-      12,
-      12
-     ]
-    }
-   ]
-  },
-  {
    "id": "return_plenum",
    "name": "Return plenum box",
    "category": "HVAC return duct",
@@ -25581,7 +25525,7 @@
    "info": {
     "model": "4 in round exhaust, 20 CFM continuous, from a 6 x 6 in ceiling filter grille by the litter box",
     "notes": [
-     "A slow, steady 20 CFM pulled out of the utility room, all the time, from a ceiling grille next to the litter box, so the smell goes outdoors with the bath air (owner, 11/20/2026, after a video where a small ERV pickup at a litter box kept the room from ever smelling). The utility room is given about 18 CFM of supply (M-10) and has a solid door with a cat flap, so pulling 20 out keeps it slightly under suction: a little air comes in under the door, through the flap and down the transfer grille, and none leaves the room any other way. Before this the room's air, litter smell and all, went up the transfer grille into the attic and from there back into the return.",
+     "A slow, steady 20 CFM pulled out of the utility room, all the time, from a ceiling grille next to the litter box, so the smell goes outdoors with the bath air (owner, 11/20/2026, after a video where a small ERV pickup at a litter box kept the room from ever smelling). The utility room is given about 18 CFM of supply (M-10) and has a solid door with a cat flap, so pulling 20 out keeps it slightly under suction: a little air comes in under the door and through the flap, and none leaves the room any other way. The room has no transfer grille (owner, 12/3/2026).",
      "Pickup trade off: a grille up at the ceiling clears the room rather than catching the smell at the box, so with the door shut the room itself can smell a little for a while after the cat uses it; nothing escapes to the rest of the house because the room is under suction. The closer the box is to the grille the better. If that is not enough, a low grille right behind the box catches the smell at the source (the first version of this duct did that with a stack in the north wall).",
      "Sizing: the video's pickup was about 5 CFM, a computer fan's worth. 20 CFM is used here so the room stays under suction against its supply, about 2 air changes an hour in this room. If the room's supply is ever cut back, swap the insert for a 15 CFM one. At 20 CFM a 4 in duct is quiet (about 230 ft per minute).",
      "ERV balance: the three bath grilles keep their 20 CFM each (the code minimum), so the ERV's continuous setting goes up from about 65 to 80 CFM, which also brings in 80 CFM of fresh air (about 75 is the house's ventilation need). No bath grille needs trimming. On boost every branch would rise together and a plain damper would let this one take roughly 50 of the unit's 210 CFM. The constant airflow regulator holds it at 20 whatever the fan does, so the bathrooms keep their full boost, about 190 (owner, 11/20/2026: limit the utility room draw to something reasonable).",
