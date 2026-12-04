@@ -19,8 +19,8 @@ E = json.load(open(os.environ.get("EQ_JSON") or os.path.join(ROOT, "site", "mode
 H = json.load(open(os.path.join(ROOT, "site", "models", "house.json")))
 B = json.load(open(os.path.join(ROOT, "site", "models", "bom.json")))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out")
-DATE = os.environ.get("SET_DATE", "December 3, 2026")
-REV = os.environ.get("SET_REV", "G")
+DATE = os.environ.get("SET_DATE", "December 4, 2026")
+REV = os.environ.get("SET_REV", "H")
 
 DU = {d["id"]: d for d in E["ducts"]}
 IT = {i["id"]: i for i in E["items"]}
@@ -378,6 +378,23 @@ def sheet_equipment():
             ["Makeup air damper", "Broan MD10TU", "10 in motorized, with a pressure switch kit for the hood", "Not purchased yet"],
             ["Makeup air fan", "10 in inline mixed flow", "About 600 CFM at 0.4 in w.c., with a speed control", "Not purchased yet"],
             ["Airflow regulator", "4 in, 20 CFM constant airflow", "Litter box exhaust", "Not purchased yet"]]
+    sp = DU["supply_plenum"]["points"]; rp = DU["return_plenum"]["points"]; rmd = DU["return_main_deck"]["points"]
+    hp_, ev_ = IT["heat_pump"], IT["erv"]
+    dims = [["Heat pump HP-1", "21.7 W x 21.2 H x 56 L", "On a 6-1/2 in pad on the attic deck. Long way north to south. 2 ft service aisle on the west, 2 ft clear at the south (controls) end"],
+            ["Heat pump supply opening", "11.6 x 12.5", "North end of the cabinet. The 15 kW heater bolts on here"],
+            ["Heat pump return, filter rack", "18 x 36, for 2 in filters", "East side, on the north (coil) half of the cabinet"],
+            ["Supply plenum", f"26 W x 24 H x {ftin(abs(sp[0][1] - sp[1][1]))} long", "On the deck at the discharge. Trunk leaves north, 12 x 10 main drops off its west side"],
+            ["Supply trunk", "18 x 16", f"On the deck, about {path_len(DU['supply_trunk']):.0f} ft"],
+            ["Return plenum", f"14 W x 24 H x {ftin(abs(rp[0][1] - rp[1][1]))} long", "On the deck along the filter rack"],
+            ["Main return trunk", f"34 x 14, lined, {ftin(abs(rmd[0][0] - rmd[1][0]))} long", "On the deck, from the drop box west into the return plenum"],
+            ["Main return drop box and grille", "14 x 36 box, 34 x 20 grille", "Lined box on the deck behind the main hall wall"],
+            ["ERV-1", "21 W x 21-7/8 D x 19-1/2 H", f"Hung on chains, underside {ftin(ev_['at'][2] - DECK)} above the deck. Four 6 in ports on top. 13 in clear at the door (south), 3 in at the control box (west)"],
+            ["Makeup air fan F-1", "About 13-1/2 dia x 20 long", f"10 in collars. Centerline {ftin(DU['mua']['points'][0][2] - DECK)} above the deck"],
+            ["Makeup air damper MD-1", "10 dia x about 12 long", "In line, just east of the fan"],
+            ["Shared intake hood WC-1", "12 in collar, about 17 x 17 face", f"West wall, centerline {ftin(DU['mua']['points'][0][2])} above the slab"],
+            ["ERV exhaust hood WC-2", "8 in collar", "West wall, 10 ft 10 in north of WC-1"],
+            ["Flow center", "About 13 W x 22 H x 11 D", "Utility room west wall. Approximate, from the maker's sheet"],
+            ["Attic deck to roof underside", f"{ftin(roof(25.2) - DECK)} at the heat pump", f"{ftin(roof(12.0) - DECK)} at the north leg of the trunk, {ftin(roof(33.7) - DECK)} at the makeup air run"]]
     body = f"""<div class="cols2"><div><h3>Geothermal equipment: ordered or on site</h3>
 <p class="cap">The owner bought all of this and is installing it. It is listed so you know what the ductwork connects to, and for the geothermal permit if you are willing to pull it.</p>
 {tbl(["Item", "Model", "What it is", "Status"], geo, "sched")}
@@ -390,8 +407,72 @@ def sheet_equipment():
 <li><b>Ductwork bid:</b> supply and return plenums at the heat pump, all ductwork, hanging and connecting the ERV, the makeup air fan and damper.</li>
 <li><b>Open to either:</b> buying the ERV and the other ventilation parts. Tell us which you prefer.</li></ul>
 <h3>Permits</h3>
-<p>We would like you to pull the mechanical permit. If you are willing to pull the geothermal permit as well, we can send the loop field layout and the supplier's design summary.</p></div></div>"""
-    sheet("M-11", "Equipment: what is ordered and what is not", body)
+<p>We would like you to pull the mechanical permit. If you are willing to pull the geothermal permit as well, we can send the loop field layout and the supplier's design summary.</p>
+<h3>Sizes, in inches unless noted</h3>
+<p class="cap">Cabinet sizes are from the makers' literature. Sheet metal sizes are as drawn. Positions are dimensioned on M-4 and the sections.</p>
+{tbl(["Item", "Size", "Where and clearances"], dims, "sched")}</div></div>"""
+    sheet("M-11", "Equipment: what is ordered, sizes", body)
+
+# ============================================================ M-12 rooms and loads
+LOAD = dict(heat=35394, sens=37665, lat=3363, total=41028)      # design basis: the load calculation on the mechanical plan
+def sheet_rooms():
+    import subprocess, tomllib
+    flat = tomllib.load(open(os.path.join(ROOT, "model", "config.toml"), "rb"))["ceilings"]["flat_rooms"]
+    rooms = [r for r in H["meta"]["rooms"] if not r.get("outside") and r["name"] != "Garage"]
+    kd = [r for r in rooms if r["name"] in ("Kitchen", "Dining")]
+    rooms = [r for r in rooms if r["name"] not in ("Kitchen", "Dining")] + [dict(name="Kitchen / dining", rect=[min(r["rect"][0] for r in kd), kd[0]["rect"][1], max(r["rect"][2] for r in kd), kd[0]["rect"][3]])]
+    tot = sum(DU[i]["cfm"] for i in S_TAG)
+    cv = Cv(-3.5, -3.0, 46.5, 54.6, 0.125)
+    plan_base(cv, trusses=False, rooms=False)
+    rows = []; sums = [0, 0, 0, 0, 0]
+    for r in sorted(rooms, key=lambda r: (r.get("upper", False), r["rect"][1], r["rect"][0])):
+        a, b, c, d = r["rect"]; w, l = c - a, d - b; area = w * l
+        nm = "Kitchen and dining" if r["name"] == "Kitchen / dining" else room(r["name"])
+        sup = [i for i in S_TAG if DU[i].get("room") == r["name"]]
+        q = sum(DU[i]["cfm"] for i in sup); qb = sum(cfm(i) for i in sup)
+        cx, cy = (a + c) / 2, (b + d) / 2
+        if r.get("upper"): ceil = "Vaulted, loft floor " + ftin(r["floor"]) + " up"
+        elif r["name"] == "Bath 1": ceil = "Flat, under the loft"
+        elif any(f[0] - 0.2 <= cx <= f[2] + 0.2 and f[1] - 0.2 <= cy <= f[3] + 0.2 for f in flat): ceil = "Flat 9 ft"
+        else: ceil = "Vaulted"
+        ext = [n for n, t in (("N", b < 1), ("W", a < 1), ("E", c > 42), ("S", d > 51)) if t]
+        rets = [R_TAG[k] for k in R_LIST if R_ROOM.get(k if isinstance(k, str) else k[0]) == nm] if nm != "Main hall" else [R_TAG[k] for k in R_LIST if R_ROOM.get(k if isinstance(k, str) else k[0]) == "Main hall"]
+        exs = [X_TAG[i] for i, n_ in X_LIST if n_ == nm]
+        hb, cb = LOAD["heat"] * q / tot, LOAD["sens"] * q / tot
+        rows.append([f"<b>{nm}</b>", f"{w:.0f} x {l:.0f}", f"{area:.0f}", ceil, " ".join(ext) or "none", ", ".join(S_TAG[i] for i in sup) or "none", q or "", qb or "", f"{round(hb, -2):,.0f}" if q else "", f"{round(cb, -2):,.0f}" if q else "",
+                     ", ".join(rets) or ("open" if nm in ("Living room", "Kitchen and dining", "Family room", "Loft", "Main hall", "Bedroom hall") else "under door"), ", ".join(exs)])
+        if not r.get("upper"): sums[0] += area
+        sums[1] += q; sums[2] += qb; sums[3] += hb; sums[4] += cb
+        if not r.get("upper"):
+            small = min(w, l) < 6.5
+            cv.text(cx, cy, nm.upper(), 3.6 if small else 4.6, weight="bold", dy=-4 if not small else -3)
+            cv.text(cx, cy, f"{w:.0f}' x {l:.0f}'", 3.6 if small else 4.4, dy=2); cv.text(cx, cy, f"{area:.0f} sq ft", 3.6 if small else 4.4, dy=8 if not small else 7, c="#444")
+    lf = [r for r in rooms if r.get("upper")][0]; a, b, c, d = lf["rect"]
+    cv.text((a + c) / 2, d - 1.2, f"LOFT ABOVE: {c - a:.0f}' x {d - b:.0f}'", 4.0, c=COL["hl"])
+    cv.dim((0, 0), (HW, 0), -1.6, "43'-1\" OUT TO OUT"); cv.dim((0, 0), (0, HD), -1.8, "52'-0\" OUT TO OUT"); north_arrow(cv, 44.6, -1.0)
+    rows.append(["<b>Total</b>", "", f"<b>{sums[0]:,.0f}</b>", "", "", "", f"<b>{sums[1]}</b>", f"<b>{sums[2]}</b>", f"<b>{round(sums[3], -2):,.0f}</b>", f"<b>{round(sums[4], -2):,.0f}</b>", "", ""])
+    out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "duct_balance.py")], capture_output=True, text=True).stdout
+    st = [re.split(r"\s{2,}", ln.strip()) for ln in out.splitlines() if re.match(r"\s+(Dampers open|Supplies balanced|Supplies and returns)", ln)]
+    assert len(st) == 3, "duct_balance.py summary not found"
+    lo, hi = st[0], st[2]
+    whole = [["Heating load", f"{LOAD['heat']:,} Btuh", "about 31,500 Btuh"], ["Cooling load, sensible", f"{LOAD['sens']:,} Btuh", ""], ["Cooling load, latent", f"{LOAD['lat']:,} Btuh", ""],
+             ["Cooling load, total", f"{LOAD['total']:,} Btuh", "about 26,500 Btuh"], ["Size by that load", "4.2 tons nominal", "2.5 to 3 tons"], ["System airflow", f"{SYSTEM_CFM:,} CFM", ""]]
+    ductd = [["System airflow at the blower", f"{SYSTEM_CFM:,} CFM"], ["Room airflows added up", f"{tot:,} CFM (each room is sized for the larger of its heating and cooling airflow)"],
+             ["Balancing targets", f"Room airflow x {SCALE:.2f}, so they add up to {SYSTEM_CFM:,} CFM. Column 'Balanced CFM'"],
+             ["Supply trunk velocity", f"About {SYSTEM_CFM / (18 * 16 / 144):.0f} ft per minute in the 18 x 16"], ["Branch velocities", "Under about 350 ft per minute at the registers' branch ducts"],
+             ["Filter, 2 in MERV 13, 18 x 36", f"About {lo[1]} in w.c."], ["Supply side", f"About {lo[2]} to {hi[2]} in w.c."], ["Return side", f"About {lo[3]} to {hi[3]} in w.c."],
+             ["Total external static", f"About {lo[4]} to {hi[4]} in w.c. (dampers open, to fully balanced)"]]
+    body = f"""<div class="rooms"><div>{cv.svg()}<p class="cap">Room sizes are inside dimensions, rounded to the foot, from the owner's 3D model. Good for a feel of the house, not for cutting material.</p></div>
+<div><h3>Rooms: size, airflow and approximate load</h3>
+{tbl(["Room", "Size, ft", "Sq ft", "Ceiling", "Outside walls", "Supply", "Design CFM", "Balanced CFM", "Heating Btuh*", "Cooling Btuh*", "Return", "Exhaust"], rows, "sched")}
+<p class="cap">* The load calculation we have gives whole house totals and a design airflow for each room, not a load for each room. These room figures share the whole house design load (heating, and sensible cooling) out in proportion to each room's design airflow. Treat them as approximate. Return: R tags are ducted returns (M-2), "under door" rooms return through a 1 in undercut, "open" rooms are open to the main return. Kitchen and dining is one open room.</p>
+<div class="cols2" style="grid-template-columns:1fr 1fr"><div><h3>Whole house loads (Manual J)</h3>
+{tbl(["", "Design basis", "Owner's second check"], whole, "sched")}
+<p class="cap">Design basis is the load calculation on the mechanical plan, and the duct sizes and room airflows follow it. A second check by the owner came out lower, mainly on cooling. The heat pump is ordered at 4 tons (48,700 Btuh cooling, 36,900 Btuh heating at full load, two stage), so nothing here is a question for the bid.</p></div>
+<div><h3>Duct design summary (Manual D)</h3>
+{tbl(["Item", "Value"], ductd, "sched")}
+<p class="cap">Static pressures are the owner's estimate from the duct lengths and fittings as drawn, with flex counted at 1.5 times its length. Each run's size, length and airflow is in the schedules on M-7.</p></div></div></div></div>"""
+    sheet("M-12", "Rooms: sizes, airflow and loads", body, 'Plan 1/8" = 1\'-0"')
 
 # ------------------------------------------------------------------ sheets
 SHEETS = []
@@ -625,7 +706,9 @@ def sheet_mech():
     order = sorted(E["ducts"], key=lambda d: (max(p[2] for p in d["points"])))
     for d in order: draw_duct(cv, d, COL.get(sysof(d), "#ddd"))
     hp = draw_item_box(cv, IT["heat_pump"]); cv.text((hp[0] + hp[2]) / 2, (hp[1] + hp[3]) / 2 + 0.6, "HP-1", 7, weight="bold")
-    ev = draw_item_box(cv, IT["erv"], fill="#fff"); cv.text((ev[0] + ev[2]) / 2, (ev[1] + ev[3]) / 2, "ERV-1", 6.4, weight="bold", dy=2)
+    cv.text((hp[0] + hp[2]) / 2 - 0.25, (hp[1] + hp[3]) / 2 - 0.9, '21.7" W x 56" L x 21.2" H', 4.6, rot=-90); cv.text((hp[0] + hp[2]) / 2 + 0.25, (hp[1] + hp[3]) / 2 - 0.9, 'on a 6-1/2" pad', 4.6, rot=-90)
+    ev = draw_item_box(cv, IT["erv"], fill="#fff"); cv.text((ev[0] + ev[2]) / 2, (ev[1] + ev[3]) / 2, "ERV-1", 6.4, weight="bold", dy=-3)
+    cv.text((ev[0] + ev[2]) / 2, (ev[1] + ev[3]) / 2, '21" x 21-7/8"', 4.4, dy=4); cv.text((ev[0] + ev[2]) / 2, (ev[1] + ev[3]) / 2, '19-1/2" high', 4.4, dy=10)
     for d in E["ducts"]:
         for g in d.get("grilles", []):
             if cv.x0 < g["at"][0] < cv.x1 and cv.y0 < g["at"][1] < cv.y1: draw_grille(cv, g, kind="supply" if d["type"] == "supply" else "ret")
@@ -669,7 +752,7 @@ def sheet_mech():
     n(-0.6, 20.4, ['26 x 24 SUPPLY PLENUM', '12 x 10 south main drops', 'off its west side into', 'the 2nd truss bay'], (2.3, 21.6), "end")
     n(13.0, 21.6, ['E4 litter box exhaust, 4", regulator CAR-1'], (5.4, 23.15))
     n(13.0, 23.4, ['R1 MAIN RETURN: 34 x 20 grille high on hall wall,', '14 x 36 lined drop box, 34 x 14 lined trunk'], (11.4, 24.3))
-    n(13.0, 25.6, ['14 x 24 RETURN PLENUM on 18 x 36 filter rack', '(east side of heat pump)'], (5.4, 25.6))
+    n(13.0, 25.6, ['14 x 24 RETURN PLENUM, ' + ftin(abs(DU["return_plenum"]["points"][0][1] - DU["return_plenum"]["points"][1][1])) + ' long, on 18 x 36 filter rack', '(east side of heat pump)'], (5.4, 25.6))
     n(13.0, 28.9, ['Water heater air, 8" insulated flex x 2 (open ends)'], (8.4, 28.6))
     n(13.0, 30.0, ['E3 powder exhaust 4" on deck, up into exhaust main'], (4.9, 30.3))
     n(-0.6, 24.6, ['Exhaust main 8" at ' + ftin(DU["ex_main_w"]["points"][5][2] - DECK), 'above deck, fresh air 8"', 'beside it (east) at ' + ftin(DU["erv_to_supply"]["points"][1][2] - DECK), 'over the heat pump'], (3.06, 24.8), "end")
@@ -678,9 +761,9 @@ def sheet_mech():
     n(-0.6, 31.6, ['8" insulated ERV intake', 'from the wye, north a short way,', 'then 45 degrees to the ERV'], (1.0, 33.3), "end")
     n(-0.6, 34.6, ['WC-1 12" intake hood', 'and 12 x 10 x 8 wye'], (0.3, in_y), "end")
     n(-0.6, ex_y - 0.3, ['WC-2 8" exhaust hood'], (0, ex_y), "end")
-    n(13.0, 32.6, ['10" MAKEUP AIR, ' + ftin(mu[1][2] - DECK) + ' above deck: fan and damper', 'on the east run, then north past the ERV'], (mu[1][0], mu[1][1]))
+    n(13.0, 32.6, ['10" MAKEUP AIR, ' + ftin(mu[1][2] - DECK) + ' above deck: fan and damper', 'on the east run, then north past the ERV.', 'F-1 about 13-1/2" dia x 20" long. MD-1 10" dia x 12" long.'], (mu[1][0], mu[1][1]))
     n(13.0, 27.1, ['10" MAKEUP AIR drops into the top of the', '34 x 14 return trunk, ' + ftin(mu[2][0]) + ' from the west wall'], (mu[2][0], mu[2][1]))
-    n(13.0, 34.2, ['14 x 8 KITCHEN DUCT on deck, against the wall'], (9.6, 34.0))
+    n(13.0, 34.4, ['14 x 8 KITCHEN DUCT on deck, against the wall'], (9.6, 34.0))
     n(13.0, 34.9, [', '.join(S_TAG[f's_kitchen{k}'] for k in (1, 2, 3)) + ': 8" stubs through clerestory wall'], (10.66, 34.8))
     n(-0.6, 16.6, [S_TAG['s_utility'] + ' utility, ' + S_TAG['s_powder'] + ' powder (6")', 'and ' + S_TAG['s_pantry'] + ' pantry come off', 'the south main below deck'], None, "end", c="#444")
     plan_rooms(cv, 6.0, 36.0); north_arrow(cv, 18.4, 12.0)
@@ -1201,7 +1284,7 @@ def sheet_cover():
     north_arrow(cv, 47.5, 0.5)
     key = f'<div class="key"><span style="background:#5b8fd6"></span>Supply <span style="background:#e08a2e"></span>Return <span style="background:#4f9f45"></span>Exhaust and fresh air <span style="background:#9a5fc4"></span>Outdoor air</div>'
     idx = [["M-0", "Cover, system summary, key plan"], ["M-1", "Supply air plan"], ["M-2", "Return air plan"], ["M-3", "Ventilation plan: ERV, bath exhaust, makeup air"], ["M-4", "Enlarged plan: heat pump, ERV and makeup air"],
-           ["M-5", "Section A, truss and return stack details"], ["M-6", "Sections B, C and D"], ["M-7", "Schedules"], ["M-8", "Bill of materials, quantities only"], ["M-9", "Labor notes: scope, access, penetrations"], ["M-10", "ERV: what we are trying to do"], ["M-11", "Equipment: what is ordered and what is not"]]
+           ["M-5", "Section A, truss and return stack details"], ["M-6", "Sections B, C and D"], ["M-7", "Schedules"], ["M-8", "Bill of materials, quantities only"], ["M-9", "Labor notes: scope, access, penetrations"], ["M-10", "ERV: what we are trying to do"], ["M-11", "Equipment: what is ordered, sizes"], ["M-12", "Rooms: sizes, airflow and loads"]]
     n8 = sum(1 for i in S_TAG if DU[i]["size"] == 8); n7 = sum(1 for i in S_TAG if DU[i]["size"] == 7); n6 = sum(1 for i in S_TAG if DU[i]["size"] == 6)
     body = f'''<div class="cover"><div class="cl"><h1>Ductwork estimate set</h1>
 <p class="lead">Heating, cooling and ventilation ductwork for a new single story house on a slab, about 2,240 sq ft plus a loft. SIP walls and roof. Every duct is inside the insulated shell, in a conditioned attic and in open web floor trusses.</p>
@@ -1247,6 +1330,7 @@ table { border-collapse: collapse; width: 100%; font-size: 6.2pt; line-height: 1
 th, td { border: 0.5pt solid #000; padding: 1.4pt 2.6pt; text-align: left; vertical-align: top }
 th { background: #e6e6e6; font-size: 5.6pt; text-transform: uppercase; letter-spacing: 0.2px }
 .cap { font-size: 6pt; color: #333; margin: 2pt 0 0 }
+.rooms { display: grid; grid-template-columns: 6.3in 1fr; gap: 0.16in; width: 100%; font-size: 6.4pt }
 .cols2 { display: grid; grid-template-columns: 1.12fr 1fr; gap: 0.16in; width: 100%; font-size: 6.6pt }
 .cols3 { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 0.16in; width: 100%; font-size: 6.6pt; line-height: 1.3 }
 .secs { width: 100%; display: flex; flex-direction: column; gap: 0.06in }
@@ -1278,7 +1362,7 @@ def compare():
 
 def main():
     if os.environ.get("COMPARE"): return compare()
-    sheet_cover(); sheet_supply(); sheet_return(); sheet_vent(); sheet_mech(); sheet_sections(); sheet_schedules(); sheet_bom(); sheet_labor(); sheet_erv(); sheet_equipment()
+    sheet_cover(); sheet_supply(); sheet_return(); sheet_vent(); sheet_mech(); sheet_sections(); sheet_schedules(); sheet_bom(); sheet_labor(); sheet_erv(); sheet_equipment(); sheet_rooms()
     os.makedirs(OUT, exist_ok=True)
     doc = "<!doctype html><html><head><meta charset='utf-8'><title>Ductwork estimate set</title><style>" + CSS + "</style></head><body>" + "".join(frame(*s) for s in SHEETS) + "</body></html>"
     assert "—" not in doc and "–" not in doc, "no long dashes in the set"
