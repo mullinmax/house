@@ -20,7 +20,7 @@ H = json.load(open(os.path.join(ROOT, "site", "models", "house.json")))
 B = json.load(open(os.path.join(ROOT, "site", "models", "bom.json")))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out")
 DATE = os.environ.get("SET_DATE", "December 4, 2026")
-REV = os.environ.get("SET_REV", "H")
+REV = os.environ.get("SET_REV", "J")
 
 DU = {d["id"]: d for d in E["ducts"]}
 IT = {i["id"]: i for i in E["items"]}
@@ -439,7 +439,7 @@ def sheet_rooms():
         rets = [R_TAG[k] for k in R_LIST if R_ROOM.get(k if isinstance(k, str) else k[0]) == nm] if nm != "Main hall" else [R_TAG[k] for k in R_LIST if R_ROOM.get(k if isinstance(k, str) else k[0]) == "Main hall"]
         exs = [X_TAG[i] for i, n_ in X_LIST if n_ == nm]
         hb, cb = LOAD["heat"] * q / tot, LOAD["sens"] * q / tot
-        rows.append([f"<b>{nm}</b>", f"{w:.0f} x {l:.0f}", f"{area:.0f}", ceil, " ".join(ext) or "none", ", ".join(S_TAG[i] for i in sup) or "none", q or "", qb or "", f"{round(hb, -2):,.0f}" if q else "", f"{round(cb, -2):,.0f}" if q else "",
+        rows.append([f"<b>{nm}</b>", f"{w:.0f} x {l:.0f}", f"{area:.0f}", ceil, " ".join(ext) or "none", ", ".join(S_TAG[i] for i in sup) or "none", q or "", qb or "",
                      ", ".join(rets) or ("open" if nm in ("Living room", "Kitchen and dining", "Family room", "Loft", "Main hall", "Bedroom hall") else "under door"), ", ".join(exs)])
         if not r.get("upper"): sums[0] += area
         sums[1] += q; sums[2] += qb; sums[3] += hb; sums[4] += cb
@@ -450,7 +450,7 @@ def sheet_rooms():
     lf = [r for r in rooms if r.get("upper")][0]; a, b, c, d = lf["rect"]
     cv.text((a + c) / 2, d - 1.2, f"LOFT ABOVE: {c - a:.0f}' x {d - b:.0f}'", 4.0, c=COL["hl"])
     cv.dim((0, 0), (HW, 0), -1.6, "43'-1\" OUT TO OUT"); cv.dim((0, 0), (0, HD), -1.8, "52'-0\" OUT TO OUT"); north_arrow(cv, 44.6, -1.0)
-    rows.append(["<b>Total</b>", "", f"<b>{sums[0]:,.0f}</b>", "", "", "", f"<b>{sums[1]}</b>", f"<b>{sums[2]}</b>", f"<b>{round(sums[3], -2):,.0f}</b>", f"<b>{round(sums[4], -2):,.0f}</b>", "", ""])
+    rows.append(["<b>Total</b>", "", f"<b>{sums[0]:,.0f}</b>", "", "", "", f"<b>{sums[1]}</b>", f"<b>{sums[2]}</b>", "", ""])
     out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "duct_balance.py")], capture_output=True, text=True).stdout
     st = [re.split(r"\s{2,}", ln.strip()) for ln in out.splitlines() if re.match(r"\s+(Dampers open|Supplies balanced|Supplies and returns)", ln)]
     assert len(st) == 3, "duct_balance.py summary not found"
@@ -462,16 +462,27 @@ def sheet_rooms():
              ["Supply trunk velocity", f"About {SYSTEM_CFM / (18 * 16 / 144):.0f} ft per minute in the 18 x 16"], ["Branch velocities", "Under about 350 ft per minute at the registers' branch ducts"],
              ["Filter, 2 in MERV 13, 18 x 36", f"About {lo[1]} in w.c."], ["Supply side", f"About {lo[2]} to {hi[2]} in w.c."], ["Return side", f"About {lo[3]} to {hi[3]} in w.c."],
              ["Total external static", f"About {lo[4]} to {hi[4]} in w.c. (dampers open, to fully balanced)"]]
+    RL = json.load(open(os.path.join(ROOT, "tools", "duct_drawings", "room_loads.json")))
+    def d3(o, n): return [f"{round(o, -2):,.0f}", f"{round(n, -2):,.0f}", (f"{round(n, -2) - round(o, -2):+,.0f}" if round(n, -2) != round(o, -2) else "0")]
+    cmp_rows = [[f"<b>{o['room']}</b>", f"{o['floor']:.0f}"] + d3(o["heat_orig"], o["heat_new"]) + d3(o["cool_orig"], o["cool_new"]) + [o["cfm_orig"], f"{o['cfm_new']:.0f}", f"{o['cfm_new'] - o['cfm_orig']:+.0f}"]
+                for o in sorted(RL["rooms"], key=lambda o: -o["cfm_orig"])]
+    t_ = RL["totals"]
+    cmp_rows.append(["<b>Total</b>", f"<b>{sum(o['floor'] for o in RL['rooms']):,.0f}</b>"] + [f"<b>{x}</b>" for x in d3(t_["heat_orig"], t_["heat_new"]) + d3(t_["cool_orig"], t_["cool_new"])] + [f"<b>{t_['cfm_orig']}</b>", f"<b>{t_['cfm_new']:.0f}</b>", f"<b>{t_['cfm_new'] - t_['cfm_orig']:+.0f}</b>"])
+    cmp_head = '<table class="sched"><thead><tr><th rowspan="2">Room</th><th rowspan="2">Sq ft</th><th colspan="3">Heating, Btuh</th><th colspan="3">Cooling, sensible, Btuh</th><th colspan="3">Airflow, CFM</th></tr><tr>' + "<th>Original</th><th>New</th><th>Delta</th>" * 3 + "</tr></thead><tbody>"
+    cmp_tbl = cmp_head + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in cmp_rows) + "</tbody></table>"
     body = f"""<div class="rooms"><div>{cv.svg()}<p class="cap">Room sizes are inside dimensions, rounded to the foot, from the owner's 3D model. Good for a feel of the house, not for cutting material.</p></div>
-<div><h3>Rooms: size, airflow and approximate load</h3>
-{tbl(["Room", "Size, ft", "Sq ft", "Ceiling", "Outside walls", "Supply", "Design CFM", "Balanced CFM", "Heating Btuh*", "Cooling Btuh*", "Return", "Exhaust"], rows, "sched")}
-<p class="cap">* The load calculation we have gives whole house totals and a design airflow for each room, not a load for each room. These room figures share the whole house design load (heating, and sensible cooling) out in proportion to each room's design airflow. Treat them as approximate. Return: R tags are ducted returns (M-2), "under door" rooms return through a 1 in undercut, "open" rooms are open to the main return. Kitchen and dining is one open room.</p>
+<div><h3>Rooms: size and airflow</h3>
+{tbl(["Room", "Size, ft", "Sq ft", "Ceiling", "Outside walls", "Supply", "Design CFM", "Balanced CFM", "Return", "Exhaust"], rows, "sched")}
+<p class="cap">Return: R tags are ducted returns (M-2), "under door" rooms return through a 1 in undercut, "open" rooms are open to the main return. Kitchen and dining is one open room. Design CFM is the room airflow on the mechanical plan. Balanced CFM is that airflow scaled to the blower.</p>
 <div class="cols2" style="grid-template-columns:1fr 1fr"><div><h3>Whole house loads (Manual J)</h3>
 {tbl(["", "Design basis", "Owner's second check"], whole, "sched")}
 <p class="cap">Design basis is the load calculation on the mechanical plan, and the duct sizes and room airflows follow it. A second check by the owner came out lower, mainly on cooling. The heat pump is ordered at 4 tons (48,700 Btuh cooling, 36,900 Btuh heating at full load, two stage), so nothing here is a question for the bid.</p></div>
 <div><h3>Duct design summary (Manual D)</h3>
 {tbl(["Item", "Value"], ductd, "sched")}
-<p class="cap">Static pressures are the owner's estimate from the duct lengths and fittings as drawn, with flex counted at 1.5 times its length. Each run's size, length and airflow is in the schedules on M-7.</p></div></div></div></div>"""
+<p class="cap">Static pressures are the owner's estimate from the duct lengths and fittings as drawn, with flex counted at 1.5 times its length. Each run's size, length and airflow is in the schedules on M-7.</p></div></div>
+<h3>Room loads compared: original, new and delta</h3>
+{cmp_tbl}
+<p class="cap"><b>Original</b> is the load calculation on the mechanical plan. It gives whole house totals and an airflow for each room, not a load for each room, so the original room loads here are the house totals shared out by each room's airflow. <b>New</b> is the owner's own room by room check: each room's walls, roof, glass, slab edge, air leakage and ventilation, plus people and appliances for cooling. The study carries about 1,150 W of computers at worst case, which is most of its cooling load. New airflow is the 1,368 CFM blower shared out by the larger of each room's heating and cooling share, the same way the original was done, so it also adds up to more than the blower. Attic and clerestory wall areas are counted with the rooms below them. The ducts as drawn follow the original. This table is here so you can see where the two differ.</p></div></div>"""
     sheet("M-12", "Rooms: sizes, airflow and loads", body, 'Plan 1/8" = 1\'-0"')
 
 # ------------------------------------------------------------------ sheets
