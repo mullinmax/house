@@ -41,7 +41,7 @@ def stats(sel, Tc=None, floor=0.0):
                 speed=wavg(SP, m), draft_frac=float(V[m & (SP > 50)].sum() / V[m].sum()),
                 ADPI=float(V[ok].sum() / V[m].sum()), age=wavg(AGE, m), ACE=tau_n / wavg(AGE, m), vol=float(V[m].sum()))
 res = dict(case=spec['name'], iters=use, tau_n_s=tau_n, room_T=wavg(TF, np.ones(n, bool)), room_T_wobble_F=float(Ts * 1.8),
-           room_ACE=tau_n / wavg(AGE, np.ones(n, bool)), top_T=wavg(TF, z > ROOF(y) - 1.0))
+           room_ACE=tau_n / wavg(AGE, np.ones(n, bool)), top_T=wavg(TF, z > (ROOF(y) if spec['top'] == 'roof' else float(spec['top'])) - 1.0))
 res['occ'] = stats(spec['occ'])
 for k, sel in spec.get('zones', {}).items():
     res[k] = stats(sel, floor=10.052) if k == 'loft' else stats(sel)

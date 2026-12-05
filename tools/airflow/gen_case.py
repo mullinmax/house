@@ -237,30 +237,43 @@ def build(spec, out):
       export LD_LIBRARY_PATH=$OFP/usr/lib:$OFP/usr/lib/x86_64-linux-gnu:$OFP/usr/lib/x86_64-linux-gnu/openmpi/lib:${LD_LIBRARY_PATH:-}
     fi
     PY=${PYTHON:-python3}
-    NP=${NP:-%d}
+    NP=${NP:-@NP@}
     blockMesh > log.blockMesh
-    $PY %s/keep.py . > log.keep
+    $PY @D@/keep.py . > log.keep
     subsetMesh keep -patch walls -overwrite > log.subsetMesh
     rm -f cellgeo.npz constant/polyMesh/sets/keep
     topoSet -dict system/topoSetDict.patch > log.topoSet.patch
     createPatch -overwrite > log.createPatch
     rm -rf 0 && cp -r 0.orig 0
-    $PY %s/fixdir.py . > log.fixdir
-    $PY %s/meshgeo.py . > log.meshgeo
-    $PY %s/zones.py . > log.zones
+    $PY @D@/fixdir.py . > log.fixdir
+    $PY @D@/meshgeo.py . > log.meshgeo
+    $PY @D@/zones.py . > log.zones
+    $PY @D@/rad.py . init > log.radinit
     setsToZones -noFlipMap > log.setsToZones
     checkMesh > log.checkMesh || true
     [ -n "$MESHONLY" ] && exit 0
-    if [ "$NP" -gt 1 ]; then
-      decomposePar -force > log.decomposePar
-      mpirun --allow-run-as-root --oversubscribe -np $NP buoyantBoussinesqSimpleFoam -parallel > log.solver 2>&1
-      reconstructPar -latestTime > log.reconstructPar
-    else
-      buoyantBoussinesqSimpleFoam > log.solver 2>&1
-    fi
-    $PY %s/age.py . > log.age 2>&1
-    $PY %s/metrics.py . > metrics.txt
-    ''') % ((spec.get('np', 4),) + (os.path.dirname(os.path.abspath(__file__)),) * 6))
+    solve() {
+      if [ "$NP" -gt 1 ]; then
+        decomposePar -force -latestTime > log.decomposePar 2>&1
+        mpirun --allow-run-as-root --oversubscribe -np $NP buoyantBoussinesqSimpleFoam -parallel >> log.solver 2>&1
+        reconstructPar -newTimes > log.reconstructPar 2>&1
+        rm -rf processor*
+      else
+        buoyantBoussinesqSimpleFoam >> log.solver 2>&1
+      fi
+    }
+    # radiation (rad.py) is switched on after a first pass and updated between passes
+    END=@N0@; sed -i "s/endTime [0-9]*;/endTime $END;/" system/controlDict
+    solve
+    for p in $(seq 1 @PASSES@); do
+      $PY @D@/rad.py . >> log.rad
+      END=$((END + @M@)); sed -i "s/endTime [0-9]*;/endTime $END;/" system/controlDict
+      solve
+    done
+    $PY @D@/age.py . > log.age 2>&1
+    $PY @D@/metrics.py . > metrics.txt
+    ''').replace('@NP@', str(spec.get('np', 4))).replace('@D@', os.path.dirname(os.path.abspath(__file__)))
+         .replace('@N0@', str(int(niter * 0.4))).replace('@PASSES@', str(spec.get('passes', 5))).replace('@M@', str(int(niter * 0.12))))
     os.chmod(out + '/Allrun', 0o755)
 
 

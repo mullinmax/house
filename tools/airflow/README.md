@@ -10,6 +10,9 @@ the supply air mixes where people are, heating and cooling, for the register lay
   are pressure outlets that take the rest.
 - Heat: what the supply air brings at 25 F over (heating) or 20 F under (cooling) the room, taken out or put in at
   the windows, outside walls, roof, slab edge, people and electronics, so the room balances while the unit runs.
+- Radiation: `rad.py` trades heat between the room's surfaces (floor, ceiling, walls) by the mean radiant temperature
+  method at 5.2 W/m2K, switched on after the first 40% of the iterations and updated five times. Without it a heated
+  room stratifies far more than real rooms do.
 - `metrics.py`: occupied zone (ankle to standing head, 1 ft off inside walls, 3.3 ft off outside walls) temperature,
   head to ankle difference, air speed, share of space over 50 fpm, ADPI, and mean age of air (air change effectiveness).
 - `export_results.py` packs metrics and a few slices into `results/<case>/`.
