@@ -1,0 +1,117 @@
+{
+ "spec": {
+  "name": "master_bath_V_heat",
+  "room": "master_bath",
+  "box": [
+   31.12,
+   22.87,
+   42.5,
+   33.12
+  ],
+  "top": 9.0,
+  "remove": [],
+  "dx_in": 2.0,
+  "dT": 25.0,
+  "supplies": [
+   {
+    "name": "sup",
+    "wall": "top",
+    "at": [
+     34.656,
+     27.6,
+     9.0
+    ],
+    "size": [
+     10,
+     6
+    ],
+    "cfm": 42.0,
+    "ak": 0.72
+   }
+  ],
+  "returns": [
+   {
+    "name": "exh",
+    "wall": "top",
+    "at": [
+     39.989,
+     28.9,
+     9.0
+    ],
+    "size": [
+     8,
+     8
+    ],
+    "cfm": 20.0
+   },
+   {
+    "name": "uc_closet",
+    "wall": "N",
+    "at": [
+     35.7,
+     22.87,
+     0.10416666666666667
+    ],
+    "size": [
+     30,
+     1.5
+    ],
+    "pressure": true,
+    "cfm": 0.0,
+    "face": 22.87
+   },
+   {
+    "name": "uc_cubby",
+    "wall": "S",
+    "at": [
+     33.0,
+     33.12,
+     0.10416666666666667
+    ],
+    "size": [
+     30,
+     1.5
+    ],
+    "pressure": true,
+    "cfm": 0.0,
+    "face": 33.12
+   }
+  ],
+  "sources": [
+   {
+    "name": "ewall",
+    "sel": "B(x0=42.25)",
+    "W": -199.404828
+   },
+   {
+    "name": "slabedge",
+    "sel": "B(x0=39.5, z1=0.25)",
+    "W": -132.936552
+   }
+  ],
+  "mode": "heat",
+  "layout": "V",
+  "occ": "B(32.12,41.5,23.87,32.12,0.33,5.6)",
+  "zones": {},
+  "iters": 2500,
+  "np": 4
+ },
+ "patches": [
+  [
+   "sup",
+   "sup"
+  ],
+  [
+   "exh",
+   "ret"
+  ],
+  [
+   "uc_closet",
+   "ret"
+  ],
+  [
+   "uc_cubby",
+   "ret"
+  ]
+ ]
+}
