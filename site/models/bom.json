@@ -413,9 +413,9 @@
     {
      "item": "4 in round pipe, 30 ga snap lock",
      "spec": "Exhaust",
-     "qty": 5,
+     "qty": 9,
      "unit": "x 5 ft",
-     "where": "19 ft in the model",
+     "where": "40 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -543,7 +543,7 @@
     {
      "item": "4 in adjustable 90 elbow",
      "spec": "",
-     "qty": 5,
+     "qty": 8,
      "unit": "ea",
      "where": "Counted from the bends in the model",
      "note": "",
@@ -671,7 +671,17 @@
      "status": ""
     },
     {
-     "item": "6 x 6 in wye",
+     "item": "4 x 6 in wye",
+     "spec": "Branch into a round main",
+     "qty": 1,
+     "unit": "ea",
+     "where": "",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
+     "item": "6 x 4 in wye",
      "spec": "Branch into a round main",
      "qty": 1,
      "unit": "ea",
@@ -1039,7 +1049,7 @@
     {
      "item": "4 in round adjustable exhaust valve, metal, with mounting collar (ceiling)",
      "spec": "Exhaust",
-     "qty": 1,
+     "qty": 2,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -1197,9 +1207,9 @@
     {
      "item": "Duct mastic, water based, UL 181",
      "spec": "",
-     "qty": 6,
+     "qty": 7,
      "unit": "gal",
-     "where": "About 230 joints",
+     "where": "About 241 joints",
      "note": "",
      "price": "",
      "status": ""
@@ -1217,7 +1227,7 @@
     {
      "item": "#8 x 1/2 in self drilling sheet metal screws",
      "spec": "3 per joint",
-     "qty": 700,
+     "qty": 800,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -1237,7 +1247,7 @@
     {
      "item": "Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap",
      "spec": "Rigid every 5 ft, flex every 4 ft, rect every 4 ft",
-     "qty": 104,
+     "qty": 108,
      "unit": "hangers",
      "where": "About 3 ft of strap each",
      "note": "",
@@ -1275,6 +1285,18 @@
    "room": "Bath 1",
    "size": "6 in round",
    "ft": 11.907291666666666,
+   "cfm": null,
+   "flex": false,
+   "crosses": 0,
+   "stacks": 0
+  },
+  {
+   "id": "ex_bath1_wc",
+   "name": "Master toilet exhaust",
+   "system": "Exhaust",
+   "room": "Bath 1",
+   "size": "4 in round",
+   "ft": 20.523291666666665,
    "cfm": null,
    "flex": false,
    "crosses": 0,

@@ -2331,7 +2331,7 @@
      ],
      [
       "Stale air from",
-      "Bath 1, bath 2 and powder exhaust grilles: 20 CFM each all the time, about 80 CFM from each shower room and 30 from the powder room on boost. Plus 20 CFM from the litter box in the utility room"
+      "Exhaust valves in bath 1 (one over the shower, one in the toilet room), bath 2 and the powder room: 20 CFM each all the time. On boost the unit's 210 CFM is shared: 20 to the litter box and roughly 45 to 50 to each of the four bath valves, so about 95 from the master bath. Plus 20 CFM from the litter box in the utility room"
      ],
      [
       "Fresh air to",
@@ -2361,7 +2361,8 @@
      "One fan pulls from all three bathrooms, so the whole exhaust duct is under suction and air cannot be pushed from one bathroom into another. Backdraft dampers are for separate fans that share a duct. Each bathroom pickup is a round adjustable exhaust valve that sets its airflow (12/3/2026).",
      "Set out to the Panasonic installation instructions the first unit came with (owner, 11/18/2026); check them against Broan's: the two outdoor hoods are more than 10 ft apart, every duct connection has 2 ft or more of straight run before its first elbow, the outdoor ducts are insulated, the unit hangs level on chains inside the conditioned attic, and the intake is well over 6 ft from the dryer and range hood outlets.",
      "The unit has motorized dampers at its ports, so the maker asks for no extra backdraft damper. The fresh air enters the top of the supply trunk about 2-1/2 ft past the plenum, clear of the electric heater (the maker wants no ERV duct within 2 ft of a furnace or its plenum). With the blower off, the ERV's own fan still sends the fresh air down the supply trunk to every register, so it works without the heat pump running. Whole house ventilation is about 75 CFM for this size and bedroom count, and a full boost is about 190 CFM, inside this unit's 210. The architect should confirm the size. The range hood cannot connect here, it has its own duct outdoors.",
-     "Litter box exhaust (owner, 11/20/2026): a fourth pickup, 20 CFM from a low grille behind the litter box in the utility room. The bath grilles keep their 20 each, so the continuous setting goes from about 65 to 80 CFM (fresh air rises with it, the unit stays balanced). A 20 CFM constant airflow regulator on that branch holds it at 20 on boost too, so boost is unchanged for the bathrooms."
+     "Litter box exhaust (owner, 11/20/2026): a fourth pickup, 20 CFM from a low grille behind the litter box in the utility room. The bath grilles keep their 20 each, so the continuous setting goes from about 65 to 80 CFM (fresh air rises with it, the unit stays balanced). A 20 CFM constant airflow regulator on that branch holds it at 20 on boost too, so boost is unchanged for the bathrooms.",
+     "Master toilet room (owner, 12/6/2026): a fifth pickup, a 20 CFM valve over the toilet in the bath 1 water closet, teed into the bath 1 exhaust where it comes up through the deck. The continuous setting goes from about 80 to 100 CFM (five pickups at 20). That is about 25 CFM more fresh air than the house needs, which the energy recovery core mostly pays for. Boost is limited by the unit's 210 CFM, not by the pickups: with the litter box held at 20, the other 190 splits across the bath valves in proportion to how they are set, so with all four at the same setting each gets roughly 45 to 50. The master shower drops from about 63 to about 48 on boost, but the master bath as a whole gets about 95. If the shower needs more, open its valve further than the toilet's when balancing. If the toilet room should not count toward the continuous rate, its valve can be closed down to about 10 CFM."
     ],
     "placement": "In line with the heat pump, just south of it, hung low with its ports on top. The architect drew it west of HP-01."
    }
@@ -25305,6 +25306,63 @@
    ]
   },
   {
+   "id": "ex_bath1_wc",
+   "category": "Ventilation",
+   "system": "hvac.exhaust",
+   "type": "exhaust",
+   "shape": "round",
+   "size": 4,
+   "points": [
+    [
+     33.323,
+     31.1,
+     9.494791666666666
+    ],
+    [
+     33.323,
+     19.4,
+     9.494791666666666
+    ],
+    [
+     33.323,
+     19.4,
+     10.302083333333334
+    ],
+    [
+     33.323,
+     17.8,
+     10.302083333333334
+    ],
+    [
+     39.739,
+     17.8,
+     10.302083333333334
+    ]
+   ],
+   "name": "Master toilet exhaust",
+   "room": "Bath 1",
+   "info": {
+    "model": "4 in round exhaust",
+    "notes": [
+     "ERV pickup grille: the ERV pulls 20 CFM from it continuously and more on boost, from a timer by the door. There is no separate bath fan (owner, 11/19/2026). Allowed by the Ohio residential code (4101:8-15-01, sections 1501.1 and 1505.4.4) because the ERV discharges outdoors. Duct sizes and route are ASSUMED. The pickup is a round adjustable exhaust valve, not a rectangular grille (owner, 12/3/2026): turning its centre cone sets the airflow from inside the room, so each bathroom is balanced to 20 CFM at the valve and there is no separate balancing damper up in the attic. Metal, same size as the duct. The master toilet room has a door of its own, so it gets its own pickup as well as the one over the shower (owner, 12/6/2026). 4 in round: up into the loft floor truss bay beside the toilet, about 12 ft north in that bay under the loft and the closet ceiling, up through the attic deck, then about 6-1/2 ft east along the deck into the elbow where the bath 1 exhaust comes up through the deck. It crosses no trusses. Set to 20 CFM like the other valves. On boost it gets about 45 to 50 of the ERV's 210, and the master bath about 95 between its two valves. 4 in at 50 CFM is about 570 ft per minute, quiet. ASSUMED route."
+    ]
+   },
+   "grilles": [
+    {
+     "at": [
+      33.323,
+      31.1,
+      8.98
+     ],
+     "size": [
+      6,
+      6
+     ],
+     "valve": 4
+    }
+   ]
+  },
+  {
    "id": "ex_bath2",
    "category": "Ventilation",
    "system": "hvac.exhaust",
@@ -25533,7 +25591,7 @@
    "info": {
     "model": "6 in round exhaust",
     "notes": [
-     "Collects the three bathroom exhausts. It rides on top of the supply trunk all the way from bath 1's riser, on the side away from the bedroom 1 return, down to the heat pump, crosses over the heat pump's top and goes straight into the ERV's stale air inlet, so it takes no floor space (owner, 11/18/2026). It is 6 in as far as bath 2, where it carries bath 1 alone, and 8 in from there to the ERV for the boost airflow (owner, 11/19/2026: larger ERV, no bath fans). It crosses no trusses. It reduces to the ERV's 6 in port at the unit. ASSUMED route and size."
+     "Collects the bathroom exhausts (bath 1 shower and toilet room, bath 2, powder). It rides on top of the supply trunk all the way from bath 1's riser, on the side away from the bedroom 1 return, down to the heat pump, crosses over the heat pump's top and goes straight into the ERV's stale air inlet, so it takes no floor space (owner, 11/18/2026). It is 6 in as far as bath 2, where it carries bath 1 alone, and 8 in from there to the ERV for the boost airflow (owner, 11/19/2026: larger ERV, no bath fans). It crosses no trusses. It reduces to the ERV's 6 in port at the unit. ASSUMED route and size."
     ]
    }
   },

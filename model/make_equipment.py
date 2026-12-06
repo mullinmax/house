@@ -597,7 +597,7 @@ items += [
       info=dict(model="Broan AI Series 210 ERV, top ports (B210E75RT). Replaces the Panasonic Intelli-Balance 100 that is ERV-01 on M-10", price=PRICE_PRIVATE,
         specs=[["Airflow", "65 to 210 CFM, self balancing. Low all the time, boost from a bathroom timer"], ["Size", "About 21.9 x 21 x 21.7 in with its ports, 47 lb, four 6 in ports on top"],
                ["Ducts", "Intake through the west wall by the pantry (shared 12 in hood with the range hood makeup air), exhaust through the west wall about 11 ft further north, both 8 in"],
-               ["Stale air from", "Bath 1, bath 2 and powder exhaust grilles: 20 CFM each all the time, about 80 CFM from each shower room and 30 from the powder room on boost. Plus 20 CFM from the litter box in the utility room"],
+               ["Stale air from", "Exhaust valves in bath 1 (one over the shower, one in the toilet room), bath 2 and the powder room: 20 CFM each all the time. On boost the unit's 210 CFM is shared: 20 to the litter box and roughly 45 to 50 to each of the four bath valves, so about 95 from the master bath. Plus 20 CFM from the litter box in the utility room"],
                ["Fresh air to", "The top of the supply trunk just past the plenum, so it reaches every room through the supply registers"], ["Mounting", "Hung level on its chains, its underside about 4 in above the deck, control box west, access door facing south"],
                ["Controls", "Runs continuously on low; a 20/40/60 minute wall control (Broan VBATHW) in each bathroom boosts it; blower interlock wire to the heat pump"]],
         links=[["Broan B210E75RT", "https://broan-nutone.com/en-us/product/freshairsystems/b210e75rt"]],
@@ -624,7 +624,11 @@ items += [
                "and a full boost is about 190 CFM, inside this unit's 210. The architect should confirm the size. The range hood cannot connect here, it has its own duct outdoors.",
                "Litter box exhaust (owner, 11/20/2026): a fourth pickup, 20 CFM from a low grille behind the litter box in the utility room. The bath grilles keep their 20 each, "
                "so the continuous setting goes from about 65 to 80 CFM (fresh air rises with it, the unit stays balanced). A 20 CFM constant airflow regulator on that branch "
-               "holds it at 20 on boost too, so boost is unchanged for the bathrooms."],
+               "holds it at 20 on boost too, so boost is unchanged for the bathrooms.",
+               "Master toilet room (owner, 12/6/2026): a fifth pickup, a 20 CFM valve over the toilet in the bath 1 water closet, teed into the bath 1 exhaust where it comes up through the deck. "
+               "The continuous setting goes from about 80 to 100 CFM (five pickups at 20). That is about 25 CFM more fresh air than the house needs, which the energy recovery core mostly pays for. "
+               "Boost is limited by the unit's 210 CFM, not by the pickups: with the litter box held at 20, the other 190 splits across the bath valves in proportion to how they are set, so with all four at the same setting each gets roughly 45 to 50. The master shower drops from about 63 to about 48 on boost, but the master bath as a whole gets about 95. If the shower needs more, open its valve further than the toilet's when balancing. "
+               "If the toilet room should not count toward the continuous rate, its valve can be closed down to about 10 CFM."],
         placement="In line with the heat pump, just south of it, hung low with its ports on top. The architect drew it west of HP-01.")),
 ]
 
@@ -1049,6 +1053,20 @@ YE1 = 28.9                                        # grille between the bench and
 exhaust("ex_bath1", "Bath 1 exhaust", 6, [[XE1, YE1, ZT], [XE1, 17.8, ZT], [XE1, 17.8, EX]], room="Bath 1",
         grilles=[dict(at=[XE1, YE1, CEIL - 0.02], size=[8, 8], valve=6)], note=ENOTE + " Runs north in one loft floor truss bay, east of the family supply drop, then up onto the deck. "
         "The grille sits about 11 in north of the rain head, over the wet zone.")
+# Master toilet room pickup (owner, 12/6/2026: the ERV should pull from the toilet as well as the shower). The water closet is its own
+# room behind a pocket door (x 31.58 to 38.12, y 29.41 to 32.82), so it gets its own 20 CFM valve over the front of the bowl. Crossing east
+# through the loft floor trusses to the shower's run is blocked by the 8 in family supply in bay 37.32 (an 8 in leaves no room to pass a
+# duct over or under it in 11-7/8 in trusses), so the 4 in round stays in the bay just east of the toilet the whole way north. That bay
+# holds the closet 1 supply from the trunk to y 18.9, so it comes up through the deck just south of that (attic deck, north of the
+# loft), turns north on the deck to the bath 1 exhaust's riser line and runs east along the deck into the side of that riser's elbow.
+XWC, YWC = bay(33.3), 31.1                         # over the front of the bowl (toilet centre x 32.75, y 31.1), 1-1/2 ft west of the room's light
+YWC_UP = 19.4                                      # up through the deck: just south of the closet 1 supply's end (y 18.9), north of the loft (y 22.87)
+exhaust("ex_bath1_wc", "Master toilet exhaust", 4, [[XWC, YWC, ZT], [XWC, YWC_UP, ZT], [XWC, YWC_UP, EX], [XWC, 17.8, EX], [XE1 - 0.25, 17.8, EX]], room="Bath 1",
+        grilles=[dict(at=[XWC, YWC, CEIL - 0.02], size=[6, 6], valve=4)], note=ENOTE + " The master toilet room has a door of its own, so it gets its own pickup "
+        "as well as the one over the shower (owner, 12/6/2026). 4 in round: up into the loft floor truss bay beside the toilet, about 12 ft north in that bay "
+        "under the loft and the closet ceiling, up through the attic deck, then about 6-1/2 ft east along the deck into the elbow where the bath 1 exhaust "
+        "comes up through the deck. It crosses no trusses. Set to 20 CFM like the other valves. On boost it gets about 45 to 50 of the ERV's 210, and the master bath about 95 "
+        "between its two valves. 4 in at 50 CFM is about 570 ft per minute, quiet. ASSUMED route.")
 XE2 = 21.9                                        # east end of the south wall, over the toilet and vanity, away from the low supply
 exhaust("ex_bath2", "Bath 2 exhaust", 6, [[XE2, 10.62, ZTOP], [XE2, Y_EN, ZTOP]], room="Bath 2",
         grilles=[dict(at=[XE2, 10.64, ZTOP], size=[8, 8], wall=N, valve=6)], note=ENOTE + " High on the east end of the bath 2 south wall, through the attic wall and into the main on top of the supply trunk. "
@@ -1118,7 +1136,7 @@ items.append(dict(id="litter_box", name="Cat litter box", category="Pets", syste
                "from the door to the tanks and the manifolds and away from the water heater."],
         placement="Utility room, against the north wall, beside the pressure tank.")))
 ZTOP8 = ZTR + 8 / 12 + 4 / 12 + 0.02              # centre of an 8 in round lying on top of the trunk
-MNOTE = ("Collects the three bathroom exhausts. It rides on top of the supply trunk all the way from bath 1's riser, on the side away from the bedroom 1 return, "
+MNOTE = ("Collects the bathroom exhausts (bath 1 shower and toilet room, bath 2, powder). It rides on top of the supply trunk all the way from bath 1's riser, on the side away from the bedroom 1 return, "
          "down to the heat pump, crosses over the heat pump's top and goes straight into the ERV's stale air inlet, so it takes no floor space (owner, 11/18/2026). "
          "It is 6 in as far as bath 2, where it carries bath 1 alone, and 8 in from there to the ERV for the boost airflow (owner, 11/19/2026: larger ERV, no bath fans). "
          "It crosses no trusses. It reduces to the ERV's 6 in port at the unit. ASSUMED route and size.")

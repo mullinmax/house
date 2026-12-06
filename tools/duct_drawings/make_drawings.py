@@ -67,7 +67,7 @@ R_LIST = [("return_main", 0), ("return_study_high", 0), ("return_study", 0), ("r
 R_LIST = [(i, k) for i, k in R_LIST if i in DU and k < len(DU[i].get("grilles", []))]
 R_TAG = {ik: f"R{n + 1}" for n, ik in enumerate(R_LIST)}
 R_ROOM = {"return_main": "Main hall", "return_study_high": "Study", "return_study": "Study", "return_bed2": "North bedroom", "return_bed23": "West bedroom", "return_bed1": "Master bedroom"}
-X_LIST = [("ex_bath1", "Master bath"), ("ex_bath2", "Hall bath"), ("ex_powder", "Powder room"), ("ex_litter", "Utility room")]
+X_LIST = [("ex_bath1", "Master bath"), ("ex_bath2", "Hall bath"), ("ex_powder", "Powder room"), ("ex_litter", "Utility room"), ("ex_bath1_wc", "Master bath")]
 X_TAG = {i: f"E{n + 1}" for n, (i, _) in enumerate(X_LIST)}
 
 COL = dict(supply="#cfe2ff", ret="#ffe0c2", exhaust="#d5efd0", outdoor="#ead7f7", equip="#e9e9e9", hl="#d40000")
@@ -343,7 +343,7 @@ def sheet_erv():
     notes = f"""<h3>The idea</h3>
 <p>One ERV does all the fresh air and all the bathroom exhaust. There are no bath fans. It runs all the time on low and steps up when someone presses a bathroom timer.</p>
 <h3>How we would like it to run</h3><ul class="plain">
-<li>Continuous low speed, about 80 CFM: about 20 CFM from each of the three bathrooms and 20 from the utility room.</li>
+<li>Continuous low speed, about 100 CFM: about 20 CFM from each of the three bathrooms, 20 more from the master toilet room and 20 from the utility room.</li>
 <li>Boost from a timer in each bathroom.</li>
 <li>Fresh air goes into the supply trunk (the maker calls this installation type T-3), with the heat pump blower wired to run along with the ERV.</li>
 <li>Each bathroom is set at its own round exhaust valve, from inside the room.</li>
@@ -673,7 +673,7 @@ def sheet_return():
 def sheet_vent():
     cv = new_plan(); plan_base(cv, rooms=False)
     all_ducts(cv, "vent"); equip(cv)
-    off = {"ex_bath1": (-1.8, 1.2), "ex_bath2": (-1.3, -1.6), "ex_powder": (2.3, 0.6), "ex_litter": (2.6, -0.9)}
+    off = {"ex_bath1": (-1.8, 1.2), "ex_bath2": (-1.3, -1.6), "ex_powder": (2.3, 0.6), "ex_litter": (2.6, -0.9), "ex_bath1_wc": (-1.6, 1.0)}
     for i, tg in X_TAG.items():
         g = DU[i]["grilles"][0]
         draw_grille(cv, g, kind="exhaust")
@@ -685,6 +685,7 @@ def sheet_vent():
     cv.text(13, ew[1][1], '8" RD EXHAUST MAIN, RIDES ON TOP OF THE SUPPLY TRUNK', 5.2, weight="bold", dy=-7)
     cv.text(34.5, em[3][1], '6" RD EXHAUST MAIN ON TRUNK TOP', 5.0, weight="bold", dy=-7)
     cv.note(44.6, 24.5, ['E1: 6" in one loft floor', 'truss bay, ' + ftin(path_len(DU["ex_bath1"])) + ',', 'then up onto the deck'], (39.99, 23.5), anchor="end")
+    cv.note(30.4, 26.2, ['E5: 4" master toilet room, ' + ftin(path_len(DU["ex_bath1_wc"])), 'in one loft floor truss bay, up', 'through the deck, east into E1'], (33.32, 26.2), anchor="end")
     cv.note(23.4, 9.6, ['6" increases to 8" here'], (22.3, 11.5), 4.8, "start")
     cv.note(-1.0, 22.9, ['WC-2: 8" ERV exhaust hood'], (0, IT["erv"]["at"][1] - 6.7 if False else DU["erv_wall_1"]["points"][-1][1]), anchor="end")
     cv.note(-1.0, 33.7, ['WC-1: 12" shared intake hood,', '12 x 10 x 8 wye just inside'], (0, DU["fresh_air_shared"]["points"][0][1]), anchor="end")
@@ -700,7 +701,7 @@ def sheet_vent():
     overall_dims(cv); break_line(cv); north_arrow(cv, 44.6, -1.6)
     notes = """<h3>Ventilation notes</h3><ol>
 <li><b>ERV-1</b> (65 to 210 CFM class, top port model: four 6 in ports on top, hung level on chains just above the deck, access door to the south) is the whole house ventilator and the only bathroom exhaust. There are no bath fans.</li>
-<li><b>Exhaust pickups:</b> E1 master bath, E2 hall bath, E3 powder room, E4 utility room (litter box). 20 CFM each all the time, more on boost. E1, E2 and E3 are <b>round adjustable exhaust valves</b> (metal, screw in center cone), not rectangular grilles: each bathroom is set to 20 CFM at its valve, from inside the room. E4 is a 6 x 6 filter grille with a 20 CFM constant airflow regulator in its duct.</li>
+<li><b>Exhaust pickups:</b> E1 master bath shower, E2 hall bath, E3 powder room, E4 utility room (litter box), E5 master toilet room. 20 CFM each all the time, more on boost. E1, E2, E3 and E5 are <b>round adjustable exhaust valves</b> (metal, screw in center cone), not rectangular grilles: each bathroom is set to 20 CFM at its valve, from inside the room. E4 is a 6 x 6 filter grille with a 20 CFM constant airflow regulator in its duct.</li>
 <li><b>Exhaust main:</b> 6 in from the master bath, 8 in from the hall bath to the ERV. It lies on top of the supply trunk and crosses no trusses.</li>
 <li><b>Fresh air:</b> 8 in from the ERV, north over the heat pump beside the exhaust main, into the top of the supply trunk about 2-1/2 ft past the plenum (clear of the electric heater). No added backdraft damper: the ERV has motorized dampers at its ports. Blower interlock wire from ERV to heat pump.</li>
 <li><b>Outdoor side:</b> 8 in exhaust to hood WC-2 and 8 in intake from the shared 12 in hood WC-1. Both insulated R-8 with the vapor jacket outside. The exhaust rises, passes over the intake port, and runs north along the west wall. The intake leaves the wye, runs a short way north and angles 45 degrees to its port. The two hoods are 10 ft 10 in apart. The exhaust duct falls slightly toward its hood so any condensation runs outdoors.</li>
@@ -1114,8 +1115,9 @@ def sheet_schedules():
         rows.append([f"<b>{tg}</b>", R_ROOM[ik[0]], f'{g["size"][0]:g} x {g["size"][1]:g}', m, hgt, ds, L, cr, stk or "", wh, ftin(g["at"][0]), ftin(g["at"][1])])
     ret = tbl(["Tag", "Room", "Grille", "Mounting", "Height", "Duct", "Length", "Truss<br>crossings", "Wall<br>stacks", "Runs", "From W.<br>wall", "From N.<br>wall"], rows, "sched")
     rows = []
-    XD = {"ex_bath1": ('6" round valve', '6" rd', "in one truss bay, then on trunk top", "80 boost"), "ex_bath2": ('6" round valve', '6" rd', "stub through the attic wall", "80 boost"),
-          "ex_powder": ('4" round valve', '4" rd', "up through deck, on deck, up to main", "30 boost"), "ex_litter": ("6 x 6 filter grille", '4" rd', "up through one bay, regulator", "20 fixed")}
+    XD = {"ex_bath1": ('6" round valve', '6" rd', "in one truss bay, then on trunk top", "45-50 boost"), "ex_bath2": ('6" round valve', '6" rd', "stub through the attic wall", "45-50 boost"),
+          "ex_powder": ('4" round valve', '4" rd', "up through deck, on deck, up to main", "45-50 boost"), "ex_litter": ("6 x 6 filter grille", '4" rd', "up through one bay, regulator", "20 fixed"),
+          "ex_bath1_wc": ('4" round valve', '4" rd', "in one truss bay, up through deck, on deck to E1 riser", "45-50 boost")}
     for i, rm in X_LIST:
         d = DU[i]; g = d["grilles"][0]; m, hgt = mount(g, d); gs, ds, wh, bo = XD[i]; n90, n45 = bends(d)
         rows.append([f"<b>{X_TAG[i]}</b>", rm, "20", bo, gs, m, hgt, ds, ftin(path_len(d)), n90 or "", wh, ftin(g["at"][0]), ftin(g["at"][1])])
