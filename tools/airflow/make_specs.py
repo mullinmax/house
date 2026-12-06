@@ -244,7 +244,7 @@ def occ_box(x0, y0, x1, y1, m=1.0):
 
 
 def great(mode, lay='V'):
-    # lay 'D': the five high supplies on the clerestory wall aimed 30 deg down
+    # lay 'D': the five high supplies on the clerestory wall aimed 30 deg down; 'R': main return low; 'DR': both
     """kitchen, dining and entry/family (south vault) plus hall 1 (north vault) and the mudroom cubby, one air space"""
     x0, y0, x1, y1 = 0.5, 22.87, 42.6, 51.46
     CW0, CW1 = 34.62, 35.16                      # clerestory wall faces
@@ -258,10 +258,11 @@ def great(mode, lay='V'):
            for i, (xx, c) in enumerate(((2.656, 97.0), (6.656, 96.0), (10.656, 96.0)))]
     sup += [dict(name='sup_f%d' % i, wall='N', face=CW1, at=[xx, CW1, 9.495], size=[14, 6], cfm=93.0, ak=0.72)
             for i, xx in enumerate((31.989, 37.323))]
-    if lay == 'D':
+    if lay in ('D', 'DR'):
         for g in sup: g['dir'] = [0, 1, -0.577]
     q = sum(g['cfm'] for g in sup)
-    r = [dict(name='ret_main', wall='W', face=12.12, at=[12.12, 24.8, 12.15], size=[34, 20], cfm=q * 0.9),
+    rz = 1.2 if lay in ('R', 'DR') else 12.15        # R: the main return grille moved down to the floor on the same wall
+    r = [dict(name='ret_main', wall='W', face=12.12, at=[12.12, 24.8, rz], size=[34, 20], cfm=q * 0.9),
          UC('uc_util', 'W', 24.9, 12.12), UC('uc_powder', 'W', 30.6, 12.12), UC('uc_living', 'E', 25.0, 16.66),
          UC('uc_linen', 'N', 14.2, 22.87), UC('uc_pantry', 'N', 2.1, CW1),
          P_('barn_gap', 'N', [24.17, CW1, 1.5 / 12], [72, 3], CW1)]
@@ -394,7 +395,7 @@ for mode in ('heat', 'cool'):
         specs += [north_bed(mode, lay), study(mode, lay), master(mode, lay), west_bed(mode, lay)]
     specs.append(study(mode, 'W'))
     specs.append(great(mode))
-    specs += [north_bed(mode, 'S0'), study(mode, 'S0'), master(mode, 'S0'), west_bed(mode, 'S0'), west_bed(mode, 'D'), great(mode, 'D')]
+    specs += [north_bed(mode, 'S0'), study(mode, 'S0'), master(mode, 'S0'), west_bed(mode, 'S0'), west_bed(mode, 'D'), great(mode, 'D'), great(mode, 'R'), great(mode, 'DR')]
     specs += rest(mode)
     for lay in ('closed', 'open', 'transfer'):
         specs.append(living(mode, lay))
