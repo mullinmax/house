@@ -70,7 +70,7 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
 
   function build() {
     nTotal = 0;
-    for (const r of rooms) { r.n = Math.max(300, Math.min(4000, Math.round(r.grid.heat ? r.grid.heat.air.length * DENSITY : r.grid.cool.air.length * DENSITY))); r.off = nTotal; nTotal += r.n; }
+    for (const r of rooms) { const g0 = r.grid.heat || r.grid.cool || r.grid.vent; r.n = Math.max(300, Math.min(4000, Math.round(g0.air.length * DENSITY))); r.off = nTotal; nTotal += r.n; }
     for (const r of rooms) { r.pos = new Float32Array(3 * r.n); r.life = new Float32Array(r.n); }
     const lg = new THREE.BufferGeometry();
     lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6 * nTotal), 3).setUsage(THREE.DynamicDrawUsage));
@@ -96,7 +96,7 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
     index = j;
     for (const e of j.rooms) {
       const r = { id: e.id, name: e.name, grid: {} };
-      for (const s of ['heat', 'cool']) {
+      for (const s of ['heat', 'cool', 'vent']) {
         if (!e[s]) continue;
         const buf = await (await fetch(base + e[s].file, { cache: 'no-cache' })).arrayBuffer();
         r.grid[s] = decode(e[s], buf, j.vmax);
@@ -144,9 +144,9 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
     group,
     get loaded() { return !!P; },
     get rooms() { return rooms; },
-    async set(show, cool) {
+    async set(show, mode) {          // mode: 'heat', 'cool' or 'vent' (fan and ERV only)
       on = show; group.visible = show;
-      const s = cool ? 'cool' : 'heat';
+      const s = mode;
       if (show && !index) { loading = loading || load(); await loading; }
       if (s !== season) { season = s; if (P) reseed(); }
     },

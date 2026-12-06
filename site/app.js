@@ -534,7 +534,7 @@ function linkRoom(R, how) {
 //   v=o|w|n  mode     p=x,y,z  camera (plan feet, z up)     t=x,y,z  orbit centre     a=yaw,pitch  walk look (deg)
 //   room=    room     night    cut=ft  height slice         crouch   hide=,show=  layers   info=  equipment id
 const SHARE_KEYS = ['v', 'p', 't', 'a', 'night', 'cut', 'crouch', 'hide', 'show', 'info'];
-const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Trusses', 'Util'];
+const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Airvent', 'Trusses', 'Util'];
 const LAYER_DEFAULT = {};
 for (const k of LAYERS_ALL()) LAYER_DEFAULT[k] = $('l' + k).checked;
 const r1 = (n) => String(Math.round(n * 10) / 10);
@@ -1129,9 +1129,10 @@ function applyToggles() {
   syncWalls();
   if (xray !== layerOn('Xray')) { xray = layerOn('Xray'); setDuctXray(xray, equip.layers.ducts); }
   $('rowXray').classList.toggle('off', !layerOn('Ducts'));
-  $('rowAircool').classList.toggle('off', !layerOn('Air'));
+  $('rowAircool').classList.toggle('off', !layerOn('Air') || layerOn('Airvent'));
+  $('rowAirvent').classList.toggle('off', !layerOn('Air'));
   if (layerOn('Air') && !airTold) { airTold = true; toast('Air mixing: dots follow the simulated air at 2x speed. Grey is 70 F, blue cooler, red warmer (full colour 6 F off). Each room is simulated on its own with its doors shut.', 6000); }
-  if (layerOn('Air') || airflow.loaded) airflow.set(layerOn('Air'), layerOn('Aircool')).catch((e) => { console.error(e); toast('The air mixing data could not be loaded.'); });
+  if (layerOn('Air') || airflow.loaded) airflow.set(layerOn('Air'), layerOn('Airvent') ? 'vent' : layerOn('Aircool') ? 'cool' : 'heat').catch((e) => { console.error(e); toast('The air mixing data could not be loaded.'); });
   syncBatches();
   shadowDirty = true;
   lights.bakeShadows();          // the room lights' shadow maps follow the layers too (a hidden table casts no shadow)

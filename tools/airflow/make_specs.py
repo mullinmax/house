@@ -298,7 +298,7 @@ def rest(mode):
                      [('people', 'B(33.0,36.0,25.0,28.0,0.5,5.5)', 0.4), ('lights', 'B(z0=8.6)', 0.3), ('ewall', 'B(x0=42.25)', 0.3)]))
     out.append(small('powder', (5.6, 29.03, 12.12, 34.62), mode, 9.0,
                      [S_('sup', 'top', [9.5, 29.6, 9.0], [8, 6], 16.0)],
-                     [R_('exh', 'top', [6.656, 32.2, 9.0], [6, 6], 10.0), UC('ucut', 'E', 30.6, 12.12)],
+                     [R_('exh', 'top', [6.656, 32.2, 9.0], [6, 6], 20.0), UC('ucut', 'E', 30.6, 12.12)],
                      [('walls', 'B(x1=5.85) | B(y0=34.37)', 0.7), ('ceiling', 'B(z0=8.75)', 0.3)],
                      [('person', 'B(6.5,8.5,31.0,33.5,0.5,5.5)', 0.5), ('lights', 'B(z0=8.6)', 0.5)]))
     out.append(small('pantry', (0.5, 29.03, 5.6, 34.62), mode, 9.0,
@@ -343,6 +343,32 @@ def rest(mode):
                      [('roof', ROOFSEL, 0.5), ('wwall', 'B(x1=0.75)', 0.5)]))
     return out
 
+# ================================================================ ERV blended in (round 4, 12/6/2026)
+# The ERV (Broan B210E75RT) puts about 80 CFM of fresh air into the supply trunk past the heat pump. Recovery about 70%
+# (ASSUMED), so at the 3 F design it enters at about 52 F, at 89 F about 76 F.
+#   heat / cool: the heat pump running, every register 1448/1368 = 1.058 times the air, supply +22.6 F / -18.6 F.
+#   vent: heat pump satisfied, the blower on its fan only speed with the ERV (interlocked), ASSUMED 45% of full flow
+#         (about 615 CFM, 80 of it fresh): every register 0.45 times its air at about 2.5 F under the room (winter).
+#         The room is held steady by its people, lights and sun (the cooling case heat sources).
+ERV = {'heat': (1.058, 22.6), 'cool': (1.058, -18.6), 'vent': (0.45, -2.5)}
+FIXED = ('exh', 'litter')                   # ERV exhaust pick ups keep their own flow
+
+
+def erv(fn, mode, *a):
+    base = 'heat' if mode == 'heat' else 'cool'
+    s = fn(base, *a)
+    k, dT = ERV[mode]
+    for g in s['supplies']: g['cfm'] *= k
+    for g in s['returns']:
+        if not g.get('pressure') and not g['name'].startswith(FIXED): g['cfm'] *= k
+    q = sum(g['cfm'] for g in s['supplies'])
+    W = 1.08 * q * abs(dT) * BTU
+    tot = sum(abs(x['W']) for x in s['sources'])
+    for x in s['sources']: x['W'] = abs(x['W']) / tot * W * (-1 if mode == 'heat' else 1)
+    s['dT'] = dT; s['mode'] = mode; s['layout'] = 'E'; s['name'] = '%s_E_%s' % (s['room'], mode)
+    return s
+
+
 for mode in ('heat', 'cool'):
     for lay in ('V', 'H', 'L', 'S'):
         specs += [north_bed(mode, lay), study(mode, lay), master(mode, lay), west_bed(mode, lay)]
@@ -351,6 +377,13 @@ for mode in ('heat', 'cool'):
     specs += rest(mode)
     for lay in ('closed', 'open', 'transfer'):
         specs.append(living(mode, lay))
+for mode in ('heat', 'cool', 'vent'):
+    for fn in (north_bed, study, master, west_bed):
+        specs.append(erv(fn, mode, 'V'))
+    specs.append(erv(living, mode, 'closed'))
+    specs.append(erv(great, mode))
+    for k in range(10):
+        specs.append(erv(lambda m, k=k: rest(m)[k], mode))
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

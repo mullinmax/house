@@ -11,30 +11,31 @@ OUT = os.path.join(HERE, '..', '..', 'site', 'models', 'airflow')
 VMAX = 8.0                    # ft/s at full scale (supply jets are about 5 ft/s)
 # The layout shown for each room: the one the design uses (see README / the airflow report)
 SHOW = {
-    'north_bed': ('North bedroom', 'V'),
-    'study': ('Study', 'V'),
-    'master': ('Master bedroom', 'V'),
-    'west_bed': ('West bedroom', 'V'),
-    'living': ('Living room and loft, doors shut', 'closed'),
-    'great': ('Kitchen, dining, family room and front hall', 'V'),
-    'hall_bath': ('Hall bath', 'V'),
-    'master_bath': ('Master bath', 'V'),
-    'powder': ('Powder room', 'V'),
-    'pantry': ('Pantry', 'V'),
-    'utility': ('Utility room', 'V'),
-    'bed_hall': ('Bedroom hall and linen', 'V'),
-    'laundry': ('Laundry', 'V'),
-    'master_closet': ('Master closet', 'V'),
-    'nw_closet_n': ('North bedroom closet', 'V'),
-    'nw_closet_w': ('West bedroom closet', 'V'),
+    'north_bed': ('North bedroom', 'E'),
+    'study': ('Study', 'E'),
+    'master': ('Master bedroom', 'E'),
+    'west_bed': ('West bedroom', 'E'),
+    'living': ('Living room and loft, doors shut', 'E'),
+    'great': ('Kitchen, dining, family room and front hall', 'E'),
+    'hall_bath': ('Hall bath', 'E'),
+    'master_bath': ('Master bath', 'E'),
+    'powder': ('Powder room', 'E'),
+    'pantry': ('Pantry', 'E'),
+    'utility': ('Utility room', 'E'),
+    'bed_hall': ('Bedroom hall and linen', 'E'),
+    'laundry': ('Laundry', 'E'),
+    'master_closet': ('Master closet', 'E'),
+    'nw_closet_n': ('North bedroom closet', 'E'),
+    'nw_closet_w': ('West bedroom closet', 'E'),
 }
 os.makedirs(OUT, exist_ok=True)
 index = dict(vmax=VMAX, note='Steady CFD (OpenFOAM) of each room with its doors shut, averaged into 6 in boxes. '
-             'Heating: supply 25 F over the room; cooling: 20 F under.', rooms=[])
+             'ERV blended in. Heating: supply 22.6 F over the room; cooling: 18.6 F under; ventilation only: '
+             'blower on its fan speed (45%) with the ERV, 2.5 F under the room in winter.', rooms=[])
 total = 0
 for room, (label, lay) in SHOW.items():
     ent = dict(id=room, name=label, layout=lay)
-    for mode in ('heat', 'cool'):
+    for mode in ('heat', 'cool', 'vent'):
         case = '%s_%s_%s' % (room, lay, mode)
         if not os.path.exists(os.path.join(HERE, 'results', case, 'grid.npz')):
             print('missing', case); continue
@@ -52,6 +53,6 @@ for room, (label, lay) in SHOW.items():
         T = g['T'][air]
         ent[mode] = dict(file=fn, case=case, origin=[round(float(v), 4) for v in g['origin']], step=float(g['step']),
                          dims=[int(v) for v in g['dims']], T_range=[round(float(np.nanmin(T)), 1), round(float(np.nanmax(T)), 1)])
-    if 'heat' in ent or 'cool' in ent: index['rooms'].append(ent)
+    if any(m in ent for m in ('heat', 'cool', 'vent')): index['rooms'].append(ent)
 json.dump(index, open(os.path.join(OUT, 'index.json'), 'w'), indent=1)
 print('wrote %.0f kB' % (total / 1024))
