@@ -21,7 +21,8 @@ INF = 1e9
 def B(x0=-INF, x1=INF, y0=-INF, y1=INF, z0=-INF, z1=INF):
     return (x >= x0) & (x <= x1) & (y >= y0) & (y <= y1) & (z >= z0) & (z <= z1)
 ROOF = lambda yy: 9.1624 + 0.31834 * (yy - 0.5417)
-NS = {'x': x, 'y': y, 'z': z, 'np': np, 'B': B, 'ROOF': ROOF}
+from geom import ROOFS, ceil as CEIL
+NS = {'x': x, 'y': y, 'z': z, 'np': np, 'B': B, 'ROOF': ROOF, 'ROOFS': ROOFS}
 TF = (T - 273.15) * 9 / 5 + 32
 SP = np.linalg.norm(U, axis=1) * 196.85                 # fpm
 q = sum(s['cfm'] for s in spec['supplies']) * 0.000471947
@@ -41,7 +42,7 @@ def stats(sel, Tc=None, floor=0.0):
                 speed=wavg(SP, m), draft_frac=float(V[m & (SP > 50)].sum() / V[m].sum()),
                 ADPI=float(V[ok].sum() / V[m].sum()), age=wavg(AGE, m), ACE=tau_n / wavg(AGE, m), vol=float(V[m].sum()))
 res = dict(case=spec['name'], iters=use, tau_n_s=tau_n, room_T=wavg(TF, np.ones(n, bool)), room_T_wobble_F=float(Ts * 1.8),
-           room_ACE=tau_n / wavg(AGE, np.ones(n, bool)), top_T=wavg(TF, z > (ROOF(y) if spec['top'] == 'roof' else float(spec['top'])) - 1.0))
+           room_ACE=tau_n / wavg(AGE, np.ones(n, bool)), top_T=wavg(TF, z > CEIL(spec['top'], y) - 1.0))
 res['occ'] = stats(spec['occ'])
 for k, sel in spec.get('zones', {}).items():
     res[k] = stats(sel, floor=10.052) if k == 'loft' else stats(sel)

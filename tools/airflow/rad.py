@@ -32,7 +32,8 @@ if len(sys.argv) > 2 and sys.argv[2] == 'init':
     nrm = sf / np.linalg.norm(sf, axis=1)[:, None]
     A = np.linalg.norm(sf, axis=1)
     top = spec['top']
-    ceil = (9.1624 + 0.31834 * (y - 0.5417)) if top == 'roof' else np.full(n, float(top))
+    from geom import ceil as CEIL, SLOPE
+    ceil = CEIL(top, y)
     grp = np.full(n, '', dtype=object)
     is_ceil = z > ceil - 0.35
     grp[is_ceil] = 'ceiling'
@@ -48,9 +49,9 @@ if len(sys.argv) > 2 and sys.argv[2] == 'init':
     out = {}
     for g in sorted(set(grp) - {''}):
         mk = grp == g
-        area = A[mk].sum() * (1.048 if g == 'ceiling' and top == 'roof' else 1.0)   # the stair steps stand for the slope
-        if g == 'ceiling' and top == 'roof':
-            area = A[mk & (nrm[:, 2] > 0.9)].sum() * 1.048
+        area = A[mk].sum()
+        if g == 'ceiling' and top in SLOPE:                 # the stair steps stand for the slope
+            area = A[mk & (nrm[:, 2] > 0.9)].sum() * SLOPE[top]
         cells = np.unique(oc[mk])
         out[g + '_cells'] = cells; out[g + '_area'] = np.array([area])
         with open(os.path.join(pm, 'sets', 'rad_' + g), 'w') as f:

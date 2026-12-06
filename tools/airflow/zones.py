@@ -14,7 +14,8 @@ INF = 1e9
 def B(x0=-INF, x1=INF, y0=-INF, y1=INF, z0=-INF, z1=INF):
     return (x >= x0) & (x <= x1) & (y >= y0) & (y <= y1) & (z >= z0) & (z <= z1)
 ROOF = lambda yy: 9.1624 + 0.31834 * (yy - 0.5417)
-NS = {'x': x, 'y': y, 'z': z, 'np': np, 'B': B, 'ROOF': ROOF}
+from geom import ROOFS
+NS = {'x': x, 'y': y, 'z': z, 'np': np, 'B': B, 'ROOF': ROOF, 'ROOFS': ROOFS}
 def mask(sel):
     return np.asarray(eval(sel, NS), bool) & np.ones(len(x), bool)
 def write_set(name, ids):

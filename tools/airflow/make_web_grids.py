@@ -15,6 +15,17 @@ SHOW = {
     'master': ('Master bedroom', 'V'),
     'west_bed': ('West bedroom', 'V'),
     'living': ('Living room and loft, doors shut', 'closed'),
+    'great': ('Kitchen, dining, family room and front hall', 'V'),
+    'hall_bath': ('Hall bath', 'V'),
+    'master_bath': ('Master bath', 'V'),
+    'powder': ('Powder room', 'V'),
+    'pantry': ('Pantry', 'V'),
+    'utility': ('Utility room', 'V'),
+    'bed_hall': ('Bedroom hall and linen', 'V'),
+    'laundry': ('Laundry', 'V'),
+    'master_closet': ('Master closet', 'V'),
+    'nw_closet_n': ('North bedroom closet', 'V'),
+    'nw_closet_w': ('West bedroom closet', 'V'),
 }
 os.makedirs(OUT, exist_ok=True)
 index = dict(vmax=VMAX, note='Steady CFD (OpenFOAM) of each room with its doors shut, averaged into 6 in boxes. '

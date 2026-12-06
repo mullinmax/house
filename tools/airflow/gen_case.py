@@ -7,7 +7,7 @@ X = x, Y = -y (north positive, so the frame is right handed), Z = z.
 spec keys
   name, box [x0, y0, x1, y1], top: "roof" (north vault plane) or a number (flat ceiling, ft), dx_in (cell size)
   remove: [[x0, y0, z0, x1, y1, z1], ...]   solid blocks cut out of the box (loft floor, rooms below it)
-  supplies / returns: list of {wall: N|S|E|W|top|bottom|plane, at: [x, y, z] centre, size: [w_in, h_in], cfm,
+  supplies / returns: list of {wall: N|S|E|W|top|bottom|plane, face: wall plane (ft) when it is not the box side, at: [x, y, z] centre, size: [w_in, h_in], cfm,
         ak: free area fraction (supplies), dir: [dx, dy, dz] air direction in model axes (supplies, default normal),
         plane_axis/plane_val for wall == plane (a face inside the box after removal, e.g. loft floor)}
   sources: [{name, sel: python expression on x, y, z (ft) picking cells, W: watts (negative = heat loss)}]
@@ -40,7 +40,9 @@ def build(spec, out):
     x0, y0, x1, y1 = spec['box']
     dx = spec.get('dx_in', 2.0) / 12
     top = spec['top']
-    ztop = (lambda y: ROOF(y)) if top == 'roof' else (lambda y: float(top))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from geom import ceil as CEIL
+    ztop = lambda yy: float(max(CEIL(top, [y0 + (y1 - y0) * k / 50 for k in range(51)])))
     nx = round((x1 - x0) / dx); ny = round((y1 - y0) / dx)
     H = max(ztop(y0), ztop(y1))
     nz = round(H / dx)
@@ -87,11 +89,11 @@ def build(spec, out):
                 i0 = round((c - origin) / dx - n / 2)
                 return origin + i0 * dx + 0.01 * dx, origin + (i0 + n) * dx - 0.01 * dx
             if wall in ('N', 'S'):
-                yy = y0 if wall == 'N' else y1          # N = the north wall of the room (grille faces south)
+                yy = g.get('face', y0 if wall == 'N' else y1)   # N = the north wall of the room (grille faces south); face: a wall inside the box
                 a, b_ = span(cx, nw, x0); c, d = span(cz, nh, 0.0)
                 lo, hi_ = (a, yy - tol, c), (b_, yy + tol, d)
             elif wall in ('E', 'W'):
-                xx = x1 if wall == 'E' else x0
+                xx = g.get('face', x1 if wall == 'E' else x0)
                 a, b_ = span(cy, nw, y0); c, d = span(cz, nh, 0.0)
                 lo, hi_ = (xx - tol, a, c), (xx + tol, b_, d)
             else:                                       # top / plane / bottom: horizontal faces

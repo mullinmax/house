@@ -207,10 +207,148 @@ def living(mode, lay):
                        'loft': 'B(32.0,41.5,23.87,33.62,10.38,15.65)'})
 
 
+
+# ================================================================ the rest of the house (round 3, 12/6/2026)
+# Grilles, CFMs (duct_balance.py "gets", dampers open) and glass from site/models/equipment.json and house.json.
+def P_(name, wall, at, size, face=None):
+    d = dict(name=name, wall=wall, at=at, size=size, pressure=True, cfm=0.0)
+    if face is not None: d['face'] = face
+    return d
+
+
+def UC(name, wall, along, face, width=30):
+    """door undercut (1-1/4 in) centred at 'along' on a wall plane"""
+    at = [along, face, 1.25 / 12] if wall in ('N', 'S') else [face, along, 1.25 / 12]
+    return P_(name, wall, at, [width, 1.5], face)
+
+
+def occ_box(x0, y0, x1, y1, m=1.0):
+    return 'B(%g,%g,%g,%g,0.33,5.6)' % (x0 + m, x1 - m, y0 + m, y1 - m)
+
+
+def great(mode, lay='V'):
+    """kitchen, dining and entry/family (south vault) plus hall 1 (north vault) and the mudroom cubby, one air space"""
+    x0, y0, x1, y1 = 0.5, 22.87, 42.6, 51.46
+    CW0, CW1 = 34.62, 35.16                      # clerestory wall faces
+    remove = [[0.5 - 1, 22.0, -1, 12.12, CW0, 30],          # utility, pantry, powder
+              [16.66, 22.0, -1, 43.0, 33.12, 30],          # living room and master bath
+              [16.66, 33.0, -1, 31.63, CW0, 30],           # living room south strip
+              [31.63, 33.0, 7.75, 43.0, CW0, 30],          # loft floor over the cubby
+              [0.0, CW0, -1, 12.17, CW1, 30], [16.21, CW0, -1, 31.63, CW1, 30], [42.17, CW0, -1, 43.0, CW1, 30],
+              [12.17, CW0, 7.75, 16.21, CW1, 30], [31.63, CW0, 7.75, 42.17, CW1, 30]]   # clerestory wall, openings below 7.75
+    sup = [dict(name='sup_k%d' % i, wall='N', face=CW1, at=[xx, CW1, 10.405], size=[14, 6], cfm=c, ak=0.72)
+           for i, (xx, c) in enumerate(((2.656, 97.0), (6.656, 96.0), (10.656, 96.0)))]
+    sup += [dict(name='sup_f%d' % i, wall='N', face=CW1, at=[xx, CW1, 9.495], size=[14, 6], cfm=93.0, ak=0.72)
+            for i, xx in enumerate((31.989, 37.323))]
+    q = sum(g['cfm'] for g in sup)
+    r = [dict(name='ret_main', wall='W', face=12.12, at=[12.12, 24.8, 12.15], size=[34, 20], cfm=q * 0.9),
+         UC('uc_util', 'W', 24.9, 12.12), UC('uc_powder', 'W', 30.6, 12.12), UC('uc_living', 'E', 25.0, 16.66),
+         UC('uc_linen', 'N', 14.2, 22.87), UC('uc_pantry', 'N', 2.1, CW1),
+         P_('barn_gap', 'N', [24.17, CW1, 1.5 / 12], [72, 3], CW1)]
+    glass = ' | '.join(['B(x1=0.8, y0=37.5, y1=41.4, z1=6.7)', 'B(x0=42.3, y0=37.5, y1=41.4, z1=6.7)',
+                        'B(x0=42.3, y0=43.1, y1=48.9, z0=3.1, z1=8.0)', 'B(7.1,13.0,51.2,52,3.0,8.0)',
+                        'B(17.9,29.7,51.2,52,0,8.0)', 'B(34.1,40.0,51.2,52,3.0,8.0)', 'B(12.84,15.66,34.0,34.7,16.0,19.0)'])
+    ext = '(B(x1=0.8, y0=35.2) | B(x0=42.3, y0=35.2) | B(y0=51.2)) & ~(%s)' % glass
+    slab = '(B(x1=3.5, y0=35.2) | B(x0=39.6, y0=35.2) | B(y0=48.5)) & B(z1=0.25)'
+    roof = '(z > np.where(y < 34.9, ROOF(y), ROOFS(y)) - 0.35)'
+    return room('great', [x0, y0, x1, y1], mode, lay, sup, r,
+                [('glass', glass, 0.40), ('extwall', ext, 0.20), ('roof', roof, 0.20), ('slabedge', slab, 0.20)],
+                [('glass', glass, 0.30), ('roof', roof, 0.15), ('extwall', ext, 0.10),
+                 ('people', 'B(3.0,40.0,40.0,47.0,1.5,4.5)', 0.15), ('kitchen', 'B(1.0,15.0,35.2,38.0,0.3,3.0)', 0.10),
+                 ('floorsun', 'B(7.0,40.0,46.5,51.4,-1,0.25)', 0.20)],
+                top='both', remove=remove, dx=4.0, iters=3000, np_=8,
+                occ='(B(1.5,41.6,36.2,50.5,0.33,5.6) | B(13.12,15.66,23.87,34.6,0.33,5.6))',
+                zones={'kitchen': 'B(1.5,16.0,36.2,50.5,0.33,5.6)', 'dining': 'B(16.0,31.5,36.2,50.5,0.33,5.6)',
+                       'family': 'B(31.5,41.6,36.2,50.5,0.33,5.6)', 'hall1': 'B(13.12,15.66,23.87,34.6,0.33,5.6)'})
+
+
+def small(name, box, mode, top, sup, ret, heat, cool, remove=None, dx=2.0, iters=2500):
+    x0, y0, x1, y1 = box
+    return room(name, list(box), mode, 'V', sup, ret, heat, cool, top=top, remove=remove, dx=dx, iters=iters,
+                occ=occ_box(x0, y0, x1, y1, 0.7 if min(x1 - x0, y1 - y0) < 7 else 1.0))
+
+
+def S_(name, wall, at, size, cfm, face=None, dir_=None):
+    d = dict(name=name, wall=wall, at=at, size=size, cfm=cfm, ak=0.72)
+    if face is not None: d['face'] = face
+    if dir_ is not None: d['dir'] = dir_
+    return d
+
+
+def R_(name, wall, at, size, cfm, face=None):
+    d = dict(name=name, wall=wall, at=at, size=size, cfm=cfm)
+    if face is not None: d['face'] = face
+    return d
+
+
+def rest(mode):
+    out = []
+    # hall bath: low supply in its stud bay stack on the hall wall, ERV exhaust valve high on the same wall
+    w = win(17.63, 20.45, -1, 0.75, 6.13, 8.03)
+    out.append(small('hall_bath', (16.1, 0.5, 22.7, 10.7), mode, 'roof',
+                     [S_('sup', 'S', [20.07, 10.7, 1.0], [10, 6], 34.0)],
+                     [R_('exh', 'S', [21.9, 10.7, 11.68], [8, 8], 20.0), UC('ucut', 'S', 18.0, 10.7)],
+                     [('window', w, 0.25), ('nwall', 'B(y1=0.75) & ~%s' % w, 0.25), ('roof', ROOFSEL, 0.30), ('slabedge', 'B(y1=3.5, z1=0.25)', 0.20)],
+                     [('roof', ROOFSEL, 0.35), ('window', w, 0.15), ('person', 'B(18.0,20.0,4.0,6.0,0.5,5.5)', 0.25), ('nwall', 'B(y1=0.75)', 0.25)]))
+    # master bath under the loft (9 ft flat), the cubby strip on its south side belongs to the great room
+    out.append(small('master_bath', (31.12, 22.87, 42.5, 33.12), mode, 9.0,
+                     [S_('sup', 'top', [34.656, 27.6, 9.0], [10, 6], 42.0)],
+                     [R_('exh', 'top', [39.989, 28.9, 9.0], [8, 8], 20.0), UC('uc_closet', 'N', 35.7, 22.87), UC('uc_cubby', 'S', 33.0, 33.12)],
+                     [('ewall', 'B(x0=42.25)', 0.6), ('slabedge', 'B(x0=39.5, z1=0.25)', 0.4)],
+                     [('people', 'B(33.0,36.0,25.0,28.0,0.5,5.5)', 0.4), ('lights', 'B(z0=8.6)', 0.3), ('ewall', 'B(x0=42.25)', 0.3)]))
+    out.append(small('powder', (5.6, 29.03, 12.12, 34.62), mode, 9.0,
+                     [S_('sup', 'top', [9.5, 29.6, 9.0], [8, 6], 16.0)],
+                     [R_('exh', 'top', [6.656, 32.2, 9.0], [6, 6], 10.0), UC('ucut', 'E', 30.6, 12.12)],
+                     [('walls', 'B(x1=5.85) | B(y0=34.37)', 0.7), ('ceiling', 'B(z0=8.75)', 0.3)],
+                     [('person', 'B(6.5,8.5,31.0,33.5,0.5,5.5)', 0.5), ('lights', 'B(z0=8.6)', 0.5)]))
+    out.append(small('pantry', (0.5, 29.03, 5.6, 34.62), mode, 9.0,
+                     [S_('sup', 'top', [2.656, 31.0, 9.0], [10, 6], 24.0)],
+                     [UC('ucut', 'S', 2.1, 34.62)],
+                     [('wwall', 'B(x1=0.75)', 0.6), ('slabedge', 'B(x1=3.0, z1=0.25)', 0.4)],
+                     [('freezer', 'B(3.5,5.4,30.0,32.0,0.2,2.8)', 0.6), ('wwall', 'B(x1=0.75)', 0.4)]))
+    out.append(small('utility', (0.5, 22.87, 12.12, 29.03), mode, 9.0,
+                     [S_('sup', 'top', [3.1, 26.41, 9.0], [8, 6], 19.0)],
+                     [R_('litter', 'top', [6.656, 23.3, 9.0], [6, 6], 20.0), UC('ucut', 'E', 24.9, 12.12),
+                      P_('xfer', 'top', [9.7, 27.3, 9.0], [12, 12])],
+                     [('wwall', 'B(x1=0.75)', 0.6), ('slabedge', 'B(x1=3.0, z1=0.25)', 0.4)],
+                     [('equipment', 'B(1.0,4.0,23.5,28.5,0.2,5.0)', 0.6), ('wwall', 'B(x1=0.75)', 0.4)]))
+    # bedroom hall (hall 2) with the linen alcove, every door shut
+    out.append(small('bed_hall', (12.12, 10.95, 30.25, 22.87), mode, 9.0,
+                     [S_('sup_a', 'top', [14.656, 17.8, 9.0], [8, 6], 18.0), S_('sup_b', 'top', [19.989, 13.8, 9.0], [8, 6], 19.0)],
+                     [UC('uc_bed2', 'N', 14.3, 10.95), UC('uc_bath', 'N', 18.0, 10.95), UC('uc_study', 'N', 24.85, 10.95),
+                      UC('uc_west', 'W', 13.0, 12.12), UC('uc_master', 'E', 13.0, 30.25), UC('uc_laundry', 'S', 21.4, 15.03),
+                      UC('uc_linen', 'E', 20.6, 16.66), UC('uc_hall1', 'S', 14.2, 22.87)],
+                     [('ceiling', 'B(z0=8.75)', 1.0)], [('ceiling', 'B(z0=8.75)', 0.6), ('lights', 'B(z0=8.4)', 0.4)],
+                     remove=[[16.66, 15.03, -1, 31.0, 23.0, 30]]))
+    out.append(small('laundry', (16.66, 15.03, 31.12, 22.87), mode, 9.0,
+                     [S_('sup', 'top', [27.989, 19.0, 9.0], [10, 6], 38.0)],
+                     [UC('uc_hall', 'N', 21.4, 15.03), UC('uc_linen', 'W', 20.6, 16.66), UC('uc_closet', 'E', 16.8, 31.12)],
+                     [('ceiling', 'B(z0=8.75)', 1.0)],
+                     [('dryer', 'B(17.0,22.0,15.3,17.5,0.2,3.2)', 0.6), ('ceiling', 'B(z0=8.75)', 0.4)]))
+    out.append(small('master_closet', (31.12, 15.49, 42.5, 22.87), mode, 9.0,
+                     [S_('sup', 'top', [33.323, 18.9, 9.0], [10, 6], 33.0)],
+                     [UC('uc_bed', 'N', 35.6, 15.49), UC('uc_laundry', 'W', 16.8, 31.12), UC('uc_bath', 'S', 35.7, 22.87)],
+                     [('ewall', 'B(x0=42.25)', 0.6), ('slabedge', 'B(x0=39.5, z1=0.25)', 0.4)],
+                     [('ewall', 'B(x0=42.25)', 0.5), ('ceiling', 'B(z0=8.75)', 0.5)]))
+    # northwest closets (north bedroom and west bedroom closets): vaulted, corner, high sidewall supplies
+    out.append(small('nw_closet_n', (0.5, 0.5, 5.9, 5.5), mode, 'roof',
+                     [S_('sup', 'S', [4.7, 5.5, 10.25], [10, 6], 35.0)],
+                     [UC('ucut', 'E', 3.0, 5.9)],
+                     [('nwall', 'B(y1=0.75)', 0.3), ('wwall', 'B(x1=0.75)', 0.3), ('roof', ROOFSEL, 0.2), ('slabedge', 'B(z1=0.25) & (B(x1=2.5) | B(y1=2.5))', 0.2)],
+                     [('roof', ROOFSEL, 0.5), ('nwall', 'B(y1=0.75)', 0.25), ('wwall', 'B(x1=0.75)', 0.25)]))
+    out.append(small('nw_closet_w', (0.5, 5.5, 5.9, 10.9), mode, 'roof',
+                     [S_('sup', 'S', [3.3, 10.9, 11.0], [10, 6], 30.0)],
+                     [UC('ucut', 'S', 3.04, 10.9)],
+                     [('wwall', 'B(x1=0.75)', 0.5), ('roof', ROOFSEL, 0.25), ('slabedge', 'B(z1=0.25) & B(x1=2.5)', 0.25)],
+                     [('roof', ROOFSEL, 0.5), ('wwall', 'B(x1=0.75)', 0.5)]))
+    return out
+
 for mode in ('heat', 'cool'):
     for lay in ('V', 'H', 'L', 'S'):
         specs += [north_bed(mode, lay), study(mode, lay), master(mode, lay), west_bed(mode, lay)]
     specs.append(study(mode, 'W'))
+    specs.append(great(mode))
+    specs += rest(mode)
     for lay in ('closed', 'open', 'transfer'):
         specs.append(living(mode, lay))
 
