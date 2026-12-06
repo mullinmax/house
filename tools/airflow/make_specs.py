@@ -58,6 +58,9 @@ def north_bed(mode, lay):
     elif lay == 'S':     # swapped: supply low in the return's stack (aimed 20 deg up), return high where the supply was
         sup = [dict(name='sup', wall='S', at=[9.29, y1, 1.0], size=[12, 4], cfm=q, ak=0.72, dir=UP20)]
         r = rets(q, [(dict(wall='S', at=[8.5, y1, 11.0], size=[14, 8]), 0.80)], ucut)
+    elif lay == 'S0':    # swapped, the low supply blowing level across the floor toward the window wall
+        sup = [dict(name='sup', wall='S', at=[9.29, y1, 1.0], size=[12, 4], cfm=q, ak=0.72)]
+        r = rets(q, [(dict(wall='S', at=[8.5, y1, 11.0], size=[14, 8]), 0.80)], ucut)
     else:
         r = rets(q, [(dict(wall='S', at=[14.3, y1, 11.0], size=[14, 8]), 0.85)], ucut)
     w = win(9.5, 12.32, -1, y0 + 0.25, 2.13, 8.03)
@@ -90,6 +93,9 @@ def study(mode, lay):
     elif lay == 'S':     # supply low in the low return's stack, both high grilles return
         sup = [dict(name='sup', wall='S', at=[27.93, y1, 1.0], size=[12, 4], cfm=q, ak=0.72, dir=UP20)]
         r = rets(q, [(hi, 0.45), (dict(wall='S', at=[29.5, y1, 11.0], size=[14, 6]), 0.45)], ucut)
+    elif lay == 'S0':
+        sup = [dict(name='sup', wall='S', at=[27.93, y1, 1.0], size=[12, 4], cfm=q, ak=0.72)]
+        r = rets(q, [(hi, 0.45), (dict(wall='S', at=[29.5, y1, 11.0], size=[14, 6]), 0.45)], ucut)
     else:
         r = rets(q, [(hi, 0.90)], ucut)
     w = win(25.63, 28.45, -1, y0 + 0.25, 3.63, 8.03)
@@ -118,6 +124,10 @@ def master(mode, lay):
         r = rets(q, lows, ucut)
     elif lay == 'S':
         sup = [dict(name='sup%d' % i, wall='S', at=[xx, y1, 1.0], size=[10, 4], cfm=q / 2, ak=0.72, dir=UP20)
+               for i, xx in enumerate((38.6, 41.27))]
+        r = rets(q, [(dict(wall='S', at=[35.3, y1, 11.0], size=[14, 8]), 0.85)], ucut)
+    elif lay == 'S0':
+        sup = [dict(name='sup%d' % i, wall='S', at=[xx, y1, 1.0], size=[10, 4], cfm=q / 2, ak=0.72)
                for i, xx in enumerate((38.6, 41.27))]
         r = rets(q, [(dict(wall='S', at=[35.3, y1, 11.0], size=[14, 8]), 0.85)], ucut)
     else:
@@ -158,6 +168,13 @@ def west_bed(mode, lay):
         sup = [dict(name='sup%d' % i, wall='N', at=[xx, y0, 1.0], size=[10, 4], cfm=q / 2, ak=0.72, dir=[0, 1, 0.364])
                for i, xx in enumerate((6.6, 7.94))]
         r = rets(q, [(dict(wall='top', at=[cx, cy, 9.0], size=[14, 8]), 0.85)], ucut)
+    elif lay == 'S0':
+        sup = [dict(name='sup%d' % i, wall='N', at=[xx, y0, 1.0], size=[10, 4], cfm=q / 2, ak=0.72)
+               for i, xx in enumerate((6.6, 7.94))]
+        r = rets(q, [(dict(wall='top', at=[cx, cy, 9.0], size=[14, 8]), 0.85)], ucut)
+    elif lay == 'D':     # as drawn but the 4 way ceiling diffuser throws down at 45 deg
+        for g in sup: g['dir'] = [g['dir'][0], g['dir'][1], -1.0]
+        r = rets(q, lows, ucut)
     else:
         r = rets(q, [(dict(wall='top', at=[10.6, 20.6, 9.0], size=[14, 8]), 0.90)], ucut)
     wa = win(-1, x0 + 0.25, 12.12, 14.94, 2.13, 8.03); wb = win(-1, x0 + 0.25, 18.12, 20.94, 2.13, 8.03)
@@ -227,6 +244,7 @@ def occ_box(x0, y0, x1, y1, m=1.0):
 
 
 def great(mode, lay='V'):
+    # lay 'D': the five high supplies on the clerestory wall aimed 30 deg down
     """kitchen, dining and entry/family (south vault) plus hall 1 (north vault) and the mudroom cubby, one air space"""
     x0, y0, x1, y1 = 0.5, 22.87, 42.6, 51.46
     CW0, CW1 = 34.62, 35.16                      # clerestory wall faces
@@ -240,6 +258,8 @@ def great(mode, lay='V'):
            for i, (xx, c) in enumerate(((2.656, 97.0), (6.656, 96.0), (10.656, 96.0)))]
     sup += [dict(name='sup_f%d' % i, wall='N', face=CW1, at=[xx, CW1, 9.495], size=[14, 6], cfm=93.0, ak=0.72)
             for i, xx in enumerate((31.989, 37.323))]
+    if lay == 'D':
+        for g in sup: g['dir'] = [0, 1, -0.577]
     q = sum(g['cfm'] for g in sup)
     r = [dict(name='ret_main', wall='W', face=12.12, at=[12.12, 24.8, 12.15], size=[34, 20], cfm=q * 0.9),
          UC('uc_util', 'W', 24.9, 12.12), UC('uc_powder', 'W', 30.6, 12.12), UC('uc_living', 'E', 25.0, 16.66),
@@ -354,7 +374,7 @@ ERV = {'heat': (1.058, 22.6), 'cool': (1.058, -18.6), 'vent': (0.45, -2.5)}
 FIXED = ('exh', 'litter')                   # ERV exhaust pick ups keep their own flow
 
 
-def erv(fn, mode, *a):
+def erv(fn, mode, *a, tag=''):
     base = 'heat' if mode == 'heat' else 'cool'
     s = fn(base, *a)
     k, dT = ERV[mode]
@@ -365,7 +385,7 @@ def erv(fn, mode, *a):
     W = 1.08 * q * abs(dT) * BTU
     tot = sum(abs(x['W']) for x in s['sources'])
     for x in s['sources']: x['W'] = abs(x['W']) / tot * W * (-1 if mode == 'heat' else 1)
-    s['dT'] = dT; s['mode'] = mode; s['layout'] = 'E'; s['name'] = '%s_E_%s' % (s['room'], mode)
+    s['dT'] = dT; s['mode'] = mode; s['layout'] = 'E' + tag; s['name'] = '%s_E%s_%s' % (s['room'], tag, mode)
     return s
 
 
@@ -374,6 +394,7 @@ for mode in ('heat', 'cool'):
         specs += [north_bed(mode, lay), study(mode, lay), master(mode, lay), west_bed(mode, lay)]
     specs.append(study(mode, 'W'))
     specs.append(great(mode))
+    specs += [north_bed(mode, 'S0'), study(mode, 'S0'), master(mode, 'S0'), west_bed(mode, 'S0'), west_bed(mode, 'D'), great(mode, 'D')]
     specs += rest(mode)
     for lay in ('closed', 'open', 'transfer'):
         specs.append(living(mode, lay))
@@ -384,6 +405,13 @@ for mode in ('heat', 'cool', 'vent'):
     specs.append(erv(great, mode))
     for k in range(10):
         specs.append(erv(lambda m, k=k: rest(m)[k], mode))
+# heating first variants between heat pump cycles (fan and ERV only), round 5
+for fn in (north_bed, study, master, west_bed):
+    for lay in ('S', 'S0'):
+        specs.append(erv(fn, 'vent', lay, tag=lay))
+specs.append(erv(west_bed, 'vent', 'D', tag='D'))
+for lay in ('D', 'R', 'DR'):
+    specs.append(erv(great, 'vent', lay, tag=lay))
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
