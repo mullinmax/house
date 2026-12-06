@@ -22,3 +22,9 @@ this build's function objects crash (dictionary digest bug in the Ubuntu 24.04 p
 
 On Robinton: `bash robinton/setup_openfoam.sh /cache/cfd/of1912`, then
 `OF_PREFIX=/cache/cfd/of1912 JOBS=18 bash robinton/run_batch.sh <case names>`.
+- `export_grid.py`: velocity and temperature averaged into 6 in boxes (`results/<case>/grid.npz`, about 100 kB) for the
+  walkthrough's Air mixing layer. Run it on an old case with `python3 export_grid.py runs/<case> results/<case>`.
+
+Layouts in `make_specs.py`: V as drawn (high supply, low return), H both high (horizontal), L smaller high supply
+aimed 15 deg up, S swapped (low supply in the return stack aimed 20 deg up, high return), W study with its high return
+shut (winter).

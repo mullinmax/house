@@ -14,6 +14,7 @@ one() {
   $PY "$HERE/gen_case.py" "$HERE/specs/$c.json" "$RUNS/$c" > /dev/null
   NP=1 nice -n 10 "$RUNS/$c/Allrun" > "$RUNS/$c/log.allrun" 2>&1
   $PY "$HERE/export_results.py" "$RUNS/$c" "$HERE/results/$c" >> "$RUNS/$c/log.allrun" 2>&1
+  $PY "$HERE/export_grid.py" "$RUNS/$c" "$HERE/results/$c" >> "$RUNS/$c/log.allrun" 2>&1
   echo "$c rc=$? $(date +%T)"
 }
 export -f one; export HERE RUNS PY OF_PREFIX PYTHON

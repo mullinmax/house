@@ -6,6 +6,8 @@ BTU = 0.29307                       # W per BTU/h
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs')
 DT = {'heat': 25.0, 'cool': -20.0}  # supply minus room, F: water to air heat pump about 95 F heating, 55 F cooling
 ROOFSEL = '(z > ROOF(y) - 0.25)'
+UP15 = [0, -1, 0.268]               # into a room from its south wall (model y runs south), tipped up 15 deg
+UP20 = [0, -1, 0.364]
 
 
 def win(x0, x1, y0, y1, z0, z1):
@@ -50,6 +52,12 @@ def north_bed(mode, lay):
     ucut = dict(wall='S', at=[14.3, y1, 1.25 / 12], size=[16, 1.5])
     if lay == 'V':
         r = rets(q, [(dict(wall='S', at=[9.29, y1, 1.0], size=[14, 8]), 0.65)], ucut)
+    elif lay == 'L':     # smaller high supply aimed 15 deg up so it rides the ceiling further
+        sup = [dict(name='sup', wall='S', at=[8.5, y1, 11.0], size=[8, 4], cfm=q, ak=0.72, dir=UP15)]
+        r = rets(q, [(dict(wall='S', at=[9.29, y1, 1.0], size=[14, 8]), 0.65)], ucut)
+    elif lay == 'S':     # swapped: supply low in the return's stack (aimed 20 deg up), return high where the supply was
+        sup = [dict(name='sup', wall='S', at=[9.29, y1, 1.0], size=[12, 4], cfm=q, ak=0.72, dir=UP20)]
+        r = rets(q, [(dict(wall='S', at=[8.5, y1, 11.0], size=[14, 8]), 0.80)], ucut)
     else:
         r = rets(q, [(dict(wall='S', at=[14.3, y1, 11.0], size=[14, 8]), 0.85)], ucut)
     w = win(9.5, 12.32, -1, y0 + 0.25, 2.13, 8.03)
@@ -71,8 +79,17 @@ def study(mode, lay):
     sup = [dict(name='sup', wall='S', at=[29.5, y1, 11.0], size=[14, 6], cfm=q, ak=0.72)]
     ucut = dict(wall='S', at=[24.85, y1, 1.25 / 12], size=[16, 1.5])
     hi = dict(wall='S', at=[25.6, y1, 12.0], size=[22, 4.5])
+    lo = dict(wall='S', at=[27.93, y1, 1.0], size=[14, 8])
     if lay == 'V':
-        r = rets(q, [(hi, 0.50), (dict(wall='S', at=[27.93, y1, 1.0], size=[14, 8]), 0.43)], ucut)
+        r = rets(q, [(hi, 0.50), (lo, 0.43)], ucut)
+    elif lay == 'W':     # as drawn but the high return damper shut (winter): low return plus the door undercut
+        r = rets(q, [(lo, 0.60)], ucut)
+    elif lay == 'L':
+        sup = [dict(name='sup', wall='S', at=[29.5, y1, 11.0], size=[10, 4], cfm=q, ak=0.72, dir=UP15)]
+        r = rets(q, [(hi, 0.50), (lo, 0.43)], ucut)
+    elif lay == 'S':     # supply low in the low return's stack, both high grilles return
+        sup = [dict(name='sup', wall='S', at=[27.93, y1, 1.0], size=[12, 4], cfm=q, ak=0.72, dir=UP20)]
+        r = rets(q, [(hi, 0.45), (dict(wall='S', at=[29.5, y1, 11.0], size=[14, 6]), 0.45)], ucut)
     else:
         r = rets(q, [(hi, 0.90)], ucut)
     w = win(25.63, 28.45, -1, y0 + 0.25, 3.63, 8.03)
@@ -93,9 +110,16 @@ def master(mode, lay):
     x0, y0, x1, y1 = 30.4, 0.5, 42.6, 15.03
     sup = [dict(name='sup', wall='S', at=[35.3, y1, 11.0], size=[14, 8], cfm=q, ak=0.72)]
     ucut = dict(wall='W', at=[x0, 13.0, 1.25 / 12], size=[16, 1.5])
+    lows = [(dict(wall='S', at=[38.6, y1, 1.0], size=[14, 8]), 0.365), (dict(wall='S', at=[41.27, y1, 1.0], size=[14, 8]), 0.365)]
     if lay == 'V':
-        r = rets(q, [(dict(wall='S', at=[38.6, y1, 1.0], size=[14, 8]), 0.365),
-                     (dict(wall='S', at=[41.27, y1, 1.0], size=[14, 8]), 0.365)], ucut)
+        r = rets(q, lows, ucut)
+    elif lay == 'L':
+        sup = [dict(name='sup', wall='S', at=[35.3, y1, 11.0], size=[12, 4], cfm=q, ak=0.72, dir=UP15)]
+        r = rets(q, lows, ucut)
+    elif lay == 'S':
+        sup = [dict(name='sup%d' % i, wall='S', at=[xx, y1, 1.0], size=[10, 4], cfm=q / 2, ak=0.72, dir=UP20)
+               for i, xx in enumerate((38.6, 41.27))]
+        r = rets(q, [(dict(wall='S', at=[35.3, y1, 11.0], size=[14, 8]), 0.85)], ucut)
     else:
         r = rets(q, [(dict(wall='S', at=[41.0, y1, 12.0], size=[20, 8]), 0.88)], ucut)
     wn = win(34.09, 39.91, -1, y0 + 0.25, 2.13, 8.03)
@@ -124,8 +148,16 @@ def west_bed(mode, lay):
         sup.append(dict(name='sup%d' % k, wall='top', at=[cx + qx * 3 / 12, cy + qy * 2 / 12, 9.0], size=[6, 4],
                         cfm=q / 4, ak=1.0, dir=[dx_, dy_, -0.35]))
     ucut = dict(wall='E', at=[x1, 13.0, 1.25 / 12], size=[16, 1.5])
+    lows = [(dict(wall='N', at=[6.6, y0, 1.0], size=[14, 8]), 0.39), (dict(wall='N', at=[7.94, y0, 1.0], size=[14, 8]), 0.39)]
     if lay == 'V':
-        r = rets(q, [(dict(wall='N', at=[6.6, y0, 1.0], size=[14, 8]), 0.39), (dict(wall='N', at=[7.94, y0, 1.0], size=[14, 8]), 0.39)], ucut)
+        r = rets(q, lows, ucut)
+    elif lay == 'L':     # smaller 4 way ceiling diffuser (each core about 4x4), same pinwheel
+        for g in sup: g['size'] = [4, 4]
+        r = rets(q, lows, ucut)
+    elif lay == 'S':     # two low supplies in the return stacks (north wall, aimed 20 deg up), ceiling return where the diffuser was
+        sup = [dict(name='sup%d' % i, wall='N', at=[xx, y0, 1.0], size=[10, 4], cfm=q / 2, ak=0.72, dir=[0, 1, 0.364])
+               for i, xx in enumerate((6.6, 7.94))]
+        r = rets(q, [(dict(wall='top', at=[cx, cy, 9.0], size=[14, 8]), 0.85)], ucut)
     else:
         r = rets(q, [(dict(wall='top', at=[10.6, 20.6, 9.0], size=[14, 8]), 0.90)], ucut)
     wa = win(-1, x0 + 0.25, 12.12, 14.94, 2.13, 8.03); wb = win(-1, x0 + 0.25, 18.12, 20.94, 2.13, 8.03)
@@ -176,8 +208,9 @@ def living(mode, lay):
 
 
 for mode in ('heat', 'cool'):
-    for lay in ('V', 'H'):
+    for lay in ('V', 'H', 'L', 'S'):
         specs += [north_bed(mode, lay), study(mode, lay), master(mode, lay), west_bed(mode, lay)]
+    specs.append(study(mode, 'W'))
     for lay in ('closed', 'open', 'transfer'):
         specs.append(living(mode, lay))
 
