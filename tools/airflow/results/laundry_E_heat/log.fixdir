@@ -1,0 +1,4 @@
+sup        faces  12 area 0.0309 m2 (target 0.0279) cfm 40.2
+uc_hall    faces  11 area 0.0283 m2 (target 0.0290) cfm 0.0
+uc_linen   faces  11 area 0.0284 m2 (target 0.0290) cfm 0.0
+uc_closet  faces  11 area 0.0284 m2 (target 0.0290) cfm 0.0

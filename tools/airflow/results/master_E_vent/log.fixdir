@@ -1,0 +1,4 @@
+sup        faces  20 area 0.0518 m2 (target 0.0520) cfm 50.9
+ret0       faces  28 area 0.0725 m2 (target 0.0723) cfm 18.6
+ret1       faces  28 area 0.0725 m2 (target 0.0723) cfm 18.6
+ucut       faces   6 area 0.0155 m2 (target 0.0155) cfm 0.0

@@ -1,0 +1,4 @@
+nwall 3396 0.451 m3 -83 W
+wwall 1790 0.238 m3 -83 W
+roof 1408 0.187 m3 -55 W
+slabedge 1200 0.159 m3 -55 W

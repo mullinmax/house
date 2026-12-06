@@ -1,0 +1,4 @@
+sup_l1     faces   4 area 0.0233 m2 (target 0.0279) cfm 59.0
+sup_l2     faces   6 area 0.0350 m2 (target 0.0334) cfm 63.0
+sup_loft   faces   4 area 0.0233 m2 (target 0.0223) cfm 80.0
+barn       faces 480 area 2.7965 m2 (target 4.2735) cfm 0.0

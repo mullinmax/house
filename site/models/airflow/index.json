@@ -1,0 +1,998 @@
+{
+ "vmax": 8.0,
+ "note": "Steady CFD (OpenFOAM) of each room with its doors shut, averaged into 6 in boxes. ERV blended in. Heating: supply 22.6 F over the room; cooling: 18.6 F under; ventilation only: blower on its fan speed (45%) with the ERV, 2.5 F under the room in winter.",
+ "rooms": [
+  {
+   "id": "north_bed",
+   "name": "North bedroom",
+   "layout": "E",
+   "heat": {
+    "file": "north_bed_heat.bin",
+    "case": "north_bed_E_heat",
+    "origin": [
+     5.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     22,
+     21,
+     25
+    ],
+    "T_range": [
+     63.9,
+     89.9
+    ]
+   },
+   "cool": {
+    "file": "north_bed_cool.bin",
+    "case": "north_bed_E_cool",
+    "origin": [
+     5.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     22,
+     21,
+     25
+    ],
+    "T_range": [
+     57.1,
+     76.9
+    ]
+   },
+   "vent": {
+    "file": "north_bed_vent.bin",
+    "case": "north_bed_E_vent",
+    "origin": [
+     5.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     22,
+     21,
+     25
+    ],
+    "T_range": [
+     68.3,
+     70.5
+    ]
+   }
+  },
+  {
+   "id": "study",
+   "name": "Study",
+   "layout": "E",
+   "heat": {
+    "file": "study_heat.bin",
+    "case": "study_E_heat",
+    "origin": [
+     22.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     18,
+     21,
+     25
+    ],
+    "T_range": [
+     56.4,
+     90.7
+    ]
+   },
+   "cool": {
+    "file": "study_cool.bin",
+    "case": "study_E_cool",
+    "origin": [
+     22.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     18,
+     21,
+     25
+    ],
+    "T_range": [
+     54.1,
+     74.2
+    ]
+   },
+   "vent": {
+    "file": "study_vent.bin",
+    "case": "study_E_vent",
+    "origin": [
+     22.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     18,
+     21,
+     25
+    ],
+    "T_range": [
+     67.9,
+     70.9
+    ]
+   }
+  },
+  {
+   "id": "master",
+   "name": "Master bedroom",
+   "layout": "E",
+   "heat": {
+    "file": "master_heat.bin",
+    "case": "master_E_heat",
+    "origin": [
+     30.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     26,
+     29,
+     28
+    ],
+    "T_range": [
+     63.6,
+     92.2
+    ]
+   },
+   "cool": {
+    "file": "master_cool.bin",
+    "case": "master_E_cool",
+    "origin": [
+     30.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     26,
+     29,
+     28
+    ],
+    "T_range": [
+     51.8,
+     78.6
+    ]
+   },
+   "vent": {
+    "file": "master_vent.bin",
+    "case": "master_E_vent",
+    "origin": [
+     30.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     26,
+     29,
+     28
+    ],
+    "T_range": [
+     67.6,
+     70.7
+    ]
+   }
+  },
+  {
+   "id": "west_bed",
+   "name": "West bedroom",
+   "layout": "E",
+   "heat": {
+    "file": "west_bed_heat.bin",
+    "case": "west_bed_E_heat",
+    "origin": [
+     0.5,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     23,
+     18
+    ],
+    "T_range": [
+     59.6,
+     85.8
+    ]
+   },
+   "cool": {
+    "file": "west_bed_cool.bin",
+    "case": "west_bed_E_cool",
+    "origin": [
+     0.5,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     23,
+     18
+    ],
+    "T_range": [
+     61.3,
+     75.9
+    ]
+   },
+   "vent": {
+    "file": "west_bed_vent.bin",
+    "case": "west_bed_E_vent",
+    "origin": [
+     0.5,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     23,
+     18
+    ],
+    "T_range": [
+     68.8,
+     70.7
+    ]
+   }
+  },
+  {
+   "id": "living",
+   "name": "Living room and loft, doors shut",
+   "layout": "E",
+   "heat": {
+    "file": "living_heat.bin",
+    "case": "living_E_heat",
+    "origin": [
+     16.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     52,
+     24,
+     40
+    ],
+    "T_range": [
+     62.2,
+     86.2
+    ]
+   },
+   "cool": {
+    "file": "living_cool.bin",
+    "case": "living_E_cool",
+    "origin": [
+     16.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     52,
+     24,
+     40
+    ],
+    "T_range": [
+     56.5,
+     83.0
+    ]
+   },
+   "vent": {
+    "file": "living_vent.bin",
+    "case": "living_E_vent",
+    "origin": [
+     16.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     52,
+     24,
+     40
+    ],
+    "T_range": [
+     68.3,
+     71.5
+    ]
+   }
+  },
+  {
+   "id": "great",
+   "name": "Kitchen, dining, family room and front hall",
+   "layout": "E",
+   "heat": {
+    "file": "great_heat.bin",
+    "case": "great_E_heat",
+    "origin": [
+     0.5,
+     23.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     84,
+     57,
+     40
+    ],
+    "T_range": [
+     55.6,
+     88.1
+    ]
+   },
+   "cool": {
+    "file": "great_cool.bin",
+    "case": "great_E_cool",
+    "origin": [
+     0.5,
+     23.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     84,
+     57,
+     40
+    ],
+    "T_range": [
+     56.6,
+     85.2
+    ]
+   },
+   "vent": {
+    "file": "great_vent.bin",
+    "case": "great_E_vent",
+    "origin": [
+     0.5,
+     23.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     84,
+     57,
+     40
+    ],
+    "T_range": [
+     68.2,
+     71.8
+    ]
+   }
+  },
+  {
+   "id": "hall_bath",
+   "name": "Hall bath",
+   "layout": "E",
+   "heat": {
+    "file": "hall_bath_heat.bin",
+    "case": "hall_bath_E_heat",
+    "origin": [
+     16.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     14,
+     21,
+     25
+    ],
+    "T_range": [
+     60.7,
+     84.7
+    ]
+   },
+   "cool": {
+    "file": "hall_bath_cool.bin",
+    "case": "hall_bath_E_cool",
+    "origin": [
+     16.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     14,
+     21,
+     25
+    ],
+    "T_range": [
+     55.4,
+     75.7
+    ]
+   },
+   "vent": {
+    "file": "hall_bath_vent.bin",
+    "case": "hall_bath_E_vent",
+    "origin": [
+     16.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     14,
+     21,
+     25
+    ],
+    "T_range": [
+     68.1,
+     70.3
+    ]
+   }
+  },
+  {
+   "id": "master_bath",
+   "name": "Master bath",
+   "layout": "E",
+   "heat": {
+    "file": "master_bath_heat.bin",
+    "case": "master_bath_E_heat",
+    "origin": [
+     31.0,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     23,
+     22,
+     18
+    ],
+    "T_range": [
+     62.2,
+     91.3
+    ]
+   },
+   "cool": {
+    "file": "master_bath_cool.bin",
+    "case": "master_bath_E_cool",
+    "origin": [
+     31.0,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     23,
+     22,
+     18
+    ],
+    "T_range": [
+     57.5,
+     72.9
+    ]
+   },
+   "vent": {
+    "file": "master_bath_vent.bin",
+    "case": "master_bath_E_vent",
+    "origin": [
+     31.0,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     23,
+     22,
+     18
+    ],
+    "T_range": [
+     68.2,
+     70.2
+    ]
+   }
+  },
+  {
+   "id": "powder",
+   "name": "Powder room",
+   "layout": "E",
+   "heat": {
+    "file": "powder_heat.bin",
+    "case": "powder_E_heat",
+    "origin": [
+     5.5,
+     29.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     14,
+     12,
+     18
+    ],
+    "T_range": [
+     65.2,
+     90.2
+    ]
+   },
+   "cool": {
+    "file": "powder_cool.bin",
+    "case": "powder_E_cool",
+    "origin": [
+     5.5,
+     29.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     14,
+     12,
+     18
+    ],
+    "T_range": [
+     60.6,
+     70.5
+    ]
+   },
+   "vent": {
+    "file": "powder_vent.bin",
+    "case": "powder_E_vent",
+    "origin": [
+     5.5,
+     29.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     14,
+     12,
+     18
+    ],
+    "T_range": [
+     68.9,
+     70.2
+    ]
+   }
+  },
+  {
+   "id": "pantry",
+   "name": "Pantry",
+   "layout": "E",
+   "heat": {
+    "file": "pantry_heat.bin",
+    "case": "pantry_E_heat",
+    "origin": [
+     0.5,
+     29.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     11,
+     12,
+     18
+    ],
+    "T_range": [
+     68.6,
+     91.8
+    ]
+   },
+   "cool": {
+    "file": "pantry_cool.bin",
+    "case": "pantry_E_cool",
+    "origin": [
+     0.5,
+     29.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     11,
+     12,
+     18
+    ],
+    "T_range": [
+     57.2,
+     73.0
+    ]
+   },
+   "vent": {
+    "file": "pantry_vent.bin",
+    "case": "pantry_E_vent",
+    "origin": [
+     0.5,
+     29.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     11,
+     12,
+     18
+    ],
+    "T_range": [
+     68.3,
+     70.4
+    ]
+   }
+  },
+  {
+   "id": "utility",
+   "name": "Utility room",
+   "layout": "E",
+   "heat": {
+    "file": "utility_heat.bin",
+    "case": "utility_E_heat",
+    "origin": [
+     0.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     13,
+     18
+    ],
+    "T_range": [
+     60.9,
+     90.7
+    ]
+   },
+   "cool": {
+    "file": "utility_cool.bin",
+    "case": "utility_E_cool",
+    "origin": [
+     0.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     13,
+     18
+    ],
+    "T_range": [
+     60.3,
+     71.5
+    ]
+   },
+   "vent": {
+    "file": "utility_vent.bin",
+    "case": "utility_E_vent",
+    "origin": [
+     0.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     13,
+     18
+    ],
+    "T_range": [
+     68.7,
+     70.2
+    ]
+   }
+  },
+  {
+   "id": "bed_hall",
+   "name": "Bedroom hall and linen",
+   "layout": "E",
+   "heat": {
+    "file": "bed_hall_heat.bin",
+    "case": "bed_hall_E_heat",
+    "origin": [
+     12.0,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     37,
+     24,
+     18
+    ],
+    "T_range": [
+     63.8,
+     92.4
+    ]
+   },
+   "cool": {
+    "file": "bed_hall_cool.bin",
+    "case": "bed_hall_E_cool",
+    "origin": [
+     12.0,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     37,
+     24,
+     18
+    ],
+    "T_range": [
+     54.1,
+     76.7
+    ]
+   },
+   "vent": {
+    "file": "bed_hall_vent.bin",
+    "case": "bed_hall_E_vent",
+    "origin": [
+     12.0,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     37,
+     24,
+     18
+    ],
+    "T_range": [
+     67.7,
+     70.6
+    ]
+   }
+  },
+  {
+   "id": "laundry",
+   "name": "Laundry",
+   "layout": "E",
+   "heat": {
+    "file": "laundry_heat.bin",
+    "case": "laundry_E_heat",
+    "origin": [
+     16.5,
+     15.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     30,
+     16,
+     18
+    ],
+    "T_range": [
+     64.8,
+     90.8
+    ]
+   },
+   "cool": {
+    "file": "laundry_cool.bin",
+    "case": "laundry_E_cool",
+    "origin": [
+     16.5,
+     15.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     30,
+     16,
+     18
+    ],
+    "T_range": [
+     60.7,
+     74.0
+    ]
+   },
+   "vent": {
+    "file": "laundry_vent.bin",
+    "case": "laundry_E_vent",
+    "origin": [
+     16.5,
+     15.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     30,
+     16,
+     18
+    ],
+    "T_range": [
+     68.9,
+     70.4
+    ]
+   }
+  },
+  {
+   "id": "master_closet",
+   "name": "Master closet",
+   "layout": "E",
+   "heat": {
+    "file": "master_closet_heat.bin",
+    "case": "master_closet_E_heat",
+    "origin": [
+     31.0,
+     15.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     23,
+     15,
+     18
+    ],
+    "T_range": [
+     65.0,
+     91.7
+    ]
+   },
+   "cool": {
+    "file": "master_closet_cool.bin",
+    "case": "master_closet_E_cool",
+    "origin": [
+     31.0,
+     15.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     23,
+     15,
+     18
+    ],
+    "T_range": [
+     59.1,
+     75.1
+    ]
+   },
+   "vent": {
+    "file": "master_closet_vent.bin",
+    "case": "master_closet_E_vent",
+    "origin": [
+     31.0,
+     15.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     23,
+     15,
+     18
+    ],
+    "T_range": [
+     68.5,
+     70.6
+    ]
+   }
+  },
+  {
+   "id": "nw_closet_n",
+   "name": "North bedroom closet",
+   "layout": "E",
+   "heat": {
+    "file": "nw_closet_n_heat.bin",
+    "case": "nw_closet_n_E_heat",
+    "origin": [
+     0.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     11,
+     10,
+     22
+    ],
+    "T_range": [
+     66.8,
+     92.5
+    ]
+   },
+   "cool": {
+    "file": "nw_closet_n_cool.bin",
+    "case": "nw_closet_n_E_cool",
+    "origin": [
+     0.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     11,
+     10,
+     22
+    ],
+    "T_range": [
+     51.8,
+     77.8
+    ]
+   },
+   "vent": {
+    "file": "nw_closet_n_vent.bin",
+    "case": "nw_closet_n_E_vent",
+    "origin": [
+     0.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     11,
+     10,
+     22
+    ],
+    "T_range": [
+     67.6,
+     71.0
+    ]
+   }
+  },
+  {
+   "id": "nw_closet_w",
+   "name": "West bedroom closet",
+   "layout": "E",
+   "heat": {
+    "file": "nw_closet_w_heat.bin",
+    "case": "nw_closet_w_E_heat",
+    "origin": [
+     0.5,
+     5.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     11,
+     11,
+     25
+    ],
+    "T_range": [
+     66.6,
+     90.2
+    ]
+   },
+   "cool": {
+    "file": "nw_closet_w_cool.bin",
+    "case": "nw_closet_w_E_cool",
+    "origin": [
+     0.5,
+     5.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     11,
+     11,
+     25
+    ],
+    "T_range": [
+     53.8,
+     82.1
+    ]
+   },
+   "vent": {
+    "file": "nw_closet_w_vent.bin",
+    "case": "nw_closet_w_E_vent",
+    "origin": [
+     0.5,
+     5.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     11,
+     11,
+     25
+    ],
+    "T_range": [
+     67.8,
+     71.1
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "spec": {
+  "name": "utility_E_heat",
+  "room": "utility",
+  "box": [
+   0.5,
+   22.87,
+   12.12,
+   29.03
+  ],
+  "top": 9.0,
+  "remove": [],
+  "dx_in": 2.0,
+  "dT": 22.6,
+  "supplies": [
+   {
+    "name": "sup",
+    "wall": "top",
+    "at": [
+     3.1,
+     26.41,
+     9.0
+    ],
+    "size": [
+     8,
+     6
+    ],
+    "cfm": 20.102,
+    "ak": 0.72
+   }
+  ],
+  "returns": [
+   {
+    "name": "litter",
+    "wall": "top",
+    "at": [
+     6.656,
+     23.3,
+     9.0
+    ],
+    "size": [
+     6,
+     6
+    ],
+    "cfm": 20.0
+   },
+   {
+    "name": "ucut",
+    "wall": "E",
+    "at": [
+     12.12,
+     24.9,
+     0.10416666666666667
+    ],
+    "size": [
+     30,
+     1.5
+    ],
+    "pressure": true,
+    "cfm": 0.0,
+    "face": 12.12
+   },
+   {
+    "name": "xfer",
+    "wall": "top",
+    "at": [
+     9.7,
+     27.3,
+     9.0
+    ],
+    "size": [
+     12,
+     12
+    ],
+    "pressure": true,
+    "cfm": 0.0
+   }
+  ],
+  "sources": [
+   {
+    "name": "wwall",
+    "sel": "B(x1=0.75)",
+    "W": -86.27680977667201
+   },
+   {
+    "name": "slabedge",
+    "sel": "B(x1=3.0, z1=0.25)",
+    "W": -57.517873184448014
+   }
+  ],
+  "mode": "heat",
+  "layout": "E",
+  "occ": "B(1.2,11.42,23.57,28.33,0.33,5.6)",
+  "zones": {},
+  "iters": 2500,
+  "np": 4
+ },
+ "patches": [
+  [
+   "sup",
+   "sup"
+  ],
+  [
+   "litter",
+   "ret"
+  ],
+  [
+   "ucut",
+   "ret"
+  ],
+  [
+   "xfer",
+   "ret"
+  ]
+ ]
+}
