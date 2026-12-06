@@ -864,6 +864,27 @@ const BUILD = {
     cyl(g, 0.25, 8, blackMolded(), -3, h - 3.5, cz, 'x', 6);                                  // lamp cord
     return g;
   },
+  condensate_pump(s) {             // mini condensate pump: low white reservoir on the left, taller pump head on the right, outlet nipple on top, cord
+    const [w, h, d] = s, g = new THREE.Group(), body = whitePlastic();
+    box(g, w / 2 - 0.2, h * 0.6, d, body, -w / 4, h * 0.3, d / 2);                         // reservoir
+    box(g, w / 2 - 0.2, h, d, body, w / 4, h / 2, d / 2);                                   // pump head
+    cyl(g, 0.6, 0.3, darkPlastic(), -w / 4, h * 0.6 + 0.15, d / 2, 'y', 18);                // inlet hole
+    cyl(g, 0.25, 0.6, greyPlastic(), w / 4, h + 0.3, d / 2, 'y', 12);                      // outlet nipple
+    box(g, 0.8, 0.5, 0.3, red(), w / 4, h * 0.7, d + 0.15);                                 // alarm switch tag
+    cyl(g, 0.15, 6, blackMolded(), w / 2 + 3, 0.3, d / 2, 'x', 6);                          // cord
+    return g;
+  },
+  washer_box(s) {                  // recessed washer outlet box: white flange, dark recess, red and blue quarter turn valves, 2 in drain in the middle
+    const [w, h, d] = s, g = new THREE.Group(), white = whitePlastic();
+    box(g, w, h, 0.15, white, 0, h / 2, 0.075);                                              // flange on the drywall
+    box(g, w - 1.2, h - 1.2, 0.05, darkPlastic(), 0, h / 2, 0.17);                           // the recess, seen through the opening
+        for (const [x, m] of [[-w / 4, red()], [w / 4, mat('blue handle', 0x2c62b0, 0.45, 0.1)]]) {
+      cyl(g, 0.45, 0.2, chrome(), x, h - 2.4, 0.28, 'z', 14);                               // valve stem, flush: the washer stands 1/2 in off the wall
+      box(g, 0.5, 2.2, 0.12, m, x, h - 2.4, 0.42);                                           // handle
+    }
+    cyl(g, 1.2, 0.2, blackMolded(), 0, 2.2, 0.25, 'z', 24);                                  // drain opening
+    return g;
+  },
   floor_drain(s) {                 // round floor drain: a low chrome ring and a slotted grate just proud of the slab
     const [d] = s, g = new THREE.Group();
     cyl(g, d / 2, 0.3, chrome(), 0, 0.15, d / 2, 'y', 32);

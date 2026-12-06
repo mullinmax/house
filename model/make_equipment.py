@@ -586,7 +586,7 @@ items += [
                "which with end discharge is on the west side at the north end; working room for the reversing valve and heat exchanger on the west side and for the TXV and filter drier "
                "on the east side, both near the south end. The west aisle is 2 ft, the return plenum stops at the coil so the TXV corner is open, and the insulated ERV exhaust duct runs along the west wall "
                "about 4-1/2 ft above the deck, so the aisle is clear below that. The ERV hangs 2 ft south of the controls end.",
-               "Condensate goes to the washer drain in the laundry south wall (owner, 12/3/2026). The line is not drawn yet: the straight way east through the truss space is blocked by the 10 in bedroom return and the 7 in living room supply, so the route needs working out. The drain is at the north end, the EZ-Trap needs 6-1/2 in of height so the unit sits on a 6-1/2 in pad, and the unit tilts 1/4 to 1/2 in toward the drain (p.19, p.35). "
+               "Condensate goes to the washer drain in the laundry south wall (owner, 12/3/2026, drawn 12/6/2026). No gravity route reaches it, so a mini condensate pump beside the EZ-Trap lifts it into a 3/8 in tube that runs under the roof to the clerestory wall and down that wall to a washer outlet box (see condensate_pump). The drain is at the north end, the EZ-Trap needs 6-1/2 in of height so the unit sits on a 6-1/2 in pad, and the unit tilts 1/4 to 1/2 in toward the drain (p.19, p.35). "
                "Over a finished ceiling a secondary drain pan under the unit is the usual code answer; the manual shows it as optional.",
                "Turned 90 degrees (owner, 11/18/2026): supply out the north end toward the trunk, water and desuperheater connections on the south end right above the flow center, "
                "return and filter on the east side, service panels facing a 2 ft aisle along the west wall."],
@@ -1495,6 +1495,76 @@ items.append(dict(id="server_rack", name="Server rack", category="Network", syst
                "over the utility room, has standing room but means climbing over the 14 in tall main return duct to reach it.",
                "For Home Assistant later: a UPS with a network card or USB reports power and runtime, and a temperature sensor on the rack shows how warm the attic gets."],
         placement=_rs["where"])))
+# ------------------------------------------------------------------ heat pump condensate to the washer drain (owner, 12/3 and 12/6/2026)
+# The owner wants the condensate in the laundry's washer drain. It cannot fall there by gravity: under the unit the truss space
+# is full of the south supply main and the bedroom return, and on the deck the return plenum, the main return and the rack
+# are in the way. So a mini condensate pump sits on the deck beside the EZ-Trap at the unit's drain end, and a 3/8 in tube
+# rises over the unit, runs east along the attic side of the clerestory wall just under the roof, and drops in that wall
+# (it is one 2x6 wall from the slab up through the attic) to a recessed washer outlet box behind the combo washer dryer.
+CP_AT = [round(HP_X - 21.7 / 12 - 0.52, 3), 24.05, DECK]        # back against the pad's west edge, south of the trap
+CD = 0.5                                           # 3/8 in tube, in (drawn a little fat so it reads)
+CT_X = HP_X - 21.7 / 12 - 0.5                      # the drain stub's end, 6 in west of the cabinet
+CT_Z = HP_Z + 1.5 / 12
+CL_Z1, CL_Z2 = HP_Z + 23.5 / 12, round(roof_under(22.15) - 0.2, 3)   # over the unit, then just under the roof
+CL_X1, CL_Y1, CL_Y2 = 8.3, 22.9, 22.15            # up west of the rack's pad, then north of the clerestory wall's attic face (y 22.36)
+WB_X = bay(28.0)                                   # washer box: the truss bay over the washer's right half
+WB_Y = built_face(22.408, "y", WB_X)               # laundry face of the wall
+WB_Z = 42 / 12                                     # box centre
+WB_WALL = WB_Y + 2.75 / 12                         # middle of the 2x6 wall
+items += [
+ dict(id="condensate_pump", name="Condensate pump", category="HVAC", system="hvac.air", room="Attic", layer="mechanical",
+      builder="condensate_pump", size=[6, 4, 4], at=CP_AT, facing=270,
+      info=dict(model="Mini condensate pump with a separate reservoir and a safety switch, for example Sauermann Si-30 (ASSUMED, not picked)",
+        specs=[["Lift", "About 5 ft up from the deck, then about 22 ft across and 7 ft down: well inside a mini pump's 30 ft or so of head"],
+               ["Flow", "The GZT048 makes about 1 to 2 pints an hour on a muggy day; a mini pump moves 3 or more gallons an hour"],
+               ["Power", "120 V, needs an outlet on the deck near the unit (not drawn yet)"],
+               ["Safety", "High water switch wired to the heat pump's thermostat circuit, so the unit stops cooling if the pump fails"],
+               ["Tube", "3/8 in vinyl or PE tube, about 40 ft"]],
+        notes=["Why a pump: the owner asked for the condensate to go to the washer drain in the laundry (12/3/2026), and no gravity route reaches it. "
+               "The truss space under the unit holds the 12 x 10 south supply main and the 10 in bedroom return, and on the deck the return plenum, the main return and the rack block a sloped line.",
+               "The unit sits on a 6-1/2 in pad for the EZ-Trap. A mini pump's reservoir is only about 2 in tall, so the trap's outlet still falls into it; a tank style pump's inlet would be too high.",
+               "No pump option: the utility room floor drain is right below the unit, so a 3/4 in line straight down the wall would drain by gravity.",
+               "Over a finished ceiling a secondary drain pan under the unit, with its own float switch, is still the usual code answer."],
+        placement="On the deck against the unit's pad, at the drain (north) end on the west side, beside the EZ-Trap. It stands about 4 in tall, under the bottom of the blower door.")),
+ dict(id="washer_box", name="Washer outlet box", category="Plumbing fixture", system="plumbing.laundry", room="Laundry", layer="mechanical",
+      builder="washer_box", size=[8, 10, 3.5], at=[WB_X, round(WB_Y - 0.01, 4), WB_Z - 5 / 12], facing=0,
+      info=dict(model="Recessed washing machine outlet box with quarter turn valves and a 2 in drain, for example Oatey Quadtro (ASSUMED)",
+        specs=[["Height", "Centre about 42 in up, above the washer's 36-1/4 in valves and hidden behind the 46-7/10 in tall unit"],
+               ["Drain", "2 in standpipe and trap in the wall to the building drain under the slab"],
+               ["Condensate", "The heat pump's 3/8 in tube ends over the standpipe opening with an air gap"]],
+        notes=["The combo washer dryer's valves and drain were not drawn before; the laundry sink riser at the west end of this wall could also take the washer drain.",
+               "Hot and cold come up in the same stud bay from the slab, like the laundry sink supplies (ASSUMED route)."],
+        placement="Laundry south wall behind the right half of the washer dryer, in the stud bay below the condensate drop.")),
+]
+runs.append(dict(id="hp_cond_trap", name="Condensate trap", category="HVAC", system="hvac.air", dia=1.05, mat="condensate",
+    points=[[round(CT_X, 3), HP_Y - 28 / 12 + 0.5, round(CT_Z, 3)], [round(CT_X - 0.1, 3), HP_Y - 28 / 12 + 0.5, round(CT_Z, 3)],
+            [round(CT_X - 0.1, 3), HP_Y - 28 / 12 + 0.5, round(DECK + 1.6 / 12, 3)], [round(CT_X - 0.1, 3), 23.62, round(DECK + 1.6 / 12, 3)],
+            [round(CT_X - 0.1, 3), 23.62, round(CT_Z - 1.5 / 12, 3)], [round(CT_X - 0.1, 3), 23.92, round(CT_Z - 1.5 / 12, 3)],
+            [round(CP_AT[0] - 2 / 12, 3), 23.92, round(CT_Z - 1.5 / 12, 3)], [round(CP_AT[0] - 2 / 12, 3), 23.92, round(DECK + 2.6 / 12, 3)]],
+    info=dict(model="EZ-Trap (with the unit) in 3/4 in PVC",
+        specs=[["Height", "6-1/2 in from the drain stub down to the bottom of the trap, so the unit sits on a 6-1/2 in pad"]],
+        notes=["The unit is tilted 1/4 to 1/2 in toward this end (GZT manual p.19, p.35). The trap's outlet spills into the pump's reservoir."])))
+CP_OUT = [round(CP_AT[0] - 2 / 12, 3), round(CP_AT[1] + 1.5 / 12, 3), round(DECK + 4.7 / 12, 3)]
+runs.append(dict(id="hp_cond_line", name="Condensate line", category="HVAC", system="hvac.air", dia=CD, mat="condensate",
+    points=[CP_OUT, [CP_OUT[0], CP_OUT[1], CL_Z1], [CP_OUT[0], CL_Y1, CL_Z1], [CL_X1, CL_Y1, CL_Z1], [CL_X1, CL_Y1, CL_Z2], [CL_X1, CL_Y2, CL_Z2],
+            [WB_X, CL_Y2, CL_Z2], [WB_X, CL_Y2, DECK + 0.5], [WB_X, round(WB_WALL, 3), DECK + 0.5]],
+    info=dict(model="3/8 in condensate tube from the pump to the washer box",
+        specs=[["Route", "Up beside the unit, over its north end, east to the rack, up under the roof, east about 20 ft along the attic side of the clerestory wall, "
+                         "down to the deck and into the wall, then down the stud bay to the washer box"],
+               ["Length", "About 40 ft"], ["Ends", "Over the washer standpipe with an air gap, so the drain can never back up into the tube"]],
+        notes=["Held up under the roof so it never crosses the walkway or the front of the rack. Insulate the part on the deck if the attic gets cold enough to freeze it; "
+               "the attic sits inside the insulated roof, so it should not.", "Route is ASSUMED; the duct installer or plumber may pick a shorter one."])))
+runs.append(dict(id="hp_cond_drop", info_of="hp_cond_line", dia=CD, mat="condensate", in_wall=True,
+    points=[[WB_X, round(WB_WALL, 3), DECK + 0.5], [WB_X, round(WB_WALL, 3), round(WB_Z + 3 / 12, 3)]]))
+runs.append(dict(id="washer_drain", name="Washer drain", category="Laundry sink plumbing", system="plumbing.laundry", dia=2.375, mat="pvc", in_wall=True,
+    points=[[WB_X, round(WB_WALL, 3), round(WB_Z - 4 / 12, 3)], [WB_X, round(WB_WALL, 3), 0.0]],
+    info=dict(model="2 in PVC standpipe and trap", specs=[], notes=["From the washer box down the stud bay to the building drain under the slab. Trap height and vent are the plumber's call (an air admittance valve like the sink's would do)."])))
+for k, (nm, dx, m) in enumerate((("hot", -2.5, "pex_hot"), ("cold", 2.5, "pex_cold"))):
+    r = dict(id=f"washer_{nm}", dia=0.625, mat=m, in_wall=True, system="plumbing.laundry", category="Laundry sink plumbing",
+             points=[[round(WB_X + dx / 12, 3), round(WB_WALL + 1 / 12, 3), 0.0], [round(WB_X + dx / 12, 3), round(WB_WALL + 1 / 12, 3), round(WB_Z - 5 / 12, 3)]])
+    if k == 0: r.update(name="Washer supplies", info=dict(model="1/2 in PEX, hot and cold", specs=[], notes=["Up from the slab in the same stud bay to the box's valves (ASSUMED route)."]))
+    else: r["info_of"] = "washer_hot"
+    runs.append(r)
 # ------------------------------------------------------------------ breaker panel (owner on site 11/30/2026)
 # Four 1 in conduits come up through the slab in the hall 2 south wall (wall C, 2x6), in the second stud bay west of the
 # master bedroom to closet pocket door's west edge (x 31.54); the panel goes above them. A-11 also labels the electrical
