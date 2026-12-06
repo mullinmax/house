@@ -302,6 +302,7 @@ wall_remove = [ { at = [39.31, 34.0], note = "that partition is gone: a 3/4 in p
 # Each beam runs wall to wall, clerestory wall south face to the south wall, parallel to the slope. Centred on the lines of the
 # living room's side walls (x 16.4 and 31.4), which puts them 15 ft apart and symmetric about the dining table and the bi-parting door.
 enabled = true
+level = false                    # false: parallel to the 2:12 ceiling. true: level, top gap_in under the ceiling at the south wall (so the gap grows to about 4 ft at the clerestory wall)
 x = [16.4, 31.4]                 # beam centre lines, plan ft. ASSUMED
 width_in = 6.0                   # ASSUMED white oak box beam, 3/4 in sides and bottom, open top
 depth_in = 8.0                   # measured square to the slope

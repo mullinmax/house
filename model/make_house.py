@@ -2810,17 +2810,18 @@ if PA:
 GB = C.get("great_room_beams", {})
 if GB.get("enabled"):
     _cz = lambda y: H_S + (HD - y) * PS                          # underside of the low roof (the ceiling) at plan y
-    _cs = math.sqrt(1 + PS * PS)                                 # vertical size of a thickness measured square to the slope
+    _lvl = bool(GB.get("level"))                                 # level beams: the top sits gap_in under the ceiling at the south wall
+    _cs = 1.0 if _lvl else math.sqrt(1 + PS * PS)                # vertical size of a thickness measured square to the slope
     _bw, _bd, _bg = GB["width_in"] / 12, GB["depth_in"] / 12 * _cs, GB["gap_in"] / 12 * _cs
     _t, _tv = 0.75 / 12, 0.75 / 12 * _cs
     _ya, _yb = YC2, HD - T
-    _top = lambda y: _cz(y) - _bg
+    _top = (lambda y: _cz(_yb) - _bg) if _lvl else (lambda y: _cz(y) - _bg)
     for _i, _bx in enumerate(GB["x"]):
         rec(f"beam.great_{'w' if _i == 0 else 'e'}", "fixture", "Decorative beam with hidden uplight", "interior",
             room="Kitchen" if _bx < 16.0 else "Dining" if _bx < 31.5 else "Entry / family",
-            info=dict(model="White oak box beam, open top with an LED strip inside aimed at the ceiling (mockup)",
+            info=dict(model=f"White oak box beam, {'level' if _lvl else 'parallel to the ceiling'}, open top with LED strips inside aimed at the ceiling (mockup)",
                       specs=[["Size", f"{GB['width_in']:g} in wide, {GB['depth_in']:g} in deep, {ftin(_yb - _ya)} long"],
-                             ["Below the ceiling", f"{GB['gap_in']:g} in from the beam's top to the drywall"],
+                             ["Below the ceiling", f"{GB['gap_in']:g} in from the beam's top to the drywall" + (f" at the south wall, {ftin(_cz(_ya) - _top(_ya))} at the clerestory wall" if _lvl else "")],
                              ["Height", f"Bottom {ftin(_top(_ya) - _bd)} at the clerestory wall, {ftin(_top(_yb) - _bd)} at the south wall"],
                              ["Hangers", f"{GB['hangers']} plumb 1/2 in black steel rods, ends on hidden ledgers in the walls"]],
                       notes=["Mockup (owner, 12/6/2026). Position, size and gap are ASSUMED. The beam is decorative, not structural."]))

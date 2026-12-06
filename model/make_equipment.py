@@ -1773,6 +1773,10 @@ if _GB.get("enabled"):
     _ps, _ya, _yb = _R["south_pitch"] / 12, _R["clerestory_wall_y"] + _H["ext_wall_thickness"], _H["depth_y"] - _H["ext_wall_thickness"]
     _cs = _mb.sqrt(1 + _ps * _ps)
     _sz = lambda y: _R["south_wall_height"] + (_H["depth_y"] - y) * _ps - (_GB["gap_in"] + _GB["strip_drop_in"]) / 12 * _cs
+    _bs = _ps                                                        # the beam's own slope
+    if _GB.get("level"):                                             # level beams: strip height of the south end all the way
+        _zl = _R["south_wall_height"] + (_H["depth_y"] - _yb) * _ps - (_GB["gap_in"] + _GB["strip_drop_in"]) / 12
+        _sz, _cs, _bs = (lambda y: _zl), 1.0, 0.0
     _L = (_yb - _ya) * _cs * 12 - 2
     for _i, _bx in enumerate(_GB["x"]):
         _side = "west" if _i == 0 else "east"
@@ -1784,7 +1788,7 @@ if _GB.get("enabled"):
                ["Where", f"{_GB['strip_drop_in']:g} in down inside the beam, {_GB['gap_in']:g} in under the ceiling"]],
               ["Mockup (owner, 12/6/2026): light bounced off the ceiling for a soft, even glow over the kitchen, dining and family room.",
                "The beam sides hide the strip from below; only the lit ceiling shows."],
-              lm=0, lumens=_GB["lumens"], slope=_ps, strips=_GB.get("strips", 1), tilt=_GB.get("tilt_deg", 30), beam_w=_GB["width_in"], links=[YUJI, LM052])
+              lm=0, lumens=_GB["lumens"], slope=_bs, strips=_GB.get("strips", 1), tilt=_GB.get("tilt_deg", 30), beam_w=_GB["width_in"], links=[YUJI, LM052])
 
 # kitchen task strip under the fridge wall uppers
 light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_light", [54.4, 0.5, 0.7], [9.225, 35.96, 4.56], 180,
