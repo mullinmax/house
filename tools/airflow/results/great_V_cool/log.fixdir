@@ -1,0 +1,12 @@
+sup_k0     faces   4 area 0.0414 m2 (target 0.0390) cfm 97.0
+sup_k1     faces   4 area 0.0414 m2 (target 0.0390) cfm 96.0
+sup_k2     faces   4 area 0.0414 m2 (target 0.0390) cfm 96.0
+sup_f0     faces   4 area 0.0414 m2 (target 0.0390) cfm 93.0
+sup_f1     faces   4 area 0.0414 m2 (target 0.0390) cfm 93.0
+ret_main   faces  45 area 0.4633 m2 (target 0.4387) cfm 427.5
+uc_util    faces   3 area 0.0309 m2 (target 0.0290) cfm 0.0
+uc_powder  faces   3 area 0.0309 m2 (target 0.0290) cfm 0.0
+uc_living  faces   3 area 0.0309 m2 (target 0.0290) cfm 0.0
+uc_linen   faces   3 area 0.0310 m2 (target 0.0290) cfm 0.0
+uc_pantry  faces   3 area 0.0310 m2 (target 0.0290) cfm 0.0
+barn_gap   faces  14 area 0.1449 m2 (target 0.1394) cfm 0.0

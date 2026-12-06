@@ -1,0 +1,89 @@
+{
+ "spec": {
+  "name": "nw_closet_n_V_heat",
+  "room": "nw_closet_n",
+  "box": [
+   0.5,
+   0.5,
+   5.9,
+   5.5
+  ],
+  "top": "roof",
+  "remove": [],
+  "dx_in": 2.0,
+  "dT": 25.0,
+  "supplies": [
+   {
+    "name": "sup",
+    "wall": "S",
+    "at": [
+     4.7,
+     5.5,
+     10.25
+    ],
+    "size": [
+     10,
+     6
+    ],
+    "cfm": 35.0,
+    "ak": 0.72
+   }
+  ],
+  "returns": [
+   {
+    "name": "ucut",
+    "wall": "E",
+    "at": [
+     5.9,
+     3.0,
+     0.10416666666666667
+    ],
+    "size": [
+     30,
+     1.5
+    ],
+    "pressure": true,
+    "cfm": 0.0,
+    "face": 5.9
+   }
+  ],
+  "sources": [
+   {
+    "name": "nwall",
+    "sel": "B(y1=0.75)",
+    "W": -83.085345
+   },
+   {
+    "name": "wwall",
+    "sel": "B(x1=0.75)",
+    "W": -83.085345
+   },
+   {
+    "name": "roof",
+    "sel": "(z > ROOF(y) - 0.25)",
+    "W": -55.39023000000001
+   },
+   {
+    "name": "slabedge",
+    "sel": "B(z1=0.25) & (B(x1=2.5) | B(y1=2.5))",
+    "W": -55.39023000000001
+   }
+  ],
+  "mode": "heat",
+  "layout": "V",
+  "occ": "B(1.2,5.2,1.2,4.8,0.33,5.6)",
+  "zones": {},
+  "iters": 2500,
+  "np": 4
+ },
+ "patches": [
+  [
+   "sup",
+   "sup"
+  ],
+  [
+   "ucut",
+   "ret"
+  ]
+ ]
+}
