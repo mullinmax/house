@@ -297,7 +297,7 @@ const MIX = /* glsl */`
 }
 `;
 
-export function createLights({ THREE, scene, camera, renderer, toast = () => {} }) {
+export function createLights({ THREE, scene, camera, renderer, toast = () => {}, clip = () => null }) {
   const tex = new THREE.DataTexture(new Float32Array(W * (MAX + NZ * 2 + NPO) * 4), W, MAX + NZ * 2 + NPO, THREE.RGBAFormat, THREE.FloatType);
   tex.needsUpdate = true;
   const U = {
@@ -555,6 +555,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
       let c = glowMat.get(key);
       if (!c) {
         c = m.clone(); c.name = m.name + ' (' + l.key + ')';
+        // the height slice hides the fixture (its light still reaches the room). clone() copies the planes, so a copy
+        // would never move with the slider, and equipment gets its planes only after this: share the live plane instead
+        { const cp = clip(); if (cp) { c.clippingPlanes = cp; c.clipShadows = true; } }
         if (c.emissive.r + c.emissive.g + c.emissive.b === 0) c.emissive.set(WARM);
         glowMat.set(key, c); glow.push([c, l, onI]);
         c.emissiveIntensity = 0;

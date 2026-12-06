@@ -95,8 +95,8 @@ scene.add(sun, sun.target);
 const fill = new THREE.AmbientLight(0xffffff, 0.25);
 scene.add(fill);
 // the room lights, window light, room probe (bounce and reflections) and exposure: lights.js
-const lights = createLights({ THREE, scene, camera, renderer, toast: (m) => toast(m) });
-const airflow = createAirflow({ THREE, scene });      // Air mixing layer: CFD air paths, loads on first use
+const lights = createLights({ THREE, scene, camera, renderer, toast: (m) => toast(m), clip: () => [upperPlane] });   // fixtures hide above the height slice
+const airflow = createAirflow({ THREE, scene, clip: () => [upperPlane] });      // Air mixing layer: CFD air paths, loads on first use
 scene.environment = lights.envTexture();
 
 // ---------------------------------------------------------------- post processing
