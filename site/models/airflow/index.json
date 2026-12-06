@@ -1,0 +1,221 @@
+{
+ "vmax": 8.0,
+ "note": "Steady CFD (OpenFOAM) of each room with its doors shut, averaged into 6 in boxes. Heating: supply 25 F over the room; cooling: 20 F under.",
+ "rooms": [
+  {
+   "id": "north_bed",
+   "name": "North bedroom",
+   "layout": "V",
+   "heat": {
+    "file": "north_bed_heat.bin",
+    "case": "north_bed_V_heat",
+    "origin": [
+     5.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     22,
+     21,
+     25
+    ],
+    "T_range": [
+     63.8,
+     91.9
+    ]
+   },
+   "cool": {
+    "file": "north_bed_cool.bin",
+    "case": "north_bed_V_cool",
+    "origin": [
+     5.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     22,
+     21,
+     25
+    ],
+    "T_range": [
+     55.9,
+     77.0
+    ]
+   }
+  },
+  {
+   "id": "study",
+   "name": "Study",
+   "layout": "V",
+   "heat": {
+    "file": "study_heat.bin",
+    "case": "study_V_heat",
+    "origin": [
+     22.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     18,
+     21,
+     25
+    ],
+    "T_range": [
+     55.7,
+     92.7
+    ]
+   },
+   "cool": {
+    "file": "study_cool.bin",
+    "case": "study_V_cool",
+    "origin": [
+     22.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     18,
+     21,
+     25
+    ],
+    "T_range": [
+     52.2,
+     73.9
+    ]
+   }
+  },
+  {
+   "id": "master",
+   "name": "Master bedroom",
+   "layout": "V",
+   "heat": {
+    "file": "master_heat.bin",
+    "case": "master_V_heat",
+    "origin": [
+     30.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     26,
+     29,
+     28
+    ],
+    "T_range": [
+     63.3,
+     94.6
+    ]
+   },
+   "cool": {
+    "file": "master_cool.bin",
+    "case": "master_V_cool",
+    "origin": [
+     30.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     26,
+     29,
+     28
+    ],
+    "T_range": [
+     50.4,
+     78.8
+    ]
+   }
+  },
+  {
+   "id": "west_bed",
+   "name": "West bedroom",
+   "layout": "V",
+   "heat": {
+    "file": "west_bed_heat.bin",
+    "case": "west_bed_V_heat",
+    "origin": [
+     0.5,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     23,
+     18
+    ],
+    "T_range": [
+     59.2,
+     87.3
+    ]
+   },
+   "cool": {
+    "file": "west_bed_cool.bin",
+    "case": "west_bed_V_cool",
+    "origin": [
+     0.5,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     23,
+     18
+    ],
+    "T_range": [
+     61.5,
+     76.4
+    ]
+   }
+  },
+  {
+   "id": "living",
+   "name": "Living room and loft, doors shut",
+   "layout": "closed",
+   "heat": {
+    "file": "living_heat.bin",
+    "case": "living_closed_heat",
+    "origin": [
+     16.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     52,
+     24,
+     40
+    ],
+    "T_range": [
+     61.9,
+     88.4
+    ]
+   },
+   "cool": {
+    "file": "living_cool.bin",
+    "case": "living_closed_cool",
+    "origin": [
+     16.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     52,
+     24,
+     40
+    ],
+    "T_range": [
+     55.1,
+     83.5
+    ]
+   }
+  }
+ ]
+}

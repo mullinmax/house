@@ -1130,7 +1130,7 @@ function applyToggles() {
   if (xray !== layerOn('Xray')) { xray = layerOn('Xray'); setDuctXray(xray, equip.layers.ducts); }
   $('rowXray').classList.toggle('off', !layerOn('Ducts'));
   $('rowAircool').classList.toggle('off', !layerOn('Air'));
-  if (layerOn('Air') && !airTold) { airTold = true; toast('Air mixing: dots follow the simulated air at 2x speed. Blue is cooler than 70 F, red warmer. Rooms with CFD only.', 6000); }
+  if (layerOn('Air') && !airTold) { airTold = true; toast('Air mixing: dots follow the simulated air at 2x speed. Grey is 70 F, blue cooler, red warmer (full colour 6 F off). Rooms with CFD only.', 6000); }
   if (layerOn('Air') || airflow.loaded) airflow.set(layerOn('Air'), layerOn('Aircool')).catch((e) => { console.error(e); toast('The air mixing data could not be loaded.'); });
   syncBatches();
   shadowDirty = true;

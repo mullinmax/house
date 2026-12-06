@@ -1,5 +1,5 @@
 // Air mixing layer (12/6/2026): dots that ride the simulated air in the rooms that were run through CFD (tools/airflow),
-// coloured by temperature (blue cooler than 70 F, red warmer), with a short tail showing where each one is heading.
+// coloured by temperature (grey at 70 F, blue cooler, red warmer), with a short tail showing where each one is heading.
 // The data is the steady OpenFOAM result of each room with its doors shut, averaged into 6 in boxes and packed by
 // tools/airflow/make_web_grids.py into site/models/airflow/ (4 bytes a box, a few hundred kB in all). Nothing loads
 // until the layer is first turned on. The air moves at SPEED times its real speed so the slow drift of a room reads.
@@ -7,7 +7,7 @@ const F = 0.3048;
 const SPEED = 2;               // shown at twice real speed
 const TAIL = 2.0;              // tail length in seconds of (shown) travel
 const DENSITY = 0.15;          // dots per air box
-const TMID = 70, TSPAN = 10;   // colour: TMID white, TMID - TSPAN full blue, TMID + TSPAN full red
+const TMID = 70, TSPAN = 6;    // colour: TMID white, TMID - TSPAN full blue, TMID + TSPAN full red
 
 export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
   const group = new THREE.Group(); group.name = 'air mixing'; group.visible = false; scene.add(group);
@@ -63,10 +63,10 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
   }
 
   const col = new THREE.Color();
-  function tempColor(T) {
-    const a = Math.max(-1, Math.min(1, (T - TMID) / TSPAN));
-    if (a < 0) col.setRGB(1 + a * 0.85, 1 + a * 0.55, 1);       // white to blue
-    else col.setRGB(1, 1 - a * 0.7, 1 - a * 0.85);             // white to red
+  function tempColor(T) {        // grey at TMID (reads on white walls and dark floors alike), to blue below, red above
+    const a = Math.max(-1, Math.min(1, (T - TMID) / TSPAN)), g = 0.5;
+    if (a < 0) col.setRGB(g + a * (g - 0.1), g + a * (g - 0.4), g - a * 0.5);
+    else col.setRGB(g + a * 0.5, g - a * 0.32, g - a * 0.4);
     return col;
   }
 
@@ -85,7 +85,7 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
     // heads: every even vertex of the line buffer, drawn as round dots through an index
     const idx = new Uint32Array(nTotal); for (let i = 0; i < nTotal; i++) idx[i] = 2 * i;
     pg.setIndex(new THREE.BufferAttribute(idx, 1)); pg.setDrawRange(0, nTotal);
-    points = new THREE.Points(pg, new THREE.PointsMaterial({ size: 3.5, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false }));
+    points = new THREE.Points(pg, new THREE.PointsMaterial({ size: 4, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false }));
     for (const o of [lines, points]) { o.frustumCulled = false; o.renderOrder = 5; o.name = 'air mixing'; o.raycast = () => {}; group.add(o); }
     P = lg.getAttribute('position'); P.colors = lg.getAttribute('color');
     reseed();
