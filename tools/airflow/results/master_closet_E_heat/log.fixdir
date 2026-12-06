@@ -1,0 +1,4 @@
+sup        faces  12 area 0.0313 m2 (target 0.0279) cfm 34.9
+uc_bed     faces  11 area 0.0285 m2 (target 0.0290) cfm 0.0
+uc_laundry faces  11 area 0.0286 m2 (target 0.0290) cfm 0.0
+uc_bath    faces  11 area 0.0285 m2 (target 0.0290) cfm 0.0

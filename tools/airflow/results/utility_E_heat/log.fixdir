@@ -1,0 +1,4 @@
+sup        faces   9 area 0.0231 m2 (target 0.0223) cfm 20.1
+litter     faces   9 area 0.0231 m2 (target 0.0232) cfm 20.0
+ucut       faces  11 area 0.0284 m2 (target 0.0290) cfm 0.0
+xfer       faces  36 area 0.0924 m2 (target 0.0929) cfm 0.0

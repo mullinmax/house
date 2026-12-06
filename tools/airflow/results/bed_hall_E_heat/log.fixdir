@@ -1,0 +1,10 @@
+sup_a      faces   9 area 0.0230 m2 (target 0.0223) cfm 19.0
+sup_b      faces   9 area 0.0230 m2 (target 0.0223) cfm 20.1
+uc_bed2    faces  11 area 0.0283 m2 (target 0.0290) cfm 0.0
+uc_bath    faces  11 area 0.0283 m2 (target 0.0290) cfm 0.0
+uc_study   faces  11 area 0.0283 m2 (target 0.0290) cfm 0.0
+uc_west    faces  11 area 0.0282 m2 (target 0.0290) cfm 0.0
+uc_master  faces  11 area 0.0282 m2 (target 0.0290) cfm 0.0
+uc_laundry faces  11 area 0.0283 m2 (target 0.0290) cfm 0.0
+uc_linen   faces  11 area 0.0282 m2 (target 0.0290) cfm 0.0
+uc_hall1   faces  11 area 0.0283 m2 (target 0.0290) cfm 0.0

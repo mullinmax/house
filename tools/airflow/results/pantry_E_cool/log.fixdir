@@ -1,0 +1,2 @@
+sup        faces  12 area 0.0302 m2 (target 0.0279) cfm 25.4
+ucut       faces  11 area 0.0280 m2 (target 0.0290) cfm 0.0
