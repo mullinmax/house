@@ -7,6 +7,7 @@ const F = 0.3048;
 const SPEED = 2;               // shown at twice real speed
 const TAIL = 4.0;              // trail length in seconds of (shown) travel (long enough that a turn reads as a curve)
 const K = 12;                  // points along each trail
+const FADE_IN = 1.5, FADE_OUT = 1.5;   // seconds (shown) a dot takes to fade in after it is born and out before it goes
 const DENSITY = 0.15;          // dots per air box
 const TMID = 70, TSPAN = 6;    // colour: TMID white, TMID - TSPAN full blue, TMID + TSPAN full red
 
@@ -59,6 +60,7 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/', clip = (
     r.pos[3 * i + 1] = g.origin[1] + (Y + Math.random()) * g.step;
     r.pos[3 * i + 2] = g.origin[2] + (Z + Math.random()) * g.step;
     r.life[i] = (6 + Math.random() * 10) * (age ? Math.random() : 1);
+    r.born[i] = r.life[i];
   }
 
   const col = new THREE.Color();
@@ -81,7 +83,7 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/', clip = (
   function build() {
     nTotal = 0;
     for (const r of rooms) { const g0 = r.grid[season]; r.n = Math.max(300, Math.min(4000, Math.round(g0 ? g0.air.length * DENSITY : 300))); r.off = nTotal; nTotal += r.n; }
-    for (const r of rooms) { r.pos = new Float32Array(3 * r.n); r.life = new Float32Array(r.n); }
+    for (const r of rooms) { r.pos = new Float32Array(3 * r.n); r.life = new Float32Array(r.n); r.born = new Float32Array(r.n); }
     const N = nTotal, tg = new THREE.BufferGeometry();
     tg.setAttribute('position', TP = new THREE.BufferAttribute(new Float32Array(3 * 2 * K * N), 3).setUsage(THREE.DynamicDrawUsage));
     tg.setAttribute('color', TC = new THREE.BufferAttribute(new Float32Array(4 * 2 * K * N), 4).setUsage(THREE.DynamicDrawUsage));
@@ -164,12 +166,13 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/', clip = (
         // midpoint step
         const mx = x + s.u * dt / 2, my = y + s.v * dt / 2, mz = z + s.w * dt / 2;
         const s2 = sample(g, mx, my, mz) || s;
-        x += s2.u * dt; y += s2.v * dt; z += s2.w * dt;
-        if (!sample(g, x, y, z)) { r.life[i] = 0; }
+        const nx = x + s2.u * dt, ny = y + s2.v * dt, nz = z + s2.w * dt;
+        // about to leave the air (into a grille or a wall box): stop there and fade out quickly rather than vanish
+        if (sample(g, nx, ny, nz)) { x = nx; y = ny; z = nz; } else r.life[i] = Math.min(r.life[i], FADE_OUT / 2);
         r.pos[3 * i] = x; r.pos[3 * i + 1] = y; r.pos[3 * i + 2] = z;
         // world: plan (x, y, z) -> (x, z, y) metres
         const wx = x * F, wy = z * F, wz = y * F;
-        const c = tempColor(s2.T), a = Math.min(1, r.life[i] / 1.5);      // fades out over the last moment of life
+        const c = tempColor(s2.T), a = Math.min(1, r.life[i] / FADE_OUT, (r.born[i] - r.life[i]) / FADE_IN);   // fades in when born, out at the end
         if (turn) {        // a new trail point here, joined to the one before
           const v = 2 * (blk + p);
           TA[3 * v] = wx; TA[3 * v + 1] = wy; TA[3 * v + 2] = wz;

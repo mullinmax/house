@@ -290,12 +290,20 @@ def rest(mode):
                      [R_('exh', 'S', [21.9, 10.7, 11.68], [8, 8], 20.0), UC('ucut', 'S', 18.0, 10.7)],
                      [('window', w, 0.25), ('nwall', 'B(y1=0.75) & ~%s' % w, 0.25), ('roof', ROOFSEL, 0.30), ('slabedge', 'B(y1=3.5, z1=0.25)', 0.20)],
                      [('roof', ROOFSEL, 0.35), ('window', w, 0.15), ('person', 'B(18.0,20.0,4.0,6.0,0.5,5.5)', 0.25), ('nwall', 'B(y1=0.75)', 0.25)]))
-    # master bath under the loft (9 ft flat), the cubby strip on its south side belongs to the great room
-    out.append(small('master_bath', (31.12, 22.87, 42.5, 33.12), mode, 9.0,
+    # master bath under the loft (9 ft flat), inside faces from A-11 (x 31.58-42.50, y 22.87-32.82): the only door is the
+    # closet's on the north wall. Inside it (owner, 12/6/2026: air was going through the shower wall) the shower's west
+    # wall (x 38.12-38.41) with its full height walk in opening (y 23.95-26.95), and the water closet's north wall
+    # (y 28.95-29.41) with its pocket door (x 34.37-37.04) taken as open, 83 in head. Exhausts: over the shower and,
+    # since PR 168, over the front of the toilet, 20 CFM each all the time.
+    out.append(small('master_bath', (31.58, 22.87, 42.5, 32.82), mode, 9.0,
                      [S_('sup', 'top', [34.656, 27.6, 9.0], [10, 6], 42.0)],
-                     [R_('exh', 'top', [39.989, 28.9, 9.0], [8, 8], 20.0), UC('uc_closet', 'N', 35.7, 22.87), UC('uc_cubby', 'S', 33.0, 33.12)],
+                     [R_('exh', 'top', [39.989, 28.9, 9.0], [8, 8], 20.0), R_('exh_wc', 'top', [33.323, 31.1, 9.0], [6, 6], 20.0),
+                      UC('uc_closet', 'N', 35.7, 22.87)],
                      [('ewall', 'B(x0=42.25)', 0.6), ('slabedge', 'B(x0=39.5, z1=0.25)', 0.4)],
-                     [('people', 'B(33.0,36.0,25.0,28.0,0.5,5.5)', 0.4), ('lights', 'B(z0=8.6)', 0.3), ('ewall', 'B(x0=42.25)', 0.3)]))
+                     [('people', 'B(33.0,36.0,25.0,28.0,0.5,5.5)', 0.4), ('lights', 'B(z0=8.6)', 0.3), ('ewall', 'B(x0=42.25)', 0.3)],
+                     remove=[[38.12, 22.0, -1, 38.41, 23.95, 30], [38.12, 26.95, -1, 38.41, 33.0, 30],      # shower west wall
+                             [31.0, 28.95, -1, 34.37, 29.41, 30], [37.04, 28.95, -1, 38.41, 29.41, 30],    # water closet wall
+                             [34.37, 28.95, 83 / 12, 37.04, 29.41, 30]]))                                  # over its door
     out.append(small('powder', (5.6, 29.03, 12.12, 34.62), mode, 9.0,
                      [S_('sup', 'top', [9.5, 29.6, 9.0], [8, 6], 16.0)],
                      [R_('exh', 'top', [6.656, 32.2, 9.0], [6, 6], 20.0), UC('ucut', 'E', 30.6, 12.12)],
