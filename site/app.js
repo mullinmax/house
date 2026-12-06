@@ -19,6 +19,7 @@ import { buildHouse, houseRecordAt } from './house.js';
 import { createMeasure } from './measure.js';
 import { createPhoto } from './photo.js';
 import { createLights } from './lights.js';
+import { createAirflow } from './airflow.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -95,6 +96,7 @@ const fill = new THREE.AmbientLight(0xffffff, 0.25);
 scene.add(fill);
 // the room lights, window light, room probe (bounce and reflections) and exposure: lights.js
 const lights = createLights({ THREE, scene, camera, renderer, toast: (m) => toast(m) });
+const airflow = createAirflow({ THREE, scene });      // Air mixing layer: CFD air paths, loads on first use
 scene.environment = lights.envTexture();
 
 // ---------------------------------------------------------------- post processing
@@ -532,7 +534,7 @@ function linkRoom(R, how) {
 //   v=o|w|n  mode     p=x,y,z  camera (plan feet, z up)     t=x,y,z  orbit centre     a=yaw,pitch  walk look (deg)
 //   room=    room     night    cut=ft  height slice         crouch   hide=,show=  layers   info=  equipment id
 const SHARE_KEYS = ['v', 'p', 't', 'a', 'night', 'cut', 'crouch', 'hide', 'show', 'info'];
-const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Trusses', 'Util'];
+const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Trusses', 'Util'];
 const LAYER_DEFAULT = {};
 for (const k of LAYERS_ALL()) LAYER_DEFAULT[k] = $('l' + k).checked;
 const r1 = (n) => String(Math.round(n * 10) / 10);
@@ -1096,7 +1098,7 @@ const show = (o, on) => o.traverse((m) => m.layers.set(on ? 0 : 1));
 // shows them through everything, and Trees is every tree and shrub, near and far.
 const LAYERS = LAYERS_ALL();
 const layerOn = (k) => $('l' + k).checked;
-let sliced = false;
+let sliced = false, airTold = false;
 function applyToggles() {
   const roofOn = layerOn('Roof') && !sliced;
   for (const o of roofNodes) show(o, roofOn);     // a slice lifts the roof off too, or it would cover the cut
@@ -1127,6 +1129,9 @@ function applyToggles() {
   syncWalls();
   if (xray !== layerOn('Xray')) { xray = layerOn('Xray'); setDuctXray(xray, equip.layers.ducts); }
   $('rowXray').classList.toggle('off', !layerOn('Ducts'));
+  $('rowAircool').classList.toggle('off', !layerOn('Air'));
+  if (layerOn('Air') && !airTold) { airTold = true; toast('Air mixing: dots follow the simulated air at 2x speed. Blue is cooler than 70 F, red warmer. Rooms with CFD only.', 6000); }
+  if (layerOn('Air') || airflow.loaded) airflow.set(layerOn('Air'), layerOn('Aircool')).catch((e) => { console.error(e); toast('The air mixing data could not be loaded.'); });
   syncBatches();
   shadowDirty = true;
   lights.bakeShadows();          // the room lights' shadow maps follow the layers too (a hidden table casts no shadow)
@@ -1934,6 +1939,7 @@ function frame() {
   // room lights, window light, the room probe and the exposure indoors (lights.js)
   lights.openTop = sliced || !layerOn('Roof');
   renderer.toneMappingExposure = lights.update(raw, { sunOn: !night && sun.intensity > 0 }) || 1;
+  airflow.update(raw);
   measure.update(mode === 'walk' && look.isLocked ? center : null);
   if (measure.on) $('prompt').hidden = true;
   else if (mode === 'walk' && !touch && (++promptFrame % 6 === 0)) {
@@ -1948,5 +1954,5 @@ function frame() {
 renderer.setAnimationLoop(frame);
 
 loadAll().catch((e) => { console.error(e); $('loadmsg').textContent = 'The model could not be loaded.'; });
-window.__B = THREE.Box3; window.__T = THREE; window.__walk = { lights, frame, applyOp, orbit, resetView, setSlice, applyToggles, goRoom, closeModal,
+window.__B = THREE.Box3; window.__T = THREE; window.__walk = { lights, airflow, frame, applyOp, orbit, resetView, setSlice, applyToggles, goRoom, closeModal,
   simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, setQuality, render: draw, post, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };
