@@ -15,16 +15,14 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
   const rooms = [];            // { grid (per season), parts: { pos, life, n } }
   let lines = null, points = null, P = null, nTotal = 0;
 
-  function decode(meta, buf, vmax) {
-    const [nx, ny, nz] = meta.dims, N = nx * ny * nz;
-    const b = new Int8Array(buf), t = new Uint8Array(buf, 3 * N, N);
-    const u = new Float32Array(N), v = new Float32Array(N), w = new Float32Array(N), T = new Float32Array(N), air = [];
+  function decode(meta, buf, vmax) {   // bit mask of air boxes, then u, v, w (signed, square root scale) and T for those boxes
+    const [nx, ny, nz] = meta.dims, N = nx * ny * nz, mb = Math.ceil(N / 8), bytes = new Uint8Array(buf);
+    const air = [];
+    for (let i = 0; i < N; i++) if (bytes[i >> 3] & (1 << (i & 7))) air.push(i);
+    const n = air.length, b = new Int8Array(buf, mb, 3 * n), t = new Uint8Array(buf, mb + 3 * n, n);
+    const u = new Float32Array(N), v = new Float32Array(N), w = new Float32Array(N), T = new Float32Array(N).fill(NaN);
     const sq = (q) => Math.sign(q) * (q / 127) * (q / 127) * vmax;
-    for (let i = 0; i < N; i++) {
-      u[i] = sq(b[i]); v[i] = sq(b[N + i]); w[i] = sq(b[2 * N + i]);
-      T[i] = t[i] ? 50 + (t[i] - 1) / 4 : NaN;
-      if (t[i]) air.push(i);
-    }
+    for (let k = 0; k < n; k++) { const i = air[k]; u[i] = sq(b[k]); v[i] = sq(b[n + k]); w[i] = sq(b[2 * n + k]); T[i] = 50 + (t[k] - 1) / 4; }
     return { ...meta, u, v, w, T, air: Uint32Array.from(air), N };
   }
 

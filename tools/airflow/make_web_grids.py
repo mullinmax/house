@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Pack results/<case>/grid.npz into small binaries for the walkthrough's Air mixing layer (site/models/airflow/).
-One file per room and season, 4 bytes per 6 in box: u, v, w as signed bytes on a square root scale (VMAX ft/s at 127)
-and temperature as an unsigned byte (0 = not air, else 50 F + (b - 1) / 4). index.json lists each grid's origin
+One file per room and season: a bit mask of the 6 in boxes that are air (x fastest, then y, then z; low bit first), then
+for the air boxes only, u, v, w as signed bytes on a square root scale (VMAX ft/s at 127) and temperature as an
+unsigned byte (50 F + (b - 1) / 4). index.json lists each grid's origin
 (plan feet), box size and dimensions.   python3 tools/airflow/make_web_grids.py"""
 import json, os
 import numpy as np
@@ -43,7 +44,8 @@ for room, (label, lay) in SHOW.items():
             s = np.sign(a) * np.sqrt(np.clip(np.abs(a) / VMAX, 0, 1)) * 127
             return np.where(air, np.round(s), 0).astype(np.int8)
         t = np.where(air, np.clip(np.round((np.nan_to_num(g['T'], nan=50) - 50) * 4) + 1, 1, 255), 0).astype(np.uint8)
-        buf = q(g['u']).tobytes() + q(g['v']).tobytes() + q(g['w']).tobytes() + t.tobytes()
+        a = air.ravel()
+        buf = np.packbits(a, bitorder='little').tobytes() + b''.join(arr.ravel()[a].tobytes() for arr in (q(g['u']), q(g['v']), q(g['w']), t))
         fn = '%s_%s.bin' % (room, mode)
         open(os.path.join(OUT, fn), 'wb').write(buf)
         total += len(buf)
