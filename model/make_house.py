@@ -2803,6 +2803,40 @@ if PA:
         if row["wall"] == "W" and a1 < py1 - 0.1:          # the west run ends in the open: a 3/4 in end panel carries the shelf ends
             box("White Oak", px0, px0 + d, a1, a1 + TH, 0, max(row["tops"]) / 12)
 
+# Decorative beams with hidden uplights (owner 12/6/2026, mockup): two white oak box beams north to south across the great room,
+# hung parallel to the 2:12 ceiling a little below it. The top is open; an LED strip inside (make_equipment.py, Lighting layer)
+# shines up out of it, so the ceiling between and around the beams becomes one big soft bounce. The ends die into the clerestory
+# wall and the south wall; plumb black steel rods carry the middle. Sides are plumb, the ends cut plumb against the walls.
+GB = C.get("great_room_beams", {})
+if GB.get("enabled"):
+    _cz = lambda y: H_S + (HD - y) * PS                          # underside of the low roof (the ceiling) at plan y
+    _cs = math.sqrt(1 + PS * PS)                                 # vertical size of a thickness measured square to the slope
+    _bw, _bd, _bg = GB["width_in"] / 12, GB["depth_in"] / 12 * _cs, GB["gap_in"] / 12 * _cs
+    _t, _tv = 0.75 / 12, 0.75 / 12 * _cs
+    _ya, _yb = YC2, HD - T
+    _top = lambda y: _cz(y) - _bg
+    for _i, _bx in enumerate(GB["x"]):
+        rec(f"beam.great_{'w' if _i == 0 else 'e'}", "fixture", "Decorative beam with hidden uplight", "interior",
+            room="Kitchen" if _bx < 16.0 else "Dining" if _bx < 31.5 else "Entry / family",
+            info=dict(model="White oak box beam, open top with an LED strip inside aimed at the ceiling (mockup)",
+                      specs=[["Size", f"{GB['width_in']:g} in wide, {GB['depth_in']:g} in deep, {ftin(_yb - _ya)} long"],
+                             ["Below the ceiling", f"{GB['gap_in']:g} in from the beam's top to the drywall"],
+                             ["Height", f"Bottom {ftin(_top(_ya) - _bd)} at the clerestory wall, {ftin(_top(_yb) - _bd)} at the south wall"],
+                             ["Hangers", f"{GB['hangers']} plumb 1/2 in black steel rods, ends on hidden ledgers in the walls"]],
+                      notes=["Mockup (owner, 12/6/2026). Position, size and gap are ASSUMED. The beam is decorative, not structural."]))
+        _x0, _x1 = _bx - _bw / 2, _bx + _bw / 2
+        def _slab(xa, xb, dz0, dz1):                             # a piece running the full length, dz below the beam's top line
+            hexa("White Oak", [(xa, _ya, _top(_ya) - dz1), (xb, _ya, _top(_ya) - dz1), (xb, _yb, _top(_yb) - dz1), (xa, _yb, _top(_yb) - dz1),
+                               (xa, _ya, _top(_ya) - dz0), (xb, _ya, _top(_ya) - dz0), (xb, _yb, _top(_yb) - dz0), (xa, _yb, _top(_yb) - dz0)])
+        _slab(_x0, _x0 + _t, 0, _bd)                             # west side
+        _slab(_x1 - _t, _x1, 0, _bd)                             # east side
+        _slab(_x0 + _t, _x1 - _t, _bd - _tv, _bd)                # bottom
+        _slab(_x0 + _t, _x1 - _t, GB["strip_drop_in"] / 12 * _cs + 0.5 / 12, _bd - _tv)   # blocking the strip sits on (hidden inside)
+        _n = GB.get("hangers", 2)
+        for _k in range(1, _n + 1):
+            _hy = _ya + (_yb - _ya) * _k / (_n + 1)
+            cyl("Black Metal", _bx, _hy, _top(_hy) - GB["strip_drop_in"] / 12, _cz(_hy) + 0.02, GB["rod_in"] / 24)
+
 BD = C.get("barn_door", {})
 if BD.get("enabled"):
     bx0, bx1, bhd = min(CL["passages"], key=lambda p: abs((p[0] + p[1]) / 2 - BD["center_x"]))

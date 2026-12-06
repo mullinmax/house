@@ -297,6 +297,22 @@ wall_ends = [ { at = [8.0, 10.8], x1 = 12.938, note = "bedroom 2 door west edge 
 no_gap = [ [35.7, 22.64] ]          # the closet 1 to bath 1 door (door_add) now lines up wall to wall since the closet stub moved; it is hung once, by door_add
 wall_remove = [ { at = [39.31, 34.0], note = "that partition is gone: a 3/4 in panel of the coat cabinet divides it from the cubby ([entry_closet] divider, the owner 11/19/2026)" } ]
 
+[great_room_beams]               # mockup (owner 12/6/2026): a pair of decorative beams running north to south in the kitchen / dining / family room,
+# hung below the 2:12 ceiling with an LED strip hidden in an open top channel, aimed up so the light bounces off the ceiling.
+# Each beam runs wall to wall, clerestory wall south face to the south wall, parallel to the slope. Centred on the lines of the
+# living room's side walls (x 16.4 and 31.4), which puts them 15 ft apart and symmetric about the dining table and the bi-parting door.
+enabled = true
+x = [16.4, 31.4]                 # beam centre lines, plan ft. ASSUMED
+width_in = 6.0                   # ASSUMED white oak box beam, 3/4 in sides and bottom, open top
+depth_in = 8.0                   # measured square to the slope
+gap_in = 18.0                    # beam top to ceiling, square to the slope: room for the light to spread before it hits the ceiling (12 in tried: a narrower, hotter stripe)
+strip_drop_in = 1.5              # the strip sits this far below the beam's top edges, so nobody below sees it
+hangers = 2                      # black steel rods per beam, plumb, between the walls
+rod_in = 0.5
+lumens = 2600                    # per beam, about 160 lm per ft of strip
+strips = 2                       # 1: one strip aimed straight up. 2: one along each top edge, tipped out by tilt_deg so each throws across the ceiling
+tilt_deg = 30
+
 [barn_door]                     # living room "large French barn door" (owner 11/12/2026), D60-80 on A-11
 enabled = true
 center_x = 24.15                # picks the clerestory wall opening nearest this x (passage 21.165 to 27.165, moved 3 in east to the measured framing 11/30/2026)

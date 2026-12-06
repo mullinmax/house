@@ -150,12 +150,12 @@
     12.86
    ],
    "Light Great room 4": [
-    16.499,
+    14.699,
     47.001,
     11.52
    ],
    "Light Great room 5": [
-    31.001,
+    32.801,
     47.001,
     11.52
    ],
@@ -3668,7 +3668,7 @@
     0.5
    ],
    "at": [
-    16.499,
+    14.699,
     47.001,
     11.823
    ],
@@ -3710,7 +3710,7 @@
      "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
      "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
-    "placement": "Ceiling of Great room, x 16.5 ft, y 47.0 ft."
+    "placement": "Ceiling of Great room, x 14.7 ft, y 47.0 ft."
    }
   },
   {
@@ -3726,7 +3726,7 @@
     0.5
    ],
    "at": [
-    31.001,
+    32.801,
     47.001,
     11.823
    ],
@@ -3768,7 +3768,7 @@
      "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
      "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
     ],
-    "placement": "Ceiling of Great room, x 31.0 ft, y 47.0 ft."
+    "placement": "Ceiling of Great room, x 32.8 ft, y 47.0 ft."
    }
   },
   {
@@ -5404,6 +5404,140 @@
      "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
     ],
     "placement": "Living, x 23.9 ft, y 34.6 ft."
+   }
+  },
+  {
+   "id": "beam_uplight_w",
+   "name": "Beam uplight, west beam",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Great room",
+   "layer": "lighting",
+   "builder": "beam_uplight",
+   "size": [
+    196.3,
+    0.5,
+    1.0
+   ],
+   "at": [
+    16.4,
+    35.241,
+    12.146
+   ],
+   "facing": 270,
+   "lumens": 2600,
+   "slope": 0.16666666666666666,
+   "strips": 2,
+   "tilt": 30,
+   "beam_w": 6.0,
+   "info": {
+    "model": "CRI 95 LED strip in an aluminium channel inside the beam's open top, aimed straight up at the ceiling",
+    "price": null,
+    "links": [
+     [
+      "Yuji CRI MAX 5 in 1 RGBWW strip",
+      "https://store.yujiintl.com/products/cri-max-cri-95-5-in-1-rgbww-full-gamut-led-flexible-strip"
+     ],
+     [
+      "BTF-Lighting LM052 (camera flicker test)",
+      "https://www.thesmarthomehookup.com/a-zero-flicker-local-control-analog-led-strip-controller/"
+     ]
+    ],
+    "specs": [
+     [
+      "Strip",
+      "Yuji CRI 95 strip, 2700 to 6500 K"
+     ],
+     [
+      "Driver",
+      "BTF-Lighting LM052 Zigbee, one per beam or both on one"
+     ],
+     [
+      "Light",
+      "About 2,600 lm per beam"
+     ],
+     [
+      "Length",
+      "About 16 ft, wall to wall"
+     ],
+     [
+      "Where",
+      "1.5 in down inside the beam, 18 in under the ceiling"
+     ]
+    ],
+    "notes": [
+     "Mockup (owner, 12/6/2026): light bounced off the ceiling for a soft, even glow over the kitchen, dining and family room.",
+     "The beam sides hide the strip from below; only the lit ceiling shows.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Great room, x 16.4 ft, y 35.2 ft."
+   }
+  },
+  {
+   "id": "beam_uplight_e",
+   "name": "Beam uplight, east beam",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Great room",
+   "layer": "lighting",
+   "builder": "beam_uplight",
+   "size": [
+    196.3,
+    0.5,
+    1.0
+   ],
+   "at": [
+    31.4,
+    35.241,
+    12.146
+   ],
+   "facing": 270,
+   "lumens": 2600,
+   "slope": 0.16666666666666666,
+   "strips": 2,
+   "tilt": 30,
+   "beam_w": 6.0,
+   "info": {
+    "model": "CRI 95 LED strip in an aluminium channel inside the beam's open top, aimed straight up at the ceiling",
+    "price": null,
+    "links": [
+     [
+      "Yuji CRI MAX 5 in 1 RGBWW strip",
+      "https://store.yujiintl.com/products/cri-max-cri-95-5-in-1-rgbww-full-gamut-led-flexible-strip"
+     ],
+     [
+      "BTF-Lighting LM052 (camera flicker test)",
+      "https://www.thesmarthomehookup.com/a-zero-flicker-local-control-analog-led-strip-controller/"
+     ]
+    ],
+    "specs": [
+     [
+      "Strip",
+      "Yuji CRI 95 strip, 2700 to 6500 K"
+     ],
+     [
+      "Driver",
+      "BTF-Lighting LM052 Zigbee, one per beam or both on one"
+     ],
+     [
+      "Light",
+      "About 2,600 lm per beam"
+     ],
+     [
+      "Length",
+      "About 16 ft, wall to wall"
+     ],
+     [
+      "Where",
+      "1.5 in down inside the beam, 18 in under the ceiling"
+     ]
+    ],
+    "notes": [
+     "Mockup (owner, 12/6/2026): light bounced off the ceiling for a soft, even glow over the kitchen, dining and family room.",
+     "The beam sides hide the strip from below; only the lit ceiling shows.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Great room, x 31.4 ft, y 35.2 ft."
    }
   },
   {

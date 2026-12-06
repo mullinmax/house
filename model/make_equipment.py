@@ -1647,6 +1647,10 @@ LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 
 _HOOD_CAN = "can" in (os.environ.get("HOOD_LIGHTS") or CFG["kitchen"].get("hood", {}).get("lights", "")).replace(" ", "").split(",")
 if _HOOD_CAN:
     LIGHT_SHIFT = dict(LIGHT_SHIFT, **{"Light Kitchen 0": [-1.0, 1.0]})
+# Great room beams mockup (owner 12/6/2026): the two wafers at x 16.5 and 31.0 sat right where the beams hang, so they step out
+# 1.8 ft, away from the beams (their cone would otherwise light the beam's top)
+if CFG.get("great_room_beams", {}).get("enabled"):
+    LIGHT_SHIFT = dict(LIGHT_SHIFT, **{"Light Great room 4": [-1.8, 0.0], "Light Great room 5": [1.8, 0.0]})
 # The lighting plan (owner, 11/29/2026; doc "House lighting and clerestory blinds plan"): Zigbee on Home Assistant, every wall
 # switch an Inovelli Blue 2-1 bound straight to its lights (smart bulb mode) so the paddles work with HA down. Smart rooms get the
 # Hue Slim 6 in wafer (CRI 90+); closets, pantry, utility and laundry a plain wafer on a switch that cuts real power; anything over
@@ -1759,6 +1763,28 @@ light("cove_living_north", "Ceiling cove, living room north wall", "Living", "co
 light("cove_living_clerestory", "Ceiling cove, living room clerestory wall", "Living", "cove", [161, 1.5, 3.5], [23.9, 34.616, 15.208], 0,
       "Slim painted wood ledge just under the clerestory sills, CRI 95 LED strip in a corner channel aimed up and north", _cove_specs + [_cove_profile, ["Height", "Top at 15 ft 4 in, 8 in under the 16 ft window sills"]],
       ["Washes the high side of the slope back toward the north wall run."], glow=[[20.5, 34.1, 15.6], [27.3, 34.1, 15.6]], lm=1000, links=[YUJI, LM052])
+
+# great room beam uplights (owner 12/6/2026, mockup): an LED strip in the open top of each decorative beam (make_house.py builds the
+# oak), aimed square to the ceiling, so the 2:12 ceiling over the kitchen, dining and family room glows as one soft bounce
+_GB = CFG.get("great_room_beams", {})
+if _GB.get("enabled"):
+    import math as _mb
+    _R, _H = CFG["roof"], CFG["house"]
+    _ps, _ya, _yb = _R["south_pitch"] / 12, _R["clerestory_wall_y"] + _H["ext_wall_thickness"], _H["depth_y"] - _H["ext_wall_thickness"]
+    _cs = _mb.sqrt(1 + _ps * _ps)
+    _sz = lambda y: _R["south_wall_height"] + (_H["depth_y"] - y) * _ps - (_GB["gap_in"] + _GB["strip_drop_in"]) / 12 * _cs
+    _L = (_yb - _ya) * _cs * 12 - 2
+    for _i, _bx in enumerate(_GB["x"]):
+        _side = "west" if _i == 0 else "east"
+        light(f"beam_uplight_{_side[0]}", f"Beam uplight, {_side} beam", "Great room", "beam_uplight", [round(_L, 1), 0.5, 1.0],
+              [_bx, round(_ya + 1 / 12, 3), round(_sz(_ya + 1 / 12), 3)], 270,
+              "CRI 95 LED strip in an aluminium channel inside the beam's open top, aimed straight up at the ceiling",
+              [["Strip", "Yuji CRI 95 strip, 2700 to 6500 K"], ["Driver", "BTF-Lighting LM052 Zigbee, one per beam or both on one"],
+               ["Light", f"About {_GB['lumens']:,} lm per beam"], ["Length", f"About {_L / 12:.0f} ft, wall to wall"],
+               ["Where", f"{_GB['strip_drop_in']:g} in down inside the beam, {_GB['gap_in']:g} in under the ceiling"]],
+              ["Mockup (owner, 12/6/2026): light bounced off the ceiling for a soft, even glow over the kitchen, dining and family room.",
+               "The beam sides hide the strip from below; only the lit ceiling shows."],
+              lm=0, lumens=_GB["lumens"], slope=_ps, strips=_GB.get("strips", 1), tilt=_GB.get("tilt_deg", 30), beam_w=_GB["width_in"], links=[YUJI, LM052])
 
 # kitchen task strip under the fridge wall uppers
 light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_light", [54.4, 0.5, 0.7], [9.225, 35.96, 4.56], 180,

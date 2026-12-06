@@ -416,6 +416,20 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {} 
         const u = new THREE.Vector3(0, 1, 0).cross(fr).normalize();
         addLight({ id: it.id, kind: 'cove', type: 'rect', pos: P(x, y, z + 0.1).addScaledVector(fr, 0.02), dir, u, half: [it.size[0] / 24 * F, 0.01], lm: 2200, color: 0xffd2a6,
           zone: zoneOf(Z, x + fr.x * 1.5, y + fr.z * 1.5, z), key: k, room: k, label: `${k} lights` });
+      } else if (it.builder === 'beam_uplight') {
+        // the strip in a decorative beam's open top, square to the 2:12 ceiling; the beam's sides cut it off below its
+        // own height (the cove type's cut off), so it lights the ceiling and nothing under the beam (owner, 12/6/2026)
+        const sl = it.slope || 0, Lf = it.size[0] / 12;
+        const along = new THREE.Vector3(0, -sl, 1).normalize();                  // three: +z is plan south, down the slope
+        const dir = new THREE.Vector3(0, 1, sl).normalize();                     // square to the ceiling
+        const mid = P(x, y, z).addScaledVector(along, Lf / 2 * F).add(new THREE.Vector3(0, 0.02, 0));
+        // two strips: one along each top edge, tipped out toward its side so each throws light across the ceiling
+        const two = (it.strips || 1) > 1, tl = THREE.MathUtils.degToRad(it.tilt || 30), off = ((it.beam_w || 6) / 2 - 1.2) / 12 * F;
+        for (const sx of two ? [-1, 1] : [0]) {
+          const d = dir.clone().applyAxisAngle(along, -sx * tl), p = mid.clone().add(new THREE.Vector3(sx * off, 0, 0));
+          addLight({ id: it.id, kind: 'cove', type: 'rect', pos: p, dir: d, u: along, half: [Lf / 2 * F, (it.size[1] / 24) * F + 0.005], lm: (it.lumens || 2600) / (two ? 2 : 1), color: 0xffd2a6,
+            zone: zoneOf(Z, x, y + 4, z), key: 'Beam uplights', room: 'Dining', label: 'Beam uplights' });
+        }
       } else if (it.builder === 'strip_light') {
         addLight({ id: it.id, kind: 'under cabinet', type: 'rect', pos: P(x, y, z - 0.02), dir: new THREE.Vector3(0, -1, 0), u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, 0.025],
           lm: it.lumens || 550, color: 0xfff0dc, zone: zoneOf(Z, x, y, z), key: `${k} under cabinet`, room: k, label: 'Under cabinet lights' });

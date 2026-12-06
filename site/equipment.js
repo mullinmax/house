@@ -492,6 +492,17 @@ const BUILD = {
     box(ch, L - 1, 0.12, 0.6, led, 0, 0, 0);                                                       // strip in its corner channel, aimed up and out at 45 degrees
     return g;
   },
+  beam_uplight(s, it = {}) {       // LED strip inside a decorative beam's open top (the oak is the house's): runs along local x (south, facing 270), tipped down the slope, lens facing up
+    const [L, w, h] = s, g = new THREE.Group(), t = new THREE.Group();
+    t.rotation.z = -Math.atan(it.slope || 0); g.add(t);
+    const two = (it.strips || 1) > 1, off = two ? (it.beam_w || 6) / 2 - 0.75 - (w + 0.3) / 2 - 0.1 : 0;
+    for (const sx of two ? [-1, 1] : [0]) {                // two: one on each side, tipped out (it.tilt degrees) toward its side of the ceiling
+      const c = new THREE.Group(); c.position.set(0, 0, sx * off); c.rotation.x = sx * THREE.MathUtils.degToRad(two ? it.tilt || 30 : 0); t.add(c);
+      box(c, L, h, w + 0.3, mat('channel aluminium', 0xc4c7ca, 0.4, 0.7), L / 2, -h / 2, 0);
+      box(c, L - 0.4, 0.06, w, mat('beam strip lens', 0xfbf8f1, 0.35, 0, { emissive: 0xfff3dc, emissiveIntensity: 0.6 }), L / 2, 0.02, 0);
+    }
+    return g;
+  },
   strip_light(s) {                 // under cabinet LED channel: aluminium with an opal lens on its underside
     const [L, h, d] = s, g = new THREE.Group();
     box(g, L, h, d, mat('channel aluminium', 0xc4c7ca, 0.4, 0.7), 0, h / 2, d / 2);
