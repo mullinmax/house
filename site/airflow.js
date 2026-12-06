@@ -70,7 +70,7 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
 
   function build() {
     nTotal = 0;
-    for (const r of rooms) { const g0 = r.grid.heat || r.grid.cool || r.grid.vent; r.n = Math.max(300, Math.min(4000, Math.round(g0.air.length * DENSITY))); r.off = nTotal; nTotal += r.n; }
+    for (const r of rooms) { const g0 = r.grid[season]; r.n = Math.max(300, Math.min(4000, Math.round(g0 ? g0.air.length * DENSITY : 300))); r.off = nTotal; nTotal += r.n; }
     for (const r of rooms) { r.pos = new Float32Array(3 * r.n); r.life = new Float32Array(r.n); }
     const lg = new THREE.BufferGeometry();
     lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6 * nTotal), 3).setUsage(THREE.DynamicDrawUsage));
@@ -91,19 +91,21 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
 
   function reseed() { for (const r of rooms) if (r.grid[season]) for (let i = 0; i < r.n; i++) spawn(r, i, true); else r.life.fill(-1); }
 
+  // index first, then only the season on show (about 0.8 MB a season); the others load when first picked
   async function load() {
-    const j = await (await fetch(base + 'index.json', { cache: 'no-cache' })).json();
-    index = j;
-    for (const e of j.rooms) {
-      const r = { id: e.id, name: e.name, grid: {} };
-      for (const s of ['heat', 'cool', 'vent']) {
-        if (!e[s]) continue;
-        const buf = await (await fetch(base + e[s].file, { cache: 'no-cache' })).arrayBuffer();
-        r.grid[s] = decode(e[s], buf, j.vmax);
-      }
-      rooms.push(r);
-    }
+    index = await (await fetch(base + 'index.json', { cache: 'no-cache' })).json();
+    for (const e of index.rooms) rooms.push({ id: e.id, name: e.name, meta: e, grid: {} });
+    await loadSeason(season);
     build();
+  }
+  const pending = {};
+  function loadSeason(s) {
+    if (!pending[s]) pending[s] = Promise.all(rooms.map(async (r) => {
+      const m = r.meta[s]; if (!m) return;
+      const buf = await (await fetch(base + m.file, { cache: 'no-cache' })).arrayBuffer();
+      r.grid[s] = decode(m, buf, index.vmax);
+    }));
+    return pending[s];
   }
 
   function update(dt) {
@@ -147,8 +149,8 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
     async set(show, mode) {          // mode: 'heat', 'cool' or 'vent' (fan and ERV only)
       on = show; group.visible = show;
       const s = mode;
-      if (show && !index) { loading = loading || load(); await loading; }
-      if (s !== season) { season = s; if (P) reseed(); }
+      if (show && !index) { season = s; loading = loading || load(); await loading; }
+      if (s !== season) { await loadSeason(s); season = s; if (P) reseed(); }
     },
     update,
   };

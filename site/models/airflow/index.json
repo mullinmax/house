@@ -1,14 +1,14 @@
 {
  "vmax": 8.0,
- "note": "Steady CFD (OpenFOAM) of each room with its doors shut, averaged into 6 in boxes. Heating: supply 25 F over the room; cooling: 20 F under.",
+ "note": "Steady CFD (OpenFOAM) of each room with its doors shut, averaged into 6 in boxes. ERV blended in. Heating: supply 22.6 F over the room; cooling: 18.6 F under; ventilation only: blower on its fan speed (45%) with the ERV, 2.5 F under the room in winter.",
  "rooms": [
   {
    "id": "north_bed",
    "name": "North bedroom",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "north_bed_heat.bin",
-    "case": "north_bed_V_heat",
+    "case": "north_bed_E_heat",
     "origin": [
      5.5,
      0.5,
@@ -21,13 +21,13 @@
      25
     ],
     "T_range": [
-     63.8,
-     91.9
+     63.9,
+     89.9
     ]
    },
    "cool": {
     "file": "north_bed_cool.bin",
-    "case": "north_bed_V_cool",
+    "case": "north_bed_E_cool",
     "origin": [
      5.5,
      0.5,
@@ -40,18 +40,37 @@
      25
     ],
     "T_range": [
-     55.9,
-     77.0
+     57.1,
+     76.9
+    ]
+   },
+   "vent": {
+    "file": "north_bed_vent.bin",
+    "case": "north_bed_E_vent",
+    "origin": [
+     5.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     22,
+     21,
+     25
+    ],
+    "T_range": [
+     68.3,
+     70.5
     ]
    }
   },
   {
    "id": "study",
    "name": "Study",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "study_heat.bin",
-    "case": "study_V_heat",
+    "case": "study_E_heat",
     "origin": [
      22.5,
      0.5,
@@ -64,13 +83,13 @@
      25
     ],
     "T_range": [
-     55.7,
-     92.7
+     56.4,
+     90.7
     ]
    },
    "cool": {
     "file": "study_cool.bin",
-    "case": "study_V_cool",
+    "case": "study_E_cool",
     "origin": [
      22.5,
      0.5,
@@ -83,18 +102,37 @@
      25
     ],
     "T_range": [
-     52.2,
-     73.9
+     54.1,
+     74.2
+    ]
+   },
+   "vent": {
+    "file": "study_vent.bin",
+    "case": "study_E_vent",
+    "origin": [
+     22.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     18,
+     21,
+     25
+    ],
+    "T_range": [
+     67.9,
+     70.9
     ]
    }
   },
   {
    "id": "master",
    "name": "Master bedroom",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "master_heat.bin",
-    "case": "master_V_heat",
+    "case": "master_E_heat",
     "origin": [
      30.0,
      0.5,
@@ -107,13 +145,13 @@
      28
     ],
     "T_range": [
-     63.3,
-     94.6
+     63.6,
+     92.2
     ]
    },
    "cool": {
     "file": "master_cool.bin",
-    "case": "master_V_cool",
+    "case": "master_E_cool",
     "origin": [
      30.0,
      0.5,
@@ -126,18 +164,37 @@
      28
     ],
     "T_range": [
-     50.4,
-     78.8
+     51.8,
+     78.6
+    ]
+   },
+   "vent": {
+    "file": "master_vent.bin",
+    "case": "master_E_vent",
+    "origin": [
+     30.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     26,
+     29,
+     28
+    ],
+    "T_range": [
+     67.6,
+     70.7
     ]
    }
   },
   {
    "id": "west_bed",
    "name": "West bedroom",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "west_bed_heat.bin",
-    "case": "west_bed_V_heat",
+    "case": "west_bed_E_heat",
     "origin": [
      0.5,
      11.0,
@@ -150,13 +207,13 @@
      18
     ],
     "T_range": [
-     59.2,
-     87.3
+     59.6,
+     85.8
     ]
    },
    "cool": {
     "file": "west_bed_cool.bin",
-    "case": "west_bed_V_cool",
+    "case": "west_bed_E_cool",
     "origin": [
      0.5,
      11.0,
@@ -169,18 +226,37 @@
      18
     ],
     "T_range": [
-     61.5,
-     76.4
+     61.3,
+     75.9
+    ]
+   },
+   "vent": {
+    "file": "west_bed_vent.bin",
+    "case": "west_bed_E_vent",
+    "origin": [
+     0.5,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     23,
+     18
+    ],
+    "T_range": [
+     68.8,
+     70.7
     ]
    }
   },
   {
    "id": "living",
    "name": "Living room and loft, doors shut",
-   "layout": "closed",
+   "layout": "E",
    "heat": {
     "file": "living_heat.bin",
-    "case": "living_closed_heat",
+    "case": "living_E_heat",
     "origin": [
      16.5,
      22.5,
@@ -193,13 +269,13 @@
      40
     ],
     "T_range": [
-     61.9,
-     88.4
+     62.2,
+     86.2
     ]
    },
    "cool": {
     "file": "living_cool.bin",
-    "case": "living_closed_cool",
+    "case": "living_E_cool",
     "origin": [
      16.5,
      22.5,
@@ -212,18 +288,37 @@
      40
     ],
     "T_range": [
-     55.1,
-     83.5
+     56.5,
+     83.0
+    ]
+   },
+   "vent": {
+    "file": "living_vent.bin",
+    "case": "living_E_vent",
+    "origin": [
+     16.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     52,
+     24,
+     40
+    ],
+    "T_range": [
+     68.3,
+     71.5
     ]
    }
   },
   {
    "id": "great",
    "name": "Kitchen, dining, family room and front hall",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "great_heat.bin",
-    "case": "great_V_heat",
+    "case": "great_E_heat",
     "origin": [
      0.5,
      23.0,
@@ -236,13 +331,13 @@
      40
     ],
     "T_range": [
-     55.3,
-     90.1
+     55.6,
+     88.1
     ]
    },
    "cool": {
     "file": "great_cool.bin",
-    "case": "great_V_cool",
+    "case": "great_E_cool",
     "origin": [
      0.5,
      23.0,
@@ -255,18 +350,37 @@
      40
     ],
     "T_range": [
-     55.4,
-     85.5
+     56.6,
+     85.2
+    ]
+   },
+   "vent": {
+    "file": "great_vent.bin",
+    "case": "great_E_vent",
+    "origin": [
+     0.5,
+     23.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     84,
+     57,
+     40
+    ],
+    "T_range": [
+     68.2,
+     71.8
     ]
    }
   },
   {
    "id": "hall_bath",
    "name": "Hall bath",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "hall_bath_heat.bin",
-    "case": "hall_bath_V_heat",
+    "case": "hall_bath_E_heat",
     "origin": [
      16.0,
      0.5,
@@ -279,13 +393,13 @@
      25
     ],
     "T_range": [
-     61.0,
-     86.9
+     60.7,
+     84.7
     ]
    },
    "cool": {
     "file": "hall_bath_cool.bin",
-    "case": "hall_bath_V_cool",
+    "case": "hall_bath_E_cool",
     "origin": [
      16.0,
      0.5,
@@ -298,18 +412,37 @@
      25
     ],
     "T_range": [
-     54.0,
-     75.5
+     55.4,
+     75.7
+    ]
+   },
+   "vent": {
+    "file": "hall_bath_vent.bin",
+    "case": "hall_bath_E_vent",
+    "origin": [
+     16.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     14,
+     21,
+     25
+    ],
+    "T_range": [
+     68.1,
+     70.3
     ]
    }
   },
   {
    "id": "master_bath",
    "name": "Master bath",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "master_bath_heat.bin",
-    "case": "master_bath_V_heat",
+    "case": "master_bath_E_heat",
     "origin": [
      31.0,
      22.5,
@@ -322,13 +455,13 @@
      18
     ],
     "T_range": [
-     61.8,
-     93.6
+     62.2,
+     91.3
     ]
    },
    "cool": {
     "file": "master_bath_cool.bin",
-    "case": "master_bath_V_cool",
+    "case": "master_bath_E_cool",
     "origin": [
      31.0,
      22.5,
@@ -341,18 +474,37 @@
      18
     ],
     "T_range": [
-     56.6,
-     72.7
+     57.5,
+     72.9
+    ]
+   },
+   "vent": {
+    "file": "master_bath_vent.bin",
+    "case": "master_bath_E_vent",
+    "origin": [
+     31.0,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     23,
+     22,
+     18
+    ],
+    "T_range": [
+     68.2,
+     70.2
     ]
    }
   },
   {
    "id": "powder",
    "name": "Powder room",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "powder_heat.bin",
-    "case": "powder_V_heat",
+    "case": "powder_E_heat",
     "origin": [
      5.5,
      29.0,
@@ -365,13 +517,13 @@
      18
     ],
     "T_range": [
-     66.3,
-     92.0
+     65.2,
+     90.2
     ]
    },
    "cool": {
     "file": "powder_cool.bin",
-    "case": "powder_V_cool",
+    "case": "powder_E_cool",
     "origin": [
      5.5,
      29.0,
@@ -384,18 +536,37 @@
      18
     ],
     "T_range": [
-     61.3,
-     70.9
+     60.6,
+     70.5
+    ]
+   },
+   "vent": {
+    "file": "powder_vent.bin",
+    "case": "powder_E_vent",
+    "origin": [
+     5.5,
+     29.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     14,
+     12,
+     18
+    ],
+    "T_range": [
+     68.9,
+     70.2
     ]
    }
   },
   {
    "id": "pantry",
    "name": "Pantry",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "pantry_heat.bin",
-    "case": "pantry_V_heat",
+    "case": "pantry_E_heat",
     "origin": [
      0.5,
      29.0,
@@ -408,13 +579,13 @@
      18
     ],
     "T_range": [
-     68.2,
-     94.4
+     68.6,
+     91.8
     ]
    },
    "cool": {
     "file": "pantry_cool.bin",
-    "case": "pantry_V_cool",
+    "case": "pantry_E_cool",
     "origin": [
      0.5,
      29.0,
@@ -427,18 +598,37 @@
      18
     ],
     "T_range": [
-     56.2,
-     72.8
+     57.2,
+     73.0
+    ]
+   },
+   "vent": {
+    "file": "pantry_vent.bin",
+    "case": "pantry_E_vent",
+    "origin": [
+     0.5,
+     29.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     11,
+     12,
+     18
+    ],
+    "T_range": [
+     68.3,
+     70.4
     ]
    }
   },
   {
    "id": "utility",
    "name": "Utility room",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "utility_heat.bin",
-    "case": "utility_V_heat",
+    "case": "utility_E_heat",
     "origin": [
      0.5,
      22.5,
@@ -451,13 +641,13 @@
      18
     ],
     "T_range": [
-     61.8,
-     93.3
+     60.9,
+     90.7
     ]
    },
    "cool": {
     "file": "utility_cool.bin",
-    "case": "utility_V_cool",
+    "case": "utility_E_cool",
     "origin": [
      0.5,
      22.5,
@@ -470,18 +660,37 @@
      18
     ],
     "T_range": [
-     59.2,
-     71.2
+     60.3,
+     71.5
+    ]
+   },
+   "vent": {
+    "file": "utility_vent.bin",
+    "case": "utility_E_vent",
+    "origin": [
+     0.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     13,
+     18
+    ],
+    "T_range": [
+     68.7,
+     70.2
     ]
    }
   },
   {
    "id": "bed_hall",
    "name": "Bedroom hall and linen",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "bed_hall_heat.bin",
-    "case": "bed_hall_V_heat",
+    "case": "bed_hall_E_heat",
     "origin": [
      12.0,
      11.0,
@@ -494,13 +703,13 @@
      18
     ],
     "T_range": [
-     63.9,
-     94.8
+     63.8,
+     92.4
     ]
    },
    "cool": {
     "file": "bed_hall_cool.bin",
-    "case": "bed_hall_V_cool",
+    "case": "bed_hall_E_cool",
     "origin": [
      12.0,
      11.0,
@@ -513,18 +722,37 @@
      18
     ],
     "T_range": [
-     53.2,
+     54.1,
      76.7
+    ]
+   },
+   "vent": {
+    "file": "bed_hall_vent.bin",
+    "case": "bed_hall_E_vent",
+    "origin": [
+     12.0,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     37,
+     24,
+     18
+    ],
+    "T_range": [
+     67.7,
+     70.6
     ]
    }
   },
   {
    "id": "laundry",
    "name": "Laundry",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "laundry_heat.bin",
-    "case": "laundry_V_heat",
+    "case": "laundry_E_heat",
     "origin": [
      16.5,
      15.0,
@@ -538,12 +766,12 @@
     ],
     "T_range": [
      64.8,
-     93.3
+     90.8
     ]
    },
    "cool": {
     "file": "laundry_cool.bin",
-    "case": "laundry_V_cool",
+    "case": "laundry_E_cool",
     "origin": [
      16.5,
      15.0,
@@ -556,18 +784,37 @@
      18
     ],
     "T_range": [
-     59.7,
-     73.8
+     60.7,
+     74.0
+    ]
+   },
+   "vent": {
+    "file": "laundry_vent.bin",
+    "case": "laundry_E_vent",
+    "origin": [
+     16.5,
+     15.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     30,
+     16,
+     18
+    ],
+    "T_range": [
+     68.9,
+     70.4
     ]
    }
   },
   {
    "id": "master_closet",
    "name": "Master closet",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "master_closet_heat.bin",
-    "case": "master_closet_V_heat",
+    "case": "master_closet_E_heat",
     "origin": [
      31.0,
      15.5,
@@ -580,13 +827,13 @@
      18
     ],
     "T_range": [
-     64.9,
-     94.1
+     65.0,
+     91.7
     ]
    },
    "cool": {
     "file": "master_closet_cool.bin",
-    "case": "master_closet_V_cool",
+    "case": "master_closet_E_cool",
     "origin": [
      31.0,
      15.5,
@@ -599,18 +846,37 @@
      18
     ],
     "T_range": [
-     57.4,
-     75.0
+     59.1,
+     75.1
+    ]
+   },
+   "vent": {
+    "file": "master_closet_vent.bin",
+    "case": "master_closet_E_vent",
+    "origin": [
+     31.0,
+     15.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     23,
+     15,
+     18
+    ],
+    "T_range": [
+     68.5,
+     70.6
     ]
    }
   },
   {
    "id": "nw_closet_n",
    "name": "North bedroom closet",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "nw_closet_n_heat.bin",
-    "case": "nw_closet_n_V_heat",
+    "case": "nw_closet_n_E_heat",
     "origin": [
      0.5,
      0.5,
@@ -624,12 +890,12 @@
     ],
     "T_range": [
      66.8,
-     94.9
+     92.5
     ]
    },
    "cool": {
     "file": "nw_closet_n_cool.bin",
-    "case": "nw_closet_n_V_cool",
+    "case": "nw_closet_n_E_cool",
     "origin": [
      0.5,
      0.5,
@@ -642,18 +908,37 @@
      22
     ],
     "T_range": [
-     50.4,
-     77.4
+     51.8,
+     77.8
+    ]
+   },
+   "vent": {
+    "file": "nw_closet_n_vent.bin",
+    "case": "nw_closet_n_E_vent",
+    "origin": [
+     0.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     11,
+     10,
+     22
+    ],
+    "T_range": [
+     67.6,
+     71.0
     ]
    }
   },
   {
    "id": "nw_closet_w",
    "name": "West bedroom closet",
-   "layout": "V",
+   "layout": "E",
    "heat": {
     "file": "nw_closet_w_heat.bin",
-    "case": "nw_closet_w_V_heat",
+    "case": "nw_closet_w_E_heat",
     "origin": [
      0.5,
      5.5,
@@ -666,13 +951,13 @@
      25
     ],
     "T_range": [
-     66.7,
-     92.0
+     66.6,
+     90.2
     ]
    },
    "cool": {
     "file": "nw_closet_w_cool.bin",
-    "case": "nw_closet_w_V_cool",
+    "case": "nw_closet_w_E_cool",
     "origin": [
      0.5,
      5.5,
@@ -685,8 +970,27 @@
      25
     ],
     "T_range": [
-     52.8,
-     82.8
+     53.8,
+     82.1
+    ]
+   },
+   "vent": {
+    "file": "nw_closet_w_vent.bin",
+    "case": "nw_closet_w_E_vent",
+    "origin": [
+     0.5,
+     5.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     11,
+     11,
+     25
+    ],
+    "T_range": [
+     67.8,
+     71.1
     ]
    }
   }
