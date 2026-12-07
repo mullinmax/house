@@ -432,7 +432,7 @@ for mode in ('heat', 'cool', 'vent'):
 # ceiling fans (equipment.json fan_*): blade centre and diameter. Winter (heat, vent): reverse, low, blowing up
 # (about 0.55 m/s through the disk, roughly 1,500 to 2,000 CFM). Summer (cool): forward, medium, down (1.2 m/s).
 FANS = {'master': ([37.6, 6.6, 8.50], 52), 'north_bed': ([11.0, 5.6, 8.50], 44), 'west_bed': ([8.7, 17.0, 8.15], 48),
-        'study': ([27.4, 5.6, 8.50], 42), 'living': ([23.89, 28.75, 10.0], 60), 'great': ([36.5, 42.5, 9.0], 60)}
+        'study': ([27.4, 5.6, 8.50], 42), 'living': ([23.89, 28.75, 12.5], 60), 'great': ([36.5, 42.5, 9.0], 60)}
 
 
 def with_fan(fn, mode, *a, tag=''):

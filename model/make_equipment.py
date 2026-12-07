@@ -1756,10 +1756,12 @@ fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 42, 8.5, True, [
     "air over the whole room.",
     "Warm air from the computers rises toward the high side, where the high return is. The fan mixes; it does not move air out of the room. The supply and "
     "returns still do that, so this is a companion to the ducts, not a fix for an undersized one."], "Light Study 13")
-fan("fan_living", "Living", 23.89, 28.75, 60, 10.0, False, ["Trial fan (owner, 11/19/2026: try one, it may come out later). Centred over the living room "
+fan("fan_living", "Living", 23.89, 28.75, 60, 12.5, False, ["Trial fan (owner, 11/19/2026: try one, it may come out later). Centred over the living room "
     "itself, x 16.66 to 31.12 and y 22.87 to 34.62, leaving out the loft side (owner, 11/20/2026). The blade tips pass about 5 in from the flush ceiling "
-    "light at x 21.0 in plan, though 8 ft below it; if the light flickers through the blades, move that light toward the west wall. The ceiling here is about 18 ft, so it hangs on a long "
-    "rod with the blades about 10 ft up. In winter, on low in reverse, it pushes the warm air that collects up under this tall ceiling back down to the seating."])
+    "light at x 21.0 in plan, though about 5-1/2 ft below it; if the light flickers through the blades, move that light toward the west wall. The ceiling here is about 18 ft, so it hangs on a rod "
+    "with the blades 12 ft 6 in up. In winter, on low in reverse, it pushes the warm air that collects up under this tall ceiling back down to the seating.",
+    "Raised from 10 ft (owner, 12/7/2026) so someone sitting at the north end of the loft balcony sees the whole TV under the blades. 12 ft 6 in clears a seated eye "
+    "(on the balcony deck or a chair) to every corner of a 70 in TV; a standing eye needs about 13 ft 9 in."])
 fan("fan_family", "Entry / family", 36.5, 42.5, 60, 9.0, False, ["Between the entry and the family cans (both about 4 ft away), so the blades never pass under a light and flicker it. "
     "60 in for the open family and entry area; the high wall registers on the clerestory wall blow south toward it from about 5 ft beyond the blade tips."])
 
