@@ -76,8 +76,11 @@ def north_bed(mode, lay):
 # room x 22.7-31.1 (east wall shared with the master bedroom), y 0.5-10.7. Window W30-46 x 25.63-28.45 z 3.63-8.03.
 # Door x 23.6-26.1. Supply 14x6 high at x 29.5, z 11, 94 CFM. Returns: high 22x4.5 at x 25.6 z 12.1, low 14x8 at x 27.93.
 # Desk in the NE corner (computers, about 800 W at worst: here scaled so the room balances at 55 F supply).
+STUDY_PC = False                     # 12/7/2026: the computers moved to the attic rack (owner); 3 monitors and a person remain
+
+
 def study(mode, lay):
-    q = 94.0
+    q = 94.0 if STUDY_PC else 50.0     # 50 CFM: its own heating load (about 1,130 Btu/h) at about 22 F over the room
     x0, y0, x1, y1 = 22.7, 0.5, 31.1, 10.7
     sup = [dict(name='sup', wall='S', at=[29.5, y1, 11.0], size=[14, 6], cfm=q, ak=0.72)]
     ucut = dict(wall='S', at=[24.85, y1, 1.25 / 12], size=[16, 1.5])
@@ -102,8 +105,10 @@ def study(mode, lay):
     return room('study', [x0, y0, x1, y1], mode, lay, sup, r,
                 [('window', w, 0.30), ('nwall', 'B(y1=%g) & ~%s' % (y0 + 0.25, w), 0.25), ('roof', ROOFSEL, 0.30),
                  ('slabedge', 'B(y1=%g, z1=0.25)' % (y0 + 3), 0.15)],
-                [('pc', 'B(29.3,30.9,1.0,3.0,0.3,1.8)', 0.40), ('monitors', 'B(26.5,30.5,0.8,1.6,2.6,4.0)', 0.20),
-                 ('person', 'B(27.5,29.0,3.0,4.5,1.5,4.5)', 0.15), ('roof', ROOFSEL, 0.15), ('window', w, 0.10)],
+                ([('pc', 'B(29.3,30.9,1.0,3.0,0.3,1.8)', 0.40), ('monitors', 'B(26.5,30.5,0.8,1.6,2.6,4.0)', 0.20),
+                  ('person', 'B(27.5,29.0,3.0,4.5,1.5,4.5)', 0.15), ('roof', ROOFSEL, 0.15), ('window', w, 0.10)] if STUDY_PC else
+                 [('monitors', 'B(26.5,30.5,0.8,1.6,2.6,4.0)', 0.25), ('person', 'B(27.5,29.0,3.0,4.5,1.5,4.5)', 0.25),
+                  ('roof', ROOFSEL, 0.30), ('window', w, 0.20)]),
                 occ='B(%g,%g,%g,%g,0.33,5.6)' % (x0 + 1, x1 - 1, y0 + 3.3, y1 - 1),
                 zones={'desk_chair': 'B(26.5,30.0,2.5,5.5,0.33,4.0)'})
 
