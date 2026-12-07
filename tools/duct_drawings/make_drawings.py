@@ -19,8 +19,8 @@ E = json.load(open(os.environ.get("EQ_JSON") or os.path.join(ROOT, "site", "mode
 H = json.load(open(os.path.join(ROOT, "site", "models", "house.json")))
 B = json.load(open(os.path.join(ROOT, "site", "models", "bom.json")))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out")
-DATE = os.environ.get("SET_DATE", "December 4, 2026")
-REV = os.environ.get("SET_REV", "J")
+DATE = os.environ.get("SET_DATE", "December 6, 2026")
+REV = os.environ.get("SET_REV", "K")
 
 DU = {d["id"]: d for d in E["ducts"]}
 IT = {i["id"]: i for i in E["items"]}
@@ -366,6 +366,7 @@ def sheet_equipment():
            ["Filter rack", "AFR1836A", "18 x 36 in, for 2 in filters, on the return (east) side", "Ordered with the unit"],
            ["Filters", "AHEF1836C", "18 x 36 x 2 in, MERV 13, two", "Ordered with the unit"],
            ["Condensate trap", "ACDT1A (EZ-Trap)", "Needs 6-1/2 in of height, so the unit sits on a pad", "Ordered with the unit"],
+           ["Condensate pump", "Mini pump with safety switch, for example Sauermann Si-30", "Lifts condensate from the EZ-Trap into a 3/8 in tube to the washer box in the laundry south wall (M-4). Needs a 120 V outlet by the unit", "Not bought yet"],
            ["Thermostat", "Sensi Touch, ATSWE42D", "Wi-Fi, black", "Ordered with the unit"],
            ["Flow center", "Geo-Flo NP2, GF-1272", "Non pressurized. In the utility room on the west wall, about 9 ft below the heat pump (the supplier confirmed that height is fine)", "On site"],
            ["Ground loop", "3/4 in HDPE", "Five loops of 600 ft each, closed loop", "On site, installed by the owner"],
@@ -464,9 +465,10 @@ def sheet_rooms():
              ["Total external static", f"About {lo[4]} to {hi[4]} in w.c. (dampers open, to fully balanced)"]]
     RL = json.load(open(os.path.join(ROOT, "tools", "duct_drawings", "room_loads.json")))
     def d3(o, n): return [f"{round(o, -2):,.0f}", f"{round(n, -2):,.0f}", (f"{round(n, -2) - round(o, -2):+,.0f}" if round(n, -2) != round(o, -2) else "0")]
-    cmp_rows = [[f"<b>{o['room']}</b>", f"{o['floor']:.0f}"] + d3(o["heat_orig"], o["heat_new"]) + d3(o["cool_orig"], o["cool_new"]) + [o["cfm_orig"], f"{o['cfm_new']:.0f}", f"{o['cfm_new'] - o['cfm_orig']:+.0f}"]
+    cmp_rows = [[f"<b>{o['room']}</b>", f"{o['floor']:.0f}"] + d3(o["heat_orig"], o["heat_new"]) + d3(o["cool_orig"], o["cool_new"]) + [o["cfm_orig"], f"{o['cfm_new']:.0f}", (f"{o['cfm_new'] - o['cfm_orig']:+.0f}" if round(o['cfm_new'] - o['cfm_orig']) else "0")]
                 for o in sorted(RL["rooms"], key=lambda o: -o["cfm_orig"])]
     t_ = RL["totals"]
+    if t_.get("rack_heat"): cmp_rows.append(["<b>Attic rack</b> (computers and server, on the main return)", "", "", "", "", "", f"{round(t_['rack_heat'], -2):,.0f}", "", "", "", ""])
     cmp_rows.append(["<b>Total</b>", f"<b>{sum(o['floor'] for o in RL['rooms']):,.0f}</b>"] + [f"<b>{x}</b>" for x in d3(t_["heat_orig"], t_["heat_new"]) + d3(t_["cool_orig"], t_["cool_new"])] + [f"<b>{t_['cfm_orig']}</b>", f"<b>{t_['cfm_new']:.0f}</b>", f"<b>{t_['cfm_new'] - t_['cfm_orig']:+.0f}</b>"])
     cmp_head = '<table class="sched"><thead><tr><th rowspan="2">Room</th><th rowspan="2">Sq ft</th><th colspan="3">Heating, Btuh</th><th colspan="3">Cooling, sensible, Btuh</th><th colspan="3">Airflow, CFM</th></tr><tr>' + "<th>Original</th><th>New</th><th>Delta</th>" * 3 + "</tr></thead><tbody>"
     cmp_tbl = cmp_head + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in cmp_rows) + "</tbody></table>"
@@ -482,7 +484,7 @@ def sheet_rooms():
 <p class="cap">Static pressures are the owner's estimate from the duct lengths and fittings as drawn, with flex counted at 1.5 times its length. Each run's size, length and airflow is in the schedules on M-7.</p></div></div>
 <h3>Room loads compared: original, new and delta</h3>
 {cmp_tbl}
-<p class="cap"><b>Original</b> is the load calculation on the mechanical plan. It gives whole house totals and an airflow for each room, not a load for each room, so the original room loads here are the house totals shared out by each room's airflow. <b>New</b> is the owner's own room by room check: each room's walls, roof, glass, slab edge, air leakage and ventilation, plus people and appliances for cooling. The study carries about 1,150 W of computers at worst case, which is most of its cooling load. New airflow is the 1,368 CFM blower shared out by the larger of each room's heating and cooling share, the same way the original was done, so it also adds up to more than the blower. Attic and clerestory wall areas are counted with the rooms below them. The ducts as drawn follow the original. This table is here so you can see where the two differ.</p></div></div>"""
+<p class="cap"><b>Original</b> is the load calculation on the mechanical plan. It gives whole house totals and an airflow for each room, not a load for each room, so the original room loads here are the house totals shared out by each room's airflow. <b>New</b> is the owner's own room by room check: each room's walls, roof, glass, slab edge, air leakage and ventilation, plus people and appliances for cooling. The study's computers live in the attic rack in front of the main return, so their heat (1,000 W worst case, about 3,400 Btuh) is its own line: it counts in the house total but no room's airflow is sized for it. The study keeps 3 monitors (150 W) and one person. With the computers in the study instead, the study would need about 245 CFM. New airflow is the 1,368 CFM blower shared out by the larger of each room's heating and cooling share, the same way the original was done, so it also adds up to more than the blower. Attic and clerestory wall areas are counted with the rooms below them. The ducts as drawn follow the original. This table is here so you can see where the two differ.</p></div></div>"""
     sheet("M-12", "Rooms: sizes, airflow and loads", body, 'Plan 1/8" = 1\'-0"')
 
 # ------------------------------------------------------------------ sheets
@@ -720,6 +722,12 @@ def sheet_mech():
     cv.text((hp[0] + hp[2]) / 2 - 0.25, (hp[1] + hp[3]) / 2 - 0.9, '21.7" W x 56" L x 21.2" H', 4.6, rot=-90); cv.text((hp[0] + hp[2]) / 2 + 0.25, (hp[1] + hp[3]) / 2 - 0.9, 'on a 6-1/2" pad', 4.6, rot=-90)
     ev = draw_item_box(cv, IT["erv"], fill="#fff"); cv.text((ev[0] + ev[2]) / 2, (ev[1] + ev[3]) / 2, "ERV-1", 6.4, weight="bold", dy=-3)
     cv.text((ev[0] + ev[2]) / 2, (ev[1] + ev[3]) / 2, '21" x 21-7/8"', 4.4, dy=4); cv.text((ev[0] + ev[2]) / 2, (ev[1] + ev[3]) / 2, '19-1/2" high', 4.4, dy=10)
+    RN = {r["id"]: r for r in E["runs"]}
+    cl = [(min(p[0], cv.x1 - 0.2), p[1]) for p in RN["hp_cond_line"]["points"]]
+    cv.pl([cl[0]] + [q for a, q in zip(cl, cl[1:]) if q != a], 1.1, "#0a7d74", dash="3,1.5")
+    cp = IT["condensate_pump"]; cv.rect(cp["at"][0] - 0.33, cp["at"][1] - 0.25, cp["at"][0], cp["at"][1] + 0.25, 0.8, "#0a7d74", "#fff")
+    cv.note(-0.6, 26.5, ['CP-1 condensate pump beside the', 'EZ-Trap, 3/8" line to washer box'], (cp["at"][0] - 0.33, cp["at"][1]), anchor="end", c="#0a7d74")
+    cv.note(cv.x1 - 0.3, 20.5, ['3/8" condensate line under the', 'roof, on to the washer box in the', 'laundry south wall at ' + ftin(RN["hp_cond_drop"]["points"][0][0])], (cv.x1 - 0.3, 22.15), anchor="end", c="#0a7d74")
     for d in E["ducts"]:
         for g in d.get("grilles", []):
             if cv.x0 < g["at"][0] < cv.x1 and cv.y0 < g["at"][1] < cv.y1: draw_grille(cv, g, kind="supply" if d["type"] == "supply" else "ret")
@@ -784,7 +792,7 @@ def sheet_mech():
 <li>Canvas connectors at the supply and return collars.</li>
 <li><b>ERV-1</b> is the top port model. It hangs level on chains south of the heat pump (2 ft clear of the heat pump's controls end), underside about {ftin(IT["erv"]["at"][2] - DECK)} above the deck, control box on its west side, access door facing south (13 in clear needed, about 21 in to the makeup air run). House ports on the north side, outdoor ports on the south. All four ducts leave from the top. What each one does: M-10.</li>
 <li>Roof underside is about {ftin(roof(25.2) - DECK)} above the deck at the heat pump and {ftin(roof(12.0) - DECK)} at the north leg of the trunk.</li>
-<li>Not drawn, by owner or others: geothermal piping and flow center, secondary drain pan and float switch, condensate line (to the laundry drain), electrical.</li></ol>
+<li><b>CP-1:</b> mini condensate pump with a safety switch on the deck beside the EZ-Trap. No gravity route reaches the laundry, so a 3/8 in tube rises over the unit, runs east just under the roof along the attic side of the clerestory wall, and drops in that wall to a recessed washer outlet box (air gap over the standpipe). Needs a 120 V outlet by the unit. By the owner.</li>\n<li>Not drawn, by owner or others: geothermal piping and flow center, secondary drain pan and float switch, electrical.</li></ol>
 <h3>Color key (this sheet)</h3><div class="key"><span style="background:{COL['supply']}"></span>Supply <span style="background:{COL['ret']}"></span>Return <span style="background:{COL['exhaust']}"></span>Exhaust and fresh air <span style="background:{COL['outdoor']}"></span>Outdoor air, insulated</div>"""
     body = f'<div class="plan">{cv.svg()}</div><div class="side">{notes}</div>'
     sheet("M-4", "Enlarged plan: heat pump, ERV and makeup air", body, '3/8" = 1\'-0"')
@@ -1243,7 +1251,7 @@ def sheet_labor():
 <li>Cutting and strapping the top plates at wall stacks: the owner is arranging this with the framer.</li>
 <li>Drywall, paint and exterior siding repair around hoods.</li>
 <li>Water heater air ducts (maker's kit).</li>
-<li>Secondary drain pan, float switch and condensate line (to the laundry drain) at the heat pump.</li></ul>
+<li>Secondary drain pan and float switch at the heat pump, condensate pump CP-1 and its line to the washer box in the laundry (M-4).</li></ul>
 <h3>Access and working conditions</h3><ul class="plain">
 <li>New construction. Framed and roofed, no drywall yet, so walls, truss bays and the attic are open.</li>
 <li>The attic is inside the insulated shell (conditioned). No blown insulation to work in.</li>
