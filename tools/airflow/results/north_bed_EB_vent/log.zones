@@ -1,0 +1,5 @@
+window 560 0.074 m3 3 W
+nwall 2795 0.369 m3 2 W
+roof 5612 0.741 m3 7 W
+person 4356 0.575 m3 7 W
+floorsun 1664 0.220 m3 3 W
