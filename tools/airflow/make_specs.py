@@ -333,7 +333,7 @@ def rest(mode):
     # since PR 168, over the front of the toilet, 20 CFM each all the time.
     out.append(small('master_bath', (31.58, 22.87, 42.5, 32.82), mode, 9.0,
                      [S_('sup', 'top', [34.656, 27.6, 9.0], [10, 6], 42.0)],
-                     [R_('exh', 'top', [39.989, 28.9, 9.0], [8, 8], 20.0), R_('exh_wc', 'top', [33.323, 31.1, 9.0], [6, 6], 20.0),
+                     [R_('exh', 'top', [39.989, 28.9, 9.0], [8, 8], 20.0), R_('exh_wc', 'top', [33.623, 31.1, 9.0], [6, 6], 20.0),
                       UC('uc_closet', 'N', 35.7, 22.87)],
                      [('ewall', 'B(x0=42.25)', 0.6), ('slabedge', 'B(x0=39.5, z1=0.25)', 0.4)],
                      [('people', 'B(33.0,36.0,25.0,28.0,0.5,5.5)', 0.4), ('lights', 'B(z0=8.6)', 0.3), ('ewall', 'B(x0=42.25)', 0.3)],
@@ -370,7 +370,7 @@ def rest(mode):
                      [('ceiling', 'B(z0=8.75)', 1.0)],
                      [('dryer', 'B(17.0,22.0,15.3,17.5,0.2,3.2)', 0.6), ('ceiling', 'B(z0=8.75)', 0.4)]))
     out.append(small('master_closet', (31.12, 15.49, 42.5, 22.87), mode, 9.0,
-                     [S_('sup', 'top', [33.323, 18.9, 9.0], [10, 6], 33.0)],
+                     [S_('sup', 'top', [33.156, 18.9, 9.0], [6, 10], 33.0)],   # 2 in west, turned (PR 168: shares its truss bay with the toilet exhaust)
                      [UC('uc_bed', 'N', 35.6, 15.49), UC('uc_laundry', 'W', 16.8, 31.12), UC('uc_bath', 'S', 35.7, 22.87)],
                      [('ewall', 'B(x0=42.25)', 0.6), ('slabedge', 'B(x0=39.5, z1=0.25)', 0.4)],
                      [('ewall', 'B(x0=42.25)', 0.5), ('ceiling', 'B(z0=8.75)', 0.5)]))

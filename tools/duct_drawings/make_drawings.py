@@ -19,8 +19,8 @@ E = json.load(open(os.environ.get("EQ_JSON") or os.path.join(ROOT, "site", "mode
 H = json.load(open(os.path.join(ROOT, "site", "models", "house.json")))
 B = json.load(open(os.path.join(ROOT, "site", "models", "bom.json")))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out")
-DATE = os.environ.get("SET_DATE", "December 6, 2026")
-REV = os.environ.get("SET_REV", "K")
+DATE = os.environ.get("SET_DATE", "December 7, 2026")
+REV = os.environ.get("SET_REV", "L")
 
 DU = {d["id"]: d for d in E["ducts"]}
 IT = {i["id"]: i for i in E["items"]}
@@ -55,18 +55,17 @@ def esc(s): return html.escape(str(s))
 
 # ------------------------------------------------------------------ tags
 S_ORDER = ["s_closet2", "s_closet3", "s_bed2", "s_bath2", "s_hall2a", "s_hall2b", "s_study", "s_study2", "s_bed3", "s_laundry", "s_living1", "s_living2",
-           "s_closet1", "s_bath1", "s_loft", "s_family1", "s_family2", "s_bed1", "s_utility", "s_powder", "s_pantry", "s_kitchen1", "s_kitchen2", "s_kitchen3"]
+           "s_closet1", "s_bath1", "s_loft", "s_family1", "s_family2", "s_bed1", "s_bed1b", "s_utility", "s_powder", "s_pantry", "s_kitchen1", "s_kitchen2", "s_kitchen3"]
 S_TAG = {i: f"S{k + 1}" for k, i in enumerate([i for i in S_ORDER if i in DU])}
 assert set(S_TAG) == {d["id"] for d in E["ducts"] if d["type"] == "supply" and d.get("cfm")}, "a supply run is missing from S_ORDER"
 SCALE = SYSTEM_CFM / sum(DU[i]["cfm"] for i in S_TAG)
 def cfm(i): return int(round(DU[i]["cfm"] * SCALE / 5.0) * 5)
 
 # return grilles in a fixed order: (duct id, grille index)
-R_LIST = [("return_main", 0), ("return_study_high", 0), ("return_study", 0), ("return_study", 1), ("return_bed2", 0), ("return_bed23", 0), ("return_bed23", 1),
-          ("return_bed1", 0), ("return_bed1", 1)]
+R_LIST = [("return_main", 0), ("return_study_high", 0), ("return_bed2", 0), ("return_bed23", 0), ("return_bed23", 1), ("return_bed1_head", 0)]
 R_LIST = [(i, k) for i, k in R_LIST if i in DU and k < len(DU[i].get("grilles", []))]
 R_TAG = {ik: f"R{n + 1}" for n, ik in enumerate(R_LIST)}
-R_ROOM = {"return_main": "Main hall", "return_study_high": "Study", "return_study": "Study", "return_bed2": "North bedroom", "return_bed23": "West bedroom", "return_bed1": "Master bedroom"}
+R_ROOM = {"return_main": "Main hall", "return_study_high": "Study", "return_study": "Study", "return_bed2": "North bedroom", "return_bed23": "West bedroom", "return_bed1": "Master bedroom", "return_bed1_head": "Master bedroom"}
 X_LIST = [("ex_bath1", "Master bath"), ("ex_bath2", "Hall bath"), ("ex_powder", "Powder room"), ("ex_litter", "Utility room"), ("ex_bath1_wc", "Master bath")]
 X_TAG = {i: f"E{n + 1}" for n, (i, _) in enumerate(X_LIST)}
 
@@ -584,9 +583,9 @@ def sheet_supply():
     all_ducts(cv, "supply"); equip(cv, ghost_erv=True)
     tr = DU["supply_trunk"]["points"]
     off = {  # tag offsets (dx, dy) in ft from the register
-        "s_closet2": (-1.6, -1.2), "s_closet3": (-1.9, -1.0), "s_bed2": (0, -1.5), "s_bath2": (-1.5, -1.6), "s_hall2a": (1.5, 0.9), "s_hall2b": (1.6, 1.0),
-        "s_study": (1.2, -1.5), "s_bed3": (1.9, 0.9), "s_laundry": (1.6, 0.9), "s_living1": (-1.2, 1.5), "s_living2": (-1.6, 1.3), "s_closet1": (-1.5, 1.2),
-        "s_bath1": (-1.6, 0.9), "s_loft": (1.7, 0.6), "s_family1": (-1.7, -1.3), "s_family2": (1.7, -1.3), "s_bed1": (1.6, -1.5), "s_utility": (2.0, 0.2),
+        "s_closet2": (-1.6, -1.2), "s_closet3": (-1.9, -1.0), "s_bed2": (0, 1.6), "s_bath2": (-1.5, -1.6), "s_hall2a": (1.5, 0.9), "s_hall2b": (1.6, 1.0),
+        "s_study": (1.2, 1.6), "s_bed3": (1.9, 0.9), "s_laundry": (1.6, 0.9), "s_living1": (-1.2, 1.5), "s_living2": (-1.6, 1.3), "s_closet1": (-1.5, 1.2),
+        "s_bath1": (-1.6, 0.9), "s_loft": (1.7, 0.6), "s_family1": (-1.7, -1.3), "s_family2": (1.7, -1.3), "s_bed1": (-1.6, 2.2), "s_bed1b": (1.2, 1.5), "s_utility": (2.0, 0.2),
         "s_powder": (1.2, -1.2), "s_pantry": (1.9, 0.4), "s_kitchen1": (1.5, 1.0), "s_kitchen2": (1.5, 1.0), "s_kitchen3": (1.5, 1.0)}
     for i, tg in S_TAG.items():
         d = DU[i]; g = d["grilles"][0]
@@ -613,7 +612,6 @@ def sheet_supply():
     sp = DU["supply_plenum"]["points"]
     cv.note(-1.0, 21.6, ['26 x 24 SUPPLY PLENUM', 'at heat pump discharge'], (sp[0][0] - 0.9, 21.5), anchor="end")
     cv.note(-1.0, 25.6, ['HP-1 heat pump on', '6-1/2" pad, by owner'], (IT["heat_pump"]["at"][0] - 1.7, 25.6), anchor="end")
-    cv.note(26.0, 8.2, ["Study register: long throw", "bar type, aimed at window"], None, 4.8, "middle", c="#444")
     cv.note(19.2, 6.8, [S_TAG['s_bath2'] + ' hall bath: 6" drop to a 10 x 2-1/2', 'stack in the wall, LOW register'], (DU["s_bath2"]["points"][-1][0], 10.75), 4.8, "middle")
     # ordinates for register centrelines from the west wall
     xs = [DU[i]["grilles"][0]["at"][0] for i in S_TAG] + [XJ, XE]
@@ -625,7 +623,7 @@ def sheet_supply():
 <li>Every branch has a takeoff with a manual volume damper, reachable from the attic.</li>
 <li>Round branches are drawn as rigid pipe. Flex is fine with us where you prefer it.</li>
 <li><b class="hl">Truss rule:</b> anything crossing the floor trusses is round, 7 in maximum, through the web openings (7 in measured on site to fit). Rectangular duct runs along a truss bay only. Runs that cross trusses: {S_TAG["s_living1"]} (2 trusses) and {S_TAG["s_powder"]} (5 trusses).</li>
-<li>{S_TAG["s_closet2"]}, {S_TAG["s_closet3"]}, {S_TAG["s_bed2"]}, {S_TAG["s_study"]}, {S_TAG["s_bed1"]}: high sidewall registers through the attic wall into vaulted rooms, on short stubs off the trunk. {S_TAG["s_bath2"]}: low register on a wall stack. {S_TAG["s_kitchen1"]} to {S_TAG["s_kitchen3"]}: stubs through the clerestory wall into the kitchen.</li>
+<li>{S_TAG["s_closet2"]}, {S_TAG["s_closet3"]}: high sidewall registers through the attic wall into the closets, on short stubs off the trunk. <b>{S_TAG["s_bed2"]}, {S_TAG["s_study"]}, {S_TAG["s_bed1"]}, {S_TAG["s_bed1b"]}: LOW 12 x 6 in sidewall registers</b> (centerline 12 in above the floor, level blades) on 12 x 2-1/2 in wall stacks. North bedroom and study: an 8 in bottom takeoff into the truss bay to a stack head over the stack. Master bedroom: two 12 x 6 in side takeoffs off the trunk's north face, each straight down its own stack. {S_TAG["s_bath2"]}: low register on a 10 x 2-1/2 in wall stack. {S_TAG["s_kitchen1"]} to {S_TAG["s_kitchen3"]}: stubs through the clerestory wall into the kitchen.</li>
 <li>{S_TAG["s_family1"]}, {S_TAG["s_family2"]}: 8 in runs about 19 ft long in one loft floor truss bay to sidewall registers in the family room.</li>
 <li>{S_TAG["s_loft"]}: floor register in the loft. {S_TAG["s_living1"]}, {S_TAG["s_living2"]}: sidewall registers in the living room north wall, within the truss depth.</li>
 <li>All ducts are inside the insulated shell, so supply duct insulation is not required by code.</li></ol>"""
@@ -636,8 +634,8 @@ def sheet_supply():
 def sheet_return():
     cv = new_plan(); plan_base(cv, rooms=False)
     all_ducts(cv, "ret"); equip(cv, ghost_erv=True)
-    off = {("return_main", 0): (2.2, 0.0), ("return_study_high", 0): (-0.4, -1.6), ("return_study", 0): (0.6, -2.8), ("return_bed2", 0): (1.5, -1.6),
-           ("return_bed23", 0): (0.9, 2.3), ("return_bed23", 1): (-1.6, 2.0), ("return_bed1", 0): (-1.0, -1.7), ("return_bed1", 1): (-0.6, -2.6)}
+    off = {("return_main", 0): (2.2, 0.0), ("return_study_high", 0): (-0.4, -1.6), ("return_bed2", 0): (1.5, -1.6),
+           ("return_bed23", 0): (0.9, 2.3), ("return_bed23", 1): (-1.6, 2.0), ("return_bed1_head", 0): (-1.6, -1.7)}
     for ik, tg in R_TAG.items():
         g = DU[ik[0]]["grilles"][ik[1]]
         draw_grille(cv, g, kind="return")
@@ -647,25 +645,25 @@ def sheet_return():
     cv.note(r2[0] + 4.3, r2[1] - 3.6, ["CHECK ON SITE: the roof is close", "over the R2 high return boot"], (r2[0] + 0.3, r2[1] - 0.2), 5.2, "start", c=COL["hl"], weight="bold")
     b1 = DU["return_bed1"]["points"]
     cv.text(17, b1[5][1], '10" RD MASTER BEDROOM RETURN, RIDES ON TOP OF THE SUPPLY TRUNK', 5.2, weight="bold", dy=10.5)
-    cv.note(44.6, 19.3, ['50 x 10 header box', 'over two wall stacks,', 'above the trunk'], (DU["return_bed1_head"]["points"][0][0] + 1.5, 15.6), anchor="end")
-    cv.note(17.5, 20.2, ['6" flex STUDY LOW RETURN', 'through 14 trusses, ' + ftin(path_len(DU["return_study"]))], (17.5, 17.3), anchor="start")
+    cv.note(44.6, 19.3, ['30 x 8 HIGH grille into a', '50 x 10 header box', 'above the trunk'], (DU["return_bed1_head"]["points"][0][0] + 1.5, 15.6), anchor="end")
     cv.note(9.6, 17.6, ['10" flex in one truss bay,', ftin(path_len(DU["return_bed23"])) + ', up into the bottom', 'of the main return trunk'], (7.99, 17.6), anchor="start")
-    cv.note(-1.0, 12.6, ['6" flex branches cross', 'one truss each into the 10"'], (6.9, 12.9), anchor="end")
+    cv.note(-1.0, 12.6, ['6" flex branch crosses', 'one truss into the 10"'], (6.9, 12.9), anchor="end")
     md = DU["return_main_deck"]["points"]
     cv.note(13.2, 26.4, ['34 x 14 lined trunk on deck', '14 x 36 lined drop box', '34 x 20 grille, high on wall'], (9.0, 25.6), anchor="start")
     cv.note(-1.0, 24.0, ['14 x 24 RETURN PLENUM', 'along 18 x 36 filter rack'], (DU["return_plenum"]["points"][0][0], 24.4), anchor="end")
     cv.note(-1.0, 16.5, ['10" drops off the trunk top', 'to the deck, runs south', 'to the return plenum'], (b1[7][0], 16.5), anchor="end")
-    cv.note(25.6, 7.4, ['R2: 22 x 4-1/2 high grille,', '20 x 4 flat boot into the 10" return'], (25.6, 10.4), 4.8, "middle")
+    cv.note(25.6, 7.4, [R_TAG[("return_study_high", 0)] + ': 22 x 4-1/2 high grille,', '20 x 4 flat boot into the 10" return'], (25.6, 10.4), 4.8, "middle")
+    cv.note(8.5, 7.4, [R_TAG[("return_bed2", 0)] + ': 22 x 4-1/2 high grille,', '20 x 4 flat boot into the 10" return'], (8.5, 10.4), 4.8, "middle")
     xs = [DU[i]["grilles"][k]["at"][0] for i, k in R_TAG]
     ordinates(cv, xs, 0, -1.2, "RUNNING DIMENSIONS FROM THE OUTSIDE OF THE WEST WALL TO GRILLE CENTERLINES. NORTH TO SOUTH POSITIONS ARE IN THE SCHEDULE, M-7. HOUSE IS 43'-1\" x 52'-0\" OUT TO OUT.")
     overall_dims(cv); break_line(cv); north_arrow(cv, 44.6, -1.6)
     notes = """<h3>Return notes</h3><ol>
 <li><b>Main return (R1):</b> 34 x 20 in grille high on the main hall wall above the attic deck, over the utility room door. Lined 14 x 36 in drop box and lined 34 x 14 in trunk on the deck to the return plenum. 1 in acoustic liner. Three turns between grille and filter, on purpose, for quiet.</li>
-<li><b>Closed rooms have ducted returns.</b> Low 14 x 8 in grilles (centerline 12 in above the floor) with a 12 x 2-1/2 in stack up a 2x4 stud bay: R3 to R8. Six return stacks in all.</li>
-<li>Each north wall stack ends in a <b>stack head</b> on the top plate: a sheet metal box about 12 x 4 in with a round collar on its south face. See detail F on M-5.</li>
+<li><b>Closed rooms have ducted returns.</b> North bedroom, study and master bedroom: <b>HIGH</b> return grilles at the top of the attic wall (their supplies are low). West bedroom (9 ft ceiling): two low 14 x 8 in grilles (centerline 12 in above the floor) on 12 x 2-1/2 in stacks up 2x4 stud bays, the only return stacks.</li>
+<li>Each west bedroom stack ends in a <b>stack head</b> on the top plate: a sheet metal box about 12 x 4 in with a round collar on its south face. See detail F on M-5.</li>
 <li><b class="hl">Stacks pass through bearing top plates.</b> Each slot is about 12 in wide between trusses and gets a 16 ga strap across the plate. The owner is working out the plate cuts and straps with the framer.</li>
-<li><b>Master bedroom:</b> two stacks rise the full wall height into a 50 x 10 in header box above the supply trunk, then one 10 in round rides on top of the trunk, drops to the deck and runs to the return plenum. It crosses no trusses.</li>
-<li><b>Study:</b> R2 high grille with a flat boot into the master bedroom return, plus R3 low stack with a 6 in flex home run through 14 truss web openings.</li>
+<li><b>Master bedroom:</b> a 30 x 8 in high grille into a 50 x 10 in header box above the supply trunk, then one 10 in round rides on top of the trunk, drops to the deck and runs to the return plenum. It crosses no trusses.</li>
+<li><b>Study and north bedroom:</b> each one 22 x 4-1/2 in high grille with a flat 20 x 4 in boot over the exhaust main into the side of the master bedroom return. No stacks, no trusses.</li>
 <li>The utility room has no return or transfer grille, on purpose: the litter box exhaust keeps it slightly under suction.</li>
 <li>Return flex is drawn R-6 insulated flex, pulled tight, supported every 4 ft.</li></ol>"""
     body = f'<div class="plan">{cv.svg()}</div><div class="side"><h3>Legend</h3>{legend("ret")}{notes}</div>'
@@ -854,36 +852,37 @@ def section_trunk():
     cv.text(YN, -(ZTRC), "18 x 16", 5.4, weight="bold", dy=2)
     em = DU["ex_main_w"]["points"][2]; rb = DU["return_bed1"]["points"][5]
     rnd(cv, em[1], em[2], 8, COL["exhaust"]); rnd(cv, rb[1], rb[2], 10, COL["ret"])
-    # register stub through the wall
+    # low supply: 8 in bottom takeoff into the truss bay, stack head, wall stack, low register (as built layout, 12/2026)
     sb = DU["s_bed2"]["points"]; g = DU["s_bed2"]["grilles"][0]
-    box(cv, sb[1][1], sb[0][2] - 0.25, YN - 0.75, sb[0][2] + 0.25, COL["supply"])
-    box(cv, g["at"][1] - 0.12, g["at"][2] - 0.25, g["at"][1] + 0.02, g["at"][2] + 0.25, "#000")
-    # return stack, head and flex in the truss bay
-    box(cv, 10.72, 0.67, 10.9, CEIL + 0.03, COL["ret"], 0.6)
-    box(cv, 10.56, 0.67, 10.66, 1.33, "#000")
-    box(cv, 10.70, CEIL, 11.03, CEIL + 0.78, COL["ret"], 0.7)
-    box(cv, 11.03, ZT - 5 / 12, 20.5, ZT + 5 / 12, COL["ret"], 0.7, dash="3.2 2")
-    cv.text(16, -ZT, '10" FLEX RETURN IN TRUSS BAY', 4.8, dy=1.8)
+    box(cv, sb[0][1] - 4 / 12, DECK, sb[0][1] + 4 / 12, ZTRC - 8 / 12, COL["supply"], 0.7)
+    box(cv, sb[2][1], ZT - 4 / 12, sb[0][1] + 4 / 12, ZT + 4 / 12, COL["supply"], 0.7)
+    box(cv, 10.72, 0.75, 10.9, CEIL + 0.03, COL["supply"], 0.6)
+    box(cv, 10.70, CEIL, 11.03, CEIL + 0.86, COL["supply"], 0.7)
+    box(cv, 10.56, 0.75, 10.66, 1.25, "#000")
+    # high return grille and flat boot into the 10 in return on the trunk top
+    rg = DU["return_bed2"]["grilles"][0]; rp = DU["return_bed2"]["points"]
+    box(cv, rg["at"][1] - 0.12, rg["at"][2] - 2.25 / 12, rg["at"][1] + 0.02, rg["at"][2] + 2.25 / 12, "#000")
+    box(cv, 10.95, rp[0][2] - 2 / 12, rp[-1][1], rp[0][2] + 2 / 12, COL["ret"], 0.7)
     # room labels and notes
     cv.text(5.2, -4.5, "NORTH BEDROOM (VAULTED)", 5.6, c="#777"); cv.text(15.8, -4.5, "WEST BEDROOM (9 FT CEILING)", 5.6, c="#777")
     cv.text(17.6, -11.7, "CONDITIONED ATTIC", 5.6, c="#777")
     cv.line((10.95, -CEIL), (20.5, -CEIL), 0.6)
-    cv.note(7.4, -9.5, ["High sidewall register on a short", "stub straight off the trunk"], (g["at"][1], -g["at"][2] - 0.25), 5.2, "end")
+    cv.note(7.4, -9.5, ["High return grille 22 x 4-1/2, flat 20 x 4", "boot over the exhaust main into the 10\" return"], (rg["at"][1], -rg["at"][2]), 5.2, "end")
     cv.note(15.2, -13.2, ['10" master bedroom return on trunk top'], (rb[1] + 0.2, -rb[2] - 0.3), 5.2, "start")
     cv.note(8.3, -10.5, ['8" exhaust main on trunk top'], (em[1], -em[2] - 0.33), 5.2, "end")
-    cv.note(6.6, -2.7, ["Low return grille 14 x 8,", "12 x 2-1/2 stack in 2x4 wall", "(R5 shown, R3 to R8 similar)"], (10.6, -1.0), 5.2, "end")
-    cv.note(13.2, -7.6, ["Stack head on the top plate,", "round collar faces south.", "Plate strapped, see detail F"], (10.9, -(CEIL + 0.5)), 5.2, "start")
+    cv.note(6.6, -2.7, ["LOW supply register 12 x 6, level blades,", "12 x 2-1/2 stack in 2x4 wall", "(north bedroom shown, study similar)"], (10.6, -1.0), 5.2, "end")
+    cv.note(13.2, -7.6, ["Stack head on the top plate, 8\" bottom", "takeoff from the trunk in the truss bay.", "Plate strapped, see detail F"], (10.9, -(CEIL + 0.5)), 5.2, "start")
     # heights
     zdim(cv, 19.6, 0, CEIL, 0.0001, "9'-0\" CEILING"); zdim(cv, 18.6, CEIL, DECK, 0.0001, "1'-0⅝\"")
     cv.text(20.3, -DECK, "ATTIC DECK " + ftin(DECK, True) + " ABOVE SLAB", 5, "end", dy=-3.5)
-    zdim(cv, 8.6, 0, g["at"][2], 0.0001, ftin(g["at"][2]) + " TO REGISTER CL")
+    zdim(cv, 8.6, 0, rg["at"][2], 0.0001, ftin(rg["at"][2]) + " TO GRILLE CL")
     zdim(cv, 9.6, 0, 1.0, 0.0001, "1'-0\"")
     zdim(cv, YN + 2.2, DECK, roof(YN + 2.2), 0.0001, ftin(roof(YN + 2.2) - DECK) + " CLEAR")
     cv.dim((10.95, -DECK - 0.0), (YN - 0.75, -DECK), 1.35, ftin(YN - 0.75 - 10.95), side=-1)
     cv.dim((YN - 0.75, -DECK), (YN + 0.75, -DECK), 1.35, "1'-6\"", side=-1)
     cv.dim((0, 0), (10.95, 0), 1.0, ftin(10.95) + " OUTSIDE OF N. WALL TO ATTIC FACE OF WALL", side=-1)
     zdim(cv, -1.6, 0, 9.0, 0.0001, "9'-0\" N. WALL")
-    sec_title(cv, -2.4, 15.6, "A  SECTION AT THE NORTH TRUNK, LOOKING EAST", 'Scale 3/8" = 1\'-0". Cut north to south through register S3 and return R5.')
+    sec_title(cv, -2.4, 15.6, "A  SECTION AT THE NORTH TRUNK, LOOKING EAST", 'Scale 3/8" = 1\'-0". Cut north to south through the north bedroom low supply ' + S_TAG["s_bed2"] + ' and high return ' + R_TAG[("return_bed2", 0)] + '.')
     return cv
 
 def section_west():
@@ -1068,17 +1067,17 @@ def detail_stack():
     cv.note(12.0, -10.5, ["Stack head: about 12 x 4 in box", "on the plate, 8 to 11 in tall,", "round collar on its south face"], (10.95, -(CEIL + 0.7)), 5.2, "start")
     cv.note(12.3, -9.2, ['6" or 10" round in the truss bay'], None, 5.2, "start") if False else None
     cv.note(12.0, -4.6, ["12 x 2-1/2 in stack in the", "2x4 stud bay, about 8 ft"], (10.87, -4.6), 5.2, "start")
-    cv.note(12.0, -1.6, ["14 x 8 in grille with a wall stack boot,", "centerline 12 in above the floor"], (10.66, -1.0), 5.2, "start")
+    cv.note(12.0, -1.6, ["14 x 8 return grille or 12 x 6 supply register", "on a wall stack boot, centerline 12 in up"], (10.66, -1.0), 5.2, "start")
     cv.text(9.7, -5.0, "ROOM", 5.2, c="#777"); cv.text(12.6, -6.4, "HALL OR ROOM", 5.2, c="#777") if False else None
     zdim(cv, 9.9, 0, 1.0, 0.0001, "1'-0\""); zdim(cv, 9.3, 0, CEIL, 0.0001, "9'-0\"")
-    sec_title(cv, 9.0, 11.1, "F  LOW RETURN STACK", 'Scale 1/2" = 1\'-0". Typical of R3 to R6. R7 and R8 rise to a header box.')
+    sec_title(cv, 9.0, 11.1, "F  WALL STACK", 'Scale 1/2" = 1\'-0". West bedroom returns, north bedroom and study supplies.')
     return cv
 
 def sheet_sections():
     a, b, c, d, e, f = section_trunk(), section_west(), section_mua(), section_return(), detail_truss(), detail_stack()
     cap = '<p class="cap"><b class="hl">Truss rule.</b> Web triangle measured on site: 19-1/2 in base, 13 in legs, 8-1/2 in high. A 7.4 in circle fits, so round duct across the trusses is 7 in maximum (6 in passes easily). Need more air: add a second run. Truss supplier to confirm before 7 in is used.</p>'
     body = f'<div class="secs"><div class="row">{a.svg()}<div class="col">{e.svg()}{cap}{f.svg()}</div></div></div>'
-    sheet("M-5", "Section A, truss and return stack details", body, "As noted")
+    sheet("M-5", "Section A, truss and wall stack details", body, "As noted")
     body = f'<div class="secs"><div class="row">{b.svg()}</div><div class="row">{c.svg()}{d.svg()}</div></div>'
     sheet("M-6", "Sections B, C and D", body, "As noted")
 
@@ -1106,20 +1105,18 @@ def sheet_schedules():
     rows = []
     for i, tg in S_TAG.items():
         d = DU[i]; g = d["grilles"][0]; m, hgt = mount(g, d); n90, n45 = bends(d); br = BOM_RUN.get(i, {})
-        stack = "1" if i == "s_bath2" else ""
+        stack = "1" if i in ("s_bath2", "s_bed2", "s_study", "s_bed1", "s_bed1b") else ""
         rows.append([f"<b>{tg}</b>", room(d["room"]), cfm(i), f'{g["size"][0]:g} x {g["size"][1]:g}', m, hgt, size_str(d), SRC.get(d["parent"], d["parent"]), ftin(path_len(d)), n90 or "", n45 or "",
                      br.get("crosses") or "", stack, where(d), ftin(g["at"][0]), ftin(g["at"][1])])
     sup = tbl(["Tag", "Room", "CFM", "Register", "Mounting", "Height", "Branch", "From", "Length", "90s", "45s", "Truss<br>crossings", "Wall<br>stacks", "Runs", "From W.<br>wall", "From N.<br>wall"], rows, "sched")
     rows = []
     RDUCT = {("return_main", 0): ("34 x 14 lined trunk + drop box", "return_main_deck", 0, "on deck"), ("return_study_high", 0): ("20 x 4 flat boot", "return_study_high", 0, "above trunk"),
-             ("return_study", 0): ('6" flex', "return_study", 1, "in trusses"), ("return_study", 1): ('6" flex', "return_study2", 1, "in trusses"),
-             ("return_bed2", 0): ('6" flex to 10" flex', "return_bed2", 1, "in trusses"), ("return_bed23", 0): ('10" flex', "return_bed23", 1, "in trusses"),
-             ("return_bed23", 1): ('6" flex to 10" flex', "return_bed3b", 1, "in trusses"), ("return_bed1", 0): ('50 x 10 header, 10" rd', "return_bed1", 1, "on trunk top"),
-             ("return_bed1", 1): ('into the same header', None, 1, "on trunk top")}
+             ("return_bed2", 0): ("20 x 4 flat boot", "return_bed2", 0, "above trunk"), ("return_bed23", 0): ('10" flex', "return_bed23", 1, "in trusses"),
+             ("return_bed23", 1): ('6" flex to 10" flex', "return_bed3b", 1, "in trusses"), ("return_bed1_head", 0): ('50 x 10 header, 10" rd', "return_bed1", 0, "on trunk top")}
     for ik, tg in R_TAG.items():
         g = DU[ik[0]]["grilles"][ik[1]]; m, hgt = mount(g, DU[ik[0]]); ds, did, stk, wh = RDUCT[ik]
         L = ftin(path_len(DU[did])) if did else ""; cr = (BOM_RUN.get(did, {}).get("crosses") or "") if did else ""
-        if did in ("return_bed2", "return_bed3b"): cr = 1
+        if did == "return_bed3b": cr = 1
         rows.append([f"<b>{tg}</b>", R_ROOM[ik[0]], f'{g["size"][0]:g} x {g["size"][1]:g}', m, hgt, ds, L, cr, stk or "", wh, ftin(g["at"][0]), ftin(g["at"][1])])
     ret = tbl(["Tag", "Room", "Grille", "Mounting", "Height", "Duct", "Length", "Truss<br>crossings", "Wall<br>stacks", "Runs", "From W.<br>wall", "From N.<br>wall"], rows, "sched")
     rows = []
@@ -1140,7 +1137,7 @@ def sheet_schedules():
              main_row("Kitchen riser and duct", ["supply_kitchen_riser", "supply_kitchen_main"], "12 x 10, 14 x 8", "Up through the deck, then on the deck against the clerestory wall. Three 8 in stubs"),
              main_row("Main return", ["return_main", "return_main_riser", "return_main_deck"], "34 x 20, 14 x 36, 34 x 14", "Grille collar, lined drop box and lined trunk on the deck. 1 in acoustic liner"),
              main_row("Return plenum", ["return_plenum"], "14 x 24", "On the deck along the 18 x 36 filter rack"),
-             main_row("Master bedroom return", ["return_bed1"], '10" rd', "Header box over two stacks, then on top of the supply trunk, down to the deck, to the return plenum. No trusses crossed"),
+             main_row("Master bedroom return", ["return_bed1"], '10" rd', "Header box behind the high grille, then on top of the supply trunk, down to the deck, to the return plenum. No trusses crossed"),
              main_row("Bath exhaust main, east part", ["ex_main"], '6" rd', "From the master bath riser, on top of the supply trunk to the hall bath"),
              main_row("Bath exhaust main, west part", ["ex_main_w"], '8" rd', "On top of the supply trunk, then over the heat pump into the ERV"),
              main_row("ERV fresh air to supply plenum", ["erv_to_supply"], '8" rd', "Over the heat pump, down into the plenum top. Backdraft damper"),
@@ -1183,9 +1180,9 @@ def sheet_bom():
         if r["item"].startswith("Stack head"): heads = r["qty"]; continue
         m = re.match(r"([\d./ x-]+) in (.*)", r["item"]); f = re.match(r"([\d.]+) ft, (\d+) turns", r["where"])
         rect.append([m.group(1) + " in", rename(m.group(2)).capitalize(), ftin(float(f.group(1))), f.group(2) if f.group(2) != "0" else "", rename(r.get("note", ""))])
-    rect.append(["12 x 2-1/2 in", "Return wall stacks in 2x4 stud bays (fit to the bay, 11-5/8 to 12-1/8 in)", f'{stacks["12ft"]} ft', "", f'{stacks["12"]} stacks: four about 8 ft, two about 12 ft'])
+    rect.append(["12 x 2-1/2 in", "Wall stacks in 2x4 stud bays (fit to the bay, 11-5/8 to 12-1/8 in)", f'{stacks["12ft"]} ft', "", f'{stacks["12"]} stacks: low supplies in the north bedroom, study and master bedroom (two), and the two west bedroom returns'])
     rect.append(["10 x 2-1/2 in", "Supply wall stack, hall bath", f'{stacks["10ft"]} ft', "", "1 stack"])
-    rect.append(["about 12 x 4 in", "Stack heads with a side round collar", f"{heads} ea", "", "On the top plate over each north wall stack"])
+    rect.append(["about 12 x 4 in", "Stack heads with a side round collar", f"{heads} ea", "", "On the top plate over the north bedroom, study and west bedroom stacks"])
     reg = [[rename(r["item"]), r["qty"]] for r in bom_rows("Buy separately: boots, registers and grilles")]
     half = (len(reg) + 1) // 2
     seal = [[r["item"], f'{r["qty"]} {r["unit"]}', rename(r.get("spec", "") or r.get("where", ""))] for r in bom_rows("Buy separately: sealing, hanging and insulation")]
@@ -1224,19 +1221,19 @@ def sheet_bom():
 def sheet_labor():
     n_s = len(S_TAG); cross = [(S_TAG[i], BOM_RUN[i]["crosses"]) for i in S_TAG if BOM_RUN.get(i, {}).get("crosses")]
     walls = [["West exterior wall (6-1/2 in SIP)", "3", "12 in shared intake (WC-1), 8 in ERV exhaust (WC-2), 3-1/4 x 10 in range hood (WC-3). Sleeve, foam cut back and sealed, flashed to the wrap. Hole positions can shift a little to suit"],
-             ["Attic wall into vaulted north rooms and master bedroom", "7", f"Supply stubs {S_TAG['s_closet2']}, {S_TAG['s_closet3']}, {S_TAG['s_bed2']}, {S_TAG['s_study']}, {S_TAG['s_bed1']}; hall bath exhaust E2; study high return R2"],
+             ["Attic wall into vaulted north rooms and master bedroom", "7", f"Supply stubs {S_TAG['s_closet2']}, {S_TAG['s_closet3']}; hall bath exhaust E2; high returns {R_TAG[('return_study_high', 0)]}, {R_TAG[('return_bed2', 0)]}, {R_TAG[('return_bed1_head', 0)]}"],
              ["Clerestory wall into the kitchen", "3", "8 in stubs " + ", ".join(S_TAG[f"s_kitchen{k}"] for k in (1, 2, 3))],
              ["Living room north wall, in the truss depth", "2", f"Sidewall registers {S_TAG['s_living1']}, {S_TAG['s_living2']}"],
              ["Family room wall, in the loft floor depth", "2", f"Sidewall registers {S_TAG['s_family1']}, {S_TAG['s_family2']}"],
              ["Main hall wall above the deck", "1", "34 x 20 in return grille R1"],
-             ["Bearing top plates, for wall stacks", "7", "Six return stacks and the hall bath supply stack. Slot, then strap the plate"],
+             ["Bearing top plates, for wall stacks", "7", "Low supply stacks (north bedroom, study, two master bedroom), two west bedroom return stacks and the hall bath supply stack. Slot, then strap the plate"],
              ["Attic deck (3/4 in), duct up or down through it", "about 22", "Trunk drops into truss bays, risers, flex returns into the return trunk, exhaust risers, water heater air"],
              ["9 ft ceilings, register and grille openings", "15", "Ceiling supply registers and exhaust grilles"]]
     hts = [["Attic deck above the slab", ftin(DECK, True)], ["Flat ceilings below the attic", "9'-0\""], ["Truss space, clear between chords", '8-7/8"'],
            ["Roof underside above deck at the north trunk", ftin(roof(12.0) - DECK)], ["Roof underside above deck at the heat pump", ftin(roof(25.2) - DECK)],
            ["Roof underside above deck at the clerestory wall", ftin(roof(YC) - DECK)], ["High sidewall registers, centerline above slab", "11'-0\""],
            ["Kitchen registers, centerline above slab", ftin(DU["s_kitchen1"]["grilles"][0]["at"][2])], ["Living and family room registers, centerline", ftin(DU["s_family1"]["grilles"][0]["at"][2])],
-           ["Low return grilles, centerline above slab", "1'-0\""], ["Main return grille, centerline above slab", ftin(DU["return_main"]["grilles"][0]["at"][2])],
+           ["Low return grilles and low supply registers, centerline above slab", "1'-0\""], ["Main return grille, centerline above slab", ftin(DU["return_main"]["grilles"][0]["at"][2])],
            ["Wall hood WC-1 centerline above slab (outside work)", ftin(DU["fresh_air_shared"]["points"][0][2])], ["Wall hood WC-2 centerline above slab", ftin(DU["erv_wall_1"]["points"][-1][2])]]
     body = f'''<div class="cols3"><div>
 <h3>Scope as we picture it</h3><ul class="plain">
@@ -1262,9 +1259,9 @@ def sheet_labor():
 <li>We would like to keep the tall south part of the attic clear for storage and a walkway, which is why the drawn routes stay out of it.</li>
 <li>Work at the vaulted walls ({S_TAG["s_family1"]}, {S_TAG["s_family2"]}, {S_TAG["s_kitchen1"]} to {S_TAG["s_kitchen3"]}, R1) is 9 to 12 ft above the floor: ladder or staging from the room side for the register, duct from the attic or loft floor side.</li>
 <li>Wall hoods are 12 ft 9 in to 13 ft 11 in above the slab on the west wall: ladder or lift outside.</li></ul></div>
-<div><h3>Count of runs and terminals</h3>{tbl(["Item", "Count"], [["Supply registers and branches", n_s], ["Return grilles", len(R_TAG)], ["Return wall stacks", 6], ["Supply wall stacks", 1], 
-      ["Exhaust grilles to the ERV", 4], ["Wall hoods", 3], ["Branch takeoffs with dampers", n_s - 1], ["Truss web crossings, supply (" + ", ".join(f"{t}: {c}" for t, c in cross) + ")", sum(c for _, c in cross)],
-      ["Truss web crossings, return flex (R3: 14, R4: 1, R6: 1)", 16], ["Inline devices on the makeup air duct", 2]], "sched")}
+<div><h3>Count of runs and terminals</h3>{tbl(["Item", "Count"], [["Supply registers and branches", n_s], ["Return grilles", len(R_TAG)], ["Return wall stacks", 2], ["Supply wall stacks", 5], 
+      ["Exhaust pickups to the ERV", 5], ["Wall hoods", 3], ["Branch takeoffs with dampers", n_s - 1], ["Truss web crossings, supply (" + ", ".join(f"{t}: {c}" for t, c in cross) + ")", sum(c for _, c in cross)],
+      ["Truss web crossings, return flex (" + R_TAG[("return_bed23", 1)] + ": 1)", 1], ["Inline devices on the makeup air duct", 2]], "sched")}
 <h3>Penetrations</h3>{tbl(["Through", "Count", "What"], walls, "sched")}
 <h3>Key heights</h3>{tbl(["What", "Height"], hts, "sched")}</div>
 <div><h3 class="hl">About these drawings</h3>
@@ -1305,7 +1302,7 @@ def sheet_cover():
     north_arrow(cv, 47.5, 0.5)
     key = f'<div class="key"><span style="background:#5b8fd6"></span>Supply <span style="background:#e08a2e"></span>Return <span style="background:#4f9f45"></span>Exhaust and fresh air <span style="background:#9a5fc4"></span>Outdoor air</div>'
     idx = [["M-0", "Cover, system summary, key plan"], ["M-1", "Supply air plan"], ["M-2", "Return air plan"], ["M-3", "Ventilation plan: ERV, bath exhaust, makeup air"], ["M-4", "Enlarged plan: heat pump, ERV and makeup air"],
-           ["M-5", "Section A, truss and return stack details"], ["M-6", "Sections B, C and D"], ["M-7", "Schedules"], ["M-8", "Bill of materials, quantities only"], ["M-9", "Labor notes: scope, access, penetrations"], ["M-10", "ERV: what we are trying to do"], ["M-11", "Equipment: what is ordered, sizes"], ["M-12", "Rooms: sizes, airflow and loads"]]
+           ["M-5", "Section A, truss and wall stack details"], ["M-6", "Sections B, C and D"], ["M-7", "Schedules"], ["M-8", "Bill of materials, quantities only"], ["M-9", "Labor notes: scope, access, penetrations"], ["M-10", "ERV: what we are trying to do"], ["M-11", "Equipment: what is ordered, sizes"], ["M-12", "Rooms: sizes, airflow and loads"], ["M-13", "Changes since revision J"]]
     n8 = sum(1 for i in S_TAG if DU[i]["size"] == 8); n7 = sum(1 for i in S_TAG if DU[i]["size"] == 7); n6 = sum(1 for i in S_TAG if DU[i]["size"] == 6)
     body = f'''<div class="cover"><div class="cl"><h1>Ductwork estimate set</h1>
 <p class="lead">Heating, cooling and ventilation ductwork for a new single story house on a slab, about 2,240 sq ft plus a loft. SIP walls and roof. Every duct is inside the insulated shell, in a conditioned attic and in open web floor trusses.</p>
@@ -1313,7 +1310,7 @@ def sheet_cover():
 <h3>The system in one minute</h3><ul class="plain">
 <li><b>Heat pump:</b> 4 ton nominal horizontal geothermal unit in the attic, furnished and set by the owner. {SYSTEM_CFM:,} CFM design.</li>
 <li><b>Supply:</b> one 18 x 16 in trunk on the attic deck, about {path_len(DU["supply_trunk"]):.0f} ft with three turns, plus a 12 x 10 in main in a truss bay to a 14 x 8 in kitchen duct. {len(S_TAG)} registers: {n8} on 8 in branches, {n7} on 7 in, {n6} on 6 in, one 10 x 6 in.</li>
-<li><b>Return:</b> one large lined hall return, plus ducted returns from the three bedrooms and the study through six wall stacks.</li>
+<li><b>Return:</b> one large lined hall return, plus ducted returns from the three bedrooms and the study: high grilles where the supply is low (north bedroom, study, master bedroom), two low stacks in the west bedroom.</li>
 <li><b>Ventilation:</b> one ERV does the fresh air and all bathroom exhaust. No bath fans.</li>
 <li><b>Range hood makeup air:</b> 10 in duct with a fan and a motorized damper into the return trunk at the heat pump, so it is filtered and conditioned.</li>
 <li><b>Three holes in the outside walls</b>, all on the west side.</li></ul>
@@ -1327,6 +1324,38 @@ def sheet_cover():
 <li>Sheets are 11 x 17 in. Scales are true at that size.</li></ul></div>
 <div class="cr">{cv.svg()}<p class="cap"><b>Key plan</b>, 1/8" = 1'-0". Section cuts A to D are on M-5 and M-6.</p>{key}</div></div>'''
     sheet("M-0", "Cover, system summary, key plan", body, 'Key plan 1/8" = 1\'-0"')
+
+# ============================================================ M-13 changes since rev J
+# Rev J (December 4, 2026) went out to bidders. Keep this list current with every revision after it, newest last.
+REVJ_S = ["s_closet2", "s_closet3", "s_bed2", "s_bath2", "s_hall2a", "s_hall2b", "s_study", "s_bed3", "s_laundry", "s_living1", "s_living2", "s_closet1",
+          "s_bath1", "s_loft", "s_family1", "s_family2", "s_bed1", "s_utility", "s_powder", "s_pantry", "s_kitchen1", "s_kitchen2", "s_kitchen3"]
+REVJ_R = {"R1": "return_main", "R2": "return_study_high", "R3": "study low return (removed)", "R4": "north bedroom low return (now high)", "R5": "return_bed23", "R6": "return_bed23 #2",
+          "R7": "master bedroom low return (removed)", "R8": "master bedroom low return (removed)"}
+def sheet_changes():
+    J = {i: f"S{k + 1}" for k, i in enumerate(REVJ_S)}
+    def s_(i): return S_TAG[i]
+    def r_(i, k=0): return R_TAG[(i, k)]
+    rows = [
+        ["K", "Heat pump condensate", "M-4, M-9, M-11", "CP-1 added: a mini condensate pump with a safety switch on the deck beside the condensate trap (needs a 120 V outlet by the unit). 3/8 in tube up over the unit, east under the roof on the attic side of the clerestory wall, down that wall to a recessed washer outlet box in the laundry south wall (about 42 in up), with an air gap. Pump is not bought yet."],
+        ["K", "Study load", "M-12", "The owner's computers move to the attic rack. Only three monitors and one person stay in the study. M-12 now carries an attic rack line, about 3,400 Btuh on the main return. The study's own load drops to about 74 CFM, but its supply stays at the design airflow. No duct change."],
+        ["L", "North bedroom: supply LOW, return HIGH", "M-1, M-2, M-5, M-7", f"Supply {s_('s_bed2')} (was {J['s_bed2']}): was a 12 x 6 high register on a 6 in stub through the attic wall. It is now an 8 in bottom takeoff from the trunk into the truss bay, a stack head, a 12 x 2-1/2 wall stack, and a 12 x 6 LOW register with level blades, centerline 12 in above the floor. "
+              f"Return {r_('return_bed2')} (was R4): was a low 14 x 8 grille on a wall stack, with a 6 in flex into the west bedroom 10 in. It is now a 22 x 4-1/2 HIGH grille with a flat 20 x 4 boot into the master bedroom return on the trunk top, the same as the study's."],
+        ["L", "Study: supply LOW, one high return", "M-1, M-2, M-5, M-7", f"Supply {s_('s_study')} (was {J['s_study']}): was a 14 x 6 high register on a stub. It is now an 8 in bottom takeoff into the truss bay, a stack head, a wall stack, and a 12 x 6 LOW register. "
+              f"The low return (was R3: a 14 x 8 grille, a wall stack and a 6 in flex through 14 truss web openings) is removed. The high return {r_('return_study_high')} (unchanged) is now the study's only return."],
+        ["L", "Master bedroom: supply LOW, return HIGH", "M-1, M-2, M-7, M-9", f"Supply (was {J['s_bed1']}, one 8 in stub to a 14 x 8 high register): now {s_('s_bed1')} and {s_('s_bed1b')}. Each is a 12 x 6 side takeoff off the trunk's north face straight down its own wall stack to a 12 x 6 LOW register, about 69 CFM each. "
+              f"Returns (were R7 and R8, low 14 x 8 grilles on two stacks into the 50 x 10 header box): now one 30 x 8 HIGH grille {r_('return_bed1_head')} on the same header box. The 10 in return on the trunk top is unchanged."],
+        ["L", "Stack and crossing count", "M-8, M-9", "Return wall stacks drop from 6 to 2 (the west bedroom). Supply wall stacks go from 1 to 5. Top plate slots stay at 7, and each one is still strapped. Return flex truss crossings drop from 16 to 1. Static pressure and balance are unchanged (about 0.47 in)."],
+        ["L", "Master toilet room exhaust", "M-3, M-7", f"New pickup {X_TAG['ex_bath1_wc']}: a 4 in round exhaust valve in the toilet room ceiling. Its 4 in round tees into the top of the 6 in exhaust main, goes over the 10 in return, down the trunk's south face and through the deck, then about 14 ft south in one loft floor truss bay. Nothing runs on the deck and no trusses are crossed. "
+              "The ERV continuous setting goes from about 80 to 100 CFM (five pickups at 20). Boost is still limited by the unit."],
+        ["L", "Master closet supply", "M-1, M-7", f"{s_('s_closet1')} shares its truss bay with {X_TAG['ex_bath1_wc']}: its duct moves 2 in west and its 10 x 6 ceiling register turns to 6 x 10. Same location."],
+        ["L", "Tag numbers", "all", "Tags were renumbered. Supply tags from the master bedroom on shift by one because there is a second master bedroom register. Return tags: R1 and R2 are unchanged, " + f"north bedroom is now {r_('return_bed2')}, west bedroom {r_('return_bed23')} and {r_('return_bed23', 1)}, master bedroom {r_('return_bed1_head')}."]]
+    sm = [[J.get(i, "new"), S_TAG[i], room(DU[i]["room"])] for i in S_TAG if J.get(i) != S_TAG[i]]
+    body = f'''<div class="cols2"><div><h3>Changes since revision J (December 4, 2026)</h3>
+<p class="cap">Revision J is the set that went out for pricing. K (December 6) and L (December 7) follow it. Every change since J is listed here. If you priced J, these are the items to adjust.</p>
+{tbl(["Rev", "What", "Sheets", "Change"], rows, "sched")}</div>
+<div><h3>Supply tags that changed</h3>{tbl(["Rev J", "Now", "Room"], sm, "sched")}
+<p class="cap">Anything not listed here is the same as revision J.</p></div></div>'''
+    sheet("M-13", "Changes since revision J", body)
 
 CSS = """
 @page { size: 17in 11in; margin: 0 }
@@ -1383,7 +1412,7 @@ def compare():
 
 def main():
     if os.environ.get("COMPARE"): return compare()
-    sheet_cover(); sheet_supply(); sheet_return(); sheet_vent(); sheet_mech(); sheet_sections(); sheet_schedules(); sheet_bom(); sheet_labor(); sheet_erv(); sheet_equipment(); sheet_rooms()
+    sheet_cover(); sheet_supply(); sheet_return(); sheet_vent(); sheet_mech(); sheet_sections(); sheet_schedules(); sheet_bom(); sheet_labor(); sheet_erv(); sheet_equipment(); sheet_rooms(); sheet_changes()
     os.makedirs(OUT, exist_ok=True)
     doc = "<!doctype html><html><head><meta charset='utf-8'><title>Ductwork estimate set</title><style>" + CSS + "</style></head><body>" + "".join(frame(*s) for s in SHEETS) + "</body></html>"
     assert "—" not in doc and "–" not in doc, "no long dashes in the set"
