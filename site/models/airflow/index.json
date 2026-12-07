@@ -1,14 +1,14 @@
 {
  "vmax": 8.0,
- "note": "Steady CFD (OpenFOAM) of each room with its doors shut, averaged into 6 in boxes. ERV blended in. Heating: supply 22.6 F over the room; cooling: 18.6 F under; ventilation only: blower on its fan speed (45%) with the ERV, 2.5 F under the room in winter.",
+ "note": "Steady CFD (OpenFOAM) of each room with its doors shut, averaged into 6 in boxes. ERV blended in. Heating: supply 22.6 F over the room; cooling: 18.6 F under; ventilation only: blower on its fan speed (45%) with the ERV, 2.5 F under the room in winter. <mode>_fan: the ceiling fan on (winter reverse low, summer forward down).",
  "rooms": [
   {
    "id": "north_bed",
    "name": "North bedroom",
-   "layout": "E",
+   "layout": "EB",
    "heat": {
     "file": "north_bed_heat.bin",
-    "case": "north_bed_E_heat",
+    "case": "north_bed_EB_heat",
     "origin": [
      5.5,
      0.5,
@@ -21,13 +21,13 @@
      25
     ],
     "T_range": [
-     63.9,
-     89.9
+     62.7,
+     86.8
     ]
    },
    "cool": {
     "file": "north_bed_cool.bin",
-    "case": "north_bed_E_cool",
+    "case": "north_bed_EB_cool",
     "origin": [
      5.5,
      0.5,
@@ -40,13 +40,13 @@
      25
     ],
     "T_range": [
-     57.1,
-     76.9
+     54.5,
+     74.3
     ]
    },
    "vent": {
     "file": "north_bed_vent.bin",
-    "case": "north_bed_E_vent",
+    "case": "north_bed_EB_vent",
     "origin": [
      5.5,
      0.5,
@@ -59,18 +59,75 @@
      25
     ],
     "T_range": [
-     68.3,
+     68.0,
      70.5
+    ]
+   },
+   "heat_fan": {
+    "file": "north_bed_heat_fan.bin",
+    "case": "north_bed_EBF_heat",
+    "origin": [
+     5.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     22,
+     21,
+     25
+    ],
+    "T_range": [
+     64.3,
+     84.8
+    ]
+   },
+   "cool_fan": {
+    "file": "north_bed_cool_fan.bin",
+    "case": "north_bed_EBF_cool",
+    "origin": [
+     5.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     22,
+     21,
+     25
+    ],
+    "T_range": [
+     60.6,
+     71.8
+    ]
+   },
+   "vent_fan": {
+    "file": "north_bed_vent_fan.bin",
+    "case": "north_bed_EBF_vent",
+    "origin": [
+     5.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     22,
+     21,
+     25
+    ],
+    "T_range": [
+     68.1,
+     70.2
     ]
    }
   },
   {
    "id": "study",
    "name": "Study",
-   "layout": "E",
+   "layout": "EB",
    "heat": {
     "file": "study_heat.bin",
-    "case": "study_E_heat",
+    "case": "study_EB_heat",
     "origin": [
      22.5,
      0.5,
@@ -83,13 +140,13 @@
      25
     ],
     "T_range": [
-     56.4,
-     90.7
+     63.3,
+     86.2
     ]
    },
    "cool": {
     "file": "study_cool.bin",
-    "case": "study_E_cool",
+    "case": "study_EB_cool",
     "origin": [
      22.5,
      0.5,
@@ -102,13 +159,13 @@
      25
     ],
     "T_range": [
-     54.1,
-     74.2
+     53.9,
+     74.3
     ]
    },
    "vent": {
     "file": "study_vent.bin",
-    "case": "study_E_vent",
+    "case": "study_EB_vent",
     "origin": [
      22.5,
      0.5,
@@ -122,17 +179,74 @@
     ],
     "T_range": [
      67.9,
-     70.9
+     70.7
+    ]
+   },
+   "heat_fan": {
+    "file": "study_heat_fan.bin",
+    "case": "study_EBF_heat",
+    "origin": [
+     22.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     18,
+     21,
+     25
+    ],
+    "T_range": [
+     64.3,
+     86.3
+    ]
+   },
+   "cool_fan": {
+    "file": "study_cool_fan.bin",
+    "case": "study_EBF_cool",
+    "origin": [
+     22.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     18,
+     21,
+     25
+    ],
+    "T_range": [
+     62.9,
+     71.4
+    ]
+   },
+   "vent_fan": {
+    "file": "study_vent_fan.bin",
+    "case": "study_EBF_vent",
+    "origin": [
+     22.5,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     18,
+     21,
+     25
+    ],
+    "T_range": [
+     68.1,
+     70.2
     ]
    }
   },
   {
    "id": "master",
    "name": "Master bedroom",
-   "layout": "E",
+   "layout": "EB",
    "heat": {
     "file": "master_heat.bin",
-    "case": "master_E_heat",
+    "case": "master_EB_heat",
     "origin": [
      30.0,
      0.5,
@@ -145,13 +259,13 @@
      28
     ],
     "T_range": [
-     63.6,
-     92.2
+     62.9,
+     87.1
     ]
    },
    "cool": {
     "file": "master_cool.bin",
-    "case": "master_E_cool",
+    "case": "master_EB_cool",
     "origin": [
      30.0,
      0.5,
@@ -164,13 +278,13 @@
      28
     ],
     "T_range": [
-     51.8,
-     78.6
+     54.5,
+     74.5
     ]
    },
    "vent": {
     "file": "master_vent.bin",
-    "case": "master_E_vent",
+    "case": "master_EB_vent",
     "origin": [
      30.0,
      0.5,
@@ -183,8 +297,65 @@
      28
     ],
     "T_range": [
-     67.6,
-     70.7
+     68.1,
+     70.5
+    ]
+   },
+   "heat_fan": {
+    "file": "master_heat_fan.bin",
+    "case": "master_EBF_heat",
+    "origin": [
+     30.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     26,
+     29,
+     28
+    ],
+    "T_range": [
+     63.8,
+     82.8
+    ]
+   },
+   "cool_fan": {
+    "file": "master_cool_fan.bin",
+    "case": "master_EBF_cool",
+    "origin": [
+     30.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     26,
+     29,
+     28
+    ],
+    "T_range": [
+     54.9,
+     71.6
+    ]
+   },
+   "vent_fan": {
+    "file": "master_vent_fan.bin",
+    "case": "master_EBF_vent",
+    "origin": [
+     30.0,
+     0.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     26,
+     29,
+     28
+    ],
+    "T_range": [
+     68.2,
+     70.2
     ]
    }
   },
@@ -248,6 +419,63 @@
      68.8,
      70.7
     ]
+   },
+   "heat_fan": {
+    "file": "west_bed_heat_fan.bin",
+    "case": "west_bed_EF_heat",
+    "origin": [
+     0.5,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     23,
+     18
+    ],
+    "T_range": [
+     55.2,
+     84.9
+    ]
+   },
+   "cool_fan": {
+    "file": "west_bed_cool_fan.bin",
+    "case": "west_bed_EF_cool",
+    "origin": [
+     0.5,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     23,
+     18
+    ],
+    "T_range": [
+     59.1,
+     72.0
+    ]
+   },
+   "vent_fan": {
+    "file": "west_bed_vent_fan.bin",
+    "case": "west_bed_EF_vent",
+    "origin": [
+     0.5,
+     11.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     24,
+     23,
+     18
+    ],
+    "T_range": [
+     68.5,
+     70.2
+    ]
    }
   },
   {
@@ -310,6 +538,63 @@
      68.3,
      71.5
     ]
+   },
+   "heat_fan": {
+    "file": "living_heat_fan.bin",
+    "case": "living_EF_heat",
+    "origin": [
+     16.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     52,
+     24,
+     40
+    ],
+    "T_range": [
+     62.7,
+     90.7
+    ]
+   },
+   "cool_fan": {
+    "file": "living_cool_fan.bin",
+    "case": "living_EF_cool",
+    "origin": [
+     16.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     52,
+     24,
+     40
+    ],
+    "T_range": [
+     54.9,
+     76.2
+    ]
+   },
+   "vent_fan": {
+    "file": "living_vent_fan.bin",
+    "case": "living_EF_vent",
+    "origin": [
+     16.5,
+     22.5,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     52,
+     24,
+     40
+    ],
+    "T_range": [
+     67.8,
+     70.3
+    ]
    }
   },
   {
@@ -371,6 +656,63 @@
     "T_range": [
      68.2,
      71.8
+    ]
+   },
+   "heat_fan": {
+    "file": "great_heat_fan.bin",
+    "case": "great_EF_heat",
+    "origin": [
+     0.5,
+     23.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     84,
+     57,
+     40
+    ],
+    "T_range": [
+     53.2,
+     87.9
+    ]
+   },
+   "cool_fan": {
+    "file": "great_cool_fan.bin",
+    "case": "great_EF_cool",
+    "origin": [
+     0.5,
+     23.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     84,
+     57,
+     40
+    ],
+    "T_range": [
+     56.4,
+     86.8
+    ]
+   },
+   "vent_fan": {
+    "file": "great_vent_fan.bin",
+    "case": "great_EF_vent",
+    "origin": [
+     0.5,
+     23.0,
+     0.0
+    ],
+    "step": 0.5,
+    "dims": [
+     84,
+     57,
+     40
+    ],
+    "T_range": [
+     67.7,
+     72.0
     ]
    }
   },
