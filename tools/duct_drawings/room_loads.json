@@ -34,11 +34,11 @@
    "room": "Study",
    "floor": 85.68000000000002,
    "heat_new": 1125.8943801747796,
-   "cool_new": 362.9884678591915,
+   "cool_new": 1104.7884678591915,
    "cfm_orig": 98,
    "heat_orig": 2199.5003170577047,
    "cool_orig": 2340.6277742549146,
-   "cfm_new": 48.8629528134179
+   "cfm_new": 73.6250910244057
   },
   {
    "room": "North bedroom closet",
@@ -68,7 +68,7 @@
    "cfm_orig": 127,
    "heat_orig": 2850.372859860495,
    "cool_orig": 3033.2625237793277,
-   "cfm_new": 124.72913899955863
+   "cfm_new": 121.61936505095174
   },
   {
    "room": "Bedroom hall and linen",
@@ -88,7 +88,7 @@
    "cfm_orig": 40,
    "heat_orig": 897.7552314521242,
    "cool_orig": 955.3582752060875,
-   "cfm_new": 40.77964486538182
+   "cfm_new": 39.762917914061696
   },
   {
    "room": "Master closet",
@@ -128,17 +128,17 @@
    "cfm_orig": 15,
    "heat_orig": 336.6582117945466,
    "cool_orig": 358.2593532022828,
-   "cfm_new": 20.466864716074937
+   "cfm_new": 19.95658040549426
   },
   {
    "room": "Living room and main hall",
    "floor": 223.24999999999997,
    "heat_new": 1717.2075469006616,
-   "cool_new": 2056.996128762261,
+   "cool_new": 1941.996128762261,
    "cfm_orig": 140,
    "heat_orig": 3142.143310082435,
    "cool_orig": 3343.753963221306,
-   "cfm_new": 140.58706990032982
+   "cfm_new": 129.418115692522
   },
   {
    "room": "Master bath",
@@ -154,11 +154,11 @@
    "room": "Kitchen and dining",
    "floor": 506.5400000000001,
    "heat_new": 8889.570649785588,
-   "cool_new": 8301.006254228483,
+   "cool_new": 8186.006254228483,
    "cfm_orig": 381,
    "heat_orig": 8551.118579581484,
    "cool_orig": 9099.787571337984,
-   "cfm_new": 567.3390096307631
+   "cfm_new": 545.5301834945853
   },
   {
    "room": "Family room",
@@ -178,18 +178,18 @@
    "cfm_orig": 88,
    "heat_orig": 1975.0615091946734,
    "cool_orig": 2101.7882054533925,
-   "cfm_new": 80.2385966012554
+   "cfm_new": 78.23807050619236
   }
  ],
  "totals": {
   "heat_new": 31521.294219782576,
   "cool_new": 23939.857120727796,
-  "cool_rooms": 20015.857120727796,
-  "rack_heat": 3924.0,
+  "cool_rooms": 20527.657120727796,
+  "rack_heat": 3412.2,
   "heat_orig": 35394,
   "cool_orig": 37665,
   "cfm_orig": 1577,
-  "cfm_new": 1681.3832493173381,
+  "cfm_new": 1666.5302958787695,
   "system_cfm": 1368,
   "cool_latent_new": 2594.6144970294918,
   "cool_total_new": 26534.471617757285
