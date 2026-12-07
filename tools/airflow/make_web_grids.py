@@ -31,6 +31,31 @@ SHOW = {
 # rooms with a ceiling fan also get a fan on grid per season ('<mode>_fan'), case <room>_<layout>F_<mode>: winter
 # (heat, fan and ERV only) reverse on low, blowing up; summer (cool) forward, blowing down
 FAN = {'north_bed': 'EBF', 'study': 'EBF', 'master': 'EBF', 'west_bed': 'EF', 'living': 'EF', 'great': 'EF'}
+
+
+def supplies(case):
+    """The case's supply grilles for the layer's dot spawner: centre on the grille face (plan ft), the face's two
+    half widths (ft, along x/y/z), the way the air leaves (unit vector into the room) and the CFM."""
+    spec = json.load(open(os.path.join(HERE, 'results', case, 'case.json')))['spec']
+    x0, y0, x1, y1 = spec['box']
+    out = []
+    for g in spec.get('supplies', []):
+        cx, cy, cz = g['at']; w, h = g['size'][0] / 24, g['size'][1] / 24
+        wall = g['wall']
+        if wall in ('N', 'S'):
+            cy = g.get('face', y0 if wall == 'N' else y1); half = [w, 0, h]
+        elif wall in ('E', 'W'):
+            cx = g.get('face', x1 if wall == 'E' else x0); half = [0, w, h]
+        else:
+            half = [w, h, 0]
+        d = g.get('dir') or {'N': (0, 1, 0), 'S': (0, -1, 0), 'E': (-1, 0, 0), 'W': (1, 0, 0), 'top': (0, 0, -1),
+                             'roof': (0, 0, -1), 'bottom': (0, 0, 1), 'plane': (0, 0, 1)}[wall]
+        L = sum(v * v for v in d) ** 0.5
+        out.append(dict(at=[round(cx, 3), round(cy, 3), round(cz, 3)], half=[round(v, 3) for v in half],
+                        dir=[round(v / L, 3) for v in d], cfm=round(g['cfm'], 1)))
+    return out
+
+
 os.makedirs(OUT, exist_ok=True)
 index = dict(vmax=VMAX, note='Steady CFD (OpenFOAM) of each room with its doors shut, averaged into 6 in boxes. '
              'ERV blended in. Heating: supply 22.6 F over the room; cooling: 18.6 F under; ventilation only: '
@@ -56,7 +81,8 @@ for room, (label, lay) in SHOW.items():
         total += len(buf)
         T = g['T'][air]
         ent[mode] = dict(file=fn, case=case, origin=[round(float(v), 4) for v in g['origin']], step=float(g['step']),
-                         dims=[int(v) for v in g['dims']], T_range=[round(float(np.nanmin(T)), 1), round(float(np.nanmax(T)), 1)])
+                         dims=[int(v) for v in g['dims']], T_range=[round(float(np.nanmin(T)), 1), round(float(np.nanmax(T)), 1)],
+                         sup=supplies(case))
     if any(m in ent for m in ('heat', 'cool', 'vent')): index['rooms'].append(ent)
 json.dump(index, open(os.path.join(OUT, 'index.json'), 'w'), indent=1)
 print('wrote %.0f kB' % (total / 1024))
