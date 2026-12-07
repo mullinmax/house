@@ -226,6 +226,8 @@ def build(spec, out):
     for s in srcs:
         su = s['W'] / (1.2 * 1005.0)                   # K m3 / s
         fo += '%s { type scalarSemiImplicitSource; enabled true; scalarSemiImplicitSourceCoeffs { selectionMode cellZone; cellZone %s; volumeMode absolute; injectionRateSuSp { T (%.6e 0); } } }\n' % (s['name'], s['name'], su)
+    from fans import fvoptions as fan_fo
+    fo += fan_fo(spec)
     w(out + '/constant/fvOptions', HDR % ('dictionary', 'fvOptions') + fo)
 
     w(out + '/Allrun', textwrap.dedent('''\

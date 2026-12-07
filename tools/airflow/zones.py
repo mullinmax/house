@@ -22,6 +22,12 @@ def write_set(name, ids):
     with open(os.path.join(case, 'constant/polyMesh/sets', name), 'w') as f:
         f.write('FoamFile { version 2.0; format ascii; class cellSet; location "constant/polyMesh/sets"; object %s; }\n%d\n(\n' % (name, len(ids)))
         f.write('\n'.join(map(str, ids))); f.write('\n)\n')
+from fans import selector as fan_sel
+for f in spec.get('fans', []):
+    ids = np.nonzero(mask(fan_sel(f)))[0]
+    assert len(ids), f['name']
+    write_set(f['name'], ids)
+    print(f['name'], len(ids), 'fan disk cells')
 for s in spec.get('sources', []):
     ids = np.nonzero(mask(s['sel']))[0]
     assert len(ids), s['name']

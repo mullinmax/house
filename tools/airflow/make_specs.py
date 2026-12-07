@@ -76,8 +76,11 @@ def north_bed(mode, lay):
 # room x 22.7-31.1 (east wall shared with the master bedroom), y 0.5-10.7. Window W30-46 x 25.63-28.45 z 3.63-8.03.
 # Door x 23.6-26.1. Supply 14x6 high at x 29.5, z 11, 94 CFM. Returns: high 22x4.5 at x 25.6 z 12.1, low 14x8 at x 27.93.
 # Desk in the NE corner (computers, about 800 W at worst: here scaled so the room balances at 55 F supply).
+STUDY_PC = False                     # 12/7/2026: the computers moved to the attic rack (owner); 3 monitors and a person remain
+
+
 def study(mode, lay):
-    q = 94.0
+    q = 94.0 if STUDY_PC else 50.0     # 50 CFM: its own heating load (about 1,130 Btu/h) at about 22 F over the room
     x0, y0, x1, y1 = 22.7, 0.5, 31.1, 10.7
     sup = [dict(name='sup', wall='S', at=[29.5, y1, 11.0], size=[14, 6], cfm=q, ak=0.72)]
     ucut = dict(wall='S', at=[24.85, y1, 1.25 / 12], size=[16, 1.5])
@@ -102,8 +105,10 @@ def study(mode, lay):
     return room('study', [x0, y0, x1, y1], mode, lay, sup, r,
                 [('window', w, 0.30), ('nwall', 'B(y1=%g) & ~%s' % (y0 + 0.25, w), 0.25), ('roof', ROOFSEL, 0.30),
                  ('slabedge', 'B(y1=%g, z1=0.25)' % (y0 + 3), 0.15)],
-                [('pc', 'B(29.3,30.9,1.0,3.0,0.3,1.8)', 0.40), ('monitors', 'B(26.5,30.5,0.8,1.6,2.6,4.0)', 0.20),
-                 ('person', 'B(27.5,29.0,3.0,4.5,1.5,4.5)', 0.15), ('roof', ROOFSEL, 0.15), ('window', w, 0.10)],
+                ([('pc', 'B(29.3,30.9,1.0,3.0,0.3,1.8)', 0.40), ('monitors', 'B(26.5,30.5,0.8,1.6,2.6,4.0)', 0.20),
+                  ('person', 'B(27.5,29.0,3.0,4.5,1.5,4.5)', 0.15), ('roof', ROOFSEL, 0.15), ('window', w, 0.10)] if STUDY_PC else
+                 [('monitors', 'B(26.5,30.5,0.8,1.6,2.6,4.0)', 0.25), ('person', 'B(27.5,29.0,3.0,4.5,1.5,4.5)', 0.25),
+                  ('roof', ROOFSEL, 0.30), ('window', w, 0.20)]),
                 occ='B(%g,%g,%g,%g,0.33,5.6)' % (x0 + 1, x1 - 1, y0 + 3.3, y1 - 1),
                 zones={'desk_chair': 'B(26.5,30.0,2.5,5.5,0.33,4.0)'})
 
@@ -406,6 +411,21 @@ for mode in ('heat', 'cool', 'vent'):
     specs.append(erv(great, mode))
     for k in range(10):
         specs.append(erv(lambda m, k=k: rest(m)[k], mode))
+# ceiling fans (equipment.json fan_*): blade centre and diameter. Winter (heat, vent): reverse, low, blowing up
+# (about 0.55 m/s through the disk, roughly 1,500 to 2,000 CFM). Summer (cool): forward, medium, down (1.2 m/s).
+FANS = {'master': ([37.6, 6.6, 8.50], 52), 'north_bed': ([11.0, 5.6, 8.50], 44), 'west_bed': ([8.7, 17.0, 8.15], 48),
+        'study': ([27.4, 5.6, 8.50], 42), 'living': ([23.89, 28.75, 10.0], 60), 'great': ([36.5, 42.5, 9.0], 60)}
+
+
+def with_fan(fn, mode, *a, tag=''):
+    s = erv(fn, mode, *a, tag=tag)
+    at, d = FANS[s['room']]
+    up = mode in ('heat', 'vent')
+    s['fans'] = [dict(name='fan0', at=at, dia_in=d, v=0.55 if up else 1.2, dir=1 if up else -1)]
+    s['layout'] += 'F'; s['name'] = '%s_%s_%s' % (s['room'], s['layout'], mode)
+    return s
+
+
 # heating first variants between heat pump cycles (fan and ERV only), round 5
 for fn in (north_bed, study, master, west_bed):
     for lay in ('S', 'S0'):
