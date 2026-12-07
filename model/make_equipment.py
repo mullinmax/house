@@ -800,8 +800,10 @@ supply("s_living1", "Living", 70, 7, drop_w(XLV, 15.2, 21.4) + [[bay(23.7), 21.4
 ducts[-1]["cross_ok"] = 7                          # tools/truss_clash.py: this run may cross the trusses at 7 in
 supply("s_living2", "Living", 70, 7, drop(bay(29.7), YS, 22.62), dict(at=[bay(29.7), 22.9, ZT], size=[12, 6], wall=S),
        "Hall 1 has no supply of its own (owner, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening.")
-XC1 = round(bay(33.4) - 2 / 12, 3)                 # 2 in west of the bay centre: the master toilet exhaust shares this bay (owner, 12/6/2026)
-supply("s_closet1", "Closet 1", 33, 6, drop(XC1, YS, 18.9), dict(at=[XC1, 18.9, CEIL - 0.02], size=[6, 10]))
+XC1 = bay(38.7)                                   # the closet's east bay (owner, 12/7/2026): it was over the west wall shelving; here it sits over the open floor of the
+supply("s_closet1", "Closet 1", 33, 6, drop(XC1, YS, 19.2), dict(at=[XC1, 19.2, CEIL - 0.02], size=[6, 10]),   # east bay, next to the exterior wall, and its air crosses the closet on the way out
+       "Over the open middle of the closet's east bay, by the exterior wall, so the air sweeps the whole closet on its way out through the doors (owner, 12/7/2026). "
+       "Its own truss bay: the master shower exhaust is one bay east and the master bedroom supply takeoffs are on the trunk's other face.")
 XB1A, XB1 = bay(34.7), bay(36.0)                  # bath 1 and the loft in neighbouring bays (16 in trusses leave too little room for both in one)
 supply("s_bath1", "Bath 1", 49, 6, drop(XB1A, YS, 27.6), dict(at=[XB1A, 27.6, CEIL - 0.02], size=[10, 6]), "Runs in the loft floor.")
 supply("s_loft", "Loft", 88, 8, drop(XB1, YS, 24.6) + [[XB1, 24.6, DECK + 0.01]], dict(at=[XB1, 24.6, DECK + 0.01], size=[12, 4]),
@@ -1765,7 +1767,8 @@ fan("fan_living", "Living", 23.89, 28.75, 60, 12.5, False, ["Trial fan (owner, 1
 fan("fan_family", "Dining", 23.9, 43.3, 60, 9.0, False, ["Over the middle of the dining table, the middle of the open kitchen, dining and family room (owner, 12/7/2026: "
     "move the common room fan to the middle of the room, over the dining table). It was between the entry and the family cans at x 36.5, y 42.5. "
     "The nearest ceiling light is the dining can about 4 ft north; the blade tips stay about 1-3/4 ft clear of it in plan, so they never pass under it. "
-    "Blades 9 ft up, about 6-1/2 ft over the table top. 60 in for the open great room."])
+    "Blades 9 ft up, about 6-1/2 ft over the table top. 60 in for the open great room. It replaces the dining pendant (owner, 12/7/2026); its own light kit stays off, "
+    "so the table is lit by the dining can and the rest of the great room lights."])
 
 # ------------------------------------------------------------------ ceiling lights (owner, 11/20/2026)
 # The baked ceiling lights sat level under ceilings that mostly slope, so one edge hung below the drywall, and the old
