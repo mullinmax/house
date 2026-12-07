@@ -80,5 +80,7 @@ for s in spec.get('sources', []):
     fo += '%s { type scalarSemiImplicitSource; enabled true; scalarSemiImplicitSourceCoeffs { selectionMode cellZone; cellZone %s; volumeMode absolute; injectionRateSuSp { T (%.6e 0); } } }\n' % (s['name'], s['name'], s['W'] / (1.2 * 1005.0))
 for g in groups:
     fo += 'rad_%s { type scalarSemiImplicitSource; enabled true; scalarSemiImplicitSourceCoeffs { selectionMode cellZone; cellZone rad_%s; volumeMode absolute; injectionRateSuSp { T (%.6e 0); } } }\n' % (g, g, Q[g] / (1.2 * 1005.0))
+from fans import fvoptions as fan_fo
+fo += fan_fo(spec)
 open(os.path.join(case, 'constant', 'fvOptions'), 'w').write(fo)
 print('time', times[-1], 'Tmrt %.1f F' % H[-1]['Tmrt'], ' '.join('%s %.1fF %+.0fW' % (g, H[-1]['T'][g], Q[g]) for g in groups))

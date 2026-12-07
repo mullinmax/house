@@ -47,8 +47,8 @@
 \[house wall\] vs attic\.deck \[house floor\]
 # branches that leave the attic through the hall 2 and bedroom 1 walls to their high wall grilles in the vaulted rooms, and
 # the low return stacks that rise inside those walls above the deck to their headers
-\[house wall\] vs (s_closet2|s_closet3|s_bed1|s_bed2|s_study|s_study2|ex_bath2|return_study_high|return_main) \[duct\] @attic
-^(return_bed1|return_study_high|s_bed1) \[duct\] vs \S+ \[house wall\] @attic
+\[house wall\] vs (s_closet2|s_closet3|s_bed1|s_bed1b|s_bed2|s_study|s_study2|ex_bath2|return_study_high|return_bed2|return_main) \[duct\] @attic
+^(return_bed1|return_study_high|return_bed2|s_bed1|s_bed1b) \[duct\] vs \S+ \[house wall\] @attic
 # a range hood's own duct collar and insert sit inside the hood shell
 ^ex_hood \[duct\] vs kitchen\.hood
 ^kitchen\.hood \[house fixture\] vs hood_insert

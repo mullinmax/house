@@ -11,9 +11,9 @@ OUT = os.path.join(HERE, '..', '..', 'site', 'models', 'airflow')
 VMAX = 8.0                    # ft/s at full scale (supply jets are about 5 ft/s)
 # The layout shown for each room: the one the design uses (see README / the airflow report)
 SHOW = {
-    'north_bed': ('North bedroom', 'E'),
-    'study': ('Study', 'E'),
-    'master': ('Master bedroom', 'E'),
+    'north_bed': ('North bedroom', 'EB'),          # EB: supply low, return high, as built 12/7/2026
+    'study': ('Study', 'EB'),
+    'master': ('Master bedroom', 'EB'),
     'west_bed': ('West bedroom', 'E'),
     'living': ('Living room and loft, doors shut', 'E'),
     'great': ('Kitchen, dining, family room and front hall', 'E'),
@@ -28,15 +28,19 @@ SHOW = {
     'nw_closet_n': ('North bedroom closet', 'E'),
     'nw_closet_w': ('West bedroom closet', 'E'),
 }
+# rooms with a ceiling fan also get a fan on grid per season ('<mode>_fan'), case <room>_<layout>F_<mode>: winter
+# (heat, fan and ERV only) reverse on low, blowing up; summer (cool) forward, blowing down
+FAN = {'north_bed': 'EBF', 'study': 'EBF', 'master': 'EBF', 'west_bed': 'EF', 'living': 'EF', 'great': 'EF'}
 os.makedirs(OUT, exist_ok=True)
 index = dict(vmax=VMAX, note='Steady CFD (OpenFOAM) of each room with its doors shut, averaged into 6 in boxes. '
              'ERV blended in. Heating: supply 22.6 F over the room; cooling: 18.6 F under; ventilation only: '
-             'blower on its fan speed (45%) with the ERV, 2.5 F under the room in winter.', rooms=[])
+             'blower on its fan speed (45%) with the ERV, 2.5 F under the room in winter. <mode>_fan: the ceiling fan on '
+             '(winter reverse low, summer forward down).', rooms=[])
 total = 0
 for room, (label, lay) in SHOW.items():
     ent = dict(id=room, name=label, layout=lay)
-    for mode in ('heat', 'cool', 'vent'):
-        case = '%s_%s_%s' % (room, lay, mode)
+    for mode, lay_ in [(m, lay) for m in ('heat', 'cool', 'vent')] + ([(m + '_fan', FAN[room]) for m in ('heat', 'cool', 'vent')] if room in FAN else []):
+        case = '%s_%s_%s' % (room, lay_, mode.replace('_fan', ''))
         if not os.path.exists(os.path.join(HERE, 'results', case, 'grid.npz')):
             print('missing', case); continue
         g = np.load(os.path.join(HERE, 'results', case, 'grid.npz'))

@@ -701,7 +701,7 @@ YREG_S = round(YC2 + 0.25 / 12, 3)                # centre of a register on that
 # north wall trunk: high sidewall registers straight through the attic wall into the vaulted north rooms
 supply("s_closet3", "Closet 3", 26, 6, [[3.3, YN - 0.6, 11.0], [3.3, 10.6, 11.0]], dict(at=[3.3, 10.62, 11.0], size=[10, 6], wall=N), "High sidewall register through the attic wall.")
 supply("s_closet2", "Closet 2", 32, 6, [[4.7, YN - 0.6, 11.0], [4.7, 10.3, 11.0], [4.7, 5.5, 10.25]], dict(at=[4.7, 5.44, 10.25], size=[10, 6], wall=N), "Runs exposed along the ceiling of closet 3 to reach closet 2. ASSUMED.")
-supply("s_bed2", "Bedroom 2", 78, 6, [[8.5, YN - 0.6, 11.0], [8.5, 10.6, 11.0]], dict(at=[8.5, 10.62, 11.0], size=[12, 6], wall=N), "High sidewall register through the attic wall.")
+# Bedroom 2's supply is now LOW, in the old return stack, and its return high (owner, 12/6/2026): built with the returns below.
 # Study (owner, 11/18/2026): it is one of the most used rooms, has computers in it (about 1 kW, the owner 11/19/2026) and needs good
 # circulation with the door shut. 1 kW of computers, screens and a person is about 3,400 Btu/h; in cooling the supply is about 20 F
 # below the room, so it takes about 160 CFM (CFM = Btu/h / (1.08 x dT)) against M-10's 104.
@@ -728,7 +728,7 @@ STUDY_FIXED = ("The airflow is fixed. The hand damper on each run is reached fro
 PC_ATTIC = CFG.get("study", {}).get("pc_in_attic", False)
 STUDY_PC_NOTE = ("One register since 11/29/2026 (owner): his desktop PC lives in the attic server rack, so the study only carries the screens, a laptop and "
                  "a person, about 80 CFM. The west register and the east low return stack were dropped; the freed stack bay carries the cable conduit.")
-for _k, _x in enumerate([XS2] if PC_ATTIC else [XS1, XS2]):
+for _k, _x in enumerate([] if PC_ATTIC else [XS1, XS2]):   # PC_ATTIC: one LOW supply in the old return stack, built with the returns below
     supply("s_study" if _k == 0 else "s_study2", "Bedroom 4 / study", 98, 8, [[_x, YN - 0.6, 11.0], [_x, 10.6, 11.0]],
            dict(at=[_x, 10.62, 11.0], size=[14, 6], wall=N), STUDY_PC_NOTE if PC_ATTIC else STUDY_NOTE,
            name="Supply to Bedroom 4 / study" if PC_ATTIC else f"Supply to Bedroom 4 / study, {'west' if _k == 0 else 'east'} register")
@@ -803,12 +803,9 @@ supply("s_loft", "Loft", 88, 8, drop(XB1, YS, 24.6) + [[XB1, 24.6, DECK + 0.01]]
        "Floor register in the loft. 8 in, up from 6 in: the run stays in one truss bay, so the 6 in limit on crossing trusses does not apply (duct balance check, 11/18/2026).")
 for k, x in enumerate([31.7, 37.7]):
     supply(f"s_family{k+1}", "Entry / family", 112, 8, drop(bay(x), YS, YC2 - 0.03), dict(at=[bay(x), YREG_S, ZT], size=[14, 6], wall=S), "Runs in the loft floor to a high sidewall register. 8 in, up from 7 in: 19 ft long but all in one truss bay, so it can be the full size the trusses allow (duct balance check, 11/18/2026).")
-# Bedroom 1's supply sits high over the middle of its pocket door's header (owner, 11/20/2026: good mixing with both returns
-# east of the header). Nudged 6 in east of the header's centre (x 34.8) to clear the attic outlet in the same wall at x 34.5.
+# Bedroom 1's supply is now LOW, in the two old return stacks, and its return HIGH into the header box behind the wall (owner,
+# 12/6/2026): built with the returns below.
 XB1S = 35.3
-supply("s_bed1", "Bedroom 1", 138, 8, [[XB1S, YE - 0.6, 11.0], [XB1S, round(built_face(15.033, "y", 33.0) - 0.083, 4), 11.0]], dict(at=[XB1S, round(built_face(15.033, "y", 33.0) - 0.023, 4), 11.0], size=[14, 8], wall=N),
-       "High sidewall register through the attic wall, over the closet 1 pocket door's header (owner, 11/20/2026). The header and its "
-       "flat 2x and cripples stop at the 9' 1\" top plates, so the register and its boot sit in the wall above them.")
 
 # ------------------------------------------------------------------ returns
 # Main: the architect's M-10 return, a 34 x 10 grille high on the hall 1 west wall. Behind it a boot box sits in one truss bay
@@ -937,12 +934,30 @@ def stack_head(id, sx, xr, info_of, parent, dia, line=0):
     ducts[-1]["stack_head"] = True
     return [xr, round(y1 - 0.02, 3), ZT]
 
+# Low supplies (owner, 12/6/2026, after the room air mixing study): heating comes first, so the north bedroom, the study and
+# bedroom 1 swap their supply and return. Supply air about 25 F warmer than the room, blown level a few inches above the floor,
+# spreads across the floor before it rises, and the room keeps mixing between blower cycles; from a high register the warm air
+# stays under the ceiling and the return beside it takes part of it straight back. CFD (tools/airflow, round 5): air diffusion
+# index in heating 0.52 to 0.83 (bedroom 2), 0.65 to 0.91 (bedroom 1), 0.56 to 0.92 (study); ankle to head 2 to 4 F instead of 4 to 9.
+# Cooling gets slightly worse (cool air pools on the floor), which the owner accepted: in summer there is solar power to spare.
+SWAP_NOTE = ("Supply LOW and return HIGH since 12/6/2026 (owner, after the room air mixing study): warm supply air blown level just above the floor spreads "
+             "across it before it rises, so heating mixes well and stays even between blower cycles. The old return stack in this wall now carries the supply, "
+             "and a high grille where the supply register was is the return. Register: low sidewall, blades set level (not up), sized to throw "
+             "most of the way across the room. Cooling mixes a little less well (cool air settles on the floor); a ceiling fan on low evens it out.")
+def low_supply(id, room, cfm, sx, xr, line, dia, note, name=None, reg=(12, 6), el=60):
+    """Bottom takeoff from the trunk's north leg into truss bay xr, north in that bay to a stack head over stud bay sx, down the stack to a low register."""
+    c = stack_head(id + "_head", sx, xr, id, id, dia, line=line)
+    h = ducts[-1]; h.update(category="HVAC supply duct", system="hvac.supply", type="supply"); h.pop("name", None)
+    supply(id, room, cfm, dia, [[xr, YN, DECK + 0.3], [xr, YN, ZT], c], dict(at=[sx, 10.64, LOW], size=list(reg), wall=N), note, name=name, el=el)
+    ducts.append(dict(id=id + "_stack", info_of=id, type="supply", shape="rect", size=list(STK), points=[[sx, 10.8, LOW - 0.25], [sx, 10.8, CEIL + 0.03]]))
+    return ducts[-2]
+
 SR3, SR2, SR3B = stud_bay(8.0), stud_bay(9.3), stud_bay(6.6)
 XR3, XR2, XR3B = bay(SR3), bay(SR2), bay(SR3B)       # the truss bays over those stud bays
 r = ret("return_bed23", "Bedrooms 2 and 3 return", 10, bend([stack_head("return_bed3_head", SR3, XR3, "return_bed23", "return_bed23", 10), [XR3, RY - 0.7, ZT], [XR3, RY - 0.7, DECK + 0.2]]), flex=True, el=25,
         grilles=[dict(at=[SR3, 10.97, LOW], size=[14, 8], wall=S), dict(at=[SR3B, 10.97, LOW], size=[14, 8], wall=S)])
-r["info"]["specs"] = [["Serves", "Bedroom 3 (two low grilles on its north wall) and bedroom 2 (low grille on its south wall)"],
-                      ["Duct", "About 12 x 2-1/2 in wall stacks, 6 in flex from bedroom 2 and from bedroom 3's second stack through one truss each, 10 in flex south in one truss bay to the plenum"],
+r["info"]["specs"] = [["Serves", "Bedroom 3 (two low grilles on its north wall). Bedroom 2's low grille became its supply on 12/6/2026"],
+                      ["Duct", "About 12 x 2-1/2 in wall stacks, 6 in flex from bedroom 3's second stack through one truss, 10 in flex south in one truss bay to the plenum"],
                       ["Crosses", "One truss from each side, at 6 in. No supply runs"]]
 r["info"]["notes"] = ["Bedroom 3's grille moved from its south wall, next to the bed, to its north wall (owner, 11/17/2026). It shares that wall with bedroom 2, "
                       "so the stacks rise side by side into the trusses over bedroom 3 and join there: bedroom 2's 6 in flex crosses one truss into bedroom 3's bay and "
@@ -952,10 +967,10 @@ r["info"]["notes"] = ["Bedroom 3's grille moved from its south wall, next to the
 stack("return_bed3_stack", SR3, 10.8, "return_bed23", "return_bed23", "Bedroom 3", top=CEIL + 0.03)
 stack("return_bed3_stack2", SR3B, 10.8, "return_bed23", "return_bed3b", "Bedroom 3", top=CEIL + 0.03)
 # the two branches cross their one truss square on (a slanted crossing needs a wider web opening), then slant into the main run
-ret("return_bed3b", None, 6, bend([stack_head("return_bed3b_head", SR3B, XR3B, "return_bed23", "return_bed3b", 6), [XR3B, 12.9, ZT], [XR3 - 0.45, 12.9, ZT], [XR3, 13.5, ZT]], 0.4), flex=True, info_of="return_bed23", parent="return_bed23", el=30)
-ret("return_bed2", None, 6, bend([stack_head("return_bed2_head", SR2, XR2, "return_bed23", "return_bed2", 6), [XR2, 12.0, ZT], [XR3 + 0.45, 12.0, ZT], [XR3, 12.6, ZT]], 0.4), flex=True, parent="return_bed23", el=30,
-    grilles=[dict(at=[SR2, 10.64, LOW], size=[14, 8], wall=N)], info_of="return_bed23")
-stack("return_bed2_stack", SR2, 10.8, "return_bed23", "return_bed2", "Bedroom 2", top=CEIL + 0.03)
+ret("return_bed3b", None, 6, bend([stack_head("return_bed3b_head", SR3B, XR3B, "return_bed23", "return_bed3b", 6), [XR3B, 13.28, ZT], [XR3 - 0.45, 13.28, ZT], [XR3, 13.7, ZT]], 0.4), flex=True, info_of="return_bed23", parent="return_bed23", el=30)
+d = low_supply("s_bed2", "Bedroom 2", 78, SR2, XR2, 0, 8, SWAP_NOTE + " Bottom takeoff from the trunk into the truss bay under it, a foot north in that bay to the "
+               "stack head, then down the stack that used to be this room's return. Its return is now the high grille over the bedroom 3 return's old tee, see 'Bedroom 2 high return'.")
+d["info"]["specs"] += [["Register", "12 x 6 in low sidewall, blades level"]]
 
 # Study: two 6 in flex home runs from its one stack (duct balance check, 11/18/2026: one 6 in returned about 60% of the room's air).
 # They come down in one hall 2 bay, cross the laundry and linen trusses west a little apart, and drop south in their own bays.
@@ -969,23 +984,31 @@ XB1R = stud_bay(38.6, 2)                           # measured stud bays (owner, 
 XSR = bay(25.4)                                   # both runs go south side by side in this bay: the living 1 and laundry supplies fill the next two east
 YSW, YBW = 19.6, 20.3
 YS1, YS2 = 12.41, 13.28                           # the two runs west over the hall 2 trusses, each through its own row of web triangles (they were at 11.85 and 12.6, through the webs; 11/27/2026)
-r = ret("return_study", "Study return", 6,
-        bend([stack_head("return_study_head", SSB, XSB, "return_study", "return_study", 6, line=1), [XSB, YS1, ZT], [XSR - 0.26, YS1, ZT], [XSR - 0.26, YSW, ZT], [XR2, YSW, ZT], [XR2, RY + 0.5, ZT], [RPX, RY + 0.5, ZT], [RPX, RY + 0.5, DECK + 0.2]]), flex=True,
-        el=25, grilles=[dict(at=[SSB, 10.64, LOW], size=[14, 8], wall=N)] + ([] if PC_ATTIC else [dict(at=[SSB2, 10.64, LOW], size=[14, 8], wall=N)]))
-r["info"]["model"] = "Two low grilles, each with its own stack and 6 in round flex run"
-r["info"]["specs"] = [["Serves", "Study (low grille on its south wall, east of the door; a separate high grille over the door carries most of the air)"],
-                      ["Duct", "Two 12 x 2-1/2 in wall stacks in neighbouring truss bays, each with a 6 in flex home run to the heat pump's return"],
-                      ["Crosses", "The laundry, linen and bedroom 3 trusses at 6 in. No supply runs, and they stay in the trusses, off the tall south part of the attic"]]
-r["info"]["notes"] = ["The study has a low grille (owner, 11/17/2026) with a stack up the stud bay into the trusses. Two 6 in runs because one big duct "
-                      "would not fit through the truss webs and a single 6 in returned only about 60% of the room's 104 CFM (duct balance check, 11/18/2026). "
-                      "If the builder confirms 7 in fits the webs, one 7 in run does nearly the same job.",
-                      STACK_HEAD_NOTE, "Second grille and stack (owner, 11/19/2026): the builder can move bedroom 1's door wall east, so it moved 2 ft 1 1/2 in, just far enough that the study's south wall has two stud bays for stacks, each under its own floor truss bay. The owner measured the trusses at 16 in on centre from the west wall (11/20/2026), so the stacks sit at x 28.0 and 29.4, centred under two neighbouring truss bays. The studs are 16 in on centre too, but where they fall against the trusses over this wall is not measured yet: a stack whose stud bay sits half a bay off the trusses would land on a truss. Confirm on site.", RFLEX]
-stack("return_study_stack", SSB, 10.8, "return_study", "return_study", "Bedroom 4 / study", top=CEIL + 0.03)
 if PC_ATTIC:
-    r["info"]["model"] = "One low grille with its stack and a 6 in round flex run"
-    r["info"]["specs"][1] = ["Duct", "One 12 x 2-1/2 in wall stack with a 6 in flex home run to the heat pump's return"]
-    r["info"]["notes"].append("Since 11/29/2026 (owner): one low stack. The PC moved to the attic rack, the room's air halved, and the high return plus this stack "
-                              "bring back about 93% of it with the door shut. The east stack's bay now carries the cable conduit to the rack.")
+    d = low_supply("s_study", "Bedroom 4 / study", 98, SSB, XSB, 1, 8, SWAP_NOTE + " " + STUDY_PC_NOTE.replace("the west register and the east low return stack were dropped",
+                   "the west register and the east low return stack were dropped (11/29/2026)") + " The study's return is the high grille over the door ('Study high return').",
+                   name="Supply to Bedroom 4 / study")
+    d["info"]["model"] = "8 in round in the truss bay and a wall stack, about 80 CFM"
+    d["info"]["specs"] = [["Airflow", "About 80 CFM for the room (M-10 has 104)"], ["Duct", "Bottom takeoff from the trunk, 8 in round about a foot north in one truss bay, 12 x 2-1/2 in wall stack"],
+                          ["Register", "12 x 6 in low sidewall east of the door, blades level"], ["Damper", "Manual volume damper at the takeoff, reached from the attic"]]
+else:
+  r = ret("return_study", "Study return", 6,
+          bend([stack_head("return_study_head", SSB, XSB, "return_study", "return_study", 6, line=1), [XSB, YS1, ZT], [XSR - 0.26, YS1, ZT], [XSR - 0.26, YSW, ZT], [XR2, YSW, ZT], [XR2, RY + 0.5, ZT], [RPX, RY + 0.5, ZT], [RPX, RY + 0.5, DECK + 0.2]]), flex=True,
+          el=25, grilles=[dict(at=[SSB, 10.64, LOW], size=[14, 8], wall=N)] + ([] if PC_ATTIC else [dict(at=[SSB2, 10.64, LOW], size=[14, 8], wall=N)]))
+  r["info"]["model"] = "Two low grilles, each with its own stack and 6 in round flex run"
+  r["info"]["specs"] = [["Serves", "Study (low grille on its south wall, east of the door; a separate high grille over the door carries most of the air)"],
+                        ["Duct", "Two 12 x 2-1/2 in wall stacks in neighbouring truss bays, each with a 6 in flex home run to the heat pump's return"],
+                        ["Crosses", "The laundry, linen and bedroom 3 trusses at 6 in. No supply runs, and they stay in the trusses, off the tall south part of the attic"]]
+  r["info"]["notes"] = ["The study has a low grille (owner, 11/17/2026) with a stack up the stud bay into the trusses. Two 6 in runs because one big duct "
+                        "would not fit through the truss webs and a single 6 in returned only about 60% of the room's 104 CFM (duct balance check, 11/18/2026). "
+                        "If the builder confirms 7 in fits the webs, one 7 in run does nearly the same job.",
+                        STACK_HEAD_NOTE, "Second grille and stack (owner, 11/19/2026): the builder can move bedroom 1's door wall east, so it moved 2 ft 1 1/2 in, just far enough that the study's south wall has two stud bays for stacks, each under its own floor truss bay. The owner measured the trusses at 16 in on centre from the west wall (11/20/2026), so the stacks sit at x 28.0 and 29.4, centred under two neighbouring truss bays. The studs are 16 in on centre too, but where they fall against the trusses over this wall is not measured yet: a stack whose stud bay sits half a bay off the trusses would land on a truss. Confirm on site.", RFLEX]
+  stack("return_study_stack", SSB, 10.8, "return_study", "return_study", "Bedroom 4 / study", top=CEIL + 0.03)
+  if PC_ATTIC:
+      r["info"]["model"] = "One low grille with its stack and a 6 in round flex run"
+      r["info"]["specs"][1] = ["Duct", "One 12 x 2-1/2 in wall stack with a 6 in flex home run to the heat pump's return"]
+      r["info"]["notes"].append("Since 11/29/2026 (owner): one low stack. The PC moved to the attic rack, the room's air halved, and the high return plus this stack "
+                                "bring back about 93% of it with the door shut. The east stack's bay now carries the cable conduit to the rack.")
 if not PC_ATTIC:
   stack("return_study_stack2", SSB2, 10.8, "return_study", "return_study2", "Bedroom 4 / study", top=CEIL + 0.03)
   ret("return_study2", None, 6, bend([stack_head("return_study2_head", SSB2, XSB2, "return_study", "return_study2", 6, line=1), [XSB2, YS2, ZT], [XSR + 0.26, YS2, ZT], [XSR + 0.26, YBW, ZT], [bay(10.7), YBW, ZT],
@@ -1004,19 +1027,30 @@ Y_RL, X_RL, Y_RN = YE + 0.31, XJ - 0.31, YN + 0.31 # the return's lane on the tr
 XRD = RP_E - 7 / 12                                # where it comes down and runs south, in line with the return plenum box
 r = ret("return_bed1", "Bedroom 1 return", 10,
         [[XBH, 15.95, ZH], [XBH, Y_RL, ZH], [XBH, Y_RL, ZR], [X_RL, Y_RL, ZR], [X_RL, Y_RN, ZR], [XRD, Y_RN, ZR], [XRD, YN + 1.3, ZR], [XRD, YN + 2.3, DK], [XRD, RP_N, DK]],
-        el=25, model="10 in round on top of the supply trunk",
-        grilles=[dict(at=[XB1R, 15.01, LOW], size=[14, 8], wall=N), dict(at=[XB1B, 15.01, LOW], size=[14, 8], wall=N)])
-r["info"]["specs"] = [["Serves", "Bedroom 1 (two low grilles on its south wall, east of the closet 1 pocket door)"],
-                      ["Duct", "Two 12 x 2-1/2 in wall stacks to a header box, then one 10 in round, about 45 ft"],
+        el=25, model="10 in round on top of the supply trunk")
+r["info"]["specs"] = [["Serves", "Bedroom 1 (high grille on its south wall, into the header box), and the high returns of the study and bedroom 2 tee into it"],
+                      ["Duct", "Header box behind the grille, then one 10 in round, about 45 ft"],
                       ["Route", "On top of the supply trunk beside the bath exhaust main, then on the deck beside the trunk to the return plenum"],
                       ["Crosses", "No trusses"]]
 r["info"]["notes"] = ["Replaces a 6 in flex through the laundry and linen trusses, which returned only about half of bedroom 1's 138 CFM (duct balance check, 11/18/2026). "
                       "A duct big enough for this room cannot pass the truss webs, so it goes over the top instead: it uses no deck along the trunk, "
                       "and a strip about 10 in wide beside the trunk's west leg over bedroom 3.",
+                      "Since 12/6/2026 (owner, room air mixing study) bedroom 1's grille is HIGH, on the face of the header box, where its two low stacks used to end; "
+                      "the stacks now carry its supply. The north bedroom's and the study's high returns join this duct on top of the trunk.",
                       "Clearance under the roof is tightest along the north attic wall, about 5 in above the duct in this model. Confirm on site. ASSUMED size and route."]
-stack("return_bed1_stack", XB1R, 15.26, "return_bed1", "return_bed1_head", "Bedroom 1", top=ZH)
-stack("return_bed1_stack2", XB1B, 15.26, "return_bed1", "return_bed1_head", "Bedroom 1", top=ZH)
-ret("return_bed1_head", None, [HBW, 10], [[XBH, 15.3, ZH], [XBH, 15.95, ZH]], info_of="return_bed1", parent="return_bed1", el=25)
+ret("return_bed1_head", None, [HBW, 10], [[XBH, 15.3, ZH], [XBH, 15.95, ZH]], info_of="return_bed1", parent="return_bed1", el=30, room="Bedroom 1", intake=True,
+    grilles=[dict(at=[XBH, 15.01, ZH], size=[30, 8], wall=N)])
+for _k, _x in enumerate([XB1R, XB1B]):
+    _id = "s_bed1" if _k == 0 else "s_bed1b"
+    ducts.append(dict(id=_id, name=f"Supply to Bedroom 1, {'west' if _k == 0 else 'east'} register", category="HVAC supply duct", system="hvac.supply", room="Bedroom 1",
+                      type="supply", shape="rect", size=[12, 6], points=[[_x, YE - 0.7, ZTR], [_x, 15.3, ZTR]], cfm=69, parent="supply_trunk", damper=True, el=70,
+                      grilles=[dict(at=[_x, 15.01, LOW], size=[12, 6], wall=N)],
+                      info=dict(model="12 x 6 in side takeoff into a wall stack, about 60 CFM, one of two",
+                                specs=[["Airflow", "69 CFM each in M-10's units, 138 for the room"], ["Duct", "12 x 6 in boot off the trunk's north face into the 12 x 2-1/2 in wall stack"],
+                                       ["Register", "12 x 6 in low sidewall, blades level"], ["Damper", "Manual volume damper in the boot, reached from the attic"]],
+                                notes=[SWAP_NOTE + " The trunk lies against the attic side of this wall, so each stack takes its air straight off the trunk's side about 8 in above the deck; "
+                                       "the header box above the stacks is now the room's return."])))
+    ducts.append(dict(id=_id + "_stack", info_of=_id, type="supply", shape="rect", size=list(STK), points=[[_x, 15.26, LOW - 0.25], [_x, 15.26, ZTR + 0.3]]))
 
 # Bath 2 supply comes in LOW and the exhaust stays HIGH (owner, 11/18/2026), so the boost exhaust does not pull the fresh
 # supply air straight back out. A bottom takeoff from the trunk drops into hall 2's trusses, runs north in one truss bay to the
@@ -1154,6 +1188,14 @@ ret("return_study_high", "Study high return", [20, 4], [[XSH, 10.6, ZSH], [XSH, 
          "bedroom 1 return on top of the supply trunk. No trusses and no stud bay, so it carries most of the study's air; the low grille and its two 6 in runs stay. "
          "Warm air from the computers collects under the high side of the ceiling, right where this grille is. The roof is about 1 in above the boot in this model: "
          "if it does not fit, drop the exhaust main down the trunk's north face for 2 ft here. An outlet in the attic beside it would make an inline fan easy to add later. ASSUMED.")
+
+# Bedroom 2 high return (owner, 12/6/2026): where its high supply register was, built like the study's high return: a flat boot
+# over the bath exhaust main into the side of the bedroom 1 return on top of the supply trunk.
+ret("return_bed2", "Bedroom 2 high return", [20, 4], [[8.5, 10.6, ZSH], [8.5, Y_RN - 0.3, ZSH]], parent="return_bed1", room="Bedroom 2", intake=True, el=65,
+    grilles=[dict(at=[8.5, 10.62, ZSH], size=[22, 4.5], wall=N)], model="22 x 4-1/2 in grille and flat boot into the bedroom 1 return",
+    note="High on the north bedroom's south wall, where its supply register was until 12/6/2026 (owner, after the room air mixing study: supply low, return high). "
+         "A flat 20 x 4 in boot about 1 ft long passes over the bath exhaust main and into the side of the 10 in bedroom 1 return on top of the supply trunk, "
+         "like the study's. ASSUMED size.")
 
 # Range hood (owner, 11/20/2026): out the side of the house, high, tucked under the roof, and designed to the advice in the
 # video he picked (https://www.youtube.com/watch?v=Qs4wis82NAE). The hood itself (make_house.py, [kitchen.hood]) is a wide, deep,
@@ -2301,7 +2343,7 @@ def _strap_return_stacks():
     D = {d["id"]: d for d in ducts}
     xs_all = sorted(set(round(v, 4) for xs_ in trusses["xs"] for v in xs_))
     CWH = CFG["floor_trusses"].get("chord_w_in", 3.5) / 24
-    for sid in ["return_bed3_stack", "return_bed3_stack2", "return_bed2_stack", "return_study_stack"] + ([] if PC_ATTIC else ["return_study_stack2"]) + ["return_bed1_stack", "return_bed1_stack2", "s_bath2_stack"]:
+    for sid in ["return_bed3_stack", "return_bed3_stack2", "s_bed2_stack"] + (["s_study_stack"] if PC_ATTIC else ["return_study_stack", "return_study_stack2"]) + ["s_bed1_stack", "s_bed1b_stack", "s_bath2_stack"]:
         d = D[sid]; x = d["points"][0][0]; y = d["points"][0][1]; w = d["size"][0] / 12
         a, b = x - w / 2, x + w / 2
         for tx in xs_all:                          # pull each end of the cut 1/4 in clear of any truss chord over it
@@ -2325,7 +2367,7 @@ def _strap_return_stacks():
                                                "a 16 ga strap 1 1/2 in wide across the cut, at least 6 in past it each side, with eight 10d nails each side. One on the upper "
                                                "plate and one on the lower. " + ("The stack already sits between the two trusses over it." if sid.startswith("s_") else "The stack is narrowed from 14 in so it stays between the two trusses over it.")
                                                + ("" if hall else " If this wall turns out to be a 2x6, the cut is under half the plate and the straps are not required.")])))
-    for rid in ("return_bed23", "return_study", "return_bed1", "s_bath2"):
+    for rid in ("return_bed23", "s_bed2", "s_study" if PC_ATTIC else "return_study", "s_bed1", "s_bed1b", "s_bath2"):
         D[rid]["info"]["notes"].append(STRAP_NOTE)
 _strap_return_stacks()
 
