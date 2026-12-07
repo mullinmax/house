@@ -415,7 +415,7 @@
      "spec": "Exhaust",
      "qty": 9,
      "unit": "x 5 ft",
-     "where": "40 ft in the model",
+     "where": "38 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -671,7 +671,7 @@
      "status": ""
     },
     {
-     "item": "4 x 6 in wye",
+     "item": "6 x 4 in wye",
      "spec": "Branch into a round main",
      "qty": 1,
      "unit": "ea",
@@ -681,7 +681,7 @@
      "status": ""
     },
     {
-     "item": "6 x 4 in wye",
+     "item": "6 x 6 in wye",
      "spec": "Branch into a round main",
      "qty": 1,
      "unit": "ea",
@@ -919,7 +919,7 @@
     {
      "item": "10 x 6 in ceiling boot x 6 in round",
      "spec": "",
-     "qty": 3,
+     "qty": 2,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -998,6 +998,16 @@
     },
     {
      "item": "14 x 8 in sidewall boot x 8 in round",
+     "spec": "",
+     "qty": 1,
+     "unit": "ea",
+     "where": "",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
+     "item": "6 x 10 in ceiling boot x 6 in round",
      "spec": "",
      "qty": 1,
      "unit": "ea",
@@ -1119,7 +1129,7 @@
     {
      "item": "10 x 6 in ceiling supply register",
      "spec": "Supply",
-     "qty": 4,
+     "qty": 3,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -1187,6 +1197,16 @@
      "status": ""
     },
     {
+     "item": "6 x 10 in ceiling supply register",
+     "spec": "Supply",
+     "qty": 1,
+     "unit": "ea",
+     "where": "",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
      "item": "8 x 6 in ceiling supply register",
      "spec": "Supply",
      "qty": 4,
@@ -1207,9 +1227,9 @@
     {
      "item": "Duct mastic, water based, UL 181",
      "spec": "",
-     "qty": 7,
+     "qty": 6,
      "unit": "gal",
-     "where": "About 241 joints",
+     "where": "About 240 joints",
      "note": "",
      "price": "",
      "status": ""
@@ -1296,7 +1316,7 @@
    "system": "Exhaust",
    "room": "Bath 1",
    "size": "4 in round",
-   "ft": 20.523291666666665,
+   "ft": 18.806791666666673,
    "cfm": null,
    "flex": false,
    "crosses": 0,

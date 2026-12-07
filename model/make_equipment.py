@@ -800,7 +800,8 @@ supply("s_living1", "Living", 70, 7, drop_w(XLV, 15.2, 21.4) + [[bay(23.7), 21.4
 ducts[-1]["cross_ok"] = 7                          # tools/truss_clash.py: this run may cross the trusses at 7 in
 supply("s_living2", "Living", 70, 7, drop(bay(29.7), YS, 22.62), dict(at=[bay(29.7), 22.9, ZT], size=[12, 6], wall=S),
        "Hall 1 has no supply of its own (owner, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening.")
-supply("s_closet1", "Closet 1", 33, 6, drop(bay(33.4), YS, 18.9), dict(at=[bay(33.4), 18.9, CEIL - 0.02], size=[10, 6]))
+XC1 = round(bay(33.4) - 2 / 12, 3)                 # 2 in west of the bay centre: the master toilet exhaust shares this bay (owner, 12/6/2026)
+supply("s_closet1", "Closet 1", 33, 6, drop(XC1, YS, 18.9), dict(at=[XC1, 18.9, CEIL - 0.02], size=[6, 10]))
 XB1A, XB1 = bay(34.7), bay(36.0)                  # bath 1 and the loft in neighbouring bays (16 in trusses leave too little room for both in one)
 supply("s_bath1", "Bath 1", 49, 6, drop(XB1A, YS, 27.6), dict(at=[XB1A, 27.6, CEIL - 0.02], size=[10, 6]), "Runs in the loft floor.")
 supply("s_loft", "Loft", 88, 8, drop(XB1, YS, 24.6) + [[XB1, 24.6, DECK + 0.01]], dict(at=[XB1, 24.6, DECK + 0.01], size=[12, 4]),
@@ -1054,18 +1055,21 @@ exhaust("ex_bath1", "Bath 1 exhaust", 6, [[XE1, YE1, ZT], [XE1, 17.8, ZT], [XE1,
         grilles=[dict(at=[XE1, YE1, CEIL - 0.02], size=[8, 8], valve=6)], note=ENOTE + " Runs north in one loft floor truss bay, east of the family supply drop, then up onto the deck. "
         "The grille sits about 11 in north of the rain head, over the wet zone.")
 # Master toilet room pickup (owner, 12/6/2026: the ERV should pull from the toilet as well as the shower). The water closet is its own
-# room behind a pocket door (x 31.58 to 38.12, y 29.41 to 32.82), so it gets its own 20 CFM valve over the front of the bowl. Crossing east
-# through the loft floor trusses to the shower's run is blocked by the 8 in family supply in bay 37.32 (an 8 in leaves no room to pass a
-# duct over or under it in 11-7/8 in trusses), so the 4 in round stays in the bay just east of the toilet the whole way north. That bay
-# holds the closet 1 supply from the trunk to y 18.9, so it comes up through the deck just south of that (attic deck, north of the
-# loft), turns north on the deck to the bath 1 exhaust's riser line and runs east along the deck into the side of that riser's elbow.
-XWC, YWC = bay(33.3), 31.1                         # over the front of the bowl (toilet centre x 32.75, y 31.1), 1-1/2 ft west of the room's light
-YWC_UP = 19.4                                      # up through the deck: just south of the closet 1 supply's end (y 18.9), north of the loft (y 22.87)
-exhaust("ex_bath1_wc", "Master toilet exhaust", 4, [[XWC, YWC, ZT], [XWC, YWC_UP, ZT], [XWC, YWC_UP, EX], [XWC, 17.8, EX], [XE1 - 0.25, 17.8, EX]], room="Bath 1",
+# room behind a pocket door (x 31.58 to 38.12, y 29.41 to 32.82), so it gets its own 20 CFM valve over the front of the bowl.
+# Owner, 12/6/2026 evening: branch it off the exhaust main and head straight south down through the deck, so nothing lies on the attic
+# deck's walkway. It tees off the top of the main, hops over the bedroom 1 return, drops down the supply trunk's south face through
+# the deck and runs south in the loft floor truss bay beside the toilet. That bay also holds the closet 1 supply where it leaves the
+# trunk (a 6 in), so the two share it side by side: the closet supply 2 in west of the bay centre, this 4 in about 3-1/2 in east.
+# (Crossing the loft floor trusses east to the shower's run is blocked by the 8 in family supply in bay 37.32.)
+XWC, YWC = round(bay(33.3) + 0.30, 3), 31.1       # east side of the bay just east of the toilet, over the front of the bowl (toilet centre x 32.75, y 31.1)
+YWC_DN = round(YS + 2 / 12 + 0.03, 3)             # down the supply trunk's south face
+ZWC_HI = round(ZTR + 8 / 12 + 10 / 12 + 2 / 12 + 0.05, 3)   # over the 10 in bedroom 1 return on the trunk top
+exhaust("ex_bath1_wc", "Master toilet exhaust", 4, [[XWC, YWC, ZT], [XWC, YWC_DN, ZT], [XWC, YWC_DN, ZWC_HI], [XWC, Y_EL, ZWC_HI], [XWC, Y_EL, ZTOP + 0.2]], room="Bath 1",
         grilles=[dict(at=[XWC, YWC, CEIL - 0.02], size=[6, 6], valve=4)], note=ENOTE + " The master toilet room has a door of its own, so it gets its own pickup "
-        "as well as the one over the shower (owner, 12/6/2026). 4 in round: up into the loft floor truss bay beside the toilet, about 12 ft north in that bay "
-        "under the loft and the closet ceiling, up through the attic deck, then about 6-1/2 ft east along the deck into the elbow where the bath 1 exhaust "
-        "comes up through the deck. It crosses no trusses. Set to 20 CFM like the other valves. On boost it gets about 45 to 50 of the ERV's 210, and the master bath about 95 "
+        "as well as the one over the shower (owner, 12/6/2026). 4 in round: a tee on top of the 6 in exhaust main, up and over the bedroom 1 return beside it, "
+        "straight down the supply trunk's south face and through the attic deck, then about 14 ft south in the loft floor truss bay beside the toilet, sharing that bay "
+        "with the closet supply for its first 2 ft. Nothing runs along the deck, so the attic walkway south of the trunk stays clear (owner, 12/6/2026). "
+        "Set to 20 CFM like the other valves. On boost it gets about 45 to 50 of the ERV's 210, and the master bath about 95 "
         "between its two valves. 4 in at 50 CFM is about 570 ft per minute, quiet. ASSUMED route.")
 XE2 = 21.9                                        # east end of the south wall, over the toilet and vanity, away from the low supply
 exhaust("ex_bath2", "Bath 2 exhaust", 6, [[XE2, 10.62, ZTOP], [XE2, Y_EN, ZTOP]], room="Bath 2",

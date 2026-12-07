@@ -23726,17 +23726,17 @@
    "size": 6,
    "points": [
     [
-     33.323,
+     33.156,
      17.063,
      10.502083333333333
     ],
     [
-     33.323,
+     33.156,
      17.313,
      9.494791666666666
     ],
     [
-     33.323,
+     33.156,
      18.9,
      9.494791666666666
     ]
@@ -23765,13 +23765,13 @@
    "grilles": [
     {
      "at": [
-      33.323,
+      33.156,
       18.9,
       8.98
      ],
      "size": [
-      10,
-      6
+      6,
+      10
      ]
     }
    ]
@@ -25314,29 +25314,29 @@
    "size": 4,
    "points": [
     [
-     33.323,
+     33.623,
      31.1,
      9.494791666666666
     ],
     [
-     33.323,
-     19.4,
+     33.623,
+     17.26,
      9.494791666666666
     ],
     [
-     33.323,
-     19.4,
-     10.302083333333334
+     33.623,
+     17.26,
+     12.455
     ],
     [
-     33.323,
-     17.8,
-     10.302083333333334
+     33.623,
+     15.832999999999998,
+     12.455
     ],
     [
-     39.739,
-     17.8,
-     10.302083333333334
+     33.623,
+     15.832999999999998,
+     11.875416666666665
     ]
    ],
    "name": "Master toilet exhaust",
@@ -25344,13 +25344,13 @@
    "info": {
     "model": "4 in round exhaust",
     "notes": [
-     "ERV pickup grille: the ERV pulls 20 CFM from it continuously and more on boost, from a timer by the door. There is no separate bath fan (owner, 11/19/2026). Allowed by the Ohio residential code (4101:8-15-01, sections 1501.1 and 1505.4.4) because the ERV discharges outdoors. Duct sizes and route are ASSUMED. The pickup is a round adjustable exhaust valve, not a rectangular grille (owner, 12/3/2026): turning its centre cone sets the airflow from inside the room, so each bathroom is balanced to 20 CFM at the valve and there is no separate balancing damper up in the attic. Metal, same size as the duct. The master toilet room has a door of its own, so it gets its own pickup as well as the one over the shower (owner, 12/6/2026). 4 in round: up into the loft floor truss bay beside the toilet, about 12 ft north in that bay under the loft and the closet ceiling, up through the attic deck, then about 6-1/2 ft east along the deck into the elbow where the bath 1 exhaust comes up through the deck. It crosses no trusses. Set to 20 CFM like the other valves. On boost it gets about 45 to 50 of the ERV's 210, and the master bath about 95 between its two valves. 4 in at 50 CFM is about 570 ft per minute, quiet. ASSUMED route."
+     "ERV pickup grille: the ERV pulls 20 CFM from it continuously and more on boost, from a timer by the door. There is no separate bath fan (owner, 11/19/2026). Allowed by the Ohio residential code (4101:8-15-01, sections 1501.1 and 1505.4.4) because the ERV discharges outdoors. Duct sizes and route are ASSUMED. The pickup is a round adjustable exhaust valve, not a rectangular grille (owner, 12/3/2026): turning its centre cone sets the airflow from inside the room, so each bathroom is balanced to 20 CFM at the valve and there is no separate balancing damper up in the attic. Metal, same size as the duct. The master toilet room has a door of its own, so it gets its own pickup as well as the one over the shower (owner, 12/6/2026). 4 in round: a tee on top of the 6 in exhaust main, up and over the bedroom 1 return beside it, straight down the supply trunk's south face and through the attic deck, then about 14 ft south in the loft floor truss bay beside the toilet, sharing that bay with the closet supply for its first 2 ft. Nothing runs along the deck, so the attic walkway south of the trunk stays clear (owner, 12/6/2026). Set to 20 CFM like the other valves. On boost it gets about 45 to 50 of the ERV's 210, and the master bath about 95 between its two valves. 4 in at 50 CFM is about 570 ft per minute, quiet. ASSUMED route."
     ]
    },
    "grilles": [
     {
      "at": [
-      33.323,
+      33.623,
       31.1,
       8.98
      ],

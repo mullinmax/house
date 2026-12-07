@@ -685,7 +685,7 @@ def sheet_vent():
     cv.text(13, ew[1][1], '8" RD EXHAUST MAIN, RIDES ON TOP OF THE SUPPLY TRUNK', 5.2, weight="bold", dy=-7)
     cv.text(34.5, em[3][1], '6" RD EXHAUST MAIN ON TRUNK TOP', 5.0, weight="bold", dy=-7)
     cv.note(44.6, 24.5, ['E1: 6" in one loft floor', 'truss bay, ' + ftin(path_len(DU["ex_bath1"])) + ',', 'then up onto the deck'], (39.99, 23.5), anchor="end")
-    cv.note(30.4, 26.2, ['E5: 4" master toilet room, ' + ftin(path_len(DU["ex_bath1_wc"])), 'in one loft floor truss bay, up', 'through the deck, east into E1'], (33.32, 26.2), anchor="end")
+    cv.note(30.4, 26.2, ['E5: 4" master toilet room, ' + ftin(path_len(DU["ex_bath1_wc"])), 'tees off the 6" main, down the', 'trunk face, south in one bay'], (33.62, 26.2), anchor="end")
     cv.note(23.4, 9.6, ['6" increases to 8" here'], (22.3, 11.5), 4.8, "start")
     cv.note(-1.0, 22.9, ['WC-2: 8" ERV exhaust hood'], (0, IT["erv"]["at"][1] - 6.7 if False else DU["erv_wall_1"]["points"][-1][1]), anchor="end")
     cv.note(-1.0, 33.7, ['WC-1: 12" shared intake hood,', '12 x 10 x 8 wye just inside'], (0, DU["fresh_air_shared"]["points"][0][1]), anchor="end")
@@ -1117,7 +1117,7 @@ def sheet_schedules():
     rows = []
     XD = {"ex_bath1": ('6" round valve', '6" rd', "in one truss bay, then on trunk top", "45-50 boost"), "ex_bath2": ('6" round valve', '6" rd', "stub through the attic wall", "45-50 boost"),
           "ex_powder": ('4" round valve', '4" rd', "up through deck, on deck, up to main", "45-50 boost"), "ex_litter": ("6 x 6 filter grille", '4" rd', "up through one bay, regulator", "20 fixed"),
-          "ex_bath1_wc": ('4" round valve', '4" rd', "in one truss bay, up through deck, on deck to E1 riser", "45-50 boost")}
+          "ex_bath1_wc": ('4" round valve', '4" rd', "tee off main, down trunk face, one truss bay", "45-50 boost")}
     for i, rm in X_LIST:
         d = DU[i]; g = d["grilles"][0]; m, hgt = mount(g, d); gs, ds, wh, bo = XD[i]; n90, n45 = bends(d)
         rows.append([f"<b>{X_TAG[i]}</b>", rm, "20", bo, gs, m, hgt, ds, ftin(path_len(d)), n90 or "", wh, ftin(g["at"][0]), ftin(g["at"][1])])

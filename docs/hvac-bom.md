@@ -68,7 +68,7 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| 4 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 40 ft in the model |  |
+| 4 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 38 ft in the model |  |
 | 6 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 38 ft in the model |  |
 | 6 in round pipe, 30 ga snap lock | Supply | 10 | x 5 ft | 43 ft in the model |  |
 | 7 in round pipe, 30 ga snap lock | Supply | 5 | x 5 ft | 19 ft in the model |  |
@@ -94,8 +94,8 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 8 in round takeoff (starting collar) with volume damper | Off a rectangular trunk, main or plenum | 9 | ea |  | Supply branches get a manual damper to set at air balancing (M-10) |
 | 10 in round takeoff (starting collar) | Off a rectangular trunk, main or plenum | 2 | ea |  |  |
 | 10 x 6 in tee or wye | Branch into a round main | 2 | ea |  |  |
-| 4 x 6 in wye | Branch into a round main | 1 | ea |  |  |
 | 6 x 4 in wye | Branch into a round main | 1 | ea |  |  |
+| 6 x 6 in wye | Branch into a round main | 1 | ea |  |  |
 | 8 x 4 in wye | Branch into a round main | 2 | ea |  |  |
 | 8 x 6 in wye | Branch into a round main | 1 | ea |  |  |
 
@@ -131,7 +131,7 @@ Sidewall supply registers in the door walls should be long throw types aimed acr
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| 10 x 6 in ceiling boot x 6 in round |  | 3 | ea |  |  |
+| 10 x 6 in ceiling boot x 6 in round |  | 2 | ea |  |  |
 | 10 x 6 in sidewall boot x 6 in round |  | 2 | ea |  |  |
 | 10 x 6 in sidewall boot x 7 in round |  | 1 | ea |  |  |
 | 12 x 4 in ceiling boot x 8 in round |  | 1 | ea |  |  |
@@ -140,6 +140,7 @@ Sidewall supply registers in the door walls should be long throw types aimed acr
 | 14 x 6 in sidewall boot x 8 in round |  | 6 | ea |  |  |
 | 14 x 8 in ceiling boot x 8 in round |  | 1 | ea |  |  |
 | 14 x 8 in sidewall boot x 8 in round |  | 1 | ea |  |  |
+| 6 x 10 in ceiling boot x 6 in round |  | 1 | ea |  |  |
 | 6 x 6 in ceiling boot x 4 in round |  | 1 | ea |  |  |
 | 8 x 6 in ceiling boot x 6 in round |  | 4 | ea |  |  |
 | Wall stack boot for a 10 x 6 in grille |  | 1 | ea |  |  |
@@ -151,13 +152,14 @@ Sidewall supply registers in the door walls should be long throw types aimed acr
 | 14 x 8 in sidewall return grille | Return | 6 | ea |  |  |
 | 22 x 4-1/2 in sidewall return grille | Return | 1 | ea |  |  |
 | 34 x 20 in sidewall return grille | Return | 1 | ea |  |  |
-| 10 x 6 in ceiling supply register | Supply | 4 | ea |  |  |
+| 10 x 6 in ceiling supply register | Supply | 3 | ea |  |  |
 | 10 x 6 in sidewall supply register | Supply | 4 | ea |  |  |
 | 12 x 4 in ceiling supply register | Supply | 1 | ea |  |  |
 | 12 x 6 in sidewall supply register | Supply | 2 | ea |  |  |
 | 14 x 6 in sidewall supply register | Supply | 6 | ea |  |  |
 | 14 x 8 in ceiling supply register | Supply | 1 | ea |  |  |
 | 14 x 8 in sidewall supply register | Supply | 1 | ea |  |  |
+| 6 x 10 in ceiling supply register | Supply | 1 | ea |  |  |
 | 8 x 6 in ceiling supply register | Supply | 4 | ea |  |  |
 
 ## Buy separately: sealing, hanging and insulation
@@ -166,7 +168,7 @@ Estimated from the joint and length counts above.
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| Duct mastic, water based, UL 181 |  | 7 | gal | About 241 joints |  |
+| Duct mastic, water based, UL 181 |  | 6 | gal | About 240 joints |  |
 | Foil tape, UL 181A-P / 181B-FX |  | 10 | roll |  |  |
 | #8 x 1/2 in self drilling sheet metal screws | 3 per joint | 800 | ea |  |  |
 | Flex duct clamps or nylon duct ties | 2 per flex connection | 24 | ea |  |  |
@@ -179,7 +181,7 @@ Estimated from the joint and length counts above.
 | Run | System | Room | Size | Length ft | CFM | Flex | Truss crossings | Wall stacks |
 |---|---|---|---|---|---|---|---|---|
 | Bath 1 exhaust | Exhaust | Bath 1 | 6 in round | 11.9 |  |  |  |  |
-| Master toilet exhaust | Exhaust | Bath 1 | 4 in round | 20.5 |  |  |  |  |
+| Master toilet exhaust | Exhaust | Bath 1 | 4 in round | 18.8 |  |  |  |  |
 | Bath 2 exhaust | Exhaust | Bath 2 | 6 in round | 0.9 |  |  |  |  |
 | Litter box exhaust | Exhaust | Utility | 4 in round | 7.8 | 20 |  |  |  |
 | Bath exhaust main | Exhaust | None | 6 in round | 66.3 |  |  |  |  |
