@@ -1762,8 +1762,10 @@ fan("fan_living", "Living", 23.89, 28.75, 60, 12.5, False, ["Trial fan (owner, 1
     "with the blades 12 ft 6 in up. In winter, on low in reverse, it pushes the warm air that collects up under this tall ceiling back down to the seating.",
     "Raised from 10 ft (owner, 12/7/2026) so someone sitting at the north end of the loft balcony sees the whole TV under the blades. 12 ft 6 in clears a seated eye "
     "(on the balcony deck or a chair) to every corner of a 70 in TV; a standing eye needs about 13 ft 9 in."])
-fan("fan_family", "Entry / family", 36.5, 42.5, 60, 9.0, False, ["Between the entry and the family cans (both about 4 ft away), so the blades never pass under a light and flicker it. "
-    "60 in for the open family and entry area; the high wall registers on the clerestory wall blow south toward it from about 5 ft beyond the blade tips."])
+fan("fan_family", "Dining", 23.9, 43.3, 60, 9.0, False, ["Over the middle of the dining table, the middle of the open kitchen, dining and family room (owner, 12/7/2026: "
+    "move the common room fan to the middle of the room, over the dining table). It was between the entry and the family cans at x 36.5, y 42.5. "
+    "The nearest ceiling light is the dining can about 4 ft north; the blade tips stay about 1-3/4 ft clear of it in plan, so they never pass under it. "
+    "Blades 9 ft up, about 6-1/2 ft over the table top. 60 in for the open great room."])
 
 # ------------------------------------------------------------------ ceiling lights (owner, 11/20/2026)
 # The baked ceiling lights sat level under ceilings that mostly slope, so one edge hung below the drywall, and the old
