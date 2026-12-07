@@ -61,6 +61,9 @@ def north_bed(mode, lay):
     elif lay == 'S0':    # swapped, the low supply blowing level across the floor toward the window wall
         sup = [dict(name='sup', wall='S', at=[9.29, y1, 1.0], size=[12, 4], cfm=q, ak=0.72)]
         r = rets(q, [(dict(wall='S', at=[8.5, y1, 11.0], size=[14, 8]), 0.80)], ucut)
+    elif lay == 'B':     # as built 12/7/2026 (model/make_equipment.py): 12x6 low supply in the old stack, blades level; 22x4.5 high return
+        sup = [dict(name='sup', wall='S', at=[9.29, y1, 1.0], size=[12, 6], cfm=q, ak=0.72)]
+        r = rets(q, [(dict(wall='S', at=[8.5, y1, 12.1], size=[22, 4.5]), 0.72)], ucut)
     else:
         r = rets(q, [(dict(wall='S', at=[14.3, y1, 11.0], size=[14, 8]), 0.85)], ucut)
     w = win(9.5, 12.32, -1, y0 + 0.25, 2.13, 8.03)
@@ -99,6 +102,9 @@ def study(mode, lay):
     elif lay == 'S0':
         sup = [dict(name='sup', wall='S', at=[27.93, y1, 1.0], size=[12, 4], cfm=q, ak=0.72)]
         r = rets(q, [(hi, 0.45), (dict(wall='S', at=[29.5, y1, 11.0], size=[14, 6]), 0.45)], ucut)
+    elif lay == 'B':     # as built 12/7/2026: 12x6 low supply in the old west stack, the high return alone
+        sup = [dict(name='sup', wall='S', at=[27.93, y1, 1.0], size=[12, 6], cfm=q, ak=0.72)]
+        r = rets(q, [(dict(hi, at=[25.6, y1, 12.1]), 0.72)], ucut)
     else:
         r = rets(q, [(hi, 0.90)], ucut)
     w = win(25.63, 28.45, -1, y0 + 0.25, 3.63, 8.03)
@@ -135,6 +141,10 @@ def master(mode, lay):
         sup = [dict(name='sup%d' % i, wall='S', at=[xx, y1, 1.0], size=[10, 4], cfm=q / 2, ak=0.72)
                for i, xx in enumerate((38.6, 41.27))]
         r = rets(q, [(dict(wall='S', at=[35.3, y1, 11.0], size=[14, 8]), 0.85)], ucut)
+    elif lay == 'B':     # as built 12/7/2026: two 12x6 low supplies in the old stacks; 30x8 high return on the header box
+        sup = [dict(name='sup%d' % i, wall='S', at=[xx, y1, 1.0], size=[12, 6], cfm=q / 2, ak=0.72)
+               for i, xx in enumerate((38.6, 41.27))]
+        r = rets(q, [(dict(wall='S', at=[39.84, y1, 12.4], size=[30, 8]), 0.78)], ucut)
     else:
         r = rets(q, [(dict(wall='S', at=[41.0, y1, 12.0], size=[20, 8]), 0.88)], ucut)
     wn = win(34.09, 39.91, -1, y0 + 0.25, 2.13, 8.03)
@@ -433,6 +443,14 @@ for fn in (north_bed, study, master, west_bed):
 specs.append(erv(west_bed, 'vent', 'D', tag='D'))
 for lay in ('D', 'R', 'DR'):
     specs.append(erv(great, 'vent', lay, tag=lay))
+
+# final layout (round 6, 12/7/2026): the three swapped rooms as built, and every room with a ceiling fan, fan off and on
+FINAL = []
+for mode in ('heat', 'cool', 'vent'):
+    for fn in (north_bed, study, master):
+        FINAL += [erv(fn, mode, 'B', tag='B'), with_fan(fn, mode, 'B', tag='B')]
+    FINAL += [with_fan(west_bed, mode, 'V'), with_fan(living, mode, 'closed'), with_fan(great, mode)]
+specs += FINAL
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
