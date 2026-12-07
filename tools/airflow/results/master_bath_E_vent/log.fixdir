@@ -1,4 +1,4 @@
-sup        faces  12 area 0.0313 m2 (target 0.0279) cfm 18.9
-exh        faces  16 area 0.0418 m2 (target 0.0413) cfm 20.0
-uc_closet  faces  11 area 0.0285 m2 (target 0.0290) cfm 0.0
-uc_cubby   faces  11 area 0.0285 m2 (target 0.0290) cfm 0.0
+sup        faces  12 area 0.0306 m2 (target 0.0279) cfm 18.9
+exh        faces  16 area 0.0408 m2 (target 0.0413) cfm 20.0
+exh_wc     faces   9 area 0.0229 m2 (target 0.0232) cfm 20.0
+uc_closet  faces  11 area 0.0282 m2 (target 0.0290) cfm 0.0

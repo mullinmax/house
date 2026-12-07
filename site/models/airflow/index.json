@@ -444,57 +444,57 @@
     "file": "master_bath_heat.bin",
     "case": "master_bath_E_heat",
     "origin": [
-     31.0,
+     31.5,
      22.5,
      0.0
     ],
     "step": 0.5,
     "dims": [
-     23,
      22,
+     21,
      18
     ],
     "T_range": [
-     62.2,
-     91.3
+     54.9,
+     90.5
     ]
    },
    "cool": {
     "file": "master_bath_cool.bin",
     "case": "master_bath_E_cool",
     "origin": [
-     31.0,
+     31.5,
      22.5,
      0.0
     ],
     "step": 0.5,
     "dims": [
-     23,
      22,
+     21,
      18
     ],
     "T_range": [
-     57.5,
-     72.9
+     60.6,
+     72.7
     ]
    },
    "vent": {
     "file": "master_bath_vent.bin",
     "case": "master_bath_E_vent",
     "origin": [
-     31.0,
+     31.5,
      22.5,
      0.0
     ],
     "step": 0.5,
     "dims": [
-     23,
      22,
+     21,
      18
     ],
     "T_range": [
-     68.2,
-     70.2
+     68.8,
+     70.3
     ]
    }
   },
