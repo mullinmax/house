@@ -1,19 +1,21 @@
 // Air mixing layer (12/6/2026): dots that ride the simulated air in the rooms that were run through CFD (tools/airflow),
-// coloured by temperature (grey at 70 F, blue cooler, red warmer), with a short tail showing where each one is heading.
+// coloured by temperature (grey at 70 F, blue cooler, red warmer), each drawn as a short trail of where it has been.
 // The data is the steady OpenFOAM result of each room with its doors shut, averaged into 6 in boxes and packed by
 // tools/airflow/make_web_grids.py into site/models/airflow/ (4 bytes a box, a few hundred kB in all). Nothing loads
 // until the layer is first turned on. The air moves at SPEED times its real speed so the slow drift of a room reads.
 const F = 0.3048;
 const SPEED = 2;               // shown at twice real speed
-const TAIL = 2.0;              // tail length in seconds of (shown) travel
+const TAIL = 4.0;              // trail length in seconds of (shown) travel (long enough that a turn reads as a curve)
+const K = 12;                  // points along each trail
+const FADE_IN = 1.5, FADE_OUT = 1.5;   // seconds (shown) a dot takes to fade in after it is born and out before it goes
 const DENSITY = 0.15;          // dots per air box
 const TMID = 70, TSPAN = 6;    // colour: TMID white, TMID - TSPAN full blue, TMID + TSPAN full red
 
-export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
+export function createAirflow({ THREE, scene, base = 'models/airflow/', clip = () => null }) {
   const group = new THREE.Group(); group.name = 'air mixing'; group.visible = false; scene.add(group);
   let index = null, loading = null, on = false, season = 'heat';
   const rooms = [];            // { grid (per season), parts: { pos, life, n } }
-  let lines = null, points = null, P = null, nTotal = 0;
+  let lines = null, P = null, nTotal = 0;
 
   function decode(meta, buf, vmax) {   // bit mask of air boxes, then u, v, w (signed, square root scale) and T for those boxes
     const [nx, ny, nz] = meta.dims, N = nx * ny * nz, mb = Math.ceil(N / 8), bytes = new Uint8Array(buf);
@@ -58,6 +60,7 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
     r.pos[3 * i + 1] = g.origin[1] + (Y + Math.random()) * g.step;
     r.pos[3 * i + 2] = g.origin[2] + (Z + Math.random()) * g.step;
     r.life[i] = (6 + Math.random() * 10) * (age ? Math.random() : 1);
+    r.born[i] = r.life[i];
   }
 
   const col = new THREE.Color();
@@ -68,28 +71,59 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
     return col;
   }
 
+  // Each dot leaves a trail of the places it has been (one point every TAIL / K seconds of shown travel), so a turn shows
+  // as a curve; the dot itself is not drawn (owner, 12/6/2026: "just the trail moving around"). Every trail takes a new
+  // point at the same moment, so the history is one ring of K segment slots shared by all dots, laid out slot by slot:
+  // taking a point rewrites one block (that slot's segment for every dot, newest point to the one before) and uploads
+  // only that block. Slot uRing is the oldest; its segment would join the oldest point to the newest, so the shader hides
+  // it. The vertex shader fades each point by its age (uFrac counts the time since the last point), so the tail end
+  // slides out smoothly. A second, small line set joins each dot's current spot to its newest point, every frame.
+  const U = { uRing: { value: 0 }, uFrac: { value: 0 } };
+  let ring = 0, since = 0, full = false, trail = null, head = null, TP = null, TC = null, last = null;
   function build() {
     nTotal = 0;
     for (const r of rooms) { const g0 = r.grid[season]; r.n = Math.max(300, Math.min(4000, Math.round(g0 ? g0.air.length * DENSITY : 300))); r.off = nTotal; nTotal += r.n; }
-    for (const r of rooms) { r.pos = new Float32Array(3 * r.n); r.life = new Float32Array(r.n); }
-    const lg = new THREE.BufferGeometry();
-    lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6 * nTotal), 3).setUsage(THREE.DynamicDrawUsage));
-    lg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(8 * nTotal), 4).setUsage(THREE.DynamicDrawUsage));
-    lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false }));
-    const pg = new THREE.BufferGeometry();
-    pg.setAttribute('position', lg.getAttribute('position'));
-    pg.setAttribute('color', lg.getAttribute('color'));
-    pg.setDrawRange(0, 0);
-    // heads: every even vertex of the line buffer, drawn as round dots through an index
-    const idx = new Uint32Array(nTotal); for (let i = 0; i < nTotal; i++) idx[i] = 2 * i;
-    pg.setIndex(new THREE.BufferAttribute(idx, 1)); pg.setDrawRange(0, nTotal);
-    points = new THREE.Points(pg, new THREE.PointsMaterial({ size: 4, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false }));
-    for (const o of [lines, points]) { o.frustumCulled = false; o.renderOrder = 5; o.name = 'air mixing'; o.raycast = () => {}; group.add(o); }
-    P = lg.getAttribute('position'); P.colors = lg.getAttribute('color');
+    for (const r of rooms) { r.pos = new Float32Array(3 * r.n); r.life = new Float32Array(r.n); r.born = new Float32Array(r.n); }
+    const N = nTotal, tg = new THREE.BufferGeometry();
+    tg.setAttribute('position', TP = new THREE.BufferAttribute(new Float32Array(3 * 2 * K * N), 3).setUsage(THREE.DynamicDrawUsage));
+    tg.setAttribute('color', TC = new THREE.BufferAttribute(new Float32Array(4 * 2 * K * N), 4).setUsage(THREE.DynamicDrawUsage));
+    const sl = new Float32Array(2 * K * N);      // which ring slot each vertex's point was taken in
+    for (let j = 0; j < K; j++) for (let i = 0; i < N; i++) { const v = 2 * (j * N + i); sl[v] = j; sl[v + 1] = (j - 1 + K) % K; }
+    tg.setAttribute('aSlot', new THREE.BufferAttribute(sl, 1));
+    const sg = new Float32Array(2 * K * N); for (let j = 0; j < K; j++) sg.fill(j, 2 * j * N, 2 * (j + 1) * N);
+    tg.setAttribute('aSeg', new THREE.BufferAttribute(sg, 1));
+    const tm = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false });
+    tm.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = 'attribute float aSlot, aSeg;\nuniform float uRing, uFrac;\n' + sh.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
+        vColor.a *= aSeg == uRing ? 0.0 : max(0.0, 1.0 - (mod(uRing - aSlot - 1.0 + ${K}.0, ${K}.0) + uFrac) / ${K}.0);`);
+    };
+    tm.customProgramCacheKey = () => 'airTrail' + K;
+    trail = new THREE.LineSegments(tg, tm);
+    const hg = new THREE.BufferGeometry();
+    hg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6 * N), 3).setUsage(THREE.DynamicDrawUsage));
+    hg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(8 * N), 4).setUsage(THREE.DynamicDrawUsage));
+    head = new THREE.LineSegments(hg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false }));
+    const cp = clip();     // the height slice hides air above the cut, like the rest of the house
+    for (const o of [trail, head]) {
+      if (cp) o.material.clippingPlanes = cp;
+      o.frustumCulled = false; o.renderOrder = 5; o.name = 'air mixing'; o.raycast = () => {}; group.add(o);
+    }
+    P = hg.getAttribute('position'); P.colors = hg.getAttribute('color');
+    last = new Float32Array(7 * N);          // each dot's newest trail point: x, y, z (world), r, g, b, a
     reseed();
   }
+  // a dot is (re)born: its newest point is where it starts, invisible, so no line jumps across the room. Its old trail
+  // stays where it was and fades out with age.
+  function resetTrail(r, i) {
+    const q = 7 * (r.off + i);
+    last[q] = r.pos[3 * i] * F; last[q + 1] = r.pos[3 * i + 2] * F; last[q + 2] = r.pos[3 * i + 1] * F; last[q + 6] = 0;
+  }
 
-  function reseed() { for (const r of rooms) if (r.grid[season]) for (let i = 0; i < r.n; i++) spawn(r, i, true); else r.life.fill(-1); }
+  function reseed() {
+    for (const r of rooms) if (r.grid[season]) for (let i = 0; i < r.n; i++) { spawn(r, i, true); resetTrail(r, i); } else r.life.fill(-1);
+    TC.array.fill(0); full = true;          // the whole trail buffer goes up on the next frame
+  }
 
   // index first, then only the season on show (about 0.8 MB a season); the others load when first picked
   async function load() {
@@ -111,34 +145,63 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/' }) {
   function update(dt) {
     if (!on || !P) return;
     dt = Math.min(dt, 0.05) * SPEED;
-    const A = P.array, Cc = P.colors.array;
+    const A = P.array, C = P.colors.array, N = nTotal, step = TAIL / K, TA = TP.array, TCa = TC.array;
+    since += dt;
+    const turn = since >= step;               // time for every trail to take a new point
+    if (turn) { since %= step; ring = (ring + 1) % K; }
+    const blk = ((ring - 1 + K) % K) * N;     // the newest slot's block of segments
+    const fr = 1 - (since / step) / K;        // the newest point's fade
     for (const r of rooms) {
       const g = r.grid[season];
       for (let i = 0; i < r.n; i++) {
-        const k = 6 * (r.off + i);
-        if (!g) { for (let m = 0; m < 6; m++) A[k + m] = 0; P.colors.array[8 * (r.off + i) + 3] = 0; continue; }
+        const p = r.off + i, k = 6 * p, q = 8 * p, L = 7 * p;
+        if (!g) { C[q + 3] = C[q + 7] = 0; if (turn) { const v = 2 * (blk + p); TCa[4 * v + 3] = TCa[4 * v + 7] = 0; } continue; }
         let x = r.pos[3 * i], y = r.pos[3 * i + 1], z = r.pos[3 * i + 2];
         let s = sample(g, x, y, z);
         r.life[i] -= dt;
-        if (!s || r.life[i] <= 0) { spawn(r, i, false); x = r.pos[3 * i]; y = r.pos[3 * i + 1]; z = r.pos[3 * i + 2]; s = sample(g, x, y, z); if (!s) continue; }
-        // midpoint step
-        const mx = x + s.u * dt / 2, my = y + s.v * dt / 2, mz = z + s.w * dt / 2;
-        const s2 = sample(g, mx, my, mz) || s;
-        const u = s2.u, v = s2.v, w = s2.w, T = s2.T;
-        x += u * dt; y += v * dt; z += w * dt;
-        if (!sample(g, x, y, z)) { r.life[i] = 0; }
+        if (!s || r.life[i] <= 0) {
+          spawn(r, i, false); resetTrail(r, i);
+          x = r.pos[3 * i]; y = r.pos[3 * i + 1]; z = r.pos[3 * i + 2]; s = sample(g, x, y, z); if (!s) continue;
+        }
+        // midpoint steps, each under a quarter box, so a fast dot can never hop over a wall one box thick (the
+        // master bath's shower and water closet walls are 3.5 to 5.5 in)
+        const nsub = Math.min(8, Math.ceil(Math.hypot(s.u, s.v, s.w) * dt / (0.25 * g.step)) || 1), h = dt / nsub;
+        let T2 = s.T;                         // sample() hands back one shared object, so keep just the temperature
+        for (let j = 0; j < nsub; j++) {
+          const s1 = j ? sample(g, x, y, z) : s; if (!s1) break;
+          const mx = x + s1.u * h / 2, my = y + s1.v * h / 2, mz = z + s1.w * h / 2;
+          const sm = sample(g, mx, my, mz);
+          // about to leave the air (into a grille or a wall box): stop there and fade out quickly rather than vanish
+          if (!sm) { r.life[i] = Math.min(r.life[i], FADE_OUT / 2); break; }
+          const nx = x + sm.u * h, ny = y + sm.v * h, nz = z + sm.w * h;
+          T2 = sm.T;
+          if (!sample(g, nx, ny, nz)) { r.life[i] = Math.min(r.life[i], FADE_OUT / 2); break; }
+          x = nx; y = ny; z = nz;
+        }
         r.pos[3 * i] = x; r.pos[3 * i + 1] = y; r.pos[3 * i + 2] = z;
         // world: plan (x, y, z) -> (x, z, y) metres
-        const tl = TAIL;
-        A[k] = x * F; A[k + 1] = z * F; A[k + 2] = y * F;
-        A[k + 3] = (x - u * tl) * F; A[k + 4] = (z - w * tl) * F; A[k + 5] = (y - v * tl) * F;
-        const c = tempColor(T);
-        const fade = Math.min(1, r.life[i] / 1.5);              // fade out over the last moment of life
-        const q = 8 * (r.off + i);
-        Cc[q] = c.r; Cc[q + 1] = c.g; Cc[q + 2] = c.b; Cc[q + 3] = fade;
-        Cc[q + 4] = c.r; Cc[q + 5] = c.g; Cc[q + 6] = c.b; Cc[q + 7] = 0;       // the tail fades to nothing
+        const wx = x * F, wy = z * F, wz = y * F;
+        const c = tempColor(T2), a = Math.min(1, r.life[i] / FADE_OUT, (r.born[i] - r.life[i]) / FADE_IN);   // fades in when born, out at the end
+        if (turn) {        // a new trail point here, joined to the one before
+          const v = 2 * (blk + p);
+          TA[3 * v] = wx; TA[3 * v + 1] = wy; TA[3 * v + 2] = wz;
+          TA[3 * v + 3] = last[L]; TA[3 * v + 4] = last[L + 1]; TA[3 * v + 5] = last[L + 2];
+          TCa[4 * v] = c.r; TCa[4 * v + 1] = c.g; TCa[4 * v + 2] = c.b; TCa[4 * v + 3] = a;
+          TCa[4 * v + 4] = last[L + 3]; TCa[4 * v + 5] = last[L + 4]; TCa[4 * v + 6] = last[L + 5]; TCa[4 * v + 7] = last[L + 6];
+          last[L] = wx; last[L + 1] = wy; last[L + 2] = wz; last[L + 3] = c.r; last[L + 4] = c.g; last[L + 5] = c.b; last[L + 6] = a;
+        }
+        // the dot's current spot to its newest point
+        A[k] = wx; A[k + 1] = wy; A[k + 2] = wz; A[k + 3] = last[L]; A[k + 4] = last[L + 1]; A[k + 5] = last[L + 2];
+        C[q] = c.r; C[q + 1] = c.g; C[q + 2] = c.b; C[q + 3] = a;
+        C[q + 4] = last[L + 3]; C[q + 5] = last[L + 4]; C[q + 6] = last[L + 5]; C[q + 7] = last[L + 6] * fr;
       }
     }
+    if (full) { TP.clearUpdateRanges(); TC.clearUpdateRanges(); TP.needsUpdate = TC.needsUpdate = true; full = false; }
+    else if (turn) {
+      TP.clearUpdateRanges(); TP.addUpdateRange(6 * blk, 6 * N); TP.needsUpdate = true;
+      TC.clearUpdateRanges(); TC.addUpdateRange(8 * blk, 8 * N); TC.needsUpdate = true;
+    }
+    U.uRing.value = ring; U.uFrac.value = since / step;
     P.needsUpdate = true; P.colors.needsUpdate = true;
   }
 
