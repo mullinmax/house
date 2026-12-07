@@ -435,7 +435,7 @@
      "spec": "Supply",
      "qty": 10,
      "unit": "x 5 ft",
-     "where": "43 ft in the model",
+     "where": "42 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -483,9 +483,9 @@
     {
      "item": "8 in round pipe, 30 ga snap lock",
      "spec": "Supply",
-     "qty": 12,
+     "qty": 13,
      "unit": "x 5 ft",
-     "where": "54 ft in the model",
+     "where": "56 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -523,9 +523,9 @@
     {
      "item": "6 in flex duct, R-6 insulated",
      "spec": "Return runs through the trusses",
-     "qty": 2,
+     "qty": 1,
      "unit": "x 25 ft box",
-     "where": "40 ft in the model",
+     "where": "4 ft in the model",
      "note": "Pull it tight, no sags; support every 4 ft",
      "price": "",
      "status": ""
@@ -573,7 +573,7 @@
     {
      "item": "8 in adjustable 90 elbow",
      "spec": "",
-     "qty": 17,
+     "qty": 19,
      "unit": "ea",
      "where": "Counted from the bends in the model",
      "note": "",
@@ -611,19 +611,9 @@
      "status": ""
     },
     {
-     "item": "6 in round takeoff (starting collar)",
-     "spec": "Off a rectangular trunk, main or plenum",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
      "item": "6 in round takeoff (starting collar) with volume damper",
      "spec": "Off a rectangular trunk, main or plenum",
-     "qty": 11,
+     "qty": 10,
      "unit": "ea",
      "where": "",
      "note": "Supply branches get a manual damper to set at air balancing (M-10)",
@@ -663,7 +653,7 @@
     {
      "item": "10 x 6 in tee or wye",
      "spec": "Branch into a round main",
-     "qty": 2,
+     "qty": 1,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -829,7 +819,37 @@
      "status": ""
     },
     {
+     "item": "12 x 6 in supply to Bedroom 1, west register",
+     "spec": "Fabricated",
+     "qty": 1,
+     "unit": "piece",
+     "where": "0.3 ft, 0 turns",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
+     "item": "12 x 6 in supply to Bedroom 1, east register",
+     "spec": "Fabricated",
+     "qty": 1,
+     "unit": "piece",
+     "where": "0.3 ft, 0 turns",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
      "item": "20 x 4 in study high return boot",
+     "spec": "Fabricated",
+     "qty": 1,
+     "unit": "piece",
+     "where": "1.4 ft, 0 turns",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
+     "item": "20 x 4 in bedroom 2 high return",
      "spec": "Fabricated",
      "qty": 1,
      "unit": "piece",
@@ -863,7 +883,7 @@
      "spec": "In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit)",
      "qty": 3,
      "unit": "ea",
-     "where": "32 ft total",
+     "where": "29 ft total",
      "note": "Plus one stack head per stack, or a header box",
      "price": "",
      "status": ""
@@ -957,16 +977,6 @@
      "status": ""
     },
     {
-     "item": "12 x 6 in sidewall boot x 6 in round",
-     "spec": "",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
      "item": "12 x 6 in sidewall boot x 7 in round",
      "spec": "",
      "qty": 1,
@@ -979,7 +989,7 @@
     {
      "item": "14 x 6 in sidewall boot x 8 in round",
      "spec": "",
-     "qty": 6,
+     "qty": 5,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -988,16 +998,6 @@
     },
     {
      "item": "14 x 8 in ceiling boot x 8 in round",
-     "spec": "",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
-     "item": "14 x 8 in sidewall boot x 8 in round",
      "spec": "",
      "qty": 1,
      "unit": "ea",
@@ -1047,9 +1047,19 @@
      "status": ""
     },
     {
+     "item": "Wall stack boot for a 12 x 6 in grille",
+     "spec": "",
+     "qty": 4,
+     "unit": "ea",
+     "where": "",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
      "item": "Wall stack boot for a 14 x 8 in grille",
      "spec": "",
-     "qty": 6,
+     "qty": 2,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -1099,7 +1109,7 @@
     {
      "item": "14 x 8 in sidewall return grille",
      "spec": "Return",
-     "qty": 6,
+     "qty": 2,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -1108,6 +1118,16 @@
     },
     {
      "item": "22 x 4-1/2 in sidewall return grille",
+     "spec": "Return",
+     "qty": 2,
+     "unit": "ea",
+     "where": "",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
+     "item": "30 x 8 in sidewall return grille",
      "spec": "Return",
      "qty": 1,
      "unit": "ea",
@@ -1159,7 +1179,7 @@
     {
      "item": "12 x 6 in sidewall supply register",
      "spec": "Supply",
-     "qty": 2,
+     "qty": 5,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -1169,7 +1189,7 @@
     {
      "item": "14 x 6 in sidewall supply register",
      "spec": "Supply",
-     "qty": 6,
+     "qty": 5,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -1178,16 +1198,6 @@
     },
     {
      "item": "14 x 8 in ceiling supply register",
-     "spec": "Supply",
-     "qty": 1,
-     "unit": "ea",
-     "where": "",
-     "note": "",
-     "price": "",
-     "status": ""
-    },
-    {
-     "item": "14 x 8 in sidewall supply register",
      "spec": "Supply",
      "qty": 1,
      "unit": "ea",
@@ -1227,9 +1237,9 @@
     {
      "item": "Duct mastic, water based, UL 181",
      "spec": "",
-     "qty": 6,
+     "qty": 7,
      "unit": "gal",
-     "where": "About 240 joints",
+     "where": "About 249 joints",
      "note": "",
      "price": "",
      "status": ""
@@ -1257,7 +1267,7 @@
     {
      "item": "Flex duct clamps or nylon duct ties",
      "spec": "2 per flex connection",
-     "qty": 24,
+     "qty": 16,
      "unit": "ea",
      "where": "",
      "note": "",
@@ -1267,7 +1277,7 @@
     {
      "item": "Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap",
      "spec": "Rigid every 5 ft, flex every 4 ft, rect every 4 ft",
-     "qty": 108,
+     "qty": 99,
      "unit": "hangers",
      "where": "About 3 ft of strap each",
      "note": "",
@@ -1404,7 +1414,19 @@
    "cfm": null,
    "flex": false,
    "crosses": 0,
-   "stacks": 2
+   "stacks": 0
+  },
+  {
+   "id": "return_bed2",
+   "name": "Bedroom 2 high return",
+   "system": "Return",
+   "room": "Bedroom 2",
+   "size": "20 x 4 in",
+   "ft": 1.4100000000000001,
+   "cfm": null,
+   "flex": false,
+   "crosses": 0,
+   "stacks": 0
   },
   {
    "id": "return_bed23",
@@ -1412,11 +1434,11 @@
    "system": "Return",
    "room": "",
    "size": "10 in round",
-   "ft": 22.302025279451623,
+   "ft": 18.99975470439895,
    "cfm": null,
    "flex": true,
-   "crosses": 2,
-   "stacks": 3
+   "crosses": 1,
+   "stacks": 2
   },
   {
    "id": "return_main",
@@ -1441,18 +1463,6 @@
    "flex": false,
    "crosses": 0,
    "stacks": 0
-  },
-  {
-   "id": "return_study",
-   "name": "Study return",
-   "system": "Return",
-   "room": "",
-   "size": "6 in round",
-   "ft": 34.90612402444599,
-   "cfm": null,
-   "flex": true,
-   "crosses": 14,
-   "stacks": 1
   },
   {
    "id": "return_study_high",
@@ -1492,27 +1502,39 @@
   },
   {
    "id": "s_bed1",
-   "name": "Supply to Bedroom 1",
+   "name": "Supply to Bedroom 1, west register",
    "system": "Supply",
    "room": "Bedroom 1",
-   "size": "8 in round",
-   "ft": 0.815199999999999,
-   "cfm": 138,
+   "size": "12 x 6 in",
+   "ft": 0.31299999999999883,
+   "cfm": 69,
    "flex": false,
    "crosses": 0,
-   "stacks": 0
+   "stacks": 1
+  },
+  {
+   "id": "s_bed1b",
+   "name": "Supply to Bedroom 1, east register",
+   "system": "Supply",
+   "room": "Bedroom 1",
+   "size": "12 x 6 in",
+   "ft": 0.31299999999999883,
+   "cfm": 69,
+   "flex": false,
+   "crosses": 0,
+   "stacks": 1
   },
   {
    "id": "s_bed2",
    "name": "Supply to Bedroom 2",
    "system": "Supply",
    "room": "Bedroom 2",
-   "size": "6 in round",
-   "ft": 0.8000000000000007,
+   "size": "8 in round",
+   "ft": 2.704291666666668,
    "cfm": 78,
    "flex": false,
    "crosses": 0,
-   "stacks": 0
+   "stacks": 1
   },
   {
    "id": "s_bed3",
@@ -1724,11 +1746,11 @@
    "system": "Supply",
    "room": "Bedroom 4 / study",
    "size": "8 in round",
-   "ft": 0.8000000000000007,
+   "ft": 2.704291666666668,
    "cfm": 98,
    "flex": false,
    "crosses": 0,
-   "stacks": 0
+   "stacks": 1
   },
   {
    "id": "s_utility",

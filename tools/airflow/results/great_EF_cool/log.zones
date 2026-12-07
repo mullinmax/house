@@ -1,0 +1,7 @@
+fan0 350 fan disk cells
+glass 2229 2.337 m3 888 W
+roof 6655 6.978 m3 444 W
+extwall 5657 5.931 m3 296 W
+people 22672 23.771 m3 444 W
+kitchen 3024 3.171 m3 296 W
+floorsun 1485 1.557 m3 592 W

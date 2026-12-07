@@ -1,0 +1,4 @@
+fan0 620 fan disk cells
+glass 1600 0.710 m3 -612 W
+roof 7725 3.430 m3 -612 W
+upperwall 3830 1.701 m3 -306 W

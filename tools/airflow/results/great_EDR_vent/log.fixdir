@@ -1,0 +1,17 @@
+sup_k0     faces   4 area 0.0414 m2 (target 0.0390) cfm 43.6
+   dir [ 0.    -0.866 -0.5  ] normal [-0. -1. -0.] speed 0.57 m/s
+sup_k1     faces   4 area 0.0414 m2 (target 0.0390) cfm 43.2
+   dir [ 0.    -0.866 -0.5  ] normal [-0. -1. -0.] speed 0.57 m/s
+sup_k2     faces   4 area 0.0414 m2 (target 0.0390) cfm 43.2
+   dir [ 0.    -0.866 -0.5  ] normal [-0. -1. -0.] speed 0.57 m/s
+sup_f0     faces   4 area 0.0414 m2 (target 0.0390) cfm 41.9
+   dir [ 0.    -0.866 -0.5  ] normal [-0. -1. -0.] speed 0.55 m/s
+sup_f1     faces   4 area 0.0414 m2 (target 0.0390) cfm 41.9
+   dir [ 0.    -0.866 -0.5  ] normal [-0. -1. -0.] speed 0.55 m/s
+ret_main   faces  45 area 0.4633 m2 (target 0.4387) cfm 192.4
+uc_util    faces   3 area 0.0309 m2 (target 0.0290) cfm 0.0
+uc_powder  faces   3 area 0.0309 m2 (target 0.0290) cfm 0.0
+uc_living  faces   3 area 0.0309 m2 (target 0.0290) cfm 0.0
+uc_linen   faces   3 area 0.0310 m2 (target 0.0290) cfm 0.0
+uc_pantry  faces   3 area 0.0310 m2 (target 0.0290) cfm 0.0
+barn_gap   faces  14 area 0.1449 m2 (target 0.1394) cfm 0.0

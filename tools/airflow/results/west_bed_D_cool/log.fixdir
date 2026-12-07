@@ -1,0 +1,11 @@
+sup0       faces   6 area 0.0154 m2 (target 0.0155) cfm 28.5
+   dir [ 0.707  0.    -0.707] normal [-0. -0. -1.] speed 1.24 m/s
+sup1       faces   6 area 0.0154 m2 (target 0.0155) cfm 28.5
+   dir [ 0.     0.707 -0.707] normal [-0. -0. -1.] speed 1.24 m/s
+sup2       faces   6 area 0.0154 m2 (target 0.0155) cfm 28.5
+   dir [-0.707  0.    -0.707] normal [-0. -0. -1.] speed 1.24 m/s
+sup3       faces   6 area 0.0154 m2 (target 0.0155) cfm 28.5
+   dir [ 0.    -0.707 -0.707] normal [-0. -0. -1.] speed 1.24 m/s
+ret0       faces  28 area 0.0720 m2 (target 0.0723) cfm 44.5
+ret1       faces  28 area 0.0720 m2 (target 0.0723) cfm 44.5
+ucut       faces   6 area 0.0154 m2 (target 0.0155) cfm 0.0
