@@ -163,16 +163,25 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/', clip = (
           spawn(r, i, false); resetTrail(r, i);
           x = r.pos[3 * i]; y = r.pos[3 * i + 1]; z = r.pos[3 * i + 2]; s = sample(g, x, y, z); if (!s) continue;
         }
-        // midpoint step
-        const mx = x + s.u * dt / 2, my = y + s.v * dt / 2, mz = z + s.w * dt / 2;
-        const s2 = sample(g, mx, my, mz) || s;
-        const nx = x + s2.u * dt, ny = y + s2.v * dt, nz = z + s2.w * dt;
-        // about to leave the air (into a grille or a wall box): stop there and fade out quickly rather than vanish
-        if (sample(g, nx, ny, nz)) { x = nx; y = ny; z = nz; } else r.life[i] = Math.min(r.life[i], FADE_OUT / 2);
+        // midpoint steps, each under a quarter box, so a fast dot can never hop over a wall one box thick (the
+        // master bath's shower and water closet walls are 3.5 to 5.5 in)
+        const nsub = Math.min(8, Math.ceil(Math.hypot(s.u, s.v, s.w) * dt / (0.25 * g.step)) || 1), h = dt / nsub;
+        let T2 = s.T;                         // sample() hands back one shared object, so keep just the temperature
+        for (let j = 0; j < nsub; j++) {
+          const s1 = j ? sample(g, x, y, z) : s; if (!s1) break;
+          const mx = x + s1.u * h / 2, my = y + s1.v * h / 2, mz = z + s1.w * h / 2;
+          const sm = sample(g, mx, my, mz);
+          // about to leave the air (into a grille or a wall box): stop there and fade out quickly rather than vanish
+          if (!sm) { r.life[i] = Math.min(r.life[i], FADE_OUT / 2); break; }
+          const nx = x + sm.u * h, ny = y + sm.v * h, nz = z + sm.w * h;
+          T2 = sm.T;
+          if (!sample(g, nx, ny, nz)) { r.life[i] = Math.min(r.life[i], FADE_OUT / 2); break; }
+          x = nx; y = ny; z = nz;
+        }
         r.pos[3 * i] = x; r.pos[3 * i + 1] = y; r.pos[3 * i + 2] = z;
         // world: plan (x, y, z) -> (x, z, y) metres
         const wx = x * F, wy = z * F, wz = y * F;
-        const c = tempColor(s2.T), a = Math.min(1, r.life[i] / FADE_OUT, (r.born[i] - r.life[i]) / FADE_IN);   // fades in when born, out at the end
+        const c = tempColor(T2), a = Math.min(1, r.life[i] / FADE_OUT, (r.born[i] - r.life[i]) / FADE_IN);   // fades in when born, out at the end
         if (turn) {        // a new trail point here, joined to the one before
           const v = 2 * (blk + p);
           TA[3 * v] = wx; TA[3 * v + 1] = wy; TA[3 * v + 2] = wz;
