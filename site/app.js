@@ -1134,7 +1134,7 @@ function applyToggles() {
   $('rowAir').classList.toggle('off', !layerOn('Ducts'));
   $('rowAircool').classList.toggle('off', !airOn || layerOn('Airvent'));
   $('rowAirvent').classList.toggle('off', !airOn);
-  if (airOn && !airTold) { airTold = true; toast('Air mixing: dots follow the simulated air at 2x speed. Grey is 70 F, blue cooler, red warmer (full colour 6 F off). Each room is simulated on its own with its doors shut.', 6000); }
+  if (airOn && !airTold) { airTold = true; toast('Air mixing: dots follow the simulated air at 2x speed. Grey is 70 F, blue cooler, red warmer (full colour 6 F off). Each room is simulated on its own with its doors shut. Turn a ceiling fan on to see that room with its fan running.', 7000); }
   if (airOn || airflow.loaded) airflow.set(airOn, layerOn('Airvent') ? 'vent' : layerOn('Aircool') ? 'cool' : 'heat').catch((e) => { console.error(e); toast('The air mixing data could not be loaded.'); });
   syncBatches();
   shadowDirty = true;
@@ -1926,6 +1926,7 @@ function frame() {
     if (op.type === 'spin') {        // fans spin up over about 2 s and coast down over 4; spinning blades do not redo the shadows
       op.t = op.target > op.t ? Math.min(1, op.t + raw / 2) : Math.max(0, op.t - raw / 4);
       if (op.t > 0) { op.ang = (op.ang + op.t * 15 * raw) % (Math.PI * 2); op.obj.rotation.y = op.ang; }
+      airflow.fan(op.obj.name.split(' ')[0], op.target > 0);     // the Air mixing layer shows that room's fan on run
       continue;
     }
     if (op.t !== op.target) { op.t = op.target > op.t ? Math.min(1, op.t + raw / 0.4) : Math.max(0, op.t - raw / 0.4); applyOp(op); }

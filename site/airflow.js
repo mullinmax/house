@@ -9,12 +9,16 @@ const TAIL = 4.0;              // trail length in seconds of (shown) travel (lon
 const K = 12;                  // points along each trail
 const FADE_IN = 1.5, FADE_OUT = 1.5;   // seconds (shown) a dot takes to fade in after it is born and out before it goes
 const DENSITY = 0.15;          // dots per air box
-const TMID = 70, TSPAN = 6;    // colour: TMID white, TMID - TSPAN full blue, TMID + TSPAN full red
+const TMID = 70, TSPAN = 6;
+// Ceiling fans (12/7/2026): a room whose fan is spinning shows its fan on run (<season>_fan in index.json) instead.
+const FAN_ROOM = { fan_bed1: 'master', fan_bed2: 'north_bed', fan_bed3: 'west_bed', fan_study: 'study', fan_living: 'living', fan_family: 'great' };    // colour: TMID white, TMID - TSPAN full blue, TMID + TSPAN full red
 
 export function createAirflow({ THREE, scene, base = 'models/airflow/', clip = () => null }) {
   const group = new THREE.Group(); group.name = 'air mixing'; group.visible = false; scene.add(group);
   let index = null, loading = null, on = false, season = 'heat';
-  const rooms = [];            // { grid (per season), parts: { pos, life, n } }
+  const rooms = [];            // { grid (per season, and '<season>_fan'), parts: { pos, life, n } }
+  const fansOn = new Set();    // rooms whose ceiling fan is on
+  const gridOf = (r) => (fansOn.has(r.id) && r.grid[season + '_fan']) || r.grid[season];
   let lines = null, P = null, nTotal = 0;
 
   function decode(meta, buf, vmax) {   // bit mask of air boxes, then u, v, w (signed, square root scale) and T for those boxes
@@ -53,7 +57,7 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/', clip = (
   }
 
   function spawn(r, i, age) {
-    const g = r.grid[season];
+    const g = gridOf(r);
     const c = g.air[(Math.random() * g.air.length) | 0], [nx, ny] = g.dims;
     const X = c % nx, Y = ((c / nx) | 0) % ny, Z = (c / (nx * ny)) | 0;
     r.pos[3 * i] = g.origin[0] + (X + Math.random()) * g.step;
@@ -139,7 +143,17 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/', clip = (
       const buf = await (await fetch(base + m.file, { cache: 'no-cache' })).arrayBuffer();
       r.grid[s] = decode(m, buf, index.vmax);
     }));
-    return pending[s];
+    return Promise.all([pending[s], ...[...fansOn].map((id) => loadFan(id, s))]);
+  }
+  // one room's fan on grid for a season (about 50 kB), fetched the first time that fan runs with the layer on
+  const pendingFan = {};
+  function loadFan(id, s) {
+    const r = rooms.find((q) => q.id === id), k = s + '_fan', m = r && r.meta[k];
+    if (!m) return Promise.resolve();
+    return (pendingFan[id + k] = pendingFan[id + k] || (async () => {
+      const buf = await (await fetch(base + m.file, { cache: 'no-cache' })).arrayBuffer();
+      r.grid[k] = decode(m, buf, index.vmax);
+    })());
   }
 
   function update(dt) {
@@ -152,7 +166,7 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/', clip = (
     const blk = ((ring - 1 + K) % K) * N;     // the newest slot's block of segments
     const fr = 1 - (since / step) / K;        // the newest point's fade
     for (const r of rooms) {
-      const g = r.grid[season];
+      const g = gridOf(r);
       for (let i = 0; i < r.n; i++) {
         const p = r.off + i, k = 6 * p, q = 8 * p, L = 7 * p;
         if (!g) { C[q + 3] = C[q + 7] = 0; if (turn) { const v = 2 * (blk + p); TCa[4 * v + 3] = TCa[4 * v + 7] = 0; } continue; }
@@ -216,5 +230,12 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/', clip = (
       if (s !== season) { await loadSeason(s); season = s; if (P) reseed(); }
     },
     update,
+    // a ceiling fan started or stopped (equipment id, e.g. fan_bed1). The dots carry on where they are and simply
+    // follow the other run's air, so the change shows as the room's air turning over.
+    fan(id, spinning) {
+      const room = FAN_ROOM[id]; if (!room || fansOn.has(room) === !!spinning) return;
+      if (spinning) fansOn.add(room); else fansOn.delete(room);
+      if (spinning && index) loadFan(room, season).catch((e) => console.error(e));
+    },
   };
 }
