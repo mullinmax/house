@@ -201,7 +201,7 @@ Estimated from the joint and length counts above.
 | Supply to Bedroom 1, east register | Supply | Bedroom 1 | 12 x 6 in | 0.3 | 69 |  |  | 1 |
 | Supply to Bedroom 2 | Supply | Bedroom 2 | 8 in round | 2.7 | 78 |  |  | 1 |
 | Supply to Bedroom 3 | Supply | Bedroom 3 | 8 in round | 4.1 | 127 |  |  |  |
-| Supply to Closet 1 | Supply | Closet 1 | 6 in round | 2.6 | 33 |  |  |  |
+| Supply to Closet 1 | Supply | Closet 1 | 6 in round | 2.9 | 33 |  |  |  |
 | Supply to Closet 2 | Supply | Closet 2 | 6 in round | 6.0 | 32 |  |  |  |
 | Supply to Closet 3 | Supply | Closet 3 | 6 in round | 0.8 | 26 |  |  |  |
 | Supply to Entry / family | Supply | Entry / family | 8 in round | 18.9 | 112 |  |  |  |

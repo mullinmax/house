@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write every room spec. Model feet: x east, y south, z up (slab top 0). Positions from site/models/equipment.json,
 house.json and config.toml (12/5/2026). CFMs are the duct_balance.py deliveries with dampers open."""
-import json, os, sys
+import json, math, os, sys
 BTU = 0.29307                       # W per BTU/h
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs')
 DT = {'heat': 25.0, 'cool': -20.0}  # supply minus room, F: water to air heat pump about 95 F heating, 55 F cooling
@@ -370,7 +370,7 @@ def rest(mode):
                      [('ceiling', 'B(z0=8.75)', 1.0)],
                      [('dryer', 'B(17.0,22.0,15.3,17.5,0.2,3.2)', 0.6), ('ceiling', 'B(z0=8.75)', 0.4)]))
     out.append(small('master_closet', (31.12, 15.49, 42.5, 22.87), mode, 9.0,
-                     [S_('sup', 'top', [33.156, 18.9, 9.0], [6, 10], 33.0)],   # 2 in west, turned (PR 168: shares its truss bay with the toilet exhaust)
+                     [S_('sup', 'top', [38.656, 19.2, 9.0], [6, 10], 33.0)],   # east bay over the open floor (owner, 12/7/2026; was over the west shelving at x 33.16)
                      [UC('uc_bed', 'N', 35.6, 15.49), UC('uc_laundry', 'W', 16.8, 31.12), UC('uc_bath', 'S', 35.7, 22.87)],
                      [('ewall', 'B(x0=42.25)', 0.6), ('slabedge', 'B(x0=39.5, z1=0.25)', 0.4)],
                      [('ewall', 'B(x0=42.25)', 0.5), ('ceiling', 'B(z0=8.75)', 0.5)]))
@@ -429,17 +429,27 @@ for mode in ('heat', 'cool', 'vent'):
     specs.append(erv(great, mode))
     for k in range(10):
         specs.append(erv(lambda m, k=k: rest(m)[k], mode))
-# ceiling fans (equipment.json fan_*): blade centre and diameter. Winter (heat, vent): reverse, low, blowing up
-# (about 0.55 m/s through the disk, roughly 1,500 to 2,000 CFM). Summer (cool): forward, medium, down (1.2 m/s).
-FANS = {'master': ([37.6, 6.6, 8.50], 52), 'north_bed': ([11.0, 5.6, 8.50], 44), 'west_bed': ([8.7, 17.0, 8.15], 48),
-        'study': ([27.4, 5.6, 8.50], 42), 'living': ([23.89, 28.75, 12.5], 60), 'great': ([23.9, 43.3, 9.0], 60)}
+# ceiling fans (equipment.json fan_*): blade centre, the chosen fan's blade sweep, and its LOWEST speed (owner, 12/7/2026:
+# the fans will run slow, for gentle mixing). Winter (heat, vent): reverse, blowing up; summer (cool): forward, down.
+# Disk speed v = 0.7 x the rated low speed CFM / blade disk area: the rated CFM is measured under the fan and includes air
+# the jet pulls along, so the flow through the blades themselves is taken as 70% of it (ASSUMED).
+#   Minka Aire Simple 44 (F786): 1,626 CFM, 3.7 W low  -> 0.55 m/s   (north bedroom, west bedroom, study)
+#   Minka Aire Concept IV 54 (F465L): low speed CFM not published, taken as 1,700 (ASSUMED) -> 0.38 m/s (master)
+#   Minka Aire Dyno XL 60 (F1001): 1,807 CFM, 3.2 W low -> 0.33 m/s   (living room, dining)
+# Before 12/7/2026 the fan on runs used the modelled sizes (52, 44, 48, 42, 60, 60 in) at 0.55 m/s up in winter and
+# 1.2 m/s down in summer (about a medium speed).
+LOW_CFM = {44: 1626.0, 54: 1700.0, 60: 1807.0}
+def v_low(d):
+    return round(0.7 * LOW_CFM[d] * 0.000471947 / (math.pi * (d * 0.0254 / 2) ** 2), 3)
+FANS = {'master': ([37.6, 6.6, 8.50], 54), 'north_bed': ([11.0, 5.6, 8.50], 44), 'west_bed': ([8.7, 17.0, 8.15], 44),
+        'study': ([27.4, 5.6, 8.50], 44), 'living': ([23.89, 28.75, 12.5], 60), 'great': ([23.9, 43.3, 9.0], 60)}
 
 
 def with_fan(fn, mode, *a, tag=''):
     s = erv(fn, mode, *a, tag=tag)
     at, d = FANS[s['room']]
     up = mode in ('heat', 'vent')
-    s['fans'] = [dict(name='fan0', at=at, dia_in=d, v=0.55 if up else 1.2, dir=1 if up else -1)]
+    s['fans'] = [dict(name='fan0', at=at, dia_in=d, v=v_low(d), dir=1 if up else -1)]
     s['layout'] += 'F'; s['name'] = '%s_%s_%s' % (s['room'], s['layout'], mode)
     return s
 
