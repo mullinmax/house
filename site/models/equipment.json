@@ -3475,7 +3475,7 @@
    "layer": "fans",
    "builder": "ceiling_fan",
    "size": [
-    60,
+    65,
     41.4
    ],
    "at": [
@@ -3485,14 +3485,14 @@
    ],
    "facing": 0,
    "slope": 0.1667,
-   "blades": 3,
+   "blades": 10,
    "light": false,
    "info": {
-    "model": "60 in DC ceiling fan, matte black with light oak blades (ASSUMED)",
+    "model": "Minka Aire Barn 65 in, F864L-HBZ (heirloom bronze, barnwood blades), Bond built in",
     "specs": [
      [
       "Size",
-      "60 in, 3 blades"
+      "65 in, 10 blades"
      ],
      [
       "Blades",
@@ -3507,12 +3507,25 @@
       "DC, 6 speeds and reverse, wall control or remote"
      ],
      [
+      "Airflow",
+      "3,364 CFM at 4.9 W on low, 8,707 CFM at 50.5 W on high (maker's figures)"
+     ],
+     [
+      "Built in light",
+      "30 W LED under the motor, dimmable, colour temperature picked once with a switch (2700 to 5000 K); not tunable from Home Assistant"
+     ],
+     [
+      "Slope",
+      "Rated for ceilings up to 18 degrees; downrod 10 in included, longer to order"
+     ],
+     [
       "Mount",
       "Sloped ceiling, 2.00:12"
      ]
     ],
     "notes": [
-     "Over the middle of the dining table, the middle of the open kitchen, dining and family room (owner, 12/7/2026: move the common room fan to the middle of the room, over the dining table). It was between the entry and the family cans at x 36.5, y 42.5. The nearest ceiling light is the dining can about 4 ft north; the blade tips stay about 1-3/4 ft clear of it in plan, so they never pass under it. Blades 9 ft up, about 6-1/2 ft over the table top. 60 in for the open great room. It replaces the dining pendant (owner, 12/7/2026); its own light kit stays off, so the table is lit by the dining can and the rest of the great room lights.",
+     "The owner's pick for the dining table (12/8/2026).",
+     "Over the middle of the dining table, the middle of the open kitchen, dining and family room (owner, 12/7/2026: move the common room fan to the middle of the room, over the dining table). It was between the entry and the family cans at x 36.5, y 42.5. The nearest ceiling light is the dining can about 4 ft north; the 65 in blade tips stay about 1-1/2 ft clear of it in plan, so they never pass under it. Blades 9 ft up, about 6-1/2 ft over the table top. It replaces the dining pendant (owner, 12/7/2026). Its built in light can light the table, but its colour temperature is set by a switch on the fan, so it will not follow the house's tunable lights.",
      "On the sloped ceiling the fan needs a fan rated box fixed to the roof panel and a canopy that takes the slope (about 18 degrees under the 3.82:12 north roof; most fans allow 30). In a SIP roof the box and the wire chase to it have to be planned with the panel maker before the panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree.",
      "For Home Assistant later: a DC fan with a local network control, or a radio remote fan run through a bridge such as Bond, so speed, direction and the light can be automated. Model ASSUMED."
     ],

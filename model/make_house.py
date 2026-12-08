@@ -4942,7 +4942,7 @@ for it in FURN:
             WEB_META["move_nodes"][it["move_node"]] = mv   # the mesh node when the named node is an empty beside it
     if it.get("removed"):                       # taken out of the house: drop the baked piece, build nothing
         WEB_META["replace_nodes"].append(it["id"])
-        if it["type"] in ("table_lamp", "desk_lamp"):            # and its night light
+        if it["type"] in ("table_lamp", "desk_lamp", "pendant"):            # and its night light
             WEB_META.setdefault("lights_removed", []).append(f"{it['id']} bulb")
         if it.get("cull_old"):                                  # pieces merged into per material meshes go by box
             x0, y0, x1, y1, zt = it["cull_old"]
