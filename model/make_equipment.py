@@ -1724,7 +1724,7 @@ SLOPE_NOTE = ("On the sloped ceiling the fan needs a fan rated box fixed to the 
               "panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree.")
 HA_NOTE = ("For Home Assistant later: a DC fan with a local network control, or a radio remote fan run through a bridge such as Bond, so speed, "
            "direction and the light can be automated. Model ASSUMED.")
-def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3):
+def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3, model=None, extra=()):
     c, slope = ceiling_at(x, y)
     drop = round((c - blade_z) * 12, 1)
     rod = max(0.0, drop - 9.0)                               # canopy, ball and motor take about 9 in
@@ -1733,11 +1733,12 @@ def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3)
              ["Downrod", f"About {rod:.0f} in" if rod > 3 else "Close mount on a short rod"], ["Motor", "DC, 6 speeds and reverse, wall control or remote"]]
     if light:
         specs.append(["Light", "Light kit with E26 sockets and Hue White Ambiance bulbs (tunable white, CRI 80+, about 1,600 lumens in all), the room's ceiling light, bound to the wall switch"])
+    specs += list(extra)
     if slope:
         specs.append(["Mount", f"Sloped ceiling, {abs(slope) * 12:.2f}:12"])
     items.append(dict(id=id, name="Ceiling fan" + (" with light" if light else ""), category="Ceiling fan", system="electrical.fans", room=room, layer="fans",
         builder="ceiling_fan", size=[sweep, drop], at=[x, y, round(c, 3)], facing=0, slope=round(slope, 4), blades=blades, light=bool(light),
-        info=dict(model=f"{sweep} in DC ceiling fan, matte black with light oak blades" + (", LED light kit" if light else "") + " (ASSUMED)",
+        info=dict(model=model or (f"{sweep} in DC ceiling fan, matte black with light oak blades" + (", LED light kit" if light else "") + " (ASSUMED)"),
                   specs=specs, notes=notes + ([SLOPE_NOTE] if slope else []) + [HA_NOTE],
                   placement=f"Ceiling of {room}, x {x:.1f} ft, y {y:.1f} ft.")))
     if light_name:
@@ -1764,11 +1765,15 @@ fan("fan_living", "Living", 23.89, 28.75, 60, 12.5, False, ["Trial fan (owner, 1
     "with the blades 12 ft 6 in up. In winter, on low in reverse, it pushes the warm air that collects up under this tall ceiling back down to the seating.",
     "Raised from 10 ft (owner, 12/7/2026) so someone sitting at the north end of the loft balcony sees the whole TV under the blades. 12 ft 6 in clears a seated eye "
     "(on the balcony deck or a chair) to every corner of a 70 in TV; a standing eye needs about 13 ft 9 in."])
-fan("fan_family", "Dining", 23.9, 43.3, 60, 9.0, False, ["Over the middle of the dining table, the middle of the open kitchen, dining and family room (owner, 12/7/2026: "
+fan("fan_family", "Dining", 23.9, 43.3, 65, 9.0, False, model="Minka Aire Barn 65 in, F864L-HBZ (heirloom bronze, barnwood blades), Bond built in", blades=10,
+    extra=[["Airflow", "3,364 CFM at 4.9 W on low, 8,707 CFM at 50.5 W on high (maker's figures)"],
+           ["Built in light", "30 W LED under the motor, dimmable, colour temperature picked once with a switch (2700 to 5000 K); not tunable from Home Assistant"],
+           ["Slope", "Rated for ceilings up to 18 degrees; downrod 10 in included, longer to order"]],
+    notes=["The owner's pick for the dining table (12/8/2026).","Over the middle of the dining table, the middle of the open kitchen, dining and family room (owner, 12/7/2026: "
     "move the common room fan to the middle of the room, over the dining table). It was between the entry and the family cans at x 36.5, y 42.5. "
-    "The nearest ceiling light is the dining can about 4 ft north; the blade tips stay about 1-3/4 ft clear of it in plan, so they never pass under it. "
-    "Blades 9 ft up, about 6-1/2 ft over the table top. 60 in for the open great room. It replaces the dining pendant (owner, 12/7/2026); its own light kit stays off, "
-    "so the table is lit by the dining can and the rest of the great room lights."])
+    "The nearest ceiling light is the dining can about 4 ft north; the 65 in blade tips stay about 1-1/2 ft clear of it in plan, so they never pass under it. "
+    "Blades 9 ft up, about 6-1/2 ft over the table top. It replaces the dining pendant (owner, 12/7/2026). Its built in light can light the table, but its colour "
+    "temperature is set by a switch on the fan, so it will not follow the house's tunable lights."])
 
 # ------------------------------------------------------------------ ceiling lights (owner, 11/20/2026)
 # The baked ceiling lights sat level under ceilings that mostly slope, so one edge hung below the drywall, and the old

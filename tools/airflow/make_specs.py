@@ -435,14 +435,15 @@ for mode in ('heat', 'cool', 'vent'):
 # the jet pulls along, so the flow through the blades themselves is taken as 70% of it (ASSUMED).
 #   Minka Aire Simple 44 (F786): 1,626 CFM, 3.7 W low  -> 0.55 m/s   (north bedroom, west bedroom, study)
 #   Minka Aire Concept IV 54 (F465L): low speed CFM not published, taken as 1,700 (ASSUMED) -> 0.38 m/s (master)
-#   Minka Aire Dyno XL 60 (F1001): 1,807 CFM, 3.2 W low -> 0.33 m/s   (living room, dining)
+#   Minka Aire Dyno XL 60 (F1001): 1,807 CFM, 3.2 W low -> 0.33 m/s   (living room)
+#   Minka Aire Barn 65 (F864L, 10 blades): 3,364 CFM, 4.9 W low -> 0.52 m/s   (dining, owner 12/8/2026)
 # Before 12/7/2026 the fan on runs used the modelled sizes (52, 44, 48, 42, 60, 60 in) at 0.55 m/s up in winter and
 # 1.2 m/s down in summer (about a medium speed).
-LOW_CFM = {44: 1626.0, 54: 1700.0, 60: 1807.0}
+LOW_CFM = {44: 1626.0, 54: 1700.0, 60: 1807.0, 65: 3364.0}
 def v_low(d):
     return round(0.7 * LOW_CFM[d] * 0.000471947 / (math.pi * (d * 0.0254 / 2) ** 2), 3)
 FANS = {'master': ([37.6, 6.6, 8.50], 54), 'north_bed': ([11.0, 5.6, 8.50], 44), 'west_bed': ([8.7, 17.0, 8.15], 44),
-        'study': ([27.4, 5.6, 8.50], 44), 'living': ([23.89, 28.75, 12.5], 60), 'great': ([23.9, 43.3, 9.0], 60)}
+        'study': ([27.4, 5.6, 8.50], 44), 'living': ([23.89, 28.75, 12.5], 60), 'great': ([23.9, 43.3, 9.0], 65)}
 
 
 def with_fan(fn, mode, *a, tag=''):
