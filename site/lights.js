@@ -400,8 +400,8 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         addLight({ id: it.id, kind: 'wafer', type: 'spot', pos: P(x, y, z - 0.08), dir: it.aim ? new THREE.Vector3(it.aim[0], it.aim[2], it.aim[1]).normalize() : new THREE.Vector3(0, -1, -sl).normalize(), angle: it.beam || 60, inner: 0.25, lm: it.lumens || lm * 0.85, zone, key: zone === 'Outside' ? 'Porch' : k, room: k, label: `${k} ceiling lights` });
       } else if (it.builder === 'ceiling_fan' && it.light) {
         const m = near(x, y, 1.5); if (m) used.add(m[0]);
-        const zk = m ? m[1].p[2] : z - 2.6;
-        addLight({ id: it.id, kind: 'fan kit', type: 'spot', pos: P(x, y, zk), angle: 80, inner: 0.15, lm: m ? m[1].lm || 1600 : 1600, zone: zoneOf(Z, x, y, zk - 1), key: k, room: k, label: `${k} ceiling light` });
+        const zk = m ? m[1].p[2] : it.light_z || z - 2.6;     // a built in light (light_z: just under the blades) or the light kit
+        addLight({ id: it.id, kind: 'fan kit', type: 'spot', pos: P(x, y, zk), angle: 80, inner: 0.15, lm: it.lumens || (m ? m[1].lm || 1600 : 1600), zone: zoneOf(Z, x, y, zk - 1), key: k, room: k, label: `${k} ceiling light` });
       } else if (it.builder === 'soft_panel') {
         // the diffuser faces the room (facing), centre 5 ft up; strip rows behind about 1,400 lm on the key, half on the fill
         const c = P(x, y, it.at[2] + it.size[1] / 24).addScaledVector(fr, 0.06);
