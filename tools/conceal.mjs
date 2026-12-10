@@ -27,10 +27,15 @@ globalThis.document = { createElement: el, createElementNS: el };
 const { buildHouse, fingerprint } = await import('../site/house.js');
 const { buildEquipment } = await import('../site/equipment.js');
 const { MeshBVH } = await import('three-mesh-bvh');
+const { Worker, isMainThread, parentPort, workerData } = await import('node:worker_threads');
+const os = await import('node:os');
+// The checks run in worker threads (one per CPU), each over every Kth triangle; the main thread floods the air into
+// shared memory between combinations. A worker runs this same file up to the voxels, then waits for combinations.
+const K = isMainThread ? Math.max(1, Math.min(8, os.cpus().length)) : workerData.K, ME = isMainThread ? -1 : workerData.k;
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? Number(process.argv[i + 1]) : d; };
 const IN = 0.0254, F = 0.3048, H = arg('--res', 1) * IN, STEP = arg('--step', 2) * IN, EPS = 0.001;
-const t0 = Date.now(), lap = (s) => console.log(`${((Date.now() - t0) / 1000).toFixed(1)} s  ${s}`);
+const t0 = Date.now(), lap = (s) => isMainThread && console.log(`${((Date.now() - t0) / 1000).toFixed(1)} s  ${s}`);
 
 const houseText = fs.readFileSync('site/models/house.json', 'utf8'), equipText = fs.readFileSync('site/models/equipment.json', 'utf8');
 const hd = JSON.parse(houseText), eq = JSON.parse(equipText);
@@ -86,7 +91,8 @@ box.expandByScalar(3 * H);
 const O = box.min.clone(), NX = Math.ceil((box.max.x - O.x) / H), NY = Math.ceil((box.max.y - O.y) / H), NZ = Math.ceil((box.max.z - O.z) / H);
 const N = NX * NY * NZ, SXY = NX * NY;
 lap(`grid ${NX} x ${NY} x ${NZ} = ${(N / 1e6).toFixed(0)} M voxels of ${(H / IN).toFixed(2)} in`);
-const solid = new Uint32Array(N);       // bit c: something closing sits in this voxel with layer combination c
+// bit c: something closing sits in this voxel with layer combination c (memory shared with the workers)
+const solid = new Uint32Array(isMainThread ? new SharedArrayBuffer(N * 4) : workerData.solid);
 
 // triangle / box overlap (Akenine-Moller), box centre c and half size h
 const _v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], _e = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], _n = new THREE.Vector3();
@@ -131,7 +137,7 @@ function rasterize(tri, bits) {
     }
   }
 }
-for (const [req, tris] of occluders) { const bits = supersets(req); for (const t of tris) rasterize(t, bits); }
+if (isMainThread) for (const [req, tris] of occluders) { const bits = supersets(req); for (const t of tris) rasterize(t, bits); }
 lap('closing surfaces voxelized');
 
 // exact line checks: one BVH per requirement kind, the combination decides which apply
@@ -154,7 +160,7 @@ const seeds = [];
 const W = (x, y, z) => new THREE.Vector3(x * F, z * F, y * F);
 for (const R of hd.meta.rooms || []) { const [a, b, c2, d] = R.rect, z = (R.floor || 0); for (const dz of [2, 5]) seeds.push(W((a + c2) / 2, (b + d) / 2, z + dz)); }
 { const o = (hd.meta.outline || {}).house || [0, 0, 43, 52], at = (hd.meta.floors || {}).attic || 10; for (const fx of [0.25, 0.5, 0.75]) for (const fy of [0.25, 0.5, 0.75]) seeds.push(W(o[0] + (o[2] - o[0]) * fx, o[1] + (o[3] - o[1]) * fy, at + 2)); }
-const reach = new Uint8Array(N), queue = new Int32Array(N);
+const reach = new Uint8Array(isMainThread ? new SharedArrayBuffer(N) : workerData.reach), queue = isMainThread ? new Int32Array(N) : null;
 function flood(c) {
   reach.fill(0); let qh = 0, qt = 0;
   const bit = (1 << c) >>> 0, push = (v) => { if (!reach[v] && !(solid[v] & bit)) { reach[v] = 1; queue[qt++] = v; } };
@@ -169,7 +175,8 @@ function flood(c) {
   return qt;
 }
 
-// points on a part: each triangle's corners (pulled 1 mm in), centre and a grid about STEP apart, each with its face normal
+// points on a part: each triangle's corners and edge middles (pulled 1 mm in), centre and a grid about STEP apart,
+// each just off the face on both sides
 function samples(t) {
   if (t.pts) return t.pts;
   const pts = [], a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3(), cen = new THREE.Vector3();
@@ -177,9 +184,9 @@ function samples(t) {
     a.subVectors(p1, p0); b.subVectors(p2, p0); n.crossVectors(a, b); const area = n.length() / 2; if (area < 1e-10) continue; n.normalize();
     cen.copy(p0).add(p1).add(p2).divideScalar(3);
     // both sides: the house's materials are all double sided
-    const add = (p) => pts.push(p.x + n.x * EPS, p.y + n.y * EPS, p.z + n.z * EPS, p.x - n.x * EPS, p.y - n.y * EPS, p.z - n.z * EPS);
+    const add = (p) => pts.push(p.x + n.x * EPS, p.y + n.y * EPS, p.z + n.z * EPS, n.x, n.y, n.z, p.x - n.x * EPS, p.y - n.y * EPS, p.z - n.z * EPS, -n.x, -n.y, -n.z);
     add(cen);
-    for (const p of [p0, p1, p2]) { const d = cen.clone().sub(p), L = d.length(); add(L > EPS ? p.clone().addScaledVector(d, EPS / L) : p); }
+    for (const p of [p0, p1, p2, p0.clone().add(p1).multiplyScalar(0.5), p1.clone().add(p2).multiplyScalar(0.5), p2.clone().add(p0).multiplyScalar(0.5)]) { const d = cen.clone().sub(p), L = d.length(); add(L > EPS ? p.clone().addScaledVector(d, EPS / L) : p); }
     const k = Math.min(4000, Math.ceil(Math.sqrt(area / (STEP * STEP))));
     if (k > 1) for (let i = 0; i < k; i++) for (let j = 0; j < k - i; j++) {
       const u = (i + 1 / 3) / k, v = (j + 1 / 3) / k; if (u + v >= 1) continue;
@@ -188,30 +195,42 @@ function samples(t) {
   }
   return (t.pts = Float32Array.from(pts));
 }
+// open air up to 2 voxels away, nearest first: a face within an inch of a closing surface (the side of a siding batten,
+// the edge of a tread) sits in voxels marked closed, and the open air beside it can start a voxel further out
+const NEAR = [];
+for (let dz = -2; dz <= 2; dz++) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (dx || dy || dz) NEAR.push([dx, dy, dz]);
+NEAR.sort((a, b) => (a[0] ** 2 + a[1] ** 2 + a[2] ** 2) - (b[0] ** 2 + b[1] ** 2 + b[2] ** 2));
 const q = new THREE.Vector3(), WHY = process.argv.includes('--why') ? new RegExp(process.argv[process.argv.indexOf('--why') + 1]) : null;
 const ft = (i, P) => `(${(P[i] / F).toFixed(2)}, ${(P[i + 2] / F).toFixed(2)}, ${(P[i + 1] / F).toFixed(2)}) ft`;
 function seen(t, c) {
   const P = samples(t), why = WHY && c === ALL && WHY.test(`${t.id} ${t.pi || ''}`) ? (s) => console.log(`  ${t.id} ${t.pi || ''}: ${s}`) : null;
-  for (let i = 0; i < P.length; i += 3) {
+  for (let i = 0; i < P.length; i += 6) {
     const x = vi(P[i], O.x), y = vi(P[i + 1], O.y), z = vi(P[i + 2], O.z);
     if (x < 1 || y < 1 || z < 1 || x >= NX - 1 || y >= NY - 1 || z >= NZ - 1) { if (why) why(`outside the grid at ${ft(i, P)}`); return true; }
     const v = x + NX * (y + NY * z);
     if (reach[v]) { if (why) why(`in open air at ${ft(i, P)}`); return true; }
   }
-  // nothing sits in open air: is there a clear line from right in front of a face to the open air next to it?
-  for (let i = 0; i < P.length; i += 3) {
+  // nothing sits in open air: is there a clear line from right in front of a face to open air within two voxels?
+  for (let i = 0; i < P.length; i += 6) {
     const x = vi(P[i], O.x), y = vi(P[i + 1], O.y), z = vi(P[i + 2], O.z);
     q.set(P[i], P[i + 1], P[i + 2]);
-    for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    if (x < 2 || y < 2 || z < 2 || x >= NX - 2 || y >= NY - 2 || z >= NZ - 2) return true;
+    let tries = 0;
+    for (const [dx, dy, dz] of NEAR) {
       const u = x + dx + NX * (y + dy + NY * (z + dz));
       if (!reach[u]) continue;
-      if (!blocked(c, q, O.x + (x + dx + 0.5) * H, O.y + (y + dy + 0.5) * H, O.z + (z + dz + 0.5) * H)) { if (why) why(`clear line from ${ft(i, P)}`); return true; }
+      const ex = O.x + (x + dx + 0.5) * H, ey = O.y + (y + dy + 0.5) * H, ez = O.z + (z + dz + 0.5) * H;
+      // only air on this side of the face: a line back through the part itself meets the part first, and that
+      // point has samples of its own
+      if ((ex - q.x) * P[i + 3] + (ey - q.y) * P[i + 4] + (ez - q.z) * P[i + 5] <= 0) continue;
+      if (!blocked(c, q, ex, ey, ez)) { if (why) why(`clear line from ${ft(i, P)}`); return true; }
+      if (++tries >= 16) break;
     }
   }
   return false;
 }
 
-if (process.argv.includes('--probe')) {        // debugging: --probe x y z (plan ft) prints the voxels along plan y and z there
+if (isMainThread && process.argv.includes('--probe')) {        // debugging: --probe x y z (plan ft) prints the voxels along plan y and z there
   const [px, py, pz] = process.argv.slice(process.argv.indexOf('--probe') + 1, process.argv.indexOf('--probe') + 4).map(Number);
   flood(ALL);
   for (const [name, axis] of [['x (east)', 'x'], ['y (south)', 'z'], ['z (up)', 'y']]) {
@@ -246,26 +265,50 @@ if (process.argv.includes('--probe')) {        // debugging: --probe x y z (plan
 // hidden with any more
 const order = [...Array(NC).keys()].sort((a, b) => popc(b) - popc(a) || b - a);
 function popc(c) { let n = 0; while (c) { n += c & 1; c >>= 1; } return n; }
-for (const t of targets) { t.vis = 0; t.hid = 0; }
-for (const c of order) {
-  const todo = targets.filter((t) => !(((t.vis | t.hid) >>> c) & 1));
-  if (!todo.length) continue;
-  const n = flood(c);
-  let h = 0;
-  for (const t of todo) {
-    if (seen(t, c)) { for (let s = 0; s < NC; s++) if ((s & c) === s) t.vis = (t.vis | (1 << s)) >>> 0; }
-    else { h++; for (let s = 0; s < NC; s++) if ((s & c) === c) t.hid = (t.hid | (1 << s)) >>> 0; }
+const mine = targets.filter((t, i) => i % K === ME);
+for (const t of mine) { t.vis = 0; t.hid = 0; }
+if (!isMainThread) {
+  parentPort.on('message', (m) => {
+    if (m.c !== undefined) {
+      const c = m.c; let h = 0, n = 0;
+      for (const t of mine) {
+        if ((((t.vis | t.hid) >>> c) & 1)) continue;
+        n++;
+        if (seen(t, c)) { for (let s = 0; s < NC; s++) if ((s & c) === s) t.vis = (t.vis | (1 << s)) >>> 0; }
+        else { h++; for (let s = 0; s < NC; s++) if ((s & c) === c) t.hid = (t.hid | (1 << s)) >>> 0; }
+      }
+      let open = 0; for (const t of mine) open = (open | ~(t.vis | t.hid)) >>> 0;
+      parentPort.postMessage({ h, n, open });
+    } else if (m.done) {
+      let triAll = 0; const res = [];
+      for (const t of mine) { triAll += t.tris.length; if (t.hid) res.push({ kind: t.kind, id: t.id, pi: t.pi, ti: t.ti, nt: t.nt, hid: t.hid, n: t.tris.length, name: t.name }); }
+      parentPort.postMessage({ triAll, res }); process.exit(0);
+    }
+  });
+} else {
+  const workers = [...Array(K).keys()].map((k) => new Worker(new URL(import.meta.url), { argv: process.argv.slice(2), workerData: { k, K, solid: solid.buffer, reach: reach.buffer } }));
+  const waiting = new Map();
+  for (const w of workers) { w.on('message', (m) => waiting.get(w)(m)); w.on('error', (e) => { console.error(e); process.exit(1); }); }
+  const ask = (msg) => Promise.all(workers.map((w) => new Promise((res) => { waiting.set(w, res); w.postMessage(msg); })));
+  let open = 0xffffffff;
+  for (const c of order) {
+    if (!((open >>> c) & 1)) continue;
+    const n = flood(c);
+    const r = await ask({ c });
+    open = r.reduce((o, x) => (o | x.open) >>> 0, 0);
+    lap(`layers ${c.toString(2).padStart(5, '0')} (openings finish roof sip drywall): ${(n / 1e6).toFixed(1)} M voxels of open air, ${r.reduce((a, x) => a + x.h, 0)} of ${r.reduce((a, x) => a + x.n, 0)} undecided hidden`);
   }
-  lap(`layers ${c.toString(2).padStart(5, '0')} (openings finish roof sip drywall): ${(n / 1e6).toFixed(1)} M voxels of open air, ${h} of ${todo.length} undecided hidden`);
+  const done = await ask({ done: true });
+  var results = done.flatMap((d) => d.res), TRI_ALL = done.reduce((a, d) => a + d.triAll, 0);
 }
+if (!isMainThread) await new Promise(() => {});      // a worker lives on its messages
 
 // ---------------------------------------------------------------- write
 const out = { note: 'written by tools/conceal.mjs; parts shut inside other layers, per combination of layers (see there)', house: fingerprint(houseText), equipment: fingerprint(equipText), bits: ['drywall', 'extwalls', 'roof', 'finish', 'openings'], res_in: H / IN, parts: {}, items: {} };
-let tri = 0, triAll = 0, items = 0;
-const pieces = new Map();
-for (const t of targets) {
-  triAll += t.tris.length;
-  if ((t.hid >>> ALL) & 1) tri += t.tris.length;
+let tri = 0, items = 0;
+const triAll = TRI_ALL, pieces = new Map();
+for (const t of results) {
+  if ((t.hid >>> ALL) & 1) tri += t.n;
   if (t.kind === 'p') { const k = t.id + '\n' + t.pi; if (!pieces.has(k)) pieces.set(k, new Array(t.nt).fill(0)); pieces.get(k)[t.ti] = t.hid; }
   else if (t.hid) { out.items[t.id] = t.hid; if ((t.hid >>> ALL) & 1) items++; }
 }
@@ -279,7 +322,7 @@ fs.writeFileSync('site/models/conceal.json', JSON.stringify(out));
 lap(`hidden with every layer on: ${tri} of ${triAll} triangles (${nh} pieces and things hide in some combination); wrote site/models/conceal.json`);
 if (process.argv.includes('--report')) {
   const by = new Map();
-  for (const t of targets) if ((t.hid >>> ALL) & 1) { const k = (t.kind === 'p' ? t.id.replace(/[._]\d+$/, '') + ' | ' + t.name : t.id); by.set(k, (by.get(k) || 0) + t.tris.length); }
+  for (const t of results) if ((t.hid >>> ALL) & 1) { const k = (t.kind === 'p' ? t.id.replace(/[._]\d+$/, '') + ' | ' + t.name : t.id); by.set(k, (by.get(k) || 0) + t.n); }
   console.log('hidden triangles with every layer on, by record and material:');
   for (const [k, v] of [...by].sort((a, b) => b[1] - a[1]).slice(0, 60)) console.log(String(v).padStart(7), k);
 }

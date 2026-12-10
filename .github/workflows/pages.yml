@@ -29,7 +29,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25          # tools/conceal.mjs takes about 6 to 10 minutes
     steps:
       - uses: actions/checkout@v4
       - name: Rebuild the bill of materials from the deployed model
