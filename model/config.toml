@@ -206,14 +206,14 @@ sill = 13.67                    # A-21 east elevation: RO bottom 13'-8" above th
 head = 16.37                    # north jamb. W40-40* is a trapezoid on A-21: the head follows the roof about 13" below its underside
 head_end = 17.67                # south jamb (was a square head at 17.67 over y 27.5 to 31.5, so the north end hit the roof)
 [[openings]]
-id = "W60-50 Kitchen folding"
+id = "W60-60 Kitchen folding"
 wall = "S"
 kind = "casement_pair"
 interior_color = "#7B8770"   # Sherwin-Williams Dried Thyme SW 6186 inside (owner 11/13), white oak elsewhere
 start = 7.039
 end = 13.039
 sill = 3.0
-head = 8.0
+head = 9.0                       # the unit was ordered 6 ft tall, not the 5 ft on the drawings (owner 12/10/2026): sill kept at the counter, top raised 1 ft
 [[openings]]
 id = "D120-80 Bi-parting"
 wall = "S"
