@@ -298,7 +298,7 @@ wall_ends = [ { at = [8.0, 10.8], x1 = 12.938, note = "bedroom 2 door west edge 
               # living room face of the framing stays at 16.664 and the hall face moves 2 in east to 16.373, so hall 1 is 2 in wider from the hall
               # opening up to the hall / living room pocket door. The bare 3 1/2 in stud then grows 5/8 in drywall each side like the other 2x4 walls
               { at = [16.4, 30.0], x0 = 16.373, note = "hall 1 / living room wall, hall opening to the pocket door: 2x4, hall face 2 in east (owner 12/10/2026)" },
-              { at = [16.4, 23.2], x0 = 16.373, note = "the short piece north of that pocket door, 2x4 with it so the door frame is one wall thickness both sides (READING, owner 12/10/2026 named the wall up to the pocket door)" } ]
+              { at = [16.4, 23.2], x0 = 16.373, note = "the short piece north of that pocket door, 2x4 with the rest of the wall (owner confirmed 12/10/2026)" } ]
 no_gap = [ [35.7, 22.64] ]          # the closet 1 to bath 1 door (door_add) now lines up wall to wall since the closet stub moved; it is hung once, by door_add
 wall_remove = [ { at = [39.31, 34.0], note = "that partition is gone: a 3/4 in panel of the coat cabinet divides it from the cubby ([entry_closet] divider, the owner 11/19/2026)" } ]
 
