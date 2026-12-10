@@ -1664,17 +1664,24 @@ items.append(dict(id="breaker_panel", name="Breaker panel", category="Electrical
         specs=[["Where", "Laundry side of the hall 2 south wall, in the second stud bay west of the master bedroom closet pocket door (owner 11/30/2026)"],
                ["Size", f"{PNL_W:g} W x {PNL_H:g} H in, about 3 3/4 in deep in the 2x6 bay (ASSUMED)"],
                ["Height", f"top at {PNL_TOP:g} in, under the 6 ft 7 in top breaker limit (ASSUMED)"],
-               ["Conduits", "Four 1 in conduits up through the slab under it: one to the island, two to the range and wall ovens, one not found yet"]],
-        notes=["The owner 11/30/2026: the conduits are already in the slab. The fourth one's far end has not been found (not at the east exterior wall); it is left undrawn past the panel.",
-               "A-11 labels the electrical panel at the laundry's east end and shows a meter and disconnect; the service feed is not drawn yet."])))
-for k, (to, note) in enumerate([("kitchen island", "Runs under the slab to the island (owner 11/30/2026). Far end not drawn yet."),
-                                ("range", "Runs under the slab to the range and wall ovens (owner 11/30/2026). Far end not drawn yet."),
-                                ("wall ovens", "Runs under the slab to the range and wall ovens (owner 11/30/2026). Far end not drawn yet."),
-                                ("unknown", "Where this one comes up is not known yet (owner 11/30/2026). Find it on the next visit.")]):
-    xk = round(PNL_X + (k - 1.5) * 0.14, 3)
+               ["Conduits", "Four 1 in conduits up through the slab under it: to the wall oven, the cooktop, the island and under the kitchen sink"]],
+        notes=["The owner 11/30/2026: the conduits are already in the slab. The owner 12/10/2026: they go to the island, under the oven, under the cooktop and under the kitchen sink. "
+               "Where each one comes up is ASSUMED until it is found on site; they are drawn as straight runs under the slab.",
+               "A-11 labels the electrical panel at the laundry's east end and shows a meter and disconnect."])))
+# The four come up in the kitchen (owner 12/10/2026). Stub spots are ASSUMED: inside the cabinet each one feeds, 6 in up.
+# Ordered west to east at the panel so the straight runs under the slab fan out without crossing.
+PC_DEPTH, PC_STUB = -0.33, 0.5
+for k, (to, x, y, where) in enumerate([
+        ("wall oven", 1.0, 43.1, "Up inside the oven tower's base, behind the drawer under the double wall oven (west wall)"),
+        ("cooktop", 1.0, 47.0, "Up inside the drawer base under the cooktop (west wall)"),
+        ("kitchen island", 11.3, 44.0, "Up inside the island's drawer base, at the back by the beverage fridge bay"),
+        ("kitchen sink", 8.9, 51.05, "Up inside the sink base, west side by the dishwasher, clear of the disposal and the RO unit")]):
+    xk = round(PNL_X + (k - 1.5) * 0.17, 3)    # 2 in apart: the runs leave at an angle, so 1 3/4 in brings them within a pipe width
     runs.append(dict(id=f"panel_conduit_{k + 1}", name=f"Panel conduit {k + 1} ({to})", category="Electrical", system="electrical", dia=1.315, mat="condensate",
-        in_wall=True, points=[[xk, 15.262, -0.33], [xk, 15.262, round((PNL_TOP - PNL_H) / 12, 3)]],
-        info=dict(model="1 in PVC conduit up through the slab into the panel", specs=[["Goes to", to]], notes=[note])))
+        in_wall=True, points=[[x, y, PC_STUB], [x, y, PC_DEPTH], [xk, 15.262, PC_DEPTH], [xk, 15.262, round((PNL_TOP - PNL_H) / 12, 3)]],
+        info=dict(model="1 in PVC conduit, panel to the kitchen under the slab", specs=[["Goes to", to], ["Comes up", where + " (ASSUMED)"]],
+                  notes=["Already in the slab (owner 11/30/2026); goes to the " + to + " (owner 12/10/2026). The stub's exact spot and the route under the slab are ASSUMED: "
+                         "drawn straight from the panel. Tape where it comes up on the next visit."])))
 
 # ------------------------------------------------------------------ service feed, meter to panel (owner 12/10/2026)
 # U-11 puts the meter and disconnect on the east outside wall where the master bedroom's south wall (wall C) meets it.
