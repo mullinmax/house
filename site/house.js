@@ -263,6 +263,19 @@ function prism(get, mat, flat, d, smooth, grainOf) {
     else { triN(bk, a, c, b, [na, nbv, nbv], lg); triN(bk, a, q, c, [na, na, nbv], lg); }
   }
 }
+// A panel screw (SIP screws layer, owner 12/10/2026): ['s', x, y, z, nx, ny, nz, tx, ty, tz, shank length, washer r, head r]
+// (plan ft, n = unit outward normal, t = a unit tangent in the face). A silver washer, a black head on it and a shank running
+// back through the panel into the framing, as three small prisms.
+function screw(get, s, grainOf) {
+  // plan ft throughout: prism() takes plan coordinates, like every other shape
+  const c = [s[1], s[2], s[3]], n = [s[4], s[5], s[6]], t1 = [s[7], s[8], s[9]];
+  const t2 = [n[1] * t1[2] - n[2] * t1[1], n[2] * t1[0] - n[0] * t1[2], n[0] * t1[1] - n[1] * t1[0]];
+  const ring = (o, r, k, a0 = 0) => { const f = []; for (let i = 0; i < k; i++) { const a = a0 + (i / k) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a); for (let j = 0; j < 3; j++) f.push(o[j] + r * (ca * t1[j] + sa * t2[j])); } return f; };
+  const WT = 0.006, HT = 0.012, SH = 0.0075 * 1.414, at = (o, d) => o.map((v, j) => v + n[j] * d), along = (d) => n.map((v) => v * d);
+  prism(get, 'Screw Washer', ring(c, s[11], 12), along(WT), 1, grainOf);
+  prism(get, 'Screw Head', ring(at(c, WT), s[12], 6), along(HT), 0, grainOf);
+  prism(get, 'Screw Head', ring(c, SH, 4, Math.PI / 4), along(-s[10]), 0, grainOf);
+}
 function shape(get, s, grainOf) {
   switch (s[0]) {
     case 'b': hexa(get, boxPts(...s.slice(2, 8)), Array(6).fill(s[1]), grainOf); break;
@@ -274,6 +287,7 @@ function shape(get, s, grainOf) {
     case 'q': polygon(get, s[1], s[2]); break;
     case 'c': cylinder(get, s[1], ...s.slice(2, 8)); break;
     case 'p': prism(get, s[1], s[2], s[3], s[4], grainOf); break;
+    case 's': screw(get, s, grainOf); break;
     default: if (!shape.warned) { shape.warned = true; console.warn(`house.json has a shape kind this house.js does not know (${s[0]}): reload without the cache`); }
   }
 }

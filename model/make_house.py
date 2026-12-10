@@ -3268,6 +3268,91 @@ MATERIALS.update({"Framing Lumber": dict(color="#C9A66B", rough=0.8), "Hanger Wo
                   "Coat Navy": dict(color="#2A3550", rough=0.9), "Coat Olive": dict(color="#5B6340", rough=0.9),
                   "Coat Tan": dict(color="#A88A64", rough=0.9), "Coat Charcoal": dict(color="#3A3B3D", rough=0.9)})
 
+# ------------------------------------------------------------------ SIP screws (owner 12/10/2026)
+# Panel screws with ~2 in silver washers, driven from outside through the wall and roof SIPs into the framing behind, read off
+# the 12/10/2026 drone photos ([sip_screws] in config.toml). Their own layer (tog "sipscrews"), off by default. Each screw is a
+# washer, a black head and a shank that runs through the panel into the framing, so with the SIP panels off you see what it bites.
+SS = C.get("sip_screws", {})
+
+
+def sip_screws():
+    if not SS.get("enabled"):
+        return
+    WR, HR = SS.get("washer_in", 2.0) / 24, SS.get("head_in", 0.45) / 24
+    on_finish = SS.get("show_on_finish", True)
+
+    def screw(c, nrm, t1, length):
+        """one ["s", ...] shape: c = washer's back face centre, nrm = unit outward normal, t1 = a unit tangent in the face.
+        site/house.js draws the washer, head and shank"""
+        L1 = math.sqrt(sum(v * v for v in t1)); t1 = tuple(v / L1 for v in t1)
+        Ln = math.sqrt(sum(v * v for v in nrm)); nrm = tuple(v / Ln for v in nrm)
+        CUR[0].append(["s"] + [round(v, 3) for v in c] + [round(v, 4) for v in nrm] + [round(v, 4) for v in t1] + [round(length, 3), round(WR, 4), round(HR, 4)])
+
+    def card(name, n, oc, into, seen, note):
+        return dict(model=f"{n} panel screws with {SS.get('washer_in', 2):g}\" washers, {oc:g}\" apart",
+                    specs=[["Into", into], ["Spacing", f"{oc:g}\" on centre"], ["Count", str(n)], ["Seen in", f"Drone photos 12/10/2026: {seen}"]],
+                    notes=[note, "Positions read off the drone photos: about 2 to 3 in on the walls. Screw length ASSUMED.",
+                           "Drawn on the siding and roofing so they show; the real washers sit on the OSB under them."] if on_finish else [note])
+
+    # walls: the face the washers sit on, and how deep the shank goes
+    wv = (VF - 0.004) if on_finish else E0
+    wlen = (E0 - wv) + SS.get("wall_screw_in", 8.0) / 12
+    WALLN = {"W": "west", "E": "east", "N": "north", "S": "south"}
+    k = 0
+
+    def wall_screw(wall, u, z):
+        f = wall_frame(wall)
+        x0, y0 = f(u, wv); x1, y1 = f(u, wv - 1)                                 # v grows inward, so v - 1 is outward
+        nrm = (x1 - x0, y1 - y0, 0.0)
+        xa, ya = f(u + 1, wv)
+        screw((x0, y0, z), nrm, (xa - x0, ya - y0, 0.0), wlen)
+
+    for c_ in SS.get("wall_columns", []):
+        w, u, oc = c_["wall"], c_["u"], c_.get("oc_in", 12)
+        top = (ew_top(u) if w in "WE" else (H_N if w == "N" else H_S)) - 0.15
+        zs, z = [], c_["z0"]
+        while z <= min(c_["z1"], top) + 1e-6:
+            zs.append(z); z += oc / 12
+        k += 1
+        rec(f"sipscrew.wall.{k}", "fixture", f"SIP screws, {WALLN[w]} wall", "shell", tog="sipscrews",
+            info=card("column", len(zs), oc, c_["into"], c_.get("seen", ""), f"A column up the {WALLN[w]} wall, {ftin(zs[0])} to {ftin(zs[-1])} above the slab."))
+        for z in zs:
+            wall_screw(w, u, z)
+    for r_ in SS.get("wall_rows", []):
+        w, oc = r_["wall"], r_.get("oc_in", 12)
+        us, u = [], r_["u0"] + r_.get("start_in", 0) / 12
+        while u <= r_["u1"] + 1e-6:
+            us.append(u); u += oc / 12
+        k += 1
+        rec(f"sipscrew.wall.{k}", "fixture", f"SIP screws, {WALLN[w]} wall", "shell", tog="sipscrews",
+            info=card("row", len(us), oc, r_["into"], r_.get("seen", ""), f"A row along the {WALLN[w]} wall {ftin(r_['z'])} above the slab."))
+        for u in us:
+            wall_screw(w, u, r_["z"])
+
+    # roofs: on the slab's top (the roofing) or its OSB top, normal to the slope
+    rlen_extra = SS.get("roof_screw_in", 12.0) / 12
+    for r_ in SS.get("roof_rows", []):
+        north = r_["roof"] == "N"
+        zf, slope = (north_roof_z, PN) if north else (south_roof_z, -PS)
+        n_ = (0.0, -slope, 1.0); L_ = math.sqrt(1 + slope * slope); nrm = tuple(v / L_ for v in n_)
+        oc = r_.get("oc_in", 6)
+        ts, t = [], r_["a"] + r_.get("start_in", 0) / 12
+        while t <= r_["b"] + 1e-6:
+            ts.append(t); t += oc / 12
+        k += 1
+        nm = "high roof" if north else "low roof"
+        rec(f"sipscrew.roof.{k}", "fixture", f"SIP screws, {nm}", "roof", tog="sipscrews",
+            info=card("row", len(ts), oc, r_["into"], r_.get("seen", ""), f"A row on the {nm} ({'east-west' if r_['axis'] == 'x' else 'north-south'})."))
+        for t in ts:
+            x, y = (t, r_["at"]) if r_["axis"] == "x" else (r_["at"], t)
+            ztop = zf(y) + R["panel_thickness"] + (0.02 if on_finish else 0.0)   # just proud of the roofing (log depth needs a little gap)
+            tan = (1.0, 0.0, 0.0)
+            screw((x, y, ztop), nrm, tan, rlen_extra + (0.02 if on_finish else 0.0))
+
+
+MATERIALS.update({"Screw Washer": dict(color="#D4D8DC", rough=0.4, metal=0.2), "Screw Head": dict(color="#1B1C1E", rough=0.5)})
+sip_screws()
+
 # ------------------------------------------------------------------ exterior details: fascia, soffits, gutters, fixtures
 if FU.get("enabled"):
     FH_ = R.get("fascia_height", 1.0)
