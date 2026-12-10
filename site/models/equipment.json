@@ -3104,12 +3104,12 @@
      ],
      [
       "Conduits",
-      "Four 1 in conduits up through the slab under it: one to the island, two to the range and wall ovens, one not found yet"
+      "Four 1 in conduits up through the slab under it: to the wall oven, the cooktop, the island and under the kitchen sink"
      ]
     ],
     "notes": [
-     "The owner 11/30/2026: the conduits are already in the slab. The fourth one's far end has not been found (not at the east exterior wall); it is left undrawn past the panel.",
-     "A-11 labels the electrical panel at the laundry's east end and shows a meter and disconnect; the service feed is not drawn yet."
+     "The owner 11/30/2026: the conduits are already in the slab. The owner 12/10/2026: they go to the island, under the oven, under the cooktop and under the kitchen sink. Where each one comes up is ASSUMED until it is found on site; they are drawn as straight runs under the slab.",
+     "A-11 labels the electrical panel at the laundry's east end and shows a meter and disconnect."
     ]
    }
   },
@@ -7242,7 +7242,7 @@
     0.3
    ],
    "at": [
-    16.664,
+    16.716,
     30.9,
     5.812
    ],
@@ -7287,7 +7287,7 @@
     1.1
    ],
    "at": [
-    16.664,
+    16.716,
     30.65,
     5.333
    ],
@@ -7327,7 +7327,7 @@
     0.3
    ],
    "at": [
-    16.664,
+    16.716,
     30.4,
     5.812
    ],
@@ -7957,7 +7957,7 @@
    ],
    "gangs": 1,
    "at": [
-    11.612,
+    11.609,
     32.725,
     3.479
    ],
@@ -8770,7 +8770,7 @@
    ],
    "gangs": 1,
    "at": [
-    16.664,
+    16.716,
     23.1,
     3.479
    ],
@@ -9334,7 +9334,7 @@
    ],
    "at": [
     7.328,
-    28.585,
+    28.588,
     3.479
    ],
    "facing": 180,
@@ -9661,7 +9661,7 @@
     0.3
    ],
    "at": [
-    16.664,
+    16.716,
     30.377,
     1.146
    ],
@@ -9993,7 +9993,7 @@
     0.3
    ],
    "at": [
-    16.206,
+    16.321,
     30.06,
     1.146
    ],
@@ -12362,7 +12362,7 @@
     0.3
    ],
    "at": [
-    11.612,
+    11.609,
     33.038,
     3.479
    ],
@@ -22653,7 +22653,7 @@
   },
   {
    "id": "panel_conduit_1",
-   "name": "Panel conduit 1 (kitchen island)",
+   "name": "Panel conduit 1 (wall oven)",
    "category": "Electrical",
    "system": "electrical",
    "dia": 1.315,
@@ -22661,32 +22661,46 @@
    "in_wall": true,
    "points": [
     [
-     29.39,
+     1.0,
+     43.1,
+     0.5
+    ],
+    [
+     1.0,
+     43.1,
+     -0.33
+    ],
+    [
+     29.345,
      15.262,
      -0.33
     ],
     [
-     29.39,
+     29.345,
      15.262,
      3.042
     ]
    ],
    "info": {
-    "model": "1 in PVC conduit up through the slab into the panel",
+    "model": "1 in PVC conduit, panel to the kitchen under the slab",
     "specs": [
      [
       "Goes to",
-      "kitchen island"
+      "wall oven"
+     ],
+     [
+      "Comes up",
+      "Up inside the oven tower's base, behind the drawer under the double wall oven (west wall) (ASSUMED)"
      ]
     ],
     "notes": [
-     "Runs under the slab to the island (owner 11/30/2026). Far end not drawn yet."
+     "Already in the slab (owner 11/30/2026); goes to the wall oven (owner 12/10/2026). The stub's exact spot and the route under the slab are ASSUMED: drawn straight from the panel. Tape where it comes up on the next visit."
     ]
    }
   },
   {
    "id": "panel_conduit_2",
-   "name": "Panel conduit 2 (range)",
+   "name": "Panel conduit 2 (cooktop)",
    "category": "Electrical",
    "system": "electrical",
    "dia": 1.315,
@@ -22694,32 +22708,46 @@
    "in_wall": true,
    "points": [
     [
-     29.53,
+     1.0,
+     47.0,
+     0.5
+    ],
+    [
+     1.0,
+     47.0,
+     -0.33
+    ],
+    [
+     29.515,
      15.262,
      -0.33
     ],
     [
-     29.53,
+     29.515,
      15.262,
      3.042
     ]
    ],
    "info": {
-    "model": "1 in PVC conduit up through the slab into the panel",
+    "model": "1 in PVC conduit, panel to the kitchen under the slab",
     "specs": [
      [
       "Goes to",
-      "range"
+      "cooktop"
+     ],
+     [
+      "Comes up",
+      "Up inside the drawer base under the cooktop (west wall) (ASSUMED)"
      ]
     ],
     "notes": [
-     "Runs under the slab to the range and wall ovens (owner 11/30/2026). Far end not drawn yet."
+     "Already in the slab (owner 11/30/2026); goes to the cooktop (owner 12/10/2026). The stub's exact spot and the route under the slab are ASSUMED: drawn straight from the panel. Tape where it comes up on the next visit."
     ]
    }
   },
   {
    "id": "panel_conduit_3",
-   "name": "Panel conduit 3 (wall ovens)",
+   "name": "Panel conduit 3 (kitchen island)",
    "category": "Electrical",
    "system": "electrical",
    "dia": 1.315,
@@ -22727,32 +22755,46 @@
    "in_wall": true,
    "points": [
     [
-     29.67,
+     11.3,
+     44.0,
+     0.5
+    ],
+    [
+     11.3,
+     44.0,
+     -0.33
+    ],
+    [
+     29.685,
      15.262,
      -0.33
     ],
     [
-     29.67,
+     29.685,
      15.262,
      3.042
     ]
    ],
    "info": {
-    "model": "1 in PVC conduit up through the slab into the panel",
+    "model": "1 in PVC conduit, panel to the kitchen under the slab",
     "specs": [
      [
       "Goes to",
-      "wall ovens"
+      "kitchen island"
+     ],
+     [
+      "Comes up",
+      "Up inside the island's drawer base, at the back by the beverage fridge bay (ASSUMED)"
      ]
     ],
     "notes": [
-     "Runs under the slab to the range and wall ovens (owner 11/30/2026). Far end not drawn yet."
+     "Already in the slab (owner 11/30/2026); goes to the kitchen island (owner 12/10/2026). The stub's exact spot and the route under the slab are ASSUMED: drawn straight from the panel. Tape where it comes up on the next visit."
     ]
    }
   },
   {
    "id": "panel_conduit_4",
-   "name": "Panel conduit 4 (unknown)",
+   "name": "Panel conduit 4 (kitchen sink)",
    "category": "Electrical",
    "system": "electrical",
    "dia": 1.315,
@@ -22760,26 +22802,40 @@
    "in_wall": true,
    "points": [
     [
-     29.81,
+     8.9,
+     51.05,
+     0.5
+    ],
+    [
+     8.9,
+     51.05,
+     -0.33
+    ],
+    [
+     29.855,
      15.262,
      -0.33
     ],
     [
-     29.81,
+     29.855,
      15.262,
      3.042
     ]
    ],
    "info": {
-    "model": "1 in PVC conduit up through the slab into the panel",
+    "model": "1 in PVC conduit, panel to the kitchen under the slab",
     "specs": [
      [
       "Goes to",
-      "unknown"
+      "kitchen sink"
+     ],
+     [
+      "Comes up",
+      "Up inside the sink base, west side by the dishwasher, clear of the disposal and the RO unit (ASSUMED)"
      ]
     ],
     "notes": [
-     "Where this one comes up is not known yet (owner 11/30/2026). Find it on the next visit."
+     "Already in the slab (owner 11/30/2026); goes to the kitchen sink (owner 12/10/2026). The stub's exact spot and the route under the slab are ASSUMED: drawn straight from the panel. Tape where it comes up on the next visit."
     ]
    }
   },
