@@ -415,7 +415,7 @@
      "spec": "Exhaust",
      "qty": 9,
      "unit": "x 5 ft",
-     "where": "38 ft in the model",
+     "where": "37 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -483,9 +483,9 @@
     {
      "item": "8 in round pipe, 30 ga snap lock",
      "spec": "Supply",
-     "qty": 13,
+     "qty": 12,
      "unit": "x 5 ft",
-     "where": "56 ft in the model",
+     "where": "52 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -505,7 +505,7 @@
      "spec": "Return",
      "qty": 12,
      "unit": "x 5 ft",
-     "where": "52 ft in the model",
+     "where": "51 ft in the model",
      "note": "",
      "price": "",
      "status": ""
@@ -573,7 +573,7 @@
     {
      "item": "8 in adjustable 90 elbow",
      "spec": "",
-     "qty": 19,
+     "qty": 16,
      "unit": "ea",
      "where": "Counted from the bends in the model",
      "note": "",
@@ -769,6 +769,36 @@
      "status": ""
     },
     {
+     "item": "10 x 6 in supply to Loft",
+     "spec": "part of Supply to Loft",
+     "qty": 1,
+     "unit": "piece",
+     "where": "1.3 ft, 0 turns",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
+     "item": "10 x 6 in supply to Entry / family",
+     "spec": "part of Supply to Entry / family",
+     "qty": 1,
+     "unit": "piece",
+     "where": "1.3 ft, 0 turns",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
+     "item": "10 x 6 in supply to Entry / family",
+     "spec": "part of Supply to Entry / family",
+     "qty": 1,
+     "unit": "piece",
+     "where": "1.3 ft, 0 turns",
+     "note": "",
+     "price": "",
+     "status": ""
+    },
+    {
      "item": "34 x 20 in main return grille collar",
      "spec": "Fabricated",
      "qty": 1,
@@ -809,7 +839,7 @@
      "status": ""
     },
     {
-     "item": "50 x 10 in bedroom 1 return header box",
+     "item": "34 x 10 in bedroom 1 return header box",
      "spec": "part of Bedroom 1 return",
      "qty": 1,
      "unit": "piece",
@@ -881,9 +911,9 @@
     {
      "item": "Wall stack 11-3/4 x 2-1/2 in",
      "spec": "In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit)",
-     "qty": 3,
+     "qty": 2,
      "unit": "ea",
-     "where": "29 ft total",
+     "where": "19 ft total",
      "note": "Plus one stack head per stack, or a header box",
      "price": "",
      "status": ""
@@ -904,6 +934,16 @@
      "qty": 1,
      "unit": "ea",
      "where": "8 ft total",
+     "note": "Plus one stack head per stack, or a header box",
+     "price": "",
+     "status": ""
+    },
+    {
+     "item": "Wall stack 12.01 x 2-1/2 in",
+     "spec": "In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit)",
+     "qty": 1,
+     "unit": "ea",
+     "where": "10 ft total",
      "note": "Plus one stack head per stack, or a header box",
      "price": "",
      "status": ""
@@ -1239,7 +1279,7 @@
      "spec": "",
      "qty": 7,
      "unit": "gal",
-     "where": "About 249 joints",
+     "where": "About 252 joints",
      "note": "",
      "price": "",
      "status": ""
@@ -1247,7 +1287,7 @@
     {
      "item": "Foil tape, UL 181A-P / 181B-FX",
      "spec": "",
-     "qty": 10,
+     "qty": 11,
      "unit": "roll",
      "where": "",
      "note": "",
@@ -1314,7 +1354,7 @@
    "system": "Exhaust",
    "room": "Bath 1",
    "size": "6 in round",
-   "ft": 11.907291666666666,
+   "ft": 11.672083333333331,
    "cfm": null,
    "flex": false,
    "crosses": 0,
@@ -1326,7 +1366,7 @@
    "system": "Exhaust",
    "room": "Bath 1",
    "size": "4 in round",
-   "ft": 18.806791666666673,
+   "ft": 18.488583333333338,
    "cfm": null,
    "flex": false,
    "crosses": 0,
@@ -1410,7 +1450,7 @@
    "system": "Return",
    "room": "",
    "size": "10 in round",
-   "ft": 52.51500286961397,
+   "ft": 51.859002869613974,
    "cfm": null,
    "flex": false,
    "crosses": 0,
@@ -1482,7 +1522,7 @@
    "system": "Supply",
    "room": "Bath 1",
    "size": "6 in round",
-   "ft": 11.324851868879234,
+   "ft": 11.0985495509278,
    "cfm": 49,
    "flex": false,
    "crosses": 0,
@@ -1554,7 +1594,7 @@
    "system": "Supply",
    "room": "Closet 1",
    "size": "6 in round",
-   "ft": 2.924851868879231,
+   "ft": 2.6985495509277984,
    "cfm": 33,
    "flex": false,
    "crosses": 0,
@@ -1590,7 +1630,7 @@
    "system": "Supply",
    "room": "Entry / family",
    "size": "8 in round",
-   "ft": 18.852551868879228,
+   "ft": 18.70654004934243,
    "cfm": 112,
    "flex": false,
    "crosses": 0,
@@ -1602,7 +1642,7 @@
    "system": "Supply",
    "room": "Entry / family",
    "size": "8 in round",
-   "ft": 18.852551868879228,
+   "ft": 18.70654004934243,
    "cfm": 112,
    "flex": false,
    "crosses": 0,
@@ -1710,7 +1750,7 @@
    "system": "Supply",
    "room": "Loft",
    "size": "8 in round",
-   "ft": 8.892143535545902,
+   "ft": 8.594923382675766,
    "cfm": 88,
    "flex": false,
    "crosses": 0,

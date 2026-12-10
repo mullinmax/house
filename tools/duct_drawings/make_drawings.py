@@ -20,7 +20,7 @@ H = json.load(open(os.path.join(ROOT, "site", "models", "house.json")))
 B = json.load(open(os.path.join(ROOT, "site", "models", "bom.json")))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out")
 DATE = os.environ.get("SET_DATE", "December 7, 2026")
-REV = os.environ.get("SET_REV", "M")
+REV = os.environ.get("SET_REV", "N")
 
 DU = {d["id"]: d for d in E["ducts"]}
 IT = {i["id"]: i for i in E["items"]}
@@ -1350,10 +1350,14 @@ def sheet_changes():
         ["L", "Master closet supply", "M-1, M-7", f"{s_('s_closet1')} shares its truss bay with {X_TAG['ex_bath1_wc']}: its duct moves 2 in west and its 10 x 6 ceiling register turns to 6 x 10. Same location."],
         ["L", "Tag numbers", "all", "Tags were renumbered. Supply tags from the master bedroom on shift by one because there is a second master bedroom register. Return tags: R1 and R2 are unchanged, " + f"north bedroom is now {r_('return_bed2')}, west bedroom {r_('return_bed23')} and {r_('return_bed23', 1)}, master bedroom {r_('return_bed1_head')}."],
         ["M", "Master closet supply moves east", "M-1, M-7", f"{s_('s_closet1')} moves from over the west wall shelving to the closet's east bay, over its open floor by the exterior wall (about 5-1/2 ft east, 4 in south). "
-              "It gets its own truss bay: a 6 in bottom takeoff off the trunk's south face, about 3 ft south in the bay to the same 6 x 10 ceiling register. It no longer shares a bay with the toilet room exhaust. Same airflow and duct size."]]
+              "It gets its own truss bay: a 6 in bottom takeoff off the trunk's south face, about 3 ft south in the bay to the same 6 x 10 ceiling register. It no longer shares a bay with the toilet room exhaust. Same airflow and duct size."],
+        ["N", "Room for the electrical service cable", "M-1, M-3, M-5, M-7", "A 200 A service cable runs west along the bottom chords of the closet trusses, just south of the solid truss ends, from the east wall to the panel. "
+              f"Every duct it passes under is strapped up tight to the underside of the attic deck: {s_('s_family1')}, {s_('s_family2')}, {s_('s_loft')}, {s_('s_bath1')}, {s_('s_closet1')}, {X_TAG['ex_bath1']} and {X_TAG['ex_bath1_wc']}. "
+              f"The three 8 in runs ({s_('s_family1')}, {s_('s_family2')}, {s_('s_loft')}) leave the trunk as a 10 x 6 in flat oval for about 1 1/2 ft, then transition back to 8 in round. Same airflow (within about 1%)."],
+        ["N", "Master bedroom east supply stack", "M-1, M-2, M-5", f"{s_('s_bed1b')} moves one stud bay west (about 1 ft 4 in), next to {s_('s_bed1')}. Same takeoff, stack and register sizes. The first full stud bay by the east wall now carries the service cable."]]
     sm = [[J.get(i, "new"), S_TAG[i], room(DU[i]["room"])] for i in S_TAG if J.get(i) != S_TAG[i]]
     body = f'''<div class="cols2"><div><h3>Changes since revision J (December 4, 2026)</h3>
-<p class="cap">Revision J is the set that went out for pricing. K (December 6), L and M (December 7) follow it. Every change since J is listed here. If you priced J, these are the items to adjust.</p>
+<p class="cap">Revision J is the set that went out for pricing. K (December 6), L and M (December 7) and N (December 10) follow it. Every change since J is listed here. If you priced J, these are the items to adjust.</p>
 {tbl(["Rev", "What", "Sheets", "Change"], rows, "sched")}</div>
 <div><h3>Supply tags that changed</h3>{tbl(["Rev J", "Now", "Room"], sm, "sched")}
 <p class="cap">Anything not listed here is the same as revision J.</p></div></div>'''
