@@ -1302,7 +1302,7 @@ def sheet_cover():
     north_arrow(cv, 47.5, 0.5)
     key = f'<div class="key"><span style="background:#5b8fd6"></span>Supply <span style="background:#e08a2e"></span>Return <span style="background:#4f9f45"></span>Exhaust and fresh air <span style="background:#9a5fc4"></span>Outdoor air</div>'
     idx = [["M-0", "Cover, system summary, key plan"], ["M-1", "Supply air plan"], ["M-2", "Return air plan"], ["M-3", "Ventilation plan: ERV, bath exhaust, makeup air"], ["M-4", "Enlarged plan: heat pump, ERV and makeup air"],
-           ["M-5", "Section A, truss and wall stack details"], ["M-6", "Sections B, C and D"], ["M-7", "Schedules"], ["M-8", "Bill of materials, quantities only"], ["M-9", "Labor notes: scope, access, penetrations"], ["M-10", "ERV: what we are trying to do"], ["M-11", "Equipment: what is ordered, sizes"], ["M-12", "Rooms: sizes, airflow and loads"], ["M-13", "Changes since revision J"], ["M-14", "Revision history"]]
+           ["M-5", "Section A, truss and wall stack details"], ["M-6", "Sections B, C and D"], ["M-7", "Schedules"], ["M-8", "Bill of materials, quantities only"], ["M-9", "Labor notes: scope, access, penetrations"], ["M-10", "ERV: what we are trying to do"], ["M-11", "Equipment: what is ordered, sizes"], ["M-12", "Rooms: sizes, airflow and loads"], ["M-13", "Revision history"]]
     n8 = sum(1 for i in S_TAG if DU[i]["size"] == 8); n7 = sum(1 for i in S_TAG if DU[i]["size"] == 7); n6 = sum(1 for i in S_TAG if DU[i]["size"] == 6)
     body = f'''<div class="cover"><div class="cl"><h1>Ductwork estimate set</h1>
 <p class="lead">Heating, cooling and ventilation ductwork for a new single story house on a slab, about 2,240 sq ft plus a loft. SIP walls and roof. Every duct is inside the insulated shell, in a conditioned attic and in open web floor trusses.</p>
@@ -1325,7 +1325,7 @@ def sheet_cover():
 <div class="cr">{cv.svg()}<p class="cap"><b>Key plan</b>, 1/8" = 1'-0". Section cuts A to D are on M-5 and M-6.</p>{key}</div></div>'''
     sheet("M-0", "Cover, system summary, key plan", body, 'Key plan 1/8" = 1\'-0"')
 
-# ============================================================ M-13 changes since rev J
+# ============================================================ M-13 revision history (every revision; K and later in detail)
 # Rev J (December 4, 2026) went out to bidders. Keep this list current with every revision after it, newest last.
 REVJ_S = ["s_closet2", "s_closet3", "s_bed2", "s_bath2", "s_hall2a", "s_hall2b", "s_study", "s_bed3", "s_laundry", "s_living1", "s_living2", "s_closet1",
           "s_bath1", "s_loft", "s_family1", "s_family2", "s_bed1", "s_utility", "s_powder", "s_pantry", "s_kitchen1", "s_kitchen2", "s_kitchen3"]
@@ -1356,50 +1356,50 @@ def sheet_changes():
               f"The three 8 in runs ({s_('s_family1')}, {s_('s_family2')}, {s_('s_loft')}) leave the trunk as a 10 x 6 in flat oval for about 1 1/2 ft, then transition back to 8 in round. Same airflow (within about 1%)."],
         ["N", "Master bedroom east supply stack", "M-1, M-2, M-5", f"{s_('s_bed1b')} moves one stud bay west (about 1 ft 4 in), next to {s_('s_bed1')}. Same takeoff, stack and register sizes. The first full stud bay by the east wall now carries the service cable."]]
     sm = [[J.get(i, "new"), S_TAG[i], room(DU[i]["room"])] for i in S_TAG if J.get(i) != S_TAG[i]]
-    body = f'''<div class="cols2"><div><h3>Changes since revision J (December 4, 2026)</h3>
-<p class="cap">Revision J is the set that went out for pricing. K (December 6), L and M (December 7) and N (December 10) follow it. Every change since J is listed here. If you priced J, these are the items to adjust.</p>
-{tbl(["Rev", "What", "Sheets", "Change"], rows, "sched")}</div>
-<div><h3>Supply tags that changed</h3>{tbl(["Rev J", "Now", "Room"], sm, "sched")}
+    DATES = {"K": "Dec 6", "L": "Dec 7", "M": "Dec 7", "N": "Dec 10"}
+    allrows = [[f"<b>{r[0]}</b>", r[1], r[2], r[3]] for r in history_rows()] + \
+              [[f"<b>{r[0]}</b>", DATES.get(r[0], ""), f"<b>{r[1]}.</b> " + r[3], r[2]] for r in rows]
+    # two columns: split where the text is about half way, never inside a revision
+    size = [len(r[2]) + 120 for r in allrows]; half = sum(size) / 2; acc, cut = 0, len(allrows)
+    for k, n in enumerate(size):
+        acc += n
+        if acc >= half:
+            cut = k + 1
+            while cut < len(allrows) and allrows[cut][0] == allrows[cut - 1][0]: cut += 1
+            break
+    head = ["Rev", "Date", "What changed", "Sheets"]
+    body = f'''<div class="cols2"><div><h3>Revision history</h3>
+<p class="cap">Every revision of this set, oldest first. The current revision is {REV}. Revision J (December 4, 2026) is the one that went out for pricing: if you priced J, revisions K and later are the items to adjust.</p>
+{tbl(head, allrows[:cut], "sched")}</div>
+<div><h3>Revision history, continued</h3><p class="cap">&nbsp;</p>{tbl(head, allrows[cut:], "sched")}
+<h3>Supply tags that changed since revision J</h3>{tbl(["Rev J", "Now", "Room"], sm, "sched")}
 <p class="cap">Anything not listed here is the same as revision J.</p></div></div>'''
-    sheet("M-13", "Changes since revision J", body)
+    sheet("M-13", "Revision history", body)
 
 
-# ============================================================ M-14 revision history
-# Every revision of this set, oldest first, with what changed. Add a row with each new revision (and keep M-13 current
-# for anyone who priced revision J). Rebuilt from the repository history on December 10, 2026.
-def sheet_history():
+# Revisions A to J for the M-13 revision history (rebuilt from the repository history on December 10, 2026). Revision K and
+# later are the detailed change rows in sheet_changes(): add a row there with every new revision.
+def history_rows():                                 # revisions A to J, one row each: [rev, date, sheets, what changed]
     rows = [
-        ["A", "Dec 3, 2026", "M-0 to M-9", "First issue, ten sheets: plans, sections, schedules, a quantities only bill of materials and labor notes. "
+        ["A", "Dec 3", "M-0 to M-9", "First issue, ten sheets: plans, sections, schedules, a quantities only bill of materials and labor notes. "
               "The range hood makeup air runs straight east along the clerestory wall to one elbow down into the kitchen duct (about 11 ft, was 15 ft with three elbows). The ERV sits 7 in further south so the heat pump keeps 2 ft of service room at its controls end."],
-        ["B", "Dec 3, 2026", "M-3, M-7, M-8, M-10", "Bathroom ERV pickups become round adjustable exhaust valves, balanced at the valve, so the in line balancing dampers are dropped. "
+        ["B", "Dec 3", "M-3, M-7, M-8, M-10", "Bathroom ERV pickups become round adjustable exhaust valves, balanced at the valve, so the in line balancing dampers are dropped. "
               "New sheet M-10: which ERV port is which, settings and start up checks. The duct connections at the ERV are flagged as under revision."],
-        ["C", "Dec 3, 2026", "M-3, M-4, M-6, M-10", "ERV changed to the top port model. It hangs on chains south of the heat pump with its door to the west aisle. The stale air main runs over the heat pump into its port; "
+        ["C", "Dec 3", "M-3, M-4, M-6, M-10", "ERV changed to the top port model. It hangs on chains south of the heat pump with its door to the west aisle. The stale air main runs over the heat pump into its port; "
               "fresh air enters the top of the supply trunk past the plenum; the two insulated outdoor ducts rise and run to the west wall. No added backdraft damper on the fresh air duct. M-10 redrawn as a top view."],
-        ["D", "Dec 3, 2026", "M-3, M-4, M-6, M-10", "ERV turned a quarter turn: house ports face the heat pump, control box west, access door south. Stale air and fresh air ducts run north side by side on the trunk top. "
+        ["D", "Dec 3", "M-3, M-4, M-6, M-10", "ERV turned a quarter turn: house ports face the heat pump, control box west, access door south. Stale air and fresh air ducts run north side by side on the trunk top. "
               "The outdoor intake angles 45 degrees to the shared wall hood and the exhaust passes over the intake port and runs north along the wall."],
-        ["E", "Dec 3, 2026", "M-0, M-2, M-9, M-10", "Open questions closed: unit size, discharge side, 7 in truss crossings, wall stacks and the fresh air tie in. The utility room transfer grille is removed. "
+        ["E", "Dec 3", "M-0, M-2, M-9, M-10", "Open questions closed: unit size, discharge side, 7 in truss crossings, wall stacks and the fresh air tie in. The utility room transfer grille is removed. "
               "One site check stays, as a red tag on M-2 (roof clearance over the study high return boot). M-10 becomes an airflow diagram of what the ERV does. "
               "Notes added: the set was generated with AI assistance, the bidder is the expert, permits are the bidder's. Heat pump ordered as right hand return, discharge convertible, condensate to the laundry drain (route not drawn yet)."],
-        ["F", "Dec 3, 2026", "M-0, M-1, M-3, M-4, M-6 to M-9", "Range hood makeup air (10 in) now turns north past the ERV and drops into the top of the main return trunk at the heat pump, so outdoor air is filtered and conditioned with the house air. "
+        ["F", "Dec 3", "M-0, M-1, M-3, M-4, M-6 to M-9", "Range hood makeup air (10 in) now turns north past the ERV and drops into the top of the main return trunk at the heat pump, so outdoor air is filtered and conditioned with the house air. "
               "The separate filter cabinet, backdraft damper and kitchen duct wrap are removed. Note added: the makeup air fan can be boosted by the home automation in very cold or hot weather."],
-        ["G", "Dec 3, 2026", "M-11", "New sheet M-11: geothermal equipment already ordered or on site, ventilation equipment chosen but not purchased yet (the ERV among it), and who furnishes and sets what."],
-        ["H", "Dec 4, 2026", "M-4, M-11, M-12", "M-11 gains a sizes table for the equipment and sheet metal at the heat pump. M-4 labels the heat pump, ERV, fan and damper with their sizes. "
+        ["G", "Dec 3", "M-11", "New sheet M-11: geothermal equipment already ordered or on site, ventilation equipment chosen but not purchased yet (the ERV among it), and who furnishes and sets what."],
+        ["H", "Dec 4", "M-4, M-11, M-12", "M-11 gains a sizes table for the equipment and sheet metal at the heat pump. M-4 labels the heat pump, ERV, fan and damper with their sizes. "
               "New sheet M-12: each room's size, ceiling, airflow and approximate load share, the whole house load and a duct design summary."],
         ["I", "", "", "Not used (skipped so it is not mistaken for the number 1)."],
-        ["J", "Dec 4, 2026", "M-12", "M-12 gains a table comparing the mechanical plan's room airflows and prorated loads with the owner's room by room load check (original, new, difference). This is the revision that went out for pricing."],
-        ["K", "Dec 6, 2026", "M-4, M-9, M-11, M-12", "Heat pump condensate: mini condensate pump CP-1 beside the trap, 3/8 in tube over the unit and along the clerestory wall, down to a recessed washer outlet box in the laundry. "
-              "M-12: the study's computers move to an attic rack line on the main return; the study keeps its design airflow."],
-        ["L", "Dec 7, 2026", "M-1, M-2, M-3, M-5, M-7 to M-9, M-13", "North bedroom, study and master bedroom: supply now LOW in the old return wall stacks, return HIGH. The study's low return is removed; the master bedroom gets two low supplies and one high return. "
-              "New master toilet room exhaust pickup E5 (4 in valve), ERV continuous about 80 to 100 CFM. Master closet supply 2 in west with its register turned. Tags renumbered. New sheet M-13: changes since revision J."],
-        ["M", "Dec 7, 2026", "M-1, M-7, M-13", "Master closet supply moves to the closet's east bay, over the open floor by the exterior wall, in its own truss bay. Same size and airflow."],
-        ["N", "Dec 10, 2026", "M-0, M-1, M-2, M-3, M-5, M-7, M-8, M-13, M-14", "Room for the electrical service cable along the bottom chords of the master closet trusses: every duct it passes under is strapped up to the underside of the attic deck, "
-              "and the three 8 in runs there (two family room supplies and the loft) leave the trunk as a 10 x 6 in flat oval for about 1 1/2 ft before going back to 8 in round. "
-              "The master bedroom east low supply stack moves one stud bay west. Airflow within about 1%. New sheet M-14: this revision history."]]
-    rows = [[f"<b>{r[0]}</b>"] + r[1:] for r in rows]
-    body = f'''<div><h3>Revision history</h3>
-<p class="cap">Every revision of this set, oldest first. The current revision is {REV}. If you priced revision J, M-13 lists everything that changed since then.</p>
-{tbl(["Rev", "Date", "Sheets", "What changed"], rows, "sched")}</div>'''
-    sheet("M-14", "Revision history", body)
+        ["J", "Dec 4", "M-12", "M-12 gains a table comparing the mechanical plan's room airflows and prorated loads with the owner's room by room load check (original, new, difference). This is the revision that went out for pricing."]]
+    return [[r[0], r[1], r[3], r[2]] for r in rows]
 
 CSS = """
 @page { size: 17in 11in; margin: 0 }
@@ -1456,7 +1456,7 @@ def compare():
 
 def main():
     if os.environ.get("COMPARE"): return compare()
-    sheet_cover(); sheet_supply(); sheet_return(); sheet_vent(); sheet_mech(); sheet_sections(); sheet_schedules(); sheet_bom(); sheet_labor(); sheet_erv(); sheet_equipment(); sheet_rooms(); sheet_changes(); sheet_history()
+    sheet_cover(); sheet_supply(); sheet_return(); sheet_vent(); sheet_mech(); sheet_sections(); sheet_schedules(); sheet_bom(); sheet_labor(); sheet_erv(); sheet_equipment(); sheet_rooms(); sheet_changes()
     os.makedirs(OUT, exist_ok=True)
     doc = "<!doctype html><html><head><meta charset='utf-8'><title>Ductwork estimate set</title><style>" + CSS + "</style></head><body>" + "".join(frame(*s) for s in SHEETS) + "</body></html>"
     assert "—" not in doc and "–" not in doc, "no long dashes in the set"
