@@ -22784,6 +22784,188 @@
    }
   },
   {
+   "id": "service_feed",
+   "name": "Service feed, meter to panel",
+   "category": "Electrical",
+   "system": "electrical",
+   "dia": 1.75,
+   "mat": "ser",
+   "in_wall": true,
+   "points": [
+    [
+     43.35,
+     15.12,
+     1.5
+    ],
+    [
+     42.296,
+     15.12,
+     1.5
+    ],
+    [
+     42.101,
+     15.12,
+     1.519
+    ],
+    [
+     41.913,
+     15.12,
+     1.576
+    ],
+    [
+     41.741,
+     15.12,
+     1.669
+    ],
+    [
+     41.589,
+     15.12,
+     1.793
+    ],
+    [
+     41.465,
+     15.12,
+     1.944
+    ],
+    [
+     41.372,
+     15.12,
+     2.117
+    ],
+    [
+     41.315,
+     15.12,
+     2.305
+    ],
+    [
+     41.296,
+     15.12,
+     2.5
+    ],
+    [
+     41.296,
+     15.12,
+     7.333
+    ],
+    [
+     41.277,
+     15.12,
+     7.528
+    ],
+    [
+     41.22,
+     15.12,
+     7.716
+    ],
+    [
+     41.128,
+     15.12,
+     7.889
+    ],
+    [
+     41.003,
+     15.12,
+     8.04
+    ],
+    [
+     40.852,
+     15.12,
+     8.165
+    ],
+    [
+     40.679,
+     15.12,
+     8.257
+    ],
+    [
+     40.491,
+     15.12,
+     8.314
+    ],
+    [
+     40.296,
+     15.12,
+     8.333
+    ],
+    [
+     30.6,
+     15.12,
+     8.333
+    ],
+    [
+     30.405,
+     15.12,
+     8.314
+    ],
+    [
+     30.217,
+     15.12,
+     8.257
+    ],
+    [
+     30.044,
+     15.12,
+     8.165
+    ],
+    [
+     29.893,
+     15.12,
+     8.04
+    ],
+    [
+     29.769,
+     15.12,
+     7.889
+    ],
+    [
+     29.676,
+     15.12,
+     7.716
+    ],
+    [
+     29.619,
+     15.12,
+     7.528
+    ],
+    [
+     29.6,
+     15.12,
+     7.333
+    ],
+    [
+     29.6,
+     15.12,
+     5.95
+    ]
+   ],
+   "info": {
+    "model": "200 A feeder from the outside meter and disconnect to the breaker panel (ASSUMED 4/0 aluminum SER cable)",
+    "specs": [
+     [
+      "From",
+      "Meter and disconnect on the east outside wall, at the master bedroom's south wall (U-11)"
+     ],
+     [
+      "To",
+      "Top of the breaker panel in the laundry, about 12 ft west"
+     ],
+     [
+      "Route",
+      "In low through the east wall, sweeps up through the small bay and the first full bay, level about 8 ft 4 in up over the closet pocket door header, down into the panel"
+     ],
+     [
+      "Holes",
+      "About 2 in bored holes in the 2x6 bearing studs, under 40 percent of the stud (IRC R602.6), with nail plates"
+     ]
+    ],
+    "notes": [
+     "The owner 12/10/2026 described the entry and the sweep. Going up into the open web trusses was his first idea; it was kept in the wall because every truss bay past the solid truss ends already holds a duct (living 2, family 1 and 2, master toilet exhaust, master bath supply and exhaust, loft, closet).",
+     "It shares the first full bay with the master bedroom's east low supply stack and passes the west one, on the bedroom side of both. Both 2 1/2 in deep stacks were moved 1 1/2 in to the closet side of the 5 1/2 in wall for it (centred, they left only 1 1/2 in each side).",
+     "Cable type, entry height and the exact level height are ASSUMED until the electrician weighs in."
+    ]
+   }
+  },
+  {
    "id": "study_pc_conduit",
    "name": "Desktop cable conduit",
    "category": "Low voltage",
@@ -25143,12 +25325,12 @@
    "points": [
     [
      38.604,
-     15.26,
+     15.385,
      0.75
     ],
     [
      38.604,
-     15.26,
+     15.385,
      11.03875
     ]
    ]
@@ -25233,12 +25415,12 @@
    "points": [
     [
      41.271,
-     15.26,
+     15.385,
      0.75
     ],
     [
      41.271,
-     15.26,
+     15.385,
      11.03875
     ]
    ]

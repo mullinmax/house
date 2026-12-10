@@ -1057,7 +1057,9 @@ for _k, _x in enumerate([XB1R, XB1B]):
                                        ["Register", "12 x 6 in low sidewall, blades level"], ["Damper", "Manual volume damper in the boot, reached from the attic"]],
                                 notes=[SWAP_NOTE + " The trunk lies against the attic side of this wall, so each stack takes its air straight off the trunk's side about 8 in above the deck; "
                                        "the header box above the stacks is now the room's return."])))
-    ducts.append(dict(id=_id + "_stack", info_of=_id, type="supply", shape="rect", size=list(STK), points=[[_x, 15.26, LOW - 0.25], [_x, 15.26, ZTR + 0.3]]))
+    # The stacks sit against the closet side of the 2x6 wall (studs y 15.033 to 15.491), not centred, so the service feed passes
+    # them on the bedroom side (owner's service route, 12/10/2026). Was centred at y 15.26 (1 1/2 in each side).
+    ducts.append(dict(id=_id + "_stack", info_of=_id, type="supply", shape="rect", size=list(STK), points=[[_x, 15.385, LOW - 0.25], [_x, 15.385, ZTR + 0.3]]))
 
 # Bath 2 supply comes in LOW and the exhaust stays HIGH (owner, 11/18/2026), so the boost exhaust does not pull the fresh
 # supply air straight back out. A bottom takeoff from the trunk drops into hall 2's trusses, runs north in one truss bay to the
@@ -1654,6 +1656,34 @@ for k, (to, note) in enumerate([("kitchen island", "Runs under the slab to the i
     runs.append(dict(id=f"panel_conduit_{k + 1}", name=f"Panel conduit {k + 1} ({to})", category="Electrical", system="electrical", dia=1.315, mat="condensate",
         in_wall=True, points=[[xk, 15.262, -0.33], [xk, 15.262, round((PNL_TOP - PNL_H) / 12, 3)]],
         info=dict(model="1 in PVC conduit up through the slab into the panel", specs=[["Goes to", to]], notes=[note])))
+
+# ------------------------------------------------------------------ service feed, meter to panel (owner 12/10/2026)
+# U-11 puts the meter and disconnect on the east outside wall where the master bedroom's south wall (wall C) meets it.
+# The owner: the line comes in low through that wall's east end and sweeps up through the small bay by the east wall
+# and the first full bay west of it. His first idea was to go on up into the trusses, south past the solid ends and
+# west through the webs, but every truss bay past the solid ends already holds a duct (8 runs), so it stays in wall C:
+# level about 8 ft 4 in up, over the closet pocket door header (header 83 + 11 1/4 in + a flat 2x), through bored studs
+# to the panel bay, then down into the top of the panel. That is the dashed line U-11 draws. Cable size and route ASSUMED.
+SVC_D = 1.75                                     # 4/0-4/0-4/0-2/0 aluminum SER, about 1 3/4 in (ASSUMED until the electrician picks it)
+SVC_Y = 15.12                                    # bedroom side of the 2x6 wall (studs y 15.033 to 15.491); the supply stacks moved to the closet side for it
+SVC_Z0, SVC_ZL, SVC_R = 1.5, 100 / 12, 1.0       # enters 18 in up (ASSUMED), level run height, bend radius about 7x the cable
+SVC_XE = 42.542 - 9.25 / 12 - 1.5 / 12 - 0.35    # rises in the first full bay from the east wall, beside the east supply stack
+def _arc(cx, cz, r, a0, a1, n=8):
+    return [[round(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), 3), SVC_Y, round(cz + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)), 3)] for i in range(n + 1)]
+_svc = [[43.35, SVC_Y, SVC_Z0]] + _arc(SVC_XE + SVC_R, SVC_Z0 + SVC_R, SVC_R, 270, 180) \
+     + _arc(SVC_XE - SVC_R, SVC_ZL - SVC_R, SVC_R, 0, 90)[0:] \
+     + _arc(PNL_X + SVC_R, SVC_ZL - SVC_R, SVC_R, 90, 180) + [[PNL_X, SVC_Y, round(PNL_TOP / 12 - 0.05, 3)]]
+runs.append(dict(id="service_feed", name="Service feed, meter to panel", category="Electrical", system="electrical", dia=SVC_D, mat="ser",
+    in_wall=True, points=_svc,
+    info=dict(model="200 A feeder from the outside meter and disconnect to the breaker panel (ASSUMED 4/0 aluminum SER cable)",
+        specs=[["From", "Meter and disconnect on the east outside wall, at the master bedroom's south wall (U-11)"],
+               ["To", "Top of the breaker panel in the laundry, about 12 ft west"],
+               ["Route", "In low through the east wall, sweeps up through the small bay and the first full bay, level about 8 ft 4 in up over the closet pocket door header, down into the panel"],
+               ["Holes", "About 2 in bored holes in the 2x6 bearing studs, under 40 percent of the stud (IRC R602.6), with nail plates"]],
+        notes=["The owner 12/10/2026 described the entry and the sweep. Going up into the open web trusses was his first idea; it was kept in the wall because "
+               "every truss bay past the solid truss ends already holds a duct (living 2, family 1 and 2, master toilet exhaust, master bath supply and exhaust, loft, closet).",
+               "It shares the first full bay with the master bedroom's east low supply stack and passes the west one, on the bedroom side of both. Both 2 1/2 in deep stacks were moved 1 1/2 in to the closet side of the 5 1/2 in wall for it (centred, they left only 1 1/2 in each side).",
+               "Cable type, entry height and the exact level height are ASSUMED until the electrician weighs in."])))
 
 items.append(dict(id="server_rack_outlet", name="Rack receptacle", category="Outlet", system="electrical", room="Attic", layer="electrical",
     builder="wall_box", size=[2.75, 4.5, 0.3], at=[round(built_face(11.664, "x", 23.1) - 0.024, 4), 23.1, DECK + 1.5], facing=270,
