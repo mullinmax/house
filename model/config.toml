@@ -996,6 +996,63 @@ measured = "11/30/2026 by the owner: 29 3/4 in wide inside to inside, 82 1/2 in 
 confidence = "high"
 source = "Tape 11/30/2026 (owner). READING: his \"bathroom 1\" door is the hall bath (bath 2 here) and \"all the same width\" means 32 in"
 
+[sip_screws]                    # panel screws with ~2 in silver washers, driven from outside through the SIPs into the framing behind (owner 12/10/2026).
+# Read off the 12/10/2026 drone flight (DJI_0599 to 0630): each wall photo pinned to the window and door openings, each washer found
+# and mapped onto the wall; the roofs from the same photos plus the bearing lines on S-12 (roof framing plan). Positions good to about
+# 2 to 3 in on the walls; the roof rows follow the walls and bearing lines they screw into. Own layer, off by default.
+enabled = true
+washer_in = 2.0                 # owner: about 2 in silver washers
+head_in = 0.45                  # black screw head
+wall_screw_in = 8.0             # 6 1/2 in SIP plus about 1 1/2 in into the framing. Length ASSUMED
+roof_screw_in = 12.0            # 10 1/4 in roof SIP plus about 1 3/4 in into the plates. Length ASSUMED
+show_on_finish = false          # owner 12/11/2026: under the siding, rain screen, roofing and underlayment, on the SIP's outer OSB. Turn SIP panels (walls) or Roof off to see them
+# Wall columns: wall, u = plan position along the wall (y for W/E, x for N), z0 to z1 = lowest and highest washer seen, oc_in apart.
+# into = what they screw into. Columns sit on the interior wall lines (built centre lines) they line up with, within 1 to 4 in.
+wall_columns = [
+  { wall = "W", u = 0.155,  z0 = 1.08, z1 = 6.87,  oc_in = 12, into = "the north wall's end (north west corner)", seen = "DJI_0600" },
+  { wall = "W", u = 10.803, z0 = 0.24, z1 = 11.6,  oc_in = 12, into = "the wall line between the west bedroom and the north bedroom / study", seen = "DJI_0599 to 0603" },
+  { wall = "W", u = 22.637, z0 = 0.15, z1 = 14.88, oc_in = 12, into = "wall B (west bedroom / utility room)", seen = "DJI_0599 to 0603" },
+  { wall = "W", u = 28.387, z0 = 0.93, z1 = 15.4,  oc_in = 12, into = "the utility / pantry wall line", seen = "DJI_0599 to 0603" },
+  { wall = "W", u = 34.887, z0 = 9.1,  z1 = 15.75, oc_in = 12, into = "the clerestory wall (above the attic floor)", seen = "DJI_0600 to 0603" },
+  { wall = "W", u = 51.89,  z0 = 0.48, z1 = 10.62, oc_in = 12, into = "the south wall's end (south west corner)", seen = "DJI_0599, 0600" },
+  { wall = "E", u = 0.123,  z0 = 0.77, z1 = 8.23,  oc_in = 12, into = "the north wall's end (north east corner)", seen = "DJI_0621" },
+  { wall = "E", u = 15.262, z0 = 0.69, z1 = 13.76, oc_in = 12, into = "wall C (master bedroom / master closet)", seen = "DJI_0620 to 0623" },
+  { wall = "E", u = 22.637, z0 = 0.27, z1 = 16.07, oc_in = 12, into = "wall B (master closet / master bath and loft)", seen = "DJI_0622 to 0626" },
+  { wall = "E", u = 32.97,  z0 = 0.2,  z1 = 10.25, oc_in = 12, into = "the master bath's south wall", seen = "DJI_0623 to 0625" },
+  { wall = "E", u = 34.887, z0 = 7.11, z1 = 15.84, oc_in = 12, into = "the clerestory wall", seen = "DJI_0623 to 0626" },
+  { wall = "E", u = 51.388, z0 = 2.42, z1 = 10.53, oc_in = 12, into = "the south wall's end (south east corner)", seen = "DJI_0624, 0625" },
+  { wall = "N", u = 5.726,  z0 = 0.92, z1 = 8.2,   oc_in = 12, into = "the north bedroom's closet wall", seen = "DJI_0617" },
+  { wall = "N", u = 16.102, z0 = 0.92, z1 = 8.2,   oc_in = 12, into = "the north bedroom / hall bath wall", seen = "DJI_0617 to 0619" },
+  { wall = "N", u = 22.81,  z0 = 0.92, z1 = 8.08,  oc_in = 12, into = "the hall bath / study wall", seen = "DJI_0617 to 0619" },
+  { wall = "N", u = 31.268, z0 = 1.07, z1 = 8.1,   oc_in = 12, into = "the study / master bedroom wall", seen = "DJI_0617 to 0619" },
+  { wall = "N", u = 42.96,  z0 = 0.9,  z1 = 6.82,  oc_in = 12, into = "the east wall's end (north east corner)", seen = "DJI_0619" } ]
+# Wall rows: wall, z = height, u0 to u1 along the wall, oc_in apart, start_in = offset of the first screw from u0 (two rows stagger).
+# Both side walls carry two rows about 10 in apart, staggered 6 in, into the end floor truss's chords: only where that truss runs,
+# from the bedroom hall's north wall (west) or wall C (east) to the clerestory wall. The 12/10 photos show none south of the clerestory
+# wall (owner 12/11/2026: screws only where there is framing behind the panel). make_house also drops any screw inside a window or door.
+wall_rows = [
+  { wall = "W", z = 9.07, u0 = 11.0, u1 = 34.6, oc_in = 12, start_in = 0, into = "the end floor truss, bottom chord", seen = "DJI_0599 to 0603" },
+  { wall = "W", z = 9.93, u0 = 11.0, u1 = 34.6, oc_in = 12, start_in = 6, into = "the end floor truss, top chord", seen = "DJI_0599 to 0603" },
+  { wall = "E", z = 9.15, u0 = 15.45, u1 = 34.6, oc_in = 12, start_in = 0, into = "the end floor truss, bottom chord", seen = "DJI_0620 to 0626" },
+  { wall = "E", z = 10.09, u0 = 15.45, u1 = 34.6, oc_in = 12, start_in = 6, into = "the end floor truss, top chord", seen = "DJI_0620 to 0626" } ]
+# Roof rows: roof N (high) or S (low), axis x = a row running east-west at y, from a to b in x; axis y = running north-south at x.
+# The north roof's panels end on the bearing lines S-12 shows (the bedroom hall's north wall, wall C east of the master bedroom's west wall,
+# wall B with its LVL): both panels are screwed there, so those joints carry two rows, 3 in either side, staggered.
+roof_rows = [
+  { roof = "N", axis = "x", at = 0.229,  a = 0.229,  b = 42.854, oc_in = 6, into = "the north wall", seen = "DJI_0609 to 0616" },
+  { roof = "N", axis = "y", at = 0.229,  a = 0.229,  b = 34.887, oc_in = 6, into = "the west wall", seen = "DJI_0613 to 0616" },
+  { roof = "N", axis = "y", at = 42.854, a = 0.229,  b = 34.887, oc_in = 6, into = "the east wall", seen = "DJI_0609 to 0611" },
+  { roof = "N", axis = "x", at = 34.887, a = 0.229,  b = 42.854, oc_in = 6, into = "the clerestory wall", seen = "DJI_0610, 0616" },
+  { roof = "N", axis = "x", at = 10.55,  a = 0.229,  b = 31.268, oc_in = 12, into = "the bedroom hall's north wall (2x4 bearing wall on S-12), panel joint", seen = "DJI_0610, 0614" },
+  { roof = "N", axis = "x", at = 11.05,  a = 0.229,  b = 31.268, oc_in = 12, start_in = 6, into = "the bedroom hall's north wall (2x4 bearing wall on S-12), panel joint", seen = "DJI_0610, 0614" },
+  { roof = "N", axis = "x", at = 15.01,  a = 31.268, b = 42.854, oc_in = 12, into = "wall C (2x6 bearing wall on S-12), panel joint", seen = "DJI_0610, 0611" },
+  { roof = "N", axis = "x", at = 15.51,  a = 31.268, b = 42.854, oc_in = 12, start_in = 6, into = "wall C (2x6 bearing wall on S-12), panel joint", seen = "DJI_0610, 0611" },
+  { roof = "N", axis = "x", at = 22.387, a = 0.229,  b = 42.854, oc_in = 12, into = "wall B and its (2) LVL beam (S-12), panel joint", seen = "DJI_0610, 0612, 0616" },
+  { roof = "N", axis = "x", at = 22.887, a = 0.229,  b = 42.854, oc_in = 12, start_in = 6, into = "wall B and its (2) LVL beam (S-12), panel joint", seen = "DJI_0610, 0612, 0616" },
+  { roof = "S", axis = "x", at = 51.771, a = 0.229,  b = 42.854, oc_in = 6, into = "the south wall", seen = "DJI_0627" },
+  { roof = "S", axis = "y", at = 0.229,  a = 35.158, b = 51.771, oc_in = 6, into = "the west wall", seen = "DJI_0627" },
+  { roof = "S", axis = "y", at = 42.854, a = 35.158, b = 51.771, oc_in = 6, into = "the east wall", seen = "not seen: the photos stop short of it. ASSUMED to match the west rake" } ]
+
 [closet1]                        # master closet shelving (owner 11/21/2026: fill it with shelves and clothes). Layout follows A-11's
 # CLOTHES SHELVING: the west room's west wall, and a U in the east bay. rect = [x0, y0, x1, y1] plan ft, back = wall it stands on,
 # kind = double (rods at 3'-6" and 7'-0"), long (rod at 5'-8"), shelves. Finish and heights ASSUMED
