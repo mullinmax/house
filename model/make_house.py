@@ -3346,9 +3346,9 @@ def sip_screws():
             info=card("row", len(ts), oc, r_["into"], r_.get("seen", ""), f"A row on the {nm} ({'east-west' if r_['axis'] == 'x' else 'north-south'})."))
         for t in ts:
             x, y = (t, r_["at"]) if r_["axis"] == "x" else (r_["at"], t)
-            ztop = zf(y) + R["panel_thickness"] + (0.02 if on_finish else -0.024)   # on the roofing, or (owner 12/11/2026) just under the roof's top face: on the OSB, under the underlayment and metal
+            ztop = zf(y) + R["panel_thickness"] + (0.02 if on_finish else -0.032)   # on the roofing, or (owner 12/11/2026) just under the roof's top face: on the OSB, under the underlayment and metal
             tan = (1.0, 0.0, 0.0)
-            screw((x, y, ztop), nrm, tan, rlen_extra + (0.02 if on_finish else -0.024))
+            screw((x, y, ztop), nrm, tan, rlen_extra + (0.02 if on_finish else -0.032))
 
 
 MATERIALS.update({"Screw Washer": dict(color="#D4D8DC", rough=0.4, metal=0.2), "Screw Head": dict(color="#1B1C1E", rough=0.5)})
