@@ -9,3 +9,6 @@ model/data/terrain/trees.json
 model/data/terrain/terrain_10ft.json
 model/.venv/
 __pycache__/
+
+# written at deploy by tools/conceal.mjs (pages.yml), never committed: it must match the model files exactly
+site/models/conceal.json
