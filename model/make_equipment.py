@@ -1971,12 +1971,14 @@ if SHOWER_WASH:
     _XC = (38.466 + 42.5) / 2
     # third washer over the towel warmer on the east wall (owner, 12/11/2026: "it feels a little dark ... maybe a light over the towel rack")
     for _id, _x, _y, _ax, _ay, _lm, _wall in (("shower_wash_s", _XC, 31.75, 0, 0.55, 1000, "the south wall and niche"), ("shower_wash_n", _XC - 0.5, 23.9, 0, -0.55, 800, "the north wall over the bench"),
-                                               ("shower_wash_e", 41.5, 25.2, 0.55, 0, 800, "the east wall and the towel warmer")):
+                                               ("shower_wash_e", 41.5, 25.2, 0.55, 0, 800, "the east wall and the towel warmer"),
+                                               # fourth over the two thermostats on the west wall (owner, 12/11/2026: "one more light over the controls makes sense")
+                                               ("shower_wash_w", 39.5, 28.35, -0.55, 0, 800, "the west wall and the two thermostats")):
         items.append(dict(id=_id, name="Wall wash downlight, 2 in, wet rated (shower)", category="Lighting", system="electrical.lighting", room="Bath 1 shower", layer="lighting",
             builder="can_light", size=[2.8, 0.5], at=[round(_x, 3), _y, 9.0], facing=0, slope=0.0, aim=[_ax, _ay, -0.835], beam=70, lumens=_lm,
             info=dict(model="2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)", price=PRICE_PRIVATE, links=[_WASH_LINK],
                 specs=[["Light", "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"], ["Rating", "Wet location (ETL), for over the shower"], ["Aim", f"Washes {_wall} from about 1 ft off it"],
-                       ["Control", "Phase dimmable; all three on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"]],
+                       ["Control", "Phase dimmable; all four on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"]],
                 notes=["Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
                        "Replaces the 6 in wet rated wafer that was centred over the shower.", LIGHT_PLAN_NOTE],
                 placement=f"Shower ceiling, x {_x:.1f} ft, y {_y:.1f} ft.")))

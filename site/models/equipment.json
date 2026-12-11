@@ -5255,7 +5255,7 @@
      ],
      [
       "Control",
-      "Phase dimmable; all three on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
+      "Phase dimmable; all four on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
      ]
     ],
     "notes": [
@@ -5316,7 +5316,7 @@
      ],
      [
       "Control",
-      "Phase dimmable; all three on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
+      "Phase dimmable; all four on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
      ]
     ],
     "notes": [
@@ -5377,7 +5377,7 @@
      ],
      [
       "Control",
-      "Phase dimmable; all three on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
+      "Phase dimmable; all four on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
      ]
     ],
     "notes": [
@@ -5386,6 +5386,67 @@
      "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
     ],
     "placement": "Shower ceiling, x 41.5 ft, y 25.2 ft."
+   }
+  },
+  {
+   "id": "shower_wash_w",
+   "name": "Wall wash downlight, 2 in, wet rated (shower)",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1 shower",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    2.8,
+    0.5
+   ],
+   "at": [
+    39.5,
+    28.35,
+    9.0
+   ],
+   "facing": 0,
+   "slope": 0.0,
+   "aim": [
+    -0.55,
+    0,
+    -0.835
+   ],
+   "beam": 70,
+   "lumens": 800,
+   "info": {
+    "model": "2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)",
+    "price": "private",
+    "links": [
+     [
+      "WAC Aether 2 in invisible wall wash, wet location (example)",
+      "https://build.com/wac-lighting-r2arwl-a/s1523662"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"
+     ],
+     [
+      "Rating",
+      "Wet location (ETL), for over the shower"
+     ],
+     [
+      "Aim",
+      "Washes the west wall and the two thermostats from about 1 ft off it"
+     ],
+     [
+      "Control",
+      "Phase dimmable; all four on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
+     ]
+    ],
+    "notes": [
+     "Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
+     "Replaces the 6 in wet rated wafer that was centred over the shower.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Shower ceiling, x 39.5 ft, y 28.4 ft."
    }
   },
   {
