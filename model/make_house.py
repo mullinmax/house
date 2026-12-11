@@ -3121,6 +3121,8 @@ if FU.get("enabled"):
         if any(k_[:2] == (x0, x1) for k_ in list(DOOR_NAMES) + list(DOOR_NOTES)):
             continue                           # a door was hung in it, and the door brings its own jambs and casing
         if any(abs(x0 - u_) < 0.01 for u_ in CL.get("untrimmed", [])):
+            if any(abs(x0 - u_) < 0.01 for u_ in CL.get("built_in_flush", [])):
+                continue                       # a built-in fills the opening flush with the wall: the baseboard stops at its sides
             for xe, d0, d1 in ((x0, x0, x0 + 0.045), (x1, x1 - 0.045, x1)):     # no casing: the baseboard wraps the wall's ends in the opening
                 box("White Oak", d0, d1, YC - 0.045, YC2 + 0.045, 0, BB)
             continue
@@ -4252,14 +4254,16 @@ def web_bench(it):
     bw = (Wi - (n - 1) * P) / n                                 # clear width of a bay
     bay0 = [P + k * (bw + P) for k in range(n)]                 # left edge of each bay
     # ---- case: end panels to the top, back panel, beadboard
-    L(M, 0, P, 0, d, 0.0, zt); L(M, W - P, W, 0, d, 0.0, zt)
+    zp = it.get("head", Ztop) if it.get("flush") else zt      # flush: end panels up to the opening head
+    L(M, 0, P, 0, d, 0.0, zp); L(M, W - P, W, 0, d, 0.0, zp)
     L(M, P, W - P, 0, 0.02, h - 0.1, zt)                        # backer, from the seat up (the wall and its outlets show under the bench)
     pw, gap = it.get("bead_in", 3.5) / 12, 0.02                 # beadboard: 3 1/2 in planks with a shadow line between
     u = P
     while u < W - P - 0.01:
         L(M, u, min(u + pw - gap, W - P), 0.02, 0.04, h - 0.1, zt); u += pw
     # ---- bench: seat with a 1 in overhang, an apron under its front edge, bay dividers to the floor (no bottom shelf)
-    L(S, P, W - P, 0.04, d + 0.08, h - 0.1, h)
+    flush = it.get("flush", False)                              # face flush with the wall around the opening: no seat overhang, no crown
+    L(S, P, W - P, 0.04, d + (0 if flush else 0.08), h - 0.1, h)
     L(M, P, W - P, d - 0.06, d, h - 0.35, h - 0.1)              # apron
     for a in bay0[1:]:
         L(M, a - P, a, 0.0, d - 0.06, 0.0, h - 0.1)             # dividers under the seat
@@ -4267,7 +4271,8 @@ def web_bench(it):
     lip, rim = 0.11, 0.03
     for a in bay0:
         a0, a1 = a + 0.04, a + bw - 0.04
-        v0, v1 = 0.06, d - 0.02
+        v1 = d - 0.02
+        v0 = max(0.06, v1 - it.get("tray_d_in", 99) / 12)       # trays sit at the front of the bay
         L("Rubber", a0, a1, v0, v1, 0.0, 0.02)
         L("Rubber", a0, a1, v0, v0 + rim, 0.02, lip); L("Rubber", a0, a1, v1 - rim, v1, 0.02, lip)
         L("Rubber", a0, a0 + rim, v0 + rim, v1 - rim, 0.02, lip); L("Rubber", a1 - rim, a1, v0 + rim, v1 - rim, 0.02, lip)
@@ -4294,9 +4299,12 @@ def web_bench(it):
     L(M, P, W - P, 0.04, d, zc1, zt)                            # top board
     for a in bay0[1:]:
         L(M, a - P, a, 0.04, d, zc0 + 0.06, zc1)                # cubby dividers, in line with the stiles
-    L(M, 0, W, d - 0.04, d, zt, crown - 0.12)                  # frieze band (wall to wall, so no returns at the ends)
-    L(M, 0, W, 0.0, d + 0.06, crown - 0.12, crown - 0.05)   # crown, stepped out
-    L(M, 0, W, 0.0, d + 0.12, crown - 0.05, crown)
+    if flush:                                                   # a plain header band from the cubbies up past the opening head
+        L(M, P, W - P, d - 0.06, d, zt, it.get("head", Ztop))      # stops at the opening head, the wall's drywall return above
+    else:
+        L(M, 0, W, d - 0.04, d, zt, crown - 0.12)                  # frieze band (wall to wall, so no returns at the ends)
+        L(M, 0, W, 0.0, d + 0.06, crown - 0.12, crown - 0.05)   # crown, stepped out
+        L(M, 0, W, 0.0, d + 0.12, crown - 0.05, crown)
     # ---- lidded bins in the cubbies (belongings, so they go with that layer)
     nb = int(it.get("bins_per_cubby", 2))
     if nb:
