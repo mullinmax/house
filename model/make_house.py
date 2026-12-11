@@ -4056,12 +4056,17 @@ for it in FURN:
         fd, fh, shp = FL.get("d", 0.5), FL.get("h", 1.5), FL.get("shape", "square")
         wf = fy1 - tt                                                   # the old wall face it is measured from
         w_ = fx1 - fx0 - 2 * tt
-        shape_txt = f"{ftin(fd)} deep" if shp == "square" else f"front in two 45 degree faces meeting in a point {ftin(fd)} out from the wall"
+        shape_txt = {"square": f"{ftin(fd)} deep", "chamfer": f"a 45 degree corner seat in the south east corner, {ftin(fd)} along each wall"}.get(shp, f"front in two 45 degree faces meeting in a point {ftin(fd)} out from the wall")
         rec(f"furniture.{it['id']}.foot_ledge", "furniture", "Shower foot bench", "furniture", tog="finish", room=room,
             info=dict(model=f"Bench across the south end under the niche, {shape_txt}, top {ftin(fh)} high, microcement all over (MOCKUP)",
-                      notes=["The owner, 12/11/2026: a small bench on the south side, mostly to put a foot up for shaving; try 1 ft deep and a 45 degree point about 1 1/2 ft deep.",
+                      notes=["The owner, 12/11/2026: a small bench on the south side, mostly to put a foot up for shaving; try 1 ft deep, and a 45 degree chamfer across the south east corner about 1 1/2 ft deep.",
                              f"Height ASSUMED at {ftin(fh)}, a common foot rest height. Built like the north bench: a cement board box under the membrane, top pitched slightly toward the drain."]))
-        if shp == "square":
+        if shp == "chamfer":   # owner 12/11/2026: a 45 degree chamfer seat in the south east corner, d out along both walls
+            back = nb if NI and NI.get("lower_slope") else wf
+            xr = fx1 - tt
+            hexa(WM, [(xr - fd, back, zf), (xr, back, zf), (xr, wf - fd, zf), (xr - fd, wf, zf),
+                      (xr - fd, back, fh), (xr, back, fh), (xr, wf - fd, fh), (xr - fd, wf, fh)])
+        elif shp == "square":
             box(WM, fx0 + tt, fx1 - tt, wf - fd, nb if NI and NI.get("lower_slope") else wf, zf, fh)
         else:
             xm = (fx0 + fx1) / 2
