@@ -1969,15 +1969,17 @@ if SHOWER_WASH:
     _WASH_LINK = ["WAC Aether 2 in invisible wall wash, wet location (example)", "https://build.com/wac-lighting-r2arwl-a/s1523662"]
     _TAPE_LINK = ["WAC InvisiLED Outdoor wet rated tape (example)", "https://cdn.shopify.com/s/files/1/0503/4239/6071/files/invisiled-outdoor-wet-rated-led-tape-light-specification-guide-fix.pdf"]
     _XC = (38.466 + 42.5) / 2
-    for _id, _y, _ay, _lm, _wall in (("shower_wash_s", 31.75, 0.55, 900, "the south wall and niche"), ("shower_wash_n", 24.2, -0.55, 650, "the north wall over the bench")):
+    # third washer over the towel warmer on the east wall (owner, 12/11/2026: "it feels a little dark ... maybe a light over the towel rack")
+    for _id, _x, _y, _ax, _ay, _lm, _wall in (("shower_wash_s", _XC, 31.75, 0, 0.55, 1000, "the south wall and niche"), ("shower_wash_n", _XC - 0.5, 23.9, 0, -0.55, 800, "the north wall over the bench"),
+                                               ("shower_wash_e", 41.5, 25.2, 0.55, 0, 800, "the east wall and the towel warmer")):
         items.append(dict(id=_id, name="Wall wash downlight, 2 in, wet rated (shower)", category="Lighting", system="electrical.lighting", room="Bath 1 shower", layer="lighting",
-            builder="can_light", size=[2.8, 0.5], at=[round(_XC, 3), _y, 9.0], facing=0, slope=0.0, aim=[0, _ay, -0.835], beam=70, lumens=_lm,
+            builder="can_light", size=[2.8, 0.5], at=[round(_x, 3), _y, 9.0], facing=0, slope=0.0, aim=[_ax, _ay, -0.835], beam=70, lumens=_lm,
             info=dict(model="2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)", price=PRICE_PRIVATE, links=[_WASH_LINK],
                 specs=[["Light", "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"], ["Rating", "Wet location (ETL), for over the shower"], ["Aim", f"Washes {_wall} from about 1 ft off it"],
-                       ["Control", "Phase dimmable; on the shower paddle, Inovelli in normal mode"]],
+                       ["Control", "Phase dimmable; all three on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"]],
                 notes=["Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
                        "Replaces the 6 in wet rated wafer that was centred over the shower.", LIGHT_PLAN_NOTE],
-                placement=f"Shower ceiling, x {_XC:.1f} ft, y {_y:.1f} ft.")))
+                placement=f"Shower ceiling, x {_x:.1f} ft, y {_y:.1f} ft.")))
     light("shower_niche_led", "Niche LED strip, wet rated", "Bath 1 shower", "strip_light", [46.0, 0.5, 0.5], [round(_XC, 3), 32.80, 4.65], 0,
           "Wet location listed 24 V LED tape in a small aluminium channel with an opal lens, tucked behind the front edge of the niche top (MOCKUP)",
           [["Strip", "2700 K, CRI 90, about 100 lm per foot (e.g. WAC InvisiLED Outdoor, IP65, wet listed)"], ["Length", "About 3 ft 10 in, wall to wall"],
@@ -1986,6 +1988,36 @@ if SHOWER_WASH:
           ["The lit niche is what the eye goes to in the first reference photo. It also works as a soft night light for the bath on its own.",
            "Schluter's LIPROTEC niche is the tile world's packaged version (UL 2108, IP67, but 3000 K and sized 12 x 20 in), not wall to wall."],
           lm=0, lumens=380, links=[_TAPE_LINK, LM052], key="Bath 1 niche", label="Shower niche light")
+
+# Two thermostats, one per person (owner, 12/11/2026: no digital system; "the two mechanical thermostats makes sense"). Each is a
+# Hansgrohe ShowerSelect square thermostatic trim for 2 functions on its own iBox Universal Plus rough with service stops. Each
+# person leaves their own valve at their temperature; its two buttons start the rain head or the handheld. The two valves'
+# outlets are teed together (a spring check on each branch) so either valve runs either outlet. West wall face x 38.486.
+SHOWER_TWO = _WR.get("controls") == "two_thermostats"
+if SHOWER_TWO:
+    _SS_LINK = ["Hansgrohe ShowerSelect 2 function square thermostatic trim, brushed nickel 15763821", "https://www.supplyhouse.com/Hansgrohe-15763821-ShowerSelect-Thermostatic-Trim-for-2-Functions-Square-Brushed-Nickel-15763821"]
+    _IBOX_LINK = ["Hansgrohe iBox Universal Plus rough with service stops 01850181", "https://www.supplyhouse.com/Hansgrohe-01850181-Rough-iBox-Universal-Plus-with-Service-Stops-0-75-01850181"]
+    for _id, _y, _who in (("shower_thermostat_a", 27.95, "A"), ("shower_thermostat_b", 28.75, "B")):
+        items.append(dict(id=_id, name=f"Shower thermostat {_who} (one per person)", category="Plumbing", system="plumbing.shower", room="Bath 1 shower", layer="appliances",
+            builder="shower_thermostat", size=[6.1, 6.1, 3.0], at=[38.486, _y, 3.746], facing=90,
+            info=dict(model="Hansgrohe ShowerSelect thermostatic trim for 2 functions, square, brushed nickel (15763821) on an iBox Universal Plus rough with service stops (01850181)",
+                price=PRICE_PRIVATE, links=[_SS_LINK, _IBOX_LINK],
+                specs=[["Plate", "155 mm (6 1/8 in) square, centre 4 ft up"], ["Buttons", "Two Select push buttons: rain head, handheld (on and off only, full flow)"],
+                       ["Thermostat", "Wax cartridge holds the set temperature; 100 F safety stop, adjustable limit"], ["Flow", "About 6.6 gpm upper outlet, 6 gpm lower at 45 psi (25 and 23 l/min at 3 bar)"],
+                       ["Rough", "iBox Universal Plus, 3/4 in inlets, 2 outlets, service stops behind the trim"]],
+                notes=[f"Thermostat {_who}: one person leaves this one at their temperature; pressing either button starts that outlet at that temperature.",
+                       "Both valves feed both outlets: each valve's rain outlet and handheld outlet tee into one line each, with a 1/2 in spring check valve on every branch so one valve can never push water back through the other.",
+                       "Purely mechanical: no power, no app, nothing to fail but a cartridge. Running both at once mixes the two temperatures at the head.",
+                       "MOCKUP (owner, 12/11/2026). Plumber to confirm the teed outlets before rough in."],
+                placement=f"Shower west wall, y {_y:.2f} ft, centre 4 ft up.")))
+    items.append(dict(id="shower_handshower", name="Handshower on a slide bar", category="Plumbing", system="plumbing.shower", room="Bath 1 shower", layer="appliances",
+        builder="hand_shower", size=[5.0, 30.0, 6.0], at=[38.486, 30.55, 3.2], facing=90, holder_in=22,
+        info=dict(model="Hansgrohe Raindance Select S 120 3-jet handshower, 2.0 gpm (04529820) on a Unica S 24 in wall bar with 63 in Techniflex hose (28632820), brushed nickel; round wall outlet with check valve",
+            price=PRICE_PRIVATE, links=[["Raindance Select S 120 handshower (hansgrohe)", "https://www.hansgrohe-usa.com/articledetail-raindance-select-s-handshower-120-3-jet-2-0-gpm-04529820"],
+                                        ["Unica S 24 in wall bar with hose", "https://www.supplyhouse.com/Hansgrohe-28632820-Unica-Wallbar-S-24-Brushed-Nickel-28632820"]],
+            specs=[["Head", "4 3/4 in round, three sprays (rain, massage, mixed), Select button on top to switch"], ["Bar", "24 in, bottom bracket about 3 ft 7 in up, top about 5 ft 7 in"], ["Hose", "63 in"]],
+            notes=["Same maker and finish as the thermostats, so the trims match.", "Fed from both thermostats' handheld outlets, teed behind the wall."],
+            placement="Shower west wall, south of the valves, y 30.55 ft.")))
 
 # study camera panels: east wall either side of the monitor, north one the key (window side), south one the fill
 for _id, _y, _role in (("study_panel_key", 1.6, "Key"), ("study_panel_fill", 5.4, "Fill")):

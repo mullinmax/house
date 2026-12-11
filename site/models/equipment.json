@@ -5230,7 +5230,7 @@
     -0.835
    ],
    "beam": 70,
-   "lumens": 900,
+   "lumens": 1000,
    "info": {
     "model": "2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)",
     "price": "private",
@@ -5255,7 +5255,7 @@
      ],
      [
       "Control",
-      "Phase dimmable; on the shower paddle, Inovelli in normal mode"
+      "Phase dimmable; all three on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
      ]
     ],
     "notes": [
@@ -5279,8 +5279,8 @@
     0.5
    ],
    "at": [
-    40.483,
-    24.2,
+    39.983,
+    23.9,
     9.0
    ],
    "facing": 0,
@@ -5291,7 +5291,7 @@
     -0.835
    ],
    "beam": 70,
-   "lumens": 650,
+   "lumens": 800,
    "info": {
     "model": "2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)",
     "price": "private",
@@ -5316,7 +5316,7 @@
      ],
      [
       "Control",
-      "Phase dimmable; on the shower paddle, Inovelli in normal mode"
+      "Phase dimmable; all three on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
      ]
     ],
     "notes": [
@@ -5324,7 +5324,68 @@
      "Replaces the 6 in wet rated wafer that was centred over the shower.",
      "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
     ],
-    "placement": "Shower ceiling, x 40.5 ft, y 24.2 ft."
+    "placement": "Shower ceiling, x 40.0 ft, y 23.9 ft."
+   }
+  },
+  {
+   "id": "shower_wash_e",
+   "name": "Wall wash downlight, 2 in, wet rated (shower)",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1 shower",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    2.8,
+    0.5
+   ],
+   "at": [
+    41.5,
+    25.2,
+    9.0
+   ],
+   "facing": 0,
+   "slope": 0.0,
+   "aim": [
+    0.55,
+    0,
+    -0.835
+   ],
+   "beam": 70,
+   "lumens": 800,
+   "info": {
+    "model": "2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)",
+    "price": "private",
+    "links": [
+     [
+      "WAC Aether 2 in invisible wall wash, wet location (example)",
+      "https://build.com/wac-lighting-r2arwl-a/s1523662"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"
+     ],
+     [
+      "Rating",
+      "Wet location (ETL), for over the shower"
+     ],
+     [
+      "Aim",
+      "Washes the east wall and the towel warmer from about 1 ft off it"
+     ],
+     [
+      "Control",
+      "Phase dimmable; all three on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
+     ]
+    ],
+    "notes": [
+     "Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
+     "Replaces the 6 in wet rated wafer that was centred over the shower.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Shower ceiling, x 41.5 ft, y 25.2 ft."
    }
   },
   {
@@ -5386,6 +5447,186 @@
      "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
     ],
     "placement": "Bath 1 shower, x 40.5 ft, y 32.8 ft."
+   }
+  },
+  {
+   "id": "shower_thermostat_a",
+   "name": "Shower thermostat A (one per person)",
+   "category": "Plumbing",
+   "system": "plumbing.shower",
+   "room": "Bath 1 shower",
+   "layer": "appliances",
+   "builder": "shower_thermostat",
+   "size": [
+    6.1,
+    6.1,
+    3.0
+   ],
+   "at": [
+    38.486,
+    27.95,
+    3.746
+   ],
+   "facing": 90,
+   "info": {
+    "model": "Hansgrohe ShowerSelect thermostatic trim for 2 functions, square, brushed nickel (15763821) on an iBox Universal Plus rough with service stops (01850181)",
+    "price": "private",
+    "links": [
+     [
+      "Hansgrohe ShowerSelect 2 function square thermostatic trim, brushed nickel 15763821",
+      "https://www.supplyhouse.com/Hansgrohe-15763821-ShowerSelect-Thermostatic-Trim-for-2-Functions-Square-Brushed-Nickel-15763821"
+     ],
+     [
+      "Hansgrohe iBox Universal Plus rough with service stops 01850181",
+      "https://www.supplyhouse.com/Hansgrohe-01850181-Rough-iBox-Universal-Plus-with-Service-Stops-0-75-01850181"
+     ]
+    ],
+    "specs": [
+     [
+      "Plate",
+      "155 mm (6 1/8 in) square, centre 4 ft up"
+     ],
+     [
+      "Buttons",
+      "Two Select push buttons: rain head, handheld (on and off only, full flow)"
+     ],
+     [
+      "Thermostat",
+      "Wax cartridge holds the set temperature; 100 F safety stop, adjustable limit"
+     ],
+     [
+      "Flow",
+      "About 6.6 gpm upper outlet, 6 gpm lower at 45 psi (25 and 23 l/min at 3 bar)"
+     ],
+     [
+      "Rough",
+      "iBox Universal Plus, 3/4 in inlets, 2 outlets, service stops behind the trim"
+     ]
+    ],
+    "notes": [
+     "Thermostat A: one person leaves this one at their temperature; pressing either button starts that outlet at that temperature.",
+     "Both valves feed both outlets: each valve's rain outlet and handheld outlet tee into one line each, with a 1/2 in spring check valve on every branch so one valve can never push water back through the other.",
+     "Purely mechanical: no power, no app, nothing to fail but a cartridge. Running both at once mixes the two temperatures at the head.",
+     "MOCKUP (owner, 12/11/2026). Plumber to confirm the teed outlets before rough in."
+    ],
+    "placement": "Shower west wall, y 27.95 ft, centre 4 ft up."
+   }
+  },
+  {
+   "id": "shower_thermostat_b",
+   "name": "Shower thermostat B (one per person)",
+   "category": "Plumbing",
+   "system": "plumbing.shower",
+   "room": "Bath 1 shower",
+   "layer": "appliances",
+   "builder": "shower_thermostat",
+   "size": [
+    6.1,
+    6.1,
+    3.0
+   ],
+   "at": [
+    38.486,
+    28.75,
+    3.746
+   ],
+   "facing": 90,
+   "info": {
+    "model": "Hansgrohe ShowerSelect thermostatic trim for 2 functions, square, brushed nickel (15763821) on an iBox Universal Plus rough with service stops (01850181)",
+    "price": "private",
+    "links": [
+     [
+      "Hansgrohe ShowerSelect 2 function square thermostatic trim, brushed nickel 15763821",
+      "https://www.supplyhouse.com/Hansgrohe-15763821-ShowerSelect-Thermostatic-Trim-for-2-Functions-Square-Brushed-Nickel-15763821"
+     ],
+     [
+      "Hansgrohe iBox Universal Plus rough with service stops 01850181",
+      "https://www.supplyhouse.com/Hansgrohe-01850181-Rough-iBox-Universal-Plus-with-Service-Stops-0-75-01850181"
+     ]
+    ],
+    "specs": [
+     [
+      "Plate",
+      "155 mm (6 1/8 in) square, centre 4 ft up"
+     ],
+     [
+      "Buttons",
+      "Two Select push buttons: rain head, handheld (on and off only, full flow)"
+     ],
+     [
+      "Thermostat",
+      "Wax cartridge holds the set temperature; 100 F safety stop, adjustable limit"
+     ],
+     [
+      "Flow",
+      "About 6.6 gpm upper outlet, 6 gpm lower at 45 psi (25 and 23 l/min at 3 bar)"
+     ],
+     [
+      "Rough",
+      "iBox Universal Plus, 3/4 in inlets, 2 outlets, service stops behind the trim"
+     ]
+    ],
+    "notes": [
+     "Thermostat B: one person leaves this one at their temperature; pressing either button starts that outlet at that temperature.",
+     "Both valves feed both outlets: each valve's rain outlet and handheld outlet tee into one line each, with a 1/2 in spring check valve on every branch so one valve can never push water back through the other.",
+     "Purely mechanical: no power, no app, nothing to fail but a cartridge. Running both at once mixes the two temperatures at the head.",
+     "MOCKUP (owner, 12/11/2026). Plumber to confirm the teed outlets before rough in."
+    ],
+    "placement": "Shower west wall, y 28.75 ft, centre 4 ft up."
+   }
+  },
+  {
+   "id": "shower_handshower",
+   "name": "Handshower on a slide bar",
+   "category": "Plumbing",
+   "system": "plumbing.shower",
+   "room": "Bath 1 shower",
+   "layer": "appliances",
+   "builder": "hand_shower",
+   "size": [
+    5.0,
+    30.0,
+    6.0
+   ],
+   "at": [
+    38.486,
+    30.55,
+    3.2
+   ],
+   "facing": 90,
+   "holder_in": 22,
+   "info": {
+    "model": "Hansgrohe Raindance Select S 120 3-jet handshower, 2.0 gpm (04529820) on a Unica S 24 in wall bar with 63 in Techniflex hose (28632820), brushed nickel; round wall outlet with check valve",
+    "price": "private",
+    "links": [
+     [
+      "Raindance Select S 120 handshower (hansgrohe)",
+      "https://www.hansgrohe-usa.com/articledetail-raindance-select-s-handshower-120-3-jet-2-0-gpm-04529820"
+     ],
+     [
+      "Unica S 24 in wall bar with hose",
+      "https://www.supplyhouse.com/Hansgrohe-28632820-Unica-Wallbar-S-24-Brushed-Nickel-28632820"
+     ]
+    ],
+    "specs": [
+     [
+      "Head",
+      "4 3/4 in round, three sprays (rain, massage, mixed), Select button on top to switch"
+     ],
+     [
+      "Bar",
+      "24 in, bottom bracket about 3 ft 7 in up, top about 5 ft 7 in"
+     ],
+     [
+      "Hose",
+      "63 in"
+     ]
+    ],
+    "notes": [
+     "Same maker and finish as the thermostats, so the trims match.",
+     "Fed from both thermostats' handheld outlets, teed behind the wall."
+    ],
+    "placement": "Shower west wall, south of the valves, y 30.55 ft."
    }
   },
   {

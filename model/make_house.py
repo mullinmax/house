@@ -3962,6 +3962,8 @@ for it in FURN:
     cyl("Shower Chrome", hx, hy, ztop - 0.62, ztop - 0.58, 0.5, 0.48)
     cyl("Shower Chrome", hx, hy, ztop - 0.02, ztop, 0.12)
     # three valve trims and the handheld on a slide bar, west wall south of the drain (A-11)
+    if it.get("controls") == "two_thermostats":       # the two thermostats and the handheld are equipment items (make_equipment.py)
+        continue
     xv = fx0 + tt
     rec(f"furniture.{it['id']}.valves", "furniture", "Shower valves and handheld", "furniture", tog="finish", room=room,
         info=dict(model="Thermostatic valve with two volume controls (rain head, handheld), and a handheld on a 30 in slide bar (A-11; models ASSUMED)",
