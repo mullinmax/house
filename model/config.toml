@@ -243,7 +243,8 @@ head = 19.0
 # Mudroom cubby and entry closet (owner 11/17/2026): the partition between them moved 6" west (closet 2'-6 1/2" to 3'-0 1/2"
 # inside, cubby 8'-1" to 7'-7"), and the closet door is now 2'-6" x 8'-0", the same height as the cubby opening. Was [31.581, 39.664, 8.0], [40.164, 42.289, 6.67]
 passages = [[0.743, 3.443, 6.67],[12.174, 16.279, 7.75], [21.165, 27.165, 7.71], [31.633, 39.164, 7.75], [39.56, 42.167, 7.75]]   # the living room opening stops 1 in under its header (bottom 7' 9 1/2", the owner 11/20/2026); the entry cubby and entry closet sit under the cubby beam (bottom 7' 9 3/4", the owner's tape 11/30/2026), so they stop at 7'-9" (owner 11/20/2026: the beam showed through). The hall 1 opening was 8 ft: its header bottom is 7' 9 3/4" (owner 11/30/2026), so it stops at 7'-9" too
-untrimmed = [12.174]            # (12/10/2026: its east side is the remaining 2x6 jack plus 5/8 in drywall, 16.279, after one jack came out; the hall wall beside it is 1/2 in further east) passages (by x_start) left as plain drywall wrapped openings, no casing: the hall 1 opening (owner 11/28/2026). Its west side starts at the hall 1 west wall's drywall face (12.174 since that wall became 2x6 plus drywall, 11/30/2026), not the framing at 12.122, so the wall runs flush through the opening (owner 12/01/2026: there was a 5/8 in lip). The baseboard wraps their wall ends
+untrimmed = [12.174, 31.633]    # (12/11/2026: the entry cubby too, so the hall tree reads as built into the wall, owner) (12/10/2026: its east side is the remaining 2x6 jack plus 5/8 in drywall, 16.279, after one jack came out; the hall wall beside it is 1/2 in further east) passages (by x_start) left as plain drywall wrapped openings, no casing: the hall 1 opening (owner 11/28/2026). Its west side starts at the hall 1 west wall's drywall face (12.174 since that wall became 2x6 plus drywall, 11/30/2026), not the framing at 12.122, so the wall runs flush through the opening (owner 12/01/2026: there was a 5/8 in lip). The baseboard wraps their wall ends
+built_in_flush = [31.633]       # untrimmed passages filled wall to wall by a built-in whose face is flush with the wall (the entry hall tree, owner 12/11/2026): no baseboard wraps into them
 # The cubby passage starts at the living room east wall's drywall face (31.633 since that wall became 2x6 plus drywall, 11/30/2026), not the framing at 31.581, so the wall runs flush into the cubby (owner 12/01/2026)
 
 [entry_closet]                  # The owner's builder, 11/19/2026: the (2) LVL beam over the mudroom cubby (S-11) needs two 2x4 posts under its
@@ -251,7 +252,7 @@ untrimmed = [12.174]            # (12/10/2026: its east side is the remaining 2x
 style = "open"                  # open (owner 11/19/2026: no closet, the cubby runs to a 6 in post wall at the east wall) | coat (owner 11/19/2026: B as a coat cabinet) | cabinet (built-in, shelves) | closet (oak door) | pullout (pull-out coat tower) | split (door + cabinet above)
 open_to = 42.0                  # open style: the cubby's east jamb, 6 in short of the east wall's inside face (42.5) for (3) 2x4 posts under its header
 open_post_plies = 3
-open_bench = { x = 36.79, w = 10.34, bays = 4, hooks = 7, cubbies = 3, glass_doors = 10, cull_old = [31.55, 33.05, 42.1, 34.65, 8.0] }   # unit runs 31.62 to 41.96
+open_bench = { x = 36.79, y = 34.19, w = 10.34, d = 2.04, bays = 4, flush = true, head = 7.75, tray_d_in = 18, cull_old = [31.55, 33.05, 42.1, 34.65, 8.0] }   # unit runs 31.62 to 41.96
 rod_z = 5.6                     # coat rod height
 merge_cubby = true              # no oak trim between the cubby and the built-in: one piece, wall strip faced in sage (owner 11/19/2026)
 opening = [39.56, 42.167]       # clear opening, plan x, from just east of the posts to the cubby beam's east jacks (three 2x4s against the east wall, the owner 11/20/2026; was 42.289, to the wall) (owner 11/19/2026: take out most of the
@@ -658,10 +659,11 @@ items = [
   { id = "dining_pendant", type = "pendant", model = "modern_ceiling_lamp_01", x = 23.9, y = 43.3, z = 6.6, len = 1.5, removed = true },   # the dining ceiling fan replaces it (owner 12/7/2026)
   { id = "vase_dining", type = "model", model = "ceramic_vase_02", x = 23.9, y = 43.3, on = "dining_table", facing = 0, len = 0.6, removed = true },   # a bowl of apples instead, as in the photo
   # built-in entry bench filling the north-wall alcove by the entry (x 31.58-39.16 since 11/17/2026, was to 39.66; back wall y 33.12). The owner 11/13, ASSUMED 15" deep, 18" seat.
-  # Mudroom unit after the owner's reference photo (11/17/2026), adapted to the 8'-1" x 1'-6" alcove under its 8'-0" head:
-  # 2 ft base cabinet + stone counter + tall cabinet on the west (left seen from the entry), 6 ft bench open below in 3 bays
-  # with rubber boot trays and dividers, paneled back, 5 hooks, 2 open cubbies, glass door uppers. Painted light sage. ASSUMED sizes
-  { id = "entry_bench", type = "bench", web = true, x = 35.37, y = 33.75, w = 7.5, d = 1.25, h = 1.5, facing = 180, alcove_d = 1.5, top = 7.95, cab_w = 2.0, bays = 3, tray_slots = 2, hooks = 5, cubbies = 2, glass_doors = 8, cull_old = [31.55, 33.05, 39.7, 34.65, 8.0] },
+  # Hall tree (owner 12/11/2026, from his reference photo; was a mudroom unit with cabinets from 11/17/2026): no cabinets,
+  # end panels, beadboard back, bench open underneath with only bay dividers so rubber boot trays sit on the floor, two
+  # double hooks per bay, open cubbies on top with lidded bins (bins_per_cubby, bin_in = W x D x H). seat_mat = "Walnut
+  # Laminate" would give the photo's dark seat. Sizes ASSUMED
+  { id = "entry_bench", type = "bench", web = true, x = 35.37, y = 33.75, w = 7.5, d = 1.25, h = 1.5, facing = 180, alcove_d = 1.5, top = 7.95, bays = 3, cubby_z = 6.15, cubby_clear_in = 13.0, crown_top = 7.72, bins_per_cubby = 2, bin_in = [14.25, 10.25, 9.5], cull_old = [31.55, 33.05, 39.7, 34.65, 8.0] },
   # ---- reading nook, great room SE corner (owner 11/13). ASSUMED
   { id = "nook_rug", type = "rug", x = 40.0, y = 48.6, w = 5.0, l = 6.0, facing = 180, color = "#9C8F78" },
   { id = "nook_chair", type = "model", model = "mid_century_lounge_chair", x = 39.9, y = 48.4, facing = 135, len = 2.8 },
