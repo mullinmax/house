@@ -36,24 +36,24 @@ Buy separately: ERV and ventilation equipment,Separately,"Duct wrap insulation, 
 Buy separately: ERV and ventilation equipment,Separately,"12 in intake wall hood with 1/4 in screen, louvred, black","West wall by the pantry, the south of the two ERV holes: the ERV's fresh air hood, shared with the makeup air",1,ea,,,,Replaces one of the ERV's two 8 in hoods. No damper in the hood.
 Buy separately: ERV and ventilation equipment,Separately,12 x 10 x 8 in wye,"Just inside the shared intake: 8 in to the ERV, 10 in to the makeup air",1,ea,,,,
 Buy separately: ERV and ventilation equipment,Separately,Rheem water heater duct kit,"8 in insulated flex SP20889, elbows SP20890, outlet adaptor SP17829",1,kit,Water heater intake and exhaust to the attic,,,Must not tie into any other duct (Rheem).
-"Buy separately: round duct, flex and fittings",Separately,"4 in round pipe, 30 ga snap lock",Exhaust,9,x 5 ft,38 ft in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,"4 in round pipe, 30 ga snap lock",Exhaust,9,x 5 ft,37 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"6 in round pipe, 30 ga snap lock",Exhaust,9,x 5 ft,38 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"6 in round pipe, 30 ga snap lock",Supply,10,x 5 ft,42 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"7 in round pipe, 30 ga snap lock",Supply,5,x 5 ft,19 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",ERV,4,x 5 ft,17 ft in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock","ERV outdoor side, insulated",5,x 5 ft,20 ft in the model,,,"Insulate with R-8 wrap or use insulated duct, vapor jacket outside"
+"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock","ERV outdoor side, insulated",6,x 5 ft,23 ft in the model,,,"Insulate with R-8 wrap or use insulated duct, vapor jacket outside"
 "Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",Exhaust,10,x 5 ft,41 ft in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",Supply,13,x 5 ft,56 ft in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,"8 in round pipe, 30 ga snap lock",Supply,12,x 5 ft,52 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"10 in round pipe, 30 ga snap lock","Range hood makeup air outdoor side, insulated",4,x 5 ft,16 ft in the model,,,"Insulate with R-8 wrap or use insulated duct, vapor jacket outside"
-"Buy separately: round duct, flex and fittings",Separately,"10 in round pipe, 30 ga snap lock",Return,12,x 5 ft,52 ft in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,"10 in round pipe, 30 ga snap lock",Return,12,x 5 ft,51 ft in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,"12 in round pipe, 30 ga snap lock","Range hood makeup air outdoor side, insulated",1,x 5 ft,1 ft in the model,,,"Insulate with R-8 wrap or use insulated duct, vapor jacket outside"
 "Buy separately: round duct, flex and fittings",Separately,"6 in flex duct, R-6 insulated",Return runs through the trusses,1,x 25 ft box,4 ft in the model,,,"Pull it tight, no sags; support every 4 ft"
 "Buy separately: round duct, flex and fittings",Separately,"10 in flex duct, R-6 insulated",Return runs through the trusses,1,x 25 ft box,14 ft in the model,,,"Pull it tight, no sags; support every 4 ft"
 "Buy separately: round duct, flex and fittings",Separately,4 in adjustable 90 elbow,,8,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,6 in adjustable 90 elbow,,13,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,7 in adjustable 90 elbow,,5,ea,Counted from the bends in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,8 in adjustable 90 elbow,,19,ea,Counted from the bends in the model,,,
-"Buy separately: round duct, flex and fittings",Separately,8 in adjustable 45 elbow,,3,ea,Counted from the bends in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,8 in adjustable 90 elbow,,16,ea,Counted from the bends in the model,,,
+"Buy separately: round duct, flex and fittings",Separately,8 in adjustable 45 elbow,,5,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,10 in adjustable 90 elbow,,7,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,10 in adjustable 45 elbow,,2,ea,Counted from the bends in the model,,,
 "Buy separately: round duct, flex and fittings",Separately,6 in round takeoff (starting collar) with volume damper,"Off a rectangular trunk, main or plenum",10,ea,,,,Supply branches get a manual damper to set at air balancing (M-10)
@@ -71,20 +71,24 @@ Buy separately: ERV and ventilation equipment,Separately,Rheem water heater duct
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,10 x 6 in supply to Pantry,Fabricated,1,piece,"0.4 ft, 0 turns",,,
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,12 x 10 in kitchen riser,part of Kitchen supply duct,1,piece,"0.9 ft, 0 turns",,,
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,14 x 8 in kitchen supply duct,Fabricated,1,piece,"8.6 ft, 0 turns",,,
+"Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,10 x 6 in supply to Loft,part of Supply to Loft,1,piece,"1.3 ft, 0 turns",,,
+"Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,10 x 6 in supply to Entry / family,part of Supply to Entry / family,1,piece,"1.3 ft, 0 turns",,,
+"Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,10 x 6 in supply to Entry / family,part of Supply to Entry / family,1,piece,"1.3 ft, 0 turns",,,
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,34 x 20 in main return grille collar,Fabricated,1,piece,"0.6 ft, 0 turns",,,1 in acoustic liner
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,14 x 36 in main return drop box,part of Main return (M-10),1,piece,"2.9 ft, 0 turns",,,1 in acoustic liner
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,34 x 14 in main return trunk,part of Main return (M-10),1,piece,"4.8 ft, 0 turns",,,1 in acoustic liner
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,14 x 24 in return plenum box,Fabricated,1,piece,"3.2 ft, 0 turns",,,
-"Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,50 x 10 in bedroom 1 return header box,part of Bedroom 1 return,1,piece,"0.6 ft, 0 turns",,,
+"Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,34 x 10 in bedroom 1 return header box,part of Bedroom 1 return,1,piece,"0.6 ft, 0 turns",,,
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,"12 x 6 in supply to Bedroom 1, west register",Fabricated,1,piece,"0.3 ft, 0 turns",,,
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,"12 x 6 in supply to Bedroom 1, east register",Fabricated,1,piece,"0.3 ft, 0 turns",,,
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,20 x 4 in study high return boot,Fabricated,1,piece,"1.4 ft, 0 turns",,,
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,20 x 4 in bedroom 2 high return,Fabricated,1,piece,"1.4 ft, 0 turns",,,
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,10 x 3-1/4 in range hood duct,Fabricated,1,piece,"1.7 ft, 1 turns",,,
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,Wall stack 11.88 x 2-1/2 in,In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit),1,ea,8 ft total,,,"Plus one stack head per stack, or a header box"
-"Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,Wall stack 11-3/4 x 2-1/2 in,In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit),3,ea,29 ft total,,,"Plus one stack head per stack, or a header box"
+"Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,Wall stack 11-3/4 x 2-1/2 in,In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit),2,ea,19 ft total,,,"Plus one stack head per stack, or a header box"
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,Wall stack 12.12 x 2-1/2 in,In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit),1,ea,8 ft total,,,"Plus one stack head per stack, or a header box"
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,Wall stack 11.64 x 2-1/2 in,In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit),1,ea,8 ft total,,,"Plus one stack head per stack, or a header box"
+"Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,Wall stack 12.01 x 2-1/2 in,In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit),1,ea,10 ft total,,,"Plus one stack head per stack, or a header box"
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,Wall stack 10 x 2-1/2 in,In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit),1,ea,9 ft total,,,"Plus one stack head per stack, or a header box"
 "Buy separately: rectangular duct, plenums and stacks",Sheet metal shop,"Stack head, wall stack to side round collar","Sits on the top plate in the truss bay over the stack; the round collar is on its south face, so the round runs straight off it with no elbow beside the wall. About 12 x 4 in, 8 to 11 in tall",4,ea,,,,The stud bay and the truss bay over it are about 2 in apart: the head is as wide as the part they share
 "Buy separately: boots, registers and grilles",Separately,10 x 6 in ceiling boot x 6 in round,,2,ea,,,,
@@ -116,10 +120,10 @@ Buy separately: ERV and ventilation equipment,Separately,Rheem water heater duct
 "Buy separately: boots, registers and grilles",Separately,14 x 8 in ceiling supply register,Supply,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,6 x 10 in ceiling supply register,Supply,1,ea,,,,
 "Buy separately: boots, registers and grilles",Separately,8 x 6 in ceiling supply register,Supply,4,ea,,,,
-"Buy separately: sealing, hanging and insulation",Separately,"Duct mastic, water based, UL 181",,7,gal,About 249 joints,,,
-"Buy separately: sealing, hanging and insulation",Separately,"Foil tape, UL 181A-P / 181B-FX",,10,roll,,,,
+"Buy separately: sealing, hanging and insulation",Separately,"Duct mastic, water based, UL 181",,7,gal,About 257 joints,,,
+"Buy separately: sealing, hanging and insulation",Separately,"Foil tape, UL 181A-P / 181B-FX",,11,roll,,,,
 "Buy separately: sealing, hanging and insulation",Separately,#8 x 1/2 in self drilling sheet metal screws,3 per joint,800,ea,,,,
 "Buy separately: sealing, hanging and insulation",Separately,Flex duct clamps or nylon duct ties,2 per flex connection,16,ea,,,,
-"Buy separately: sealing, hanging and insulation",Separately,"Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap","Rigid every 5 ft, flex every 4 ft, rect every 4 ft",99,hangers,About 3 ft of strap each,,,
+"Buy separately: sealing, hanging and insulation",Separately,"Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap","Rigid every 5 ft, flex every 4 ft, rect every 4 ft",100,hangers,About 3 ft of strap each,,,
 "Buy separately: sealing, hanging and insulation",Separately,"Acoustic duct liner, 1 in",Main return box and trunk,1,roll,,,,Often supplied by the sheet metal shop
-"Buy separately: sealing, hanging and insulation",Separately,"Duct insulation wrap, R-8 with vapor jacket",ERV outdoor ducts,42,ft,,,,"Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code"
+"Buy separately: sealing, hanging and insulation",Separately,"Duct insulation wrap, R-8 with vapor jacket",ERV outdoor ducts,44,ft,,,,"Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code"

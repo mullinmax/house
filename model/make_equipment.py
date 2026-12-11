@@ -652,6 +652,24 @@ ducts.append(dict(id="supply_trunk", name="Supply trunk", category="HVAC supply 
 ducts.append(dict(id="supply_plenum", info_of="supply_trunk", type="supply", shape="rect", size=[26, 24], parent=None, points=[[HP_CX, HP_N - 0.75, DECK + 1.0], [HP_CX, HP_N - 2.05, DECK + 1.0]]))
 def drop(x, y0, ys, zt=ZT):      # leave the trunk's side, drop into the truss space, run to ys
     return [[x, y0, DECK + 0.45], [x, y0 + (0.25 if ys > y0 else -0.25), zt], [x, ys, zt]]
+# Service feed crossing (owner, 12/10/2026): the 200 A cable runs west along the bottom of the truss space just south of the solid
+# truss ends over the closet. The ducts it passes under are strapped up tight to the attic deck, and the 8 in runs become a short
+# 10 x 6 in flat oval (about the same area as the 8 in round) where it crosses, so it has about 2 in of room under them.
+def ztop(d):                      # centre of a round d in duct strapped up to the underside of the attic deck
+    return round(CEIL + TRUSS_IN / 12 - d / 24 - 0.01, 3)
+SVC_YX = 17.95                   # where the service feed crosses, along the bottom chords (first web opening south of the solid ends)
+OVAL = [10, 6]                    # flat oval drawn as a 10 x 6 in box
+YOV = round(SVC_YX + 0.65, 2)     # the oval runs from the trunk takeoff to here, then a transition back to 8 in round
+ZOV = round(CEIL + TRUSS_IN / 12 - OVAL[1] / 24 - 0.01, 3)
+OVAL_NOTE = ("Service feed crossing (owner, 12/10/2026): from the trunk takeoff to about 2 ft south it is a 10 x 6 in flat oval strapped up to the attic deck, "
+             "then a transition back to 8 in round, also strapped up to the deck. The 200 A service cable passes under the oval along the bottom chords. "
+             "The oval has about the same area as the 8 in round; the balance check puts this register 1% lower than the plain 8 in.")
+def oval_drop(id, x, ys):         # the oval piece (drawn), and the round run's points from the transition on
+    ducts.append(dict(id=id + "_drop", info_of=id, type="supply", shape="round", size=8,
+                      points=[[x, YE + 0.75, DECK + 0.45], [x, YE + 1.0, ztop(8)]]))
+    ducts.append(dict(id=id + "_oval", info_of=id, type="supply", shape="rect", size=list(OVAL),
+                      points=[[x, YE + 1.0, ZOV], [x, YOV, ZOV]]))
+    return [[x, YOV, ztop(8)], [x, ys, ztop(8)]]
 
 # The floor trusses sit on one 16 in grid across the house (they run continuous over the interior walls), so every
 # truss bay lines up from room to room: trusses at x = TG + 4/3 k, bays centred halfway between (owner measured
@@ -801,15 +819,17 @@ ducts[-1]["cross_ok"] = 7                          # tools/truss_clash.py: this 
 supply("s_living2", "Living", 70, 7, drop(bay(29.7), YS, 22.62), dict(at=[bay(29.7), 22.9, ZT], size=[12, 6], wall=S),
        "Hall 1 has no supply of its own (owner, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening.")
 XC1 = bay(38.7)                                   # the closet's east bay (owner, 12/7/2026): it was over the west wall shelving; here it sits over the open floor of the
-supply("s_closet1", "Closet 1", 33, 6, drop(XC1, YS, 19.2), dict(at=[XC1, 19.2, CEIL - 0.02], size=[6, 10]),   # east bay, next to the exterior wall, and its air crosses the closet on the way out
+supply("s_closet1", "Closet 1", 33, 6, drop(XC1, YS, 19.2, ztop(6)), dict(at=[XC1, 19.2, CEIL - 0.02], size=[6, 10]),   # east bay, next to the exterior wall, and its air crosses the closet on the way out
        "Over the open middle of the closet's east bay, by the exterior wall, so the air sweeps the whole closet on its way out through the doors (owner, 12/7/2026). "
        "Its own truss bay: the master shower exhaust is one bay east and the master bedroom supply takeoffs are on the trunk's other face.")
 XB1A, XB1 = bay(34.7), bay(36.0)                  # bath 1 and the loft in neighbouring bays (16 in trusses leave too little room for both in one)
-supply("s_bath1", "Bath 1", 49, 6, drop(XB1A, YS, 27.6), dict(at=[XB1A, 27.6, CEIL - 0.02], size=[10, 6]), "Runs in the loft floor.")
-supply("s_loft", "Loft", 88, 8, drop(XB1, YS, 24.6) + [[XB1, 24.6, DECK + 0.01]], dict(at=[XB1, 24.6, DECK + 0.01], size=[12, 4]),
-       "Floor register in the loft. 8 in, up from 6 in: the run stays in one truss bay, so the 6 in limit on crossing trusses does not apply (duct balance check, 11/18/2026).")
+supply("s_bath1", "Bath 1", 49, 6, drop(XB1A, YS, 27.6, ztop(6)), dict(at=[XB1A, 27.6, CEIL - 0.02], size=[10, 6]), "Runs in the loft floor.")
+supply("s_loft", "Loft", 88, 8, oval_drop("s_loft", XB1, 24.6) + [[XB1, 24.6, DECK + 0.01]], dict(at=[XB1, 24.6, DECK + 0.01], size=[12, 4]),
+       "Floor register in the loft. 8 in, up from 6 in: the run stays in one truss bay, so the 6 in limit on crossing trusses does not apply (duct balance check, 11/18/2026).", el=6)
+ducts[-1]["info"]["notes"].append(OVAL_NOTE)
 for k, x in enumerate([31.7, 37.7]):
-    supply(f"s_family{k+1}", "Entry / family", 112, 8, drop(bay(x), YS, YC2 - 0.03), dict(at=[bay(x), YREG_S, ZT], size=[14, 6], wall=S), "Runs in the loft floor to a high sidewall register. 8 in, up from 7 in: 19 ft long but all in one truss bay, so it can be the full size the trusses allow (duct balance check, 11/18/2026).")
+    supply(f"s_family{k+1}", "Entry / family", 112, 8, oval_drop(f"s_family{k+1}", bay(x), YC2 - 0.03), dict(at=[bay(x), YREG_S, ZT], size=[14, 6], wall=S), "Runs in the loft floor to a high sidewall register. 8 in, up from 7 in: 19 ft long but all in one truss bay, so it can be the full size the trusses allow (duct balance check, 11/18/2026).", el=6)
+    ducts[-1]["info"]["notes"].append(OVAL_NOTE)
 # Bedroom 1's supply is now LOW, in the two old return stacks, and its return HIGH into the header box behind the wall (owner,
 # 12/6/2026): built with the returns below.
 XB1S = 35.3
@@ -1027,7 +1047,8 @@ if not PC_ATTIC:
 # north attic wall, comes down onto the deck east of the trunk's west leg and runs south to the return plenum.
 ZR = ZTR + 8 / 12 + 5 / 12 + 0.02                  # centre of a 10 in round lying on top of the 18 x 16 supply trunk
 ZH = ZTR + 8 / 12 + 0.54 + 5 / 12 + 0.04           # centre of the header, clear above the 6 in exhaust main on the trunk
-XB1B = stud_bay(41.2, 2)                                        # the second stack, one stud bay further east: the outlet at x 39.6 sits between them
+XB1B = stud_bay(39.9, 2)                                        # the second stack, in the next stud bay east. It was one bay further east (x 41.2) until the owner
+                                                                # moved it west (12/10/2026) so the service feed has the first full bay by the east wall to itself; the outlet that sat in this bay moved east
 XBH = (XB1R + XB1B) / 2
 HBW = round((XB1B - XB1R) * 12 + 14 + 4)           # header box width (in): over both stacks
 Y_RL, X_RL, Y_RN = YE + 0.31, XJ - 0.31, YN + 0.31 # the return's lane on the trunk top: south side of the east leg, west side of the jog, south side of the north leg
@@ -1087,7 +1108,7 @@ def exhaust(id, name, dia, points, grilles=None, note=None, info_of=None, room=N
 XE1 = bay(39.7)
 Y_EL, X_EL, Y_EN = YE - 0.48, XJ + 0.48, YN - 0.48  # the exhaust main's lane on the trunk top: the other side from the bedroom 1 return
 YE1 = 28.9                                        # grille between the bench and the rain head: at y 30.0 it lapped over the head's ceiling flange and the shower light (clash_audit 11/27/2026)
-exhaust("ex_bath1", "Bath 1 exhaust", 6, [[XE1, YE1, ZT], [XE1, 17.8, ZT], [XE1, 17.8, EX]], room="Bath 1",
+exhaust("ex_bath1", "Bath 1 exhaust", 6, [[XE1, YE1, ztop(6)], [XE1, 17.8, ztop(6)], [XE1, 17.8, EX]], room="Bath 1",
         grilles=[dict(at=[XE1, YE1, CEIL - 0.02], size=[8, 8], valve=6)], note=ENOTE + " Runs north in one loft floor truss bay, east of the family supply drop, then up onto the deck. "
         "The grille sits about 11 in north of the rain head, over the wet zone.")
 # Master toilet room pickup (owner, 12/6/2026: the ERV should pull from the toilet as well as the shower). The water closet is its own
@@ -1100,7 +1121,7 @@ exhaust("ex_bath1", "Bath 1 exhaust", 6, [[XE1, YE1, ZT], [XE1, 17.8, ZT], [XE1,
 XWC, YWC = round(bay(33.3) + 0.30, 3), 31.1       # east side of the bay just east of the toilet, over the front of the bowl (toilet centre x 32.75, y 31.1)
 YWC_DN = round(YS + 2 / 12 + 0.03, 3)             # down the supply trunk's south face
 ZWC_HI = round(ZTR + 8 / 12 + 10 / 12 + 2 / 12 + 0.05, 3)   # over the 10 in bedroom 1 return on the trunk top
-exhaust("ex_bath1_wc", "Master toilet exhaust", 4, [[XWC, YWC, ZT], [XWC, YWC_DN, ZT], [XWC, YWC_DN, ZWC_HI], [XWC, Y_EL, ZWC_HI], [XWC, Y_EL, ZTOP + 0.2]], room="Bath 1",
+exhaust("ex_bath1_wc", "Master toilet exhaust", 4, [[XWC, YWC, ztop(4)], [XWC, YWC_DN, ztop(4)], [XWC, YWC_DN, ZWC_HI], [XWC, Y_EL, ZWC_HI], [XWC, Y_EL, ZTOP + 0.2]], room="Bath 1",
         grilles=[dict(at=[XWC, YWC, CEIL - 0.02], size=[6, 6], valve=4)], note=ENOTE + " The master toilet room has a door of its own, so it gets its own pickup "
         "as well as the one over the shower (owner, 12/6/2026). 4 in round: a tee on top of the 6 in exhaust main, up and over the bedroom 1 return beside it, "
         "straight down the supply trunk's south face and through the attic deck, then about 14 ft south in the loft floor truss bay beside the toilet, sharing that bay "
@@ -1345,7 +1366,7 @@ if HSTYLE == "shelf_wrap" and WRAP_V == "2":
 # The ERV is balanced, so it gives nothing back for what the hood blows out. In a house this tight a 600 CFM hood would pull the whole
 # house under suction instead. A 10 in outdoor air duct, closed by a motorized damper, with an inline fan, all started by the hood:
 #   the ERV's fresh air hood on the west wall, made 12 in and shared through a wye just inside (owner, 11/21/2026: no second hole;
-#   10.8 ft from the ERV exhaust hood, 13.3 ft from the range hood cap: both over the 10 ft 1504.3 / Broan asks for). The fresh air hood is the south one
+#   12.5 ft from the ERV exhaust hood (10.8 until 12/11/2026), 13.3 ft from the range hood cap: both over the 10 ft 1504.3 / Broan asks for). The fresh air hood is the south one
 #   of the two ERV holes, at the pantry (owner, 11/22/2026: swap intake and exhaust so the shared intake duct is shorter), so the makeup air
 #   12/3/2026 (owner): the makeup air now goes into the RETURN side, not the kitchen supply duct. It runs east from the shared hood
 #   (fan and damper there, easy to reach over the pantry), turns north east of the ERV and drops into the top of the main return trunk
@@ -1356,7 +1377,10 @@ MUA_D = 10                                         # in. 600 CFM is about 1,100 
 def roof_under_n(y): return CFG["roof"]["north_wall_height"] + y * CFG["roof"]["north_pitch"] / 12 - 0.9
 MUA_Y0 = HP_S + 2.0 + 24.8 / 12 + 2.05                              # shares the ERV's fresh air opening (owner, 11/21/2026: no second hole in the wall); same y as OA_Y below.
                                                    # The south hole, by the pantry (owner, 11/22/2026: swapped with the exhaust so this duct is shorter)
-ERV_EX_Y = MUA_Y0 - 10.8                           # the ERV exhaust hood, 10.8 ft north, over bedroom 3's attic (where the fresh air hood was until 11/22/2026)
+ERV_EX_Y = MUA_Y0 - 12.5                           # the ERV exhaust hood, 12.5 ft north, over bedroom 3's attic (where the fresh air hood was until 11/22/2026).
+                                                   # Moved 1.7 ft north from 10.8 (owner, 12/11/2026): at y 22.88 it came through the wall on the posts and header that
+                                                   # carry wall B's LVL roof beam and on the SIP screw column into them (u 22.64); now it is a clear panel field
+                                                   # about 1 ft north of that framing
 SH_D = 12                                          # shared intake: 12 in hood and stub, about 870 ft per minute with the ERV (80) and the makeup air (600) both running
 SH_Z = 13.9                                        # centre of the shared stub through the wall and of the makeup air run straight off it; the insulated ERV intake (centre 12.76) passes under it
 SH_X = WALL_X + 0.1                                # the wye, just inside the wall
@@ -1468,10 +1492,14 @@ assert HY - OA_Y >= 10, "ERV intake within 10 ft of the range hood outlet (4101:
 # Fresh air from outdoors: off the wye at the shared hood, a short way north along the wall, then 45 degrees across to the south west port.
 ducts.append(dict(id="erv_wall_0", info_of="erv", type="erv", shape="round", size=8,
                   points=[[ERV_P4[0], ERV_P4[1], ERV_TOP], [ERV_P4[0], ERV_P4[1], SH_Z], [OA_X, ERV_P4[1] + (ERV_P4[0] - OA_X), SH_Z], [OA_X, OA_Y, SH_Z]]))
-# Stale air to outdoors: up from the south east port, west over the intake port to the wall, north along the wall sloping down to its hood.
-ERV_HOOD_Z = DECK + 4.8
+# Stale air to outdoors: up from the south east port, west over the intake port to the wall, north along the wall,
+# down at 45 degrees once clear of the intake, then level under wall B's roof beam line (y about 22.4 to 22.9: the LVL that carries the north roof panel joint, its posts and the west wall
+# jacks and header it bears on, ASSUMED bottom about 14.3 ft) to its hood about 1 ft north of that framing (owner, 12/11/2026).
+ERV_HOOD_Z = DECK + 3.55                           # 13.6 ft: the duct top stays about 5 in under the beam
 ducts.append(dict(id="erv_wall_1", info_of="erv", type="erv", shape="round", size=8,
-                  points=[[ERV_P3[0], ERV_P3[1], ERV_TOP], [ERV_P3[0], ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1], ERV_Z3], [OA_X, ERV_EX_Y, ERV_HOOD_Z], [-0.05, ERV_EX_Y, ERV_HOOD_Z]]))
+                  points=[[ERV_P3[0], ERV_P3[1], ERV_TOP], [ERV_P3[0], ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1] - 0.9, ERV_Z3],
+                          [OA_X, ERV_P3[1] - 0.9 - (ERV_Z3 - ERV_HOOD_Z), ERV_HOOD_Z],
+                          [OA_X, ERV_EX_Y, ERV_HOOD_Z], [-0.05, ERV_EX_Y, ERV_HOOD_Z]]))
 # Fresh air to building: up from the north east port, north over the heat pump beside the stale air main, onto the east half of the
 # trunk top and into the trunk about 2-1/2 ft past the plenum (clear of the heater, see the ERV notes).
 ducts.append(dict(id="erv_to_supply", info_of="erv", type="erv", shape="round", size=8,
@@ -1643,17 +1671,67 @@ items.append(dict(id="breaker_panel", name="Breaker panel", category="Electrical
         specs=[["Where", "Laundry side of the hall 2 south wall, in the second stud bay west of the master bedroom closet pocket door (owner 11/30/2026)"],
                ["Size", f"{PNL_W:g} W x {PNL_H:g} H in, about 3 3/4 in deep in the 2x6 bay (ASSUMED)"],
                ["Height", f"top at {PNL_TOP:g} in, under the 6 ft 7 in top breaker limit (ASSUMED)"],
-               ["Conduits", "Four 1 in conduits up through the slab under it: one to the island, two to the range and wall ovens, one not found yet"]],
-        notes=["The owner 11/30/2026: the conduits are already in the slab. The fourth one's far end has not been found (not at the east exterior wall); it is left undrawn past the panel.",
-               "A-11 labels the electrical panel at the laundry's east end and shows a meter and disconnect; the service feed is not drawn yet."])))
-for k, (to, note) in enumerate([("kitchen island", "Runs under the slab to the island (owner 11/30/2026). Far end not drawn yet."),
-                                ("range", "Runs under the slab to the range and wall ovens (owner 11/30/2026). Far end not drawn yet."),
-                                ("wall ovens", "Runs under the slab to the range and wall ovens (owner 11/30/2026). Far end not drawn yet."),
-                                ("unknown", "Where this one comes up is not known yet (owner 11/30/2026). Find it on the next visit.")]):
-    xk = round(PNL_X + (k - 1.5) * 0.14, 3)
+               ["Conduits", "Four 1 in conduits up through the slab under it: to the wall oven, the cooktop, the island and under the kitchen sink"]],
+        notes=["The owner 11/30/2026: the conduits are already in the slab. The owner 12/10/2026: they go to the island, under the oven, under the cooktop and under the kitchen sink. "
+               "Where each one comes up is ASSUMED until it is found on site; they are drawn as straight runs under the slab.",
+               "A-11 labels the electrical panel at the laundry's east end and shows a meter and disconnect."])))
+# The four come up in the kitchen (owner 12/10/2026). Stub spots are ASSUMED: inside the cabinet each one feeds, 6 in up.
+# Ordered west to east at the panel so the straight runs under the slab fan out without crossing.
+PC_DEPTH, PC_STUB = -0.33, 0.5
+for k, (to, x, y, where) in enumerate([
+        ("wall oven", 1.0, 43.1, "Up inside the oven tower's base, behind the drawer under the double wall oven (west wall)"),
+        ("cooktop", 1.0, 47.0, "Up inside the drawer base under the cooktop (west wall)"),
+        ("kitchen island", 11.3, 44.0, "Up inside the island's drawer base, at the back by the beverage fridge bay"),
+        ("kitchen sink", 8.9, 51.05, "Up inside the sink base, west side by the dishwasher, clear of the disposal and the RO unit")]):
+    xk = round(PNL_X + (k - 1.5) * 0.17, 3)    # 2 in apart: the runs leave at an angle, so 1 3/4 in brings them within a pipe width
     runs.append(dict(id=f"panel_conduit_{k + 1}", name=f"Panel conduit {k + 1} ({to})", category="Electrical", system="electrical", dia=1.315, mat="condensate",
-        in_wall=True, points=[[xk, 15.262, -0.33], [xk, 15.262, round((PNL_TOP - PNL_H) / 12, 3)]],
-        info=dict(model="1 in PVC conduit up through the slab into the panel", specs=[["Goes to", to]], notes=[note])))
+        in_wall=True, points=[[x, y, PC_STUB], [x, y, PC_DEPTH], [xk, 15.262, PC_DEPTH], [xk, 15.262, round((PNL_TOP - PNL_H) / 12, 3)]],
+        info=dict(model="1 in PVC conduit, panel to the kitchen under the slab", specs=[["Goes to", to], ["Comes up", where + " (ASSUMED)"]],
+                  notes=["Already in the slab (owner 11/30/2026); goes to the " + to + " (owner 12/10/2026). The stub's exact spot and the route under the slab are ASSUMED: "
+                         "drawn straight from the panel. Tape where it comes up on the next visit."])))
+
+# ------------------------------------------------------------------ service feed, meter to panel (owner 12/10/2026)
+# U-11 puts the meter and disconnect on the east outside wall where the master bedroom's south wall (wall C) meets it.
+# The owner's route: in low through the east wall, sweep up through the small bay by the east wall and the first full bay
+# (the bedroom's east supply stack moved one bay west to free it), up through the top plates into the truss bay between the
+# last two grid trusses, south past the solid truss ends, west along the bottom chords through the first row of web openings,
+# then north in the truss bay over the panel (beside the living room 2 supply) and down the wall into the top of the panel.
+# The ducts it passes under are strapped up to the deck and the 8 in ones get a short flat oval (see SVC_YX above).
+SVC_D = 1.75                                     # 4/0-4/0-4/0-2/0 aluminum SER, about 1 3/4 in (ASSUMED until the electrician picks it)
+SVC_R = 0.75                                     # bend radius, about 5 x the cable (NEC 338.24 / 300.34)
+SVC_YW = 15.262                                  # wall C centre line
+SVC_Z0 = 1.5                                     # enters 18 in up (ASSUMED)
+SVC_ZC = round(CEIL + 0.07 + 1.5 / 12 + SVC_D / 24 + 0.01, 3)   # resting on the bottom chords (tools/truss_clash.py's chord line)
+SVC_XE = round(stud_bay(41.2, 2) + 0.25, 3)       # in the first full stud bay from the east wall, east half (truss bay 40.76 to 41.89 above)
+SVC_XW = round(PNL_X + 0.15, 3)                  # down into the panel, in the truss bay east of the living room 2 supply
+def _arc(c, r, a0, a1, plane, fixed, n=8):       # plane "xz" (y fixed) or "yz" (x fixed) or "xy" (z fixed)
+    out = []
+    for i in range(n + 1):
+        t = math.radians(a0 + (a1 - a0) * i / n); u, v = c[0] + r * math.cos(t), c[1] + r * math.sin(t)
+        out.append([round(u, 3), fixed, round(v, 3)] if plane == "xz" else [fixed, round(u, 3), round(v, 3)] if plane == "yz" else [round(u, 3), round(v, 3), fixed])
+    return out
+_svc = ([[43.35, SVC_YW, SVC_Z0]]
+        + _arc((SVC_XE + SVC_R, SVC_Z0 + SVC_R), SVC_R, 270, 180, "xz", SVC_YW)                    # sweep up in the wall
+        + _arc((SVC_YW + SVC_R, SVC_ZC - SVC_R), SVC_R, 180, 90, "yz", SVC_XE)                     # over the plates, heading south
+        + _arc((SVC_XE - SVC_R, SVC_YX - SVC_R), SVC_R, 0, 90, "xy", SVC_ZC)                       # turn west just past the solid ends
+        + _arc((SVC_XW + SVC_R, SVC_YX - SVC_R), SVC_R, 90, 180, "xy", SVC_ZC)                     # turn north over the panel
+        + _arc((SVC_YW + SVC_R, SVC_ZC - SVC_R), SVC_R, 90, 180, "yz", SVC_XW)                     # down into the wall
+        + [[SVC_XW, SVC_YW, round(PNL_TOP / 12 - 0.05, 3)]])
+runs.append(dict(id="service_feed", name="Service feed, meter to panel", category="Electrical", system="electrical", dia=SVC_D, mat="ser",
+    in_wall=True, points=_svc,
+    info=dict(model="200 A feeder from the outside meter and disconnect to the breaker panel (ASSUMED 4/0 aluminum SER cable)",
+        specs=[["From", "Meter and disconnect on the east outside wall, at the master bedroom's south wall (U-11)"],
+               ["To", "Top of the breaker panel in the laundry"],
+               ["Route", "In low through the east wall, sweeps up the first full stud bay, through the top plates, south past the solid truss ends, "
+                         "west along the bottom chords under the closet and master bath ducts, north over the panel, down into it"],
+               ["Length", "About 25 ft inside the house"],
+               ["Bends", "About 9 in radius (5 x the cable)"]],
+        notes=["The owner's route (12/10/2026). The master bedroom's east low supply stack moved one stud bay west so the cable has the first full bay to itself.",
+               "Where it crosses, the ducts are strapped up tight to the attic deck, and the three 8 in runs (family 1 and 2, loft) have a short 10 x 6 in flat oval "
+               "over it. It passes beside the living room 2 supply in the truss bay over the panel.",
+               "Through the top plates it needs a notch or bore at the south edge where it turns, with a strap like the duct stacks (framer to confirm), "
+               "and nail plates where it passes studs.",
+               "Cable type, entry height and the bend radius are ASSUMED until the electrician weighs in."])))
 
 items.append(dict(id="server_rack_outlet", name="Rack receptacle", category="Outlet", system="electrical", room="Attic", layer="electrical",
     builder="wall_box", size=[2.75, 4.5, 0.3], at=[round(built_face(11.664, "x", 23.1) - 0.024, 4), 23.1, DECK + 1.5], facing=270,
@@ -1724,34 +1802,45 @@ SLOPE_NOTE = ("On the sloped ceiling the fan needs a fan rated box fixed to the 
               "panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree.")
 HA_NOTE = ("For Home Assistant later: a DC fan with a local network control, or a radio remote fan run through a bridge such as Bond, so speed, "
            "direction and the light can be automated. Model ASSUMED.")
-def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3, model=None, extra=()):
+def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3, model=None, extra=(), links=(), style=None):
     c, slope = ceiling_at(x, y)
     drop = round((c - blade_z) * 12, 1)
     rod = max(0.0, drop - 9.0)                               # canopy, ball and motor take about 9 in
     low = c - sweep / 24 * abs(slope) - blade_z              # blade tip to the ceiling on the low side
     specs = [["Size", f"{sweep} in, {blades} blades"], ["Blades", f"{blade_z * 12 // 12:.0f} ft {blade_z * 12 % 12:.0f} in above the floor, {low * 12:.0f} in below the ceiling at the low side"],
              ["Downrod", f"About {rod:.0f} in" if rod > 3 else "Close mount on a short rod"], ["Motor", "DC, 6 speeds and reverse, wall control or remote"]]
-    if light and not any(e[0] == "Built in light" for e in extra):
+    if light is True and not any(e[0] == "Built in light" for e in extra):
         specs.append(["Light", "Light kit with E26 sockets and Hue White Ambiance bulbs (tunable white, CRI 80+, about 1,600 lumens in all), the room's ceiling light, bound to the wall switch"])
     specs += list(extra)
     if slope:
         specs.append(["Mount", f"Sloped ceiling, {abs(slope) * 12:.2f}:12"])
     items.append(dict(id=id, name="Ceiling fan" + (" with light" if light else ""), category="Ceiling fan", system="electrical.fans", room=room, layer="fans",
-        builder="ceiling_fan", size=[sweep, drop], at=[x, y, round(c, 3)], facing=0, slope=round(slope, 4), blades=blades, light=bool(light),
+        builder="ceiling_fan", size=[sweep, drop], at=[x, y, round(c, 3)], facing=0, slope=round(slope, 4), blades=blades, light=bool(light), **({'style': style} if style else {}),
         **(dict(light_z=round(blade_z - 0.45, 2), lumens=light) if light and not isinstance(light, bool) else {}),
         info=dict(model=model or (f"{sweep} in DC ceiling fan, matte black with light oak blades" + (", LED light kit" if light else "") + " (ASSUMED)"),
-                  specs=specs, notes=notes + ([SLOPE_NOTE] if slope else []) + [HA_NOTE],
+                  **(dict(price=PRICE_PRIVATE, links=[list(l) for l in links]) if links else {}), specs=specs, notes=notes + ([SLOPE_NOTE] if slope else []) + ([] if model else [HA_NOTE]),
                   placement=f"Ceiling of {room}, x {x:.1f} ft, y {y:.1f} ft.")))
     if light_name:
         FAN_META["replace_nodes"] += [f"{light_name} base".replace(" ", "_"), f"{light_name} lens".replace(" ", "_")]   # three.js names, spaces as _
         FAN_META["lights_moved"][light_name] = [x, y, round(blade_z - 0.45, 2)]
 
-fan("fan_bed1", "Bedroom 1", 37.6, 6.6, 52, 8.5, True, ["Over the middle of the bed, so on a warm night the downdraft reaches the bed without the light kit in your eyes from the pillows."], "Light Bed1 10")
-fan("fan_bed2", "Bedroom 2", 11.0, 5.6, 44, 8.5, True, ["Where the ceiling light was, just off the foot of the bed. 44 in suits a room of about 100 sq ft."], "Light Bed2 11")
-fan("fan_bed3", "Bedroom 3", 8.7, 17.0, 48, 8.15, True, ["On a fan rated pancake box screwed to the bottom chord of the truss at x 8.7. The bay beside it (x 7.7) "
+
+# The owner's fan picks (12/7 to 12/11/2026, doc "Efficient Home Assistant ceiling fans"): Minka Aire DC fans, Bond for Home Assistant (speed,
+# direction), no fan light in use except over the dining table (owner, 12/8/2026: "just use the fan's light"). The bedrooms and study keep a
+# tunable Hue Slim wafer of their own, moved clear of the blades (LIGHT_SHIFT), in place of the old Hue light kits.
+_SIMPLE = dict(style="simple", model="Minka Aire Simple 44 in, F786-CL (coal), remote RC400 run through a Bond Bridge Pro; no light",
+               extra=[["Airflow", "About 1,626 CFM at 3.7 W on low (maker's figure); 6 speeds and reverse"], ["Control", "RC400 remote codes learned by the Bond Bridge Pro (Home Assistant)"],
+                      ["Slope", "A245 slope kit on the north roof"]],
+               links=[["Minka Aire Simple (52 in page; the 44 in is F786-CL)", "https://www.beeslighting.com/products/minka-aire-f787-cl-simple-52-inch-propeller-outdoor-ceiling-fan-with-remote-coal-finish"]])
+fan("fan_bed1", "Bedroom 1", 37.6, 6.6, 54, 8.5, False, style="concept", notes=["Over the middle of the bed, so on a warm night the downdraft reaches the bed."],
+    model="Minka Aire Concept IV 54 in, F465L-CL, Bond built in (its light kit left off)",
+    extra=[["Airflow", "About 1,668 CFM at 2.6 W on low, 6,249 CFM at 32.4 W on high (maker's figures)"], ["Slope", "Needs Minka's sloped ceiling adapter on the north roof"]],
+    links=[["Minka Aire Concept IV 54 (Lamps Plus)", "https://www.lampsplus.com/products/86R34"]])
+fan("fan_bed2", "Bedroom 2", 11.0, 5.6, 44, 8.5, False, ["Where the ceiling light was, just off the foot of the bed. 44 in suits a room of about 100 sq ft. The room's wafer light moved 3.4 ft south, clear of the blades."], **_SIMPLE)
+fan("fan_bed3", "Bedroom 3", 8.7, 17.0, 44, 8.15, False, ["On a fan rated pancake box screwed to the bottom chord of the truss at x 8.7. The bay beside it (x 7.7) "
     "carries the 10 in bedroom 2 and 3 return right on top of the drywall, so a deeper box cannot go there. Moved about 2 ft east of the old light so the blade tips "
-    "stay about 2 1/2 ft clear of the ceiling supply register at x 3.7: blades passing through a register's jet push its air back up and make it sound louder."], "Light Bed3 12")
-fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 42, 8.5, True, [
+    "stay about 2 1/2 ft clear of the ceiling supply register at x 3.7: blades passing through a register's jet push its air back up and make it sound louder."], **_SIMPLE)
+fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 44, 8.5, False, [
     "A smaller fan, over the desk chair, in place of the ceiling light. It hangs about 5 ft out from the door wall, where the two supply registers and the "
     "returns are, and the blades are about 2 1/2 ft lower than the registers.",
     "How it helps the air: the supply comes in high at the door wall and throws along the sloped ceiling toward the window, and the returns are in the same wall. "
@@ -1759,17 +1848,21 @@ fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 42, 8.5, True, [
     "degree or two warmer. In heating, warm air stays up under the high side of the ceiling by the high return; the fan on low in reverse (updraft) turns the "
     "air over the whole room.",
     "Warm air from the computers rises toward the high side, where the high return is. The fan mixes; it does not move air out of the room. The supply and "
-    "returns still do that, so this is a companion to the ducts, not a fix for an undersized one."], "Light Study 13")
-fan("fan_living", "Living", 23.89, 28.75, 60, 12.5, False, ["Trial fan (owner, 11/19/2026: try one, it may come out later). Centred over the living room "
+    "returns still do that, so this is a companion to the ducts, not a fix for an undersized one."], **_SIMPLE)
+fan("fan_living", "Living", 23.89, 28.75, 60, 12.5, False, style="dyno", blades=5, model="Minka Aire Dyno XL 60 in, F1001-CL (coal), Bond built in (its light kit left off)",
+    extra=[["Airflow", "1,807 CFM at 3.2 W on low, 5,987 CFM at 34.1 W on high (maker's figures)"], ["Downrod", "Up to 72 in; rated for slopes to 18 degrees"]],
+    links=[["Minka Aire Dyno XL 60 (Bees Lighting)", "https://www.beeslighting.com/products/minka-aire-f1001-bbr-cl-minka-aire-dyno-xl-60-smart-ceiling-fan-dc-brushed-brass-coal-black"]],
+    notes=["Trial fan (owner, 11/19/2026: try one, it may come out later). Centred over the living room "
     "itself, x 16.66 to 31.12 and y 22.87 to 34.62, leaving out the loft side (owner, 11/20/2026). The blade tips pass about 5 in from the flush ceiling "
     "light at x 21.0 in plan, though about 5-1/2 ft below it; if the light flickers through the blades, move that light toward the west wall. The ceiling here is about 18 ft, so it hangs on a rod "
     "with the blades 12 ft 6 in up. In winter, on low in reverse, it pushes the warm air that collects up under this tall ceiling back down to the seating.",
     "Raised from 10 ft (owner, 12/7/2026) so someone sitting at the north end of the loft balcony sees the whole TV under the blades. 12 ft 6 in clears a seated eye "
     "(on the balcony deck or a chair) to every corner of a 70 in TV; a standing eye needs about 13 ft 9 in."])
-fan("fan_family", "Dining", 23.9, 43.3, 65, 9.0, 816, model="Minka Aire Barn 65 in, F864L-HBZ (heirloom bronze, barnwood blades), Bond built in", blades=10,
+fan("fan_family", "Dining", 23.9, 43.3, 65, 9.0, 816, style="barn", model="Minka Aire Barn 65 in, F864L-HBZ (heirloom bronze, barnwood blades), Bond built in", blades=10,
     extra=[["Airflow", "3,364 CFM at 4.9 W on low, 8,707 CFM at 50.5 W on high (maker's figures)"],
            ["Built in light", "30 W LED under the motor, about 816 delivered lumens (the maker's sheets disagree), CRI 90, dimmable through Bond, colour temperature picked once with a switch (2700 to 5000 K); not tunable from Home Assistant. The table's light (owner, 12/8/2026)"],
            ["Slope", "Rated for ceilings up to 18 degrees; downrod 10 in included, longer to order"]],
+    links=[["Minka Aire Barn 65 (Bees Lighting)", "https://www.beeslighting.com/products/minka-aire-f864l-hbz-barn-65-inch-farmhouse-windmill-smart-ceiling-fan-with-light-and-remote-heirloom-bronze-with-barnwood-blades?variant=40504396251194"]],
     notes=["The owner's pick for the dining table (12/8/2026).","Over the middle of the dining table, the middle of the open kitchen, dining and family room (owner, 12/7/2026: "
     "move the common room fan to the middle of the room, over the dining table). It was between the entry and the family cans at x 36.5, y 42.5. "
     "The nearest ceiling light is the dining can about 4 ft north; the 65 in blade tips stay about 1-1/2 ft clear of it in plan, so they never pass under it. "
@@ -1787,7 +1880,9 @@ _CL = json.load(open(_CL_P)) if os.path.exists(_CL_P) else {}
 _CL_ROOM = {"Bath1": "Bath 1", "Bath1 shower": "Bath 1 shower", "Bath1 toilet": "Bath 1 toilet", "Bath2": "Bath 2"}
 # lights moved off things the clash audit found them on (11/27/2026), plan ft [dx, dy]: the shower light sat on the rain
 # head's ceiling arm, the closet 1 light lapped over the closet supply grille
-LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 0.0]}
+LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 0.0],
+               # bedroom and study wafers, clear of the fan blades by about 1-1/2 ft so the blades do not strobe them (12/11/2026, fans without light kits)
+               "Light Bed1 10": [-3.0, 0.0], "Light Bed2 11": [0.0, 3.4], "Light Bed3 12": [2.2, 4.1], "Light Study 13": [0.4, 3.4]}
 # Hood box mockup (owner, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
 # centred on the hood box about 2-1/2 ft off the wall, so the deep upper shelf's edge shadows the whole box face. The ceiling there
 # slopes down to the south, so the wafer drops with it (1 ft south is 0.1667 ft lower).
@@ -1826,6 +1921,10 @@ def _light_kind(room):
     if room == "Bath1 shower": return "wet"
     if room in ("Pantry", "Utility", "Laundry", "Closet 1"): return "plain"
     return "hue"
+# Master shower microcement mockup (owner, 12/11/2026): the wet rated wafer is replaced by two small wall washers and the niche
+# strip, [furnishings] wetroom item lights = "wash".
+_WR = next((i for i in CFG.get("furnishings", {}).get("items", []) if i.get("type") == "wetroom"), {})
+SHOWER_WASH = _WR.get("lights") == "wash"
 _n_cl = 0
 for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "models", "manifest.json"))).get("lights", []):
     _nm = _L["name"]
@@ -1835,7 +1934,7 @@ for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
     if _nm in LIGHT_SHIFT:
         _x, _y = round(_x + LIGHT_SHIFT[_nm][0], 3), round(_y + LIGHT_SHIFT[_nm][1], 3)
     _z, _sl = _CL[_nm]
-    if _HOOD_CAN and _nm == "Light Kitchen 0":
+    if _nm in LIGHT_SHIFT:                       # a wafer moved north or south follows a sloped ceiling (1 ft south on a 2:12 is 0.1667 ft lower)
         _z = round(_z - LIGHT_SHIFT[_nm][1] * _sl, 3)
     if _L["room"] == "Garage":       # pole barn (owner 11/22/2026): no ceiling, the lights hang flat under the truss bottom chords
         _PB = CFG["garage"].get("pole_barn", {}); _PV1 = (_PB.get("siding_in", 0.75) + 1.5 + _PB.get("post_in", 5.5)) / 12
@@ -1844,6 +1943,9 @@ for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
     _ceil = ["Ceiling", f"{_z:.2f} ft" + (f", sloped {abs(_sl) * 12:.2f}:12" if abs(_sl) > 0.001 else ", flat")]
     _n_cl += 1
     _P = LIGHT_PRODUCT[_light_kind(_L["room"])]
+    if _nm == "Light Bath1 shower 15" and SHOWER_WASH:     # the shower's wafer gives way to the wall washers below
+        FAN_META["replace_nodes"] += [f"{_nm} {p_}".replace(" ", "_") for p_ in ("base", "lens", "trim")]
+        continue
     items.append(dict(id=f"can_light_{_n_cl:02d}", name=_P["name"], category="Lighting",
         system="electrical.lighting", room=_rm, layer="lighting", builder="can_light", size=[_P["dia"], 0.5],
         at=[_x, _y, _z], facing=0, slope=_sl,
@@ -1872,7 +1974,6 @@ items.append(dict(id="can_light_hall_mid", name=_P["name"], category="Lighting",
 LIGHTS_ADDED = []
 YUJI = ["Yuji CRI MAX 5 in 1 RGBWW strip", "https://store.yujiintl.com/products/cri-max-cri-95-5-in-1-rgbww-full-gamut-led-flexible-strip"]
 LM052 = ["BTF-Lighting LM052 (camera flicker test)", "https://www.thesmarthomehookup.com/a-zero-flicker-local-control-analog-led-strip-controller/"]
-SMARTWINGS = ["SmartWings motorized roller shade", "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"]
 HUE_A19 = ["Hue White Ambiance A19 2 pack", "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"]
 def light(id, name, room, builder, size, at, facing, model, specs, notes, glow=None, lm=600, price=None, links=None, **kw):
     items.append(dict(id=id, name=name, category="Lighting", system="electrical.lighting", room=room, layer="lighting", builder=builder,
@@ -1880,6 +1981,70 @@ def light(id, name, room, builder, size, at, facing, model, specs, notes, glow=N
         info=dict(model=model, price=PRICE_PRIVATE if price else None, links=links or [], specs=specs, notes=notes + [LIGHT_PLAN_NOTE], placement=f"{room}, x {at[0]:.1f} ft, y {at[1]:.1f} ft.")))
     for g in (glow or []):
         LIGHTS_ADDED.append(dict(at=g, lm=lm, room=room))
+
+# ------------------------------------------------------------------ master shower lights (owner, 12/11/2026)
+# Microcement has no grout lines, so the light makes the room: in both of the owner's reference photos the walls glow because
+# light grazes them and the niche is lit from inside. Two 2 in wet listed wall washers in the 9 ft ceiling, one about 1 ft off
+# the south (niche) wall and one over the bench washing the north wall, plus a wet listed LED strip behind the niche's top edge.
+# All 2700 K, CRI 90, on the master bath's shower switch. Faces from make_house: shower x 38.47-42.5, south wall 32.77, bench
+# north wall 22.92, niche shelf 3.5 ft, top 4.67 ft.
+if SHOWER_WASH:
+    _WASH_LINK = ["WAC Aether 2 in invisible wall wash, wet location (example)", "https://build.com/wac-lighting-r2arwl-a/s1523662"]
+    _TAPE_LINK = ["WAC InvisiLED Outdoor wet rated tape (example)", "https://cdn.shopify.com/s/files/1/0503/4239/6071/files/invisiled-outdoor-wet-rated-led-tape-light-specification-guide-fix.pdf"]
+    _XC = (38.466 + 42.5) / 2
+    # Owner 12/11/2026: the four washers placed one per job looked scattered. Now two mirrored rows of three, 1 ft off the long
+    # walls and evenly spaced along the shower, each row washing its own wall (west row lights the thermostats, east row the
+    # towel warmer); the niche keeps its strip and the rain head sits on the centre line between the rows.
+    _ROWS = [(38.466 + 1.0, -0.55, "west"), (42.5 - 1.0, 0.55, "east")]
+    _YS = [round(22.918 + (32.772 - 22.918) * (i + 0.5) / 3, 2) for i in range(3)]
+    _WASH = [(f"shower_wash_{side[0]}{i + 1}", x, y, ax, 0, 650, f"the {side} wall") for x, ax, side in _ROWS for i, y in enumerate(_YS)]
+    for _id, _x, _y, _ax, _ay, _lm, _wall in _WASH:
+        items.append(dict(id=_id, name="Wall wash downlight, 2 in, wet rated (shower)", category="Lighting", system="electrical.lighting", room="Bath 1 shower", layer="lighting",
+            builder="can_light", size=[2.8, 0.5], at=[round(_x, 3), _y, 9.0], facing=0, slope=0.0, aim=[_ax, _ay, -0.835], beam=70, lumens=_lm,
+            info=dict(model="2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)", price=PRICE_PRIVATE, links=[_WASH_LINK],
+                specs=[["Light", "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"], ["Rating", "Wet location (ETL), for over the shower"], ["Aim", f"Washes {_wall} from about 1 ft off it"],
+                       ["Control", "Phase dimmable; all six on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"]],
+                notes=["Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
+                       "Replaces the 6 in wet rated wafer that was centred over the shower.", LIGHT_PLAN_NOTE],
+                placement=f"Shower ceiling, x {_x:.1f} ft, y {_y:.1f} ft.")))
+    light("shower_niche_led", "Niche LED strip, wet rated", "Bath 1 shower", "strip_light", [46.0, 0.5, 0.5], [round(_XC, 3), 32.80, 4.65], 0,
+          "Wet location listed 24 V LED tape in a small aluminium channel with an opal lens, tucked behind the front edge of the niche top (MOCKUP)",
+          [["Strip", "2700 K, CRI 90, about 100 lm per foot (e.g. WAC InvisiLED Outdoor, IP65, wet listed)"], ["Length", "About 3 ft 10 in, wall to wall"],
+           ["Driver", "24 V class 2, outside the shower: in the master bath cabinet beside it or in the loft floor, with an access panel. A BTF-Lighting LM052 Zigbee dimmer if it should dim with the room"],
+           ["Where", "Front edge of the niche top, so you see the lit bottles and back, never the strip"]],
+          ["The lit niche is what the eye goes to in the first reference photo. It also works as a soft night light for the bath on its own.",
+           "Schluter's LIPROTEC niche is the tile world's packaged version (UL 2108, IP67, but 3000 K and sized 12 x 20 in), not wall to wall."],
+          lm=0, lumens=380, links=[_TAPE_LINK, LM052], key="Bath 1 niche", label="Shower niche light")
+
+# Two thermostats, one per person (owner, 12/11/2026: no digital system; "the two mechanical thermostats makes sense"). Each is a
+# Hansgrohe ShowerSelect square thermostatic trim for 2 functions on its own iBox Universal Plus rough with service stops. Each
+# person leaves their own valve at their temperature; its two buttons start the rain head or the handheld. The two valves'
+# outlets are teed together (a spring check on each branch) so either valve runs either outlet. West wall face x 38.486.
+SHOWER_TWO = _WR.get("controls") == "two_thermostats"
+if SHOWER_TWO:
+    _SS_LINK = ["Hansgrohe ShowerSelect 2 function square thermostatic trim, brushed nickel 15763821", "https://www.supplyhouse.com/Hansgrohe-15763821-ShowerSelect-Thermostatic-Trim-for-2-Functions-Square-Brushed-Nickel-15763821"]
+    _IBOX_LINK = ["Hansgrohe iBox Universal Plus rough with service stops 01850181", "https://www.supplyhouse.com/Hansgrohe-01850181-Rough-iBox-Universal-Plus-with-Service-Stops-0-75-01850181"]
+    for _id, _y, _who in (("shower_thermostat_a", 27.95, "A"), ("shower_thermostat_b", 28.75, "B")):
+        items.append(dict(id=_id, name=f"Shower thermostat {_who} (one per person)", category="Plumbing", system="plumbing.shower", room="Bath 1 shower", layer="appliances",
+            builder="shower_thermostat", size=[6.1, 6.1, 3.0], at=[38.486, _y, 3.746], facing=90,
+            info=dict(model="Hansgrohe ShowerSelect thermostatic trim for 2 functions, square, brushed nickel (15763821) on an iBox Universal Plus rough with service stops (01850181)",
+                price=PRICE_PRIVATE, links=[_SS_LINK, _IBOX_LINK],
+                specs=[["Plate", "155 mm (6 1/8 in) square, centre 4 ft up"], ["Buttons", "Two Select push buttons: rain head, handheld (on and off only, full flow)"],
+                       ["Thermostat", "Wax cartridge holds the set temperature; 100 F safety stop, adjustable limit"], ["Flow", "About 6.6 gpm upper outlet, 6 gpm lower at 45 psi (25 and 23 l/min at 3 bar)"],
+                       ["Rough", "iBox Universal Plus, 3/4 in inlets, 2 outlets, service stops behind the trim"]],
+                notes=[f"Thermostat {_who}: one person leaves this one at their temperature; pressing either button starts that outlet at that temperature.",
+                       "Both valves feed both outlets: each valve's rain outlet and handheld outlet tee into one line each, with a 1/2 in spring check valve on every branch so one valve can never push water back through the other.",
+                       "Purely mechanical: no power, no app, nothing to fail but a cartridge. Running both at once mixes the two temperatures at the head.",
+                       "MOCKUP (owner, 12/11/2026). Plumber to confirm the teed outlets before rough in."],
+                placement=f"Shower west wall, y {_y:.2f} ft, centre 4 ft up.")))
+    items.append(dict(id="shower_handshower", name="Handshower on a slide bar", category="Plumbing", system="plumbing.shower", room="Bath 1 shower", layer="appliances",
+        builder="hand_shower", size=[5.0, 30.0, 6.0], at=[38.486, 30.55, 3.2], facing=90, holder_in=22,
+        info=dict(model="Hansgrohe Raindance Select S 120 3-jet handshower, 2.0 gpm (04529820) on a Unica S 24 in wall bar with 63 in Techniflex hose (28632820), brushed nickel; round wall outlet with check valve",
+            price=PRICE_PRIVATE, links=[["Raindance Select S 120 handshower (hansgrohe)", "https://www.hansgrohe-usa.com/articledetail-raindance-select-s-handshower-120-3-jet-2-0-gpm-04529820"],
+                                        ["Unica S 24 in wall bar with hose", "https://www.supplyhouse.com/Hansgrohe-28632820-Unica-Wallbar-S-24-Brushed-Nickel-28632820"]],
+            specs=[["Head", "4 3/4 in round, three sprays (rain, massage, mixed), Select button on top to switch"], ["Bar", "24 in, bottom bracket about 3 ft 7 in up, top about 5 ft 7 in"], ["Hose", "63 in"]],
+            notes=["Same maker and finish as the thermostats, so the trims match.", "Fed from both thermostats' handheld outlets, teed behind the wall."],
+            placement="Shower west wall, south of the valves, y 30.55 ft.")))
 
 # study camera panels: east wall either side of the monitor, north one the key (window side), south one the fill
 for _id, _y, _role in (("study_panel_key", 1.6, "Key"), ("study_panel_fill", 5.4, "Fill")):
@@ -1999,10 +2164,12 @@ for _id, _y, _side in (("porch_lantern", 42.05, "south"), ("porch_lantern_n", 36
           ["RGB at the front door (owner 11/29/2026). One of a matched pair flanking the door, both on the porch switch."], glow=[[43.7, _y, 6.0]], lm=500, price=PRICE_PRIVATE,
           links=[["Hue Lucca outdoor wall light", "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-lucca-outdoor-wall-light/046677609603"]])
 
-# motorized Zigbee roller shades, hardwired 24 V from the attic (owner 11/29/2026)
+# motorized Zigbee roller shades, hardwired 12 V DC from the attic (owner 11/29/2026; SmartWings DC motors are 12 V, corrected 12/11/2026)
 _CLR = CFG["clerestory"]
-_sh_notes = ["Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-             "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+SW_CLR = ["SmartWings hardwired 100% blackout roller shade", "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"]
+SW_PANEL = ["SmartWings 9 output DC power panel", "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"]
+_sh_notes = ["Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+             "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
              "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size."]
 for _k in range(_CLR["count"]):
     _cx = round(_CLR["first_center_x"] + _k * _CLR["spacing"], 3)
@@ -2011,8 +2178,9 @@ for _k in range(_CLR["count"]):
         continue
     items.append(dict(id=f"shade_clerestory_{_k + 1}", name=f"Clerestory shade {_k + 1}", category="Window shade", system="electrical.shades", room=_over, layer="lighting",
         builder="roller_shade", size=[_CLR["width"] * 12 + 3, 3.5, 3.75], at=[_cx, 34.616, _CLR["head"] + 0.32], facing=0, drop_in=8, full_drop=round((_CLR["head"] - _CLR["sill"]) * 12 + 1.5, 2),
-        info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric", price=PRICE_PRIVATE,
-                  links=[SMARTWINGS], specs=[["Window", f"W30-30 awning, sill {_CLR['sill']:.0f} ft, head {_CLR['head']:.0f} ft"], ["Fabric", "Light filtering or 5% solar screen (south facing)"],
+        blackout=True,
+        info=dict(model="SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC", price=PRICE_PRIVATE,
+                  links=[SW_CLR, SW_PANEL], specs=[["Window", f"W30-30 awning, sill {_CLR['sill']:.0f} ft, head {_CLR['head']:.0f} ft"], ["Fabric", "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"], ["Mount", "Outside mount, lapping the casing about 3 in each side to cut edge light"],
                                              ["Group", "The clerestory shades move together on a sun and temperature schedule (none on the attic windows)"]],
                   notes=_sh_notes + [
                       "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."],
@@ -2021,7 +2189,7 @@ for _id, _nm, _rm, _o, _w in (("shade_study", "Study window shade", "Bedroom 4 /
     _op = next(o for o in CFG["openings"] if o["id"] == _o)
     items.append(dict(id=_id, name=_nm, category="Window shade", system="electrical.shades", room=_rm, layer="lighting", builder="roller_shade",
         size=[_w, 3.5, 3.75], at=[round((_op["start"] + _op["end"]) / 2, 3), 0.5417, round(_op["head"] + 0.32, 3)], facing=180, drop_in=6, blackout=True, full_drop=round((_op["head"] - _op["sill"]) * 12 + 1.5, 2),
-        info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric", price=PRICE_PRIVATE, links=[SMARTWINGS],
+        info=dict(model="SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC", price=PRICE_PRIVATE, links=[SW_CLR, SW_PANEL],
                   specs=[["Window", f"{_o.split()[0]} casement"], ["Fabric", "Blackout (owner 11/29/2026)"],
                          ["Scene", "Closes for the On camera scene" if _id == "shade_study" else "Closes at bedtime, opens on a wake up scene"]],
                   notes=_sh_notes + ["Outside mount clears the casement crank; Sierra Pacific's Encore folding handle may also allow an inside mount."],

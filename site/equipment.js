@@ -66,6 +66,7 @@ const seam = () => mat('panel seam', 0x4b4d4c, 0.7, 0.2);
 const pe = () => mat('PE pipe', 0x1a1a1a, 0.55, 0);
 const foam = () => mat('foam insulation', 0x202020, 0.9, 0);
 const brass = () => mat('brass', 0xb8933a, 0.3, 1);
+const brushedNickel = () => mat('shower brushed nickel', 0xbdbcb6, 0.32, 1, { map: grain('nickel') });
 const red = () => mat('red', 0xa3221d, 0.45, 0.1);
 const blue = () => mat('blue', 0x1f5fa8, 0.45, 0.1);
 const copper = () => mat('copper', 0xb8734a, 0.3, 1);
@@ -352,7 +353,7 @@ function printMat(key, w, h, draw, rough = 0.12, metal = 0.3) {      // a printe
 // Ceiling fan (owner, 11/19/2026). Local inches: origin at the canopy on the ceiling, everything hangs below it
 // (negative y). size = [blade sweep, canopy to blade plane]; it.slope = ceiling rise per foot toward local +z (north).
 // The blades are a separate "rotor" that buildEquipment keeps apart from the bake, so the walkthrough can spin them.
-function ceilingFan(s, it) {
+function ceilingFanGeneric(s, it) {
   const [sweep, drop] = s, g = new THREE.Group();
   const black = mat('fan matte black', 0x1b1c1d, 0.55, 0.25), oak = mat('fan blade oak', 0xb89468, 0.6, 0);
   const opal = mat('fan light opal', 0xf4f1ea, 0.4, 0, { emissive: 0xfff3dc, emissiveIntensity: 0.25 });
@@ -377,7 +378,150 @@ function ceilingFan(s, it) {
   return g;
 }
 
+// it.style picks the owner's chosen fan (12/11/2026), after the maker's photos and spec sheets; no style = the old generic fan.
+//   simple:  Minka Aire Simple (F786/F787): coal, slim motor, three slim propeller blades of coal ABS, 14 degrees
+//   concept: Minka Aire Concept IV 54 (F465L-CL): coal, wide low drum with an etched opal light flush in its bottom, three coal metal paddles
+//   dyno:    Minka Aire Dyno XL 60 (F1001-CL): coal, flat motor, five coal plywood blades 23.5 x 5.4 in, 12 degrees, etched lens 7 in across
+//   barn:    Minka Aire Barn 65 (F864L-HBZ): heirloom bronze windmill, ten barnwood slats on bronze arms off a ring, clear ribbed glass light
+const FAN_STYLE = {
+  simple:  { body: 0x232425, blade: 0x26272a, bladeRough: 0.45, motorR: 3.6, motorH: 2.4, capR: 2.6, nb: 3, pitch: 14, prop: true },
+  concept: { body: 0x232425, blade: 0x2a2b2d, bladeRough: 0.4, bladeMetal: 0.35, motorR: 7.2, motorH: 3.0, capR: 0, nb: 3, pitch: 14, paddle: [5.0, 6.4], lens: 6.2 },
+  dyno:    { body: 0x232425, blade: 0x2b2c2e, bladeRough: 0.6, motorR: 5.4, motorH: 2.6, capR: 0, nb: 5, pitch: 12, paddle: [5.39, 5.39], bladeLen: 23.5, lens: 3.5 },
+  barn:    { body: 0x4a3a2b, bodyRough: 0.55, bodyMetal: 0.45, blade: 0x6e6458, bladeRough: 0.85, motorR: 6.0, motorH: 4.0, capR: 0, nb: 10, pitch: 16, slat: true, glass: true },
+};
+function bladeGeo(len, w0, w1, prop) {               // a flat blade in its own plane, root at x = 0, tip at x = len, rounded tip
+  const sh = new THREE.Shape();
+  if (prop) {                                         // propeller: narrow neck, widest a third out, tapering to a rounded tip, swept back
+    sh.moveTo(0, -0.9); sh.bezierCurveTo(len * 0.25, -2.8, len * 0.45, -2.9, len * 0.8, -2.0);
+    sh.quadraticCurveTo(len * 1.0, -1.4, len * 0.98, 0.2); sh.quadraticCurveTo(len * 0.9, 1.3, len * 0.6, 1.5);
+    sh.bezierCurveTo(len * 0.35, 1.9, len * 0.15, 1.4, 0, 0.9); sh.lineTo(0, -0.9);
+  } else {
+    const r = Math.min(w1 / 2, 2.0);
+    sh.moveTo(0, -w0 / 2); sh.lineTo(len - r, -w1 / 2); sh.quadraticCurveTo(len, -w1 / 2, len, -w1 / 2 + r);
+    sh.lineTo(len, w1 / 2 - r); sh.quadraticCurveTo(len, w1 / 2, len - r, w1 / 2); sh.lineTo(0, w0 / 2); sh.lineTo(0, -w0 / 2);
+  }
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.28, bevelEnabled: false, curveSegments: 10 });
+  geo.translate(0, 0, -0.14); geo.rotateX(-Math.PI / 2);    // shape's y becomes local z: the blade lies flat in the x-z plane
+  return geo;
+}
+// Barn 65 (maker's photos): the ten slats hang in five pairs. Each pair shares one bronze bracket off the motor's side:
+// two arched straps, one rising over and down onto the upper slat, one curving out and down onto the lower slat, each
+// landing on a small dark bronze block screwed to the slat's top face. The two slats of a pair sit 18 degrees either side
+// of the bracket (so all ten are evenly spaced in plan) and about 2 1/2 in apart in height. Sizes are read off the photos.
+function barnPair(arm, sweep, st, body, bl, pitch) {
+  const a = Math.PI / 10, R = st.motorR, r0 = 9.5, len = sweep / 2 - r0, rb = 12.0;
+  const blk = mat('fan bracket block barn', 0x2e241b, 0.6, 0.4);
+  const P = (r, y, t) => new THREE.Vector3(r * Math.cos(t), y, -r * Math.sin(t));
+  box(arm, 1.6, 3.0, 2.2, body, R - 0.1, -0.4, 0);                       // the bracket's foot on the motor's side
+  for (const [side, yb, path] of [
+    [1, 0.6, [[R + 0.4, 0.8, 0], [8.2, 2.3, 0.25], [10.8, 2.4, 0.6], [rb, 1.35, 1]]],      // upper slat: up and over
+    [-1, -1.9, [[R + 0.4, -1.2, 0], [8.6, -0.6, 0.3], [11.2, -0.3, 0.7], [rb, -1.15, 1]]],  // lower slat: out and down
+  ]) {
+    const pts = path.map(([r, y, f]) => P(r, y, side * a * f));
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    add(arm, new THREE.TubeGeometry(curve, 24, 0.34, 8, false), body, 0, 0, 0);
+    const sub = new THREE.Group(); sub.rotation.y = side * a; sub.position.y = yb; arm.add(sub);
+    const b = add(sub, bladeGeo(len, 3.0, 4.6, false), bl, r0, 0, 0); b.rotation.x = pitch;
+    box(b, 2.6, 0.45, 1.6, blk, rb - r0, 0.14 + 0.22, 0);                // block on the slat's top face, under the strap's end
+  }
+}
+function ceilingFan(s, it) {
+  const [sweep, drop] = s, g = new THREE.Group(), st = FAN_STYLE[it.style];
+  if (!st) return ceilingFanGeneric(s, it);
+  const body = mat(`fan body ${it.style}`, st.body, st.bodyRough ?? 0.5, st.bodyMetal ?? 0.25);
+  const bl = mat(`fan blade ${it.style}`, st.blade, st.bladeRough, st.bladeMetal || 0);
+  const cnp = new THREE.Group(); cnp.rotation.x = Math.atan(-(it.slope || 0)); g.add(cnp);
+  cyl(cnp, 3.0, 3.4, body, 0, -1.2, 0, 'y', 32, 3.25);              // canopy (6.5 in across), tucked into the ceiling
+  const mTop = -drop + st.motorH * 0.6, mBot = mTop - st.motorH;
+  cyl(g, 0.38, Math.max(0.1, -2.6 - mTop), body, 0, (mTop - 2.6) / 2, 0, 'y', 12);   // 3/4 in downrod
+  cyl(g, 1.1, 1.3, body, 0, -2.4, 0, 'y', 16);                          // ball
+  cyl(g, 1.4, 1.0, body, 0, mTop + 0.5, 0, 'y', 16);                    // coupler
+  if (st.prop) {                                                         // Simple: a slim can, rounded off below
+    cyl(g, st.motorR * 0.8, st.motorH, body, 0, (mTop + mBot) / 2, 0, 'y', 32, st.motorR);
+    const cap = add(g, new THREE.SphereGeometry(st.motorR, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), body, 0, mBot, 0); cap.scale.y = 0.45;
+  } else if (st.glass) {                                                 // Barn: drum, a band, then the clear ribbed glass light under it
+    cyl(g, st.motorR * 0.85, st.motorH, body, 0, (mTop + mBot) / 2, 0, 'y', 40, st.motorR);
+    cyl(g, st.motorR * 0.75, 0.8, body, 0, mBot - 0.4, 0, 'y', 40);
+    const glass = mat('fan ribbed glass', 0xf2efe6, 0.15, 0, it.light ? { emissive: 0xfff3dc, emissiveIntensity: 0.35, transparent: true, opacity: 0.85 } : { transparent: true, opacity: 0.6 });
+    cyl(g, 4.6, 1.8, glass, 0, mBot - 0.8 - 0.9, 0, 'y', 24, 3.8);      // shallow ribbed bowl (photos); 24 flats read as the ribs
+    cyl(g, 0.9, 0.5, body, 0, mBot - 0.8 - 2.05, 0, 'y', 16);           // finial
+  } else {                                                               // Concept IV and Dyno XL: a low drum with the light lens flush under it
+    cyl(g, st.motorR * 0.92, st.motorH, body, 0, (mTop + mBot) / 2, 0, 'y', 48, st.motorR);
+    const lens = mat('fan etched lens', 0xeeebe4, 0.5, 0, it.light ? { emissive: 0xfff3dc, emissiveIntensity: 0.3 } : {});
+    cyl(g, st.lens, 0.5, lens, 0, mBot - 0.25, 0, 'y', 40, st.lens * 0.96);
+  }
+  const rotor = new THREE.Group(); rotor.name = 'rotor';
+  const n = st.nb, pitch = THREE.MathUtils.degToRad(st.pitch);
+  for (let k = 0; k < n; k++) {
+    const arm = new THREE.Group(); arm.rotation.y = (k / n) * Math.PI * 2; rotor.add(arm);
+    if (st.slat) {                                                       // Barn: see barnPair (two slats per bracket)
+      if (k % 2 === 0) barnPair(arm, sweep, st, body, bl, pitch);
+    } else if (st.prop) {
+      const r0 = st.motorR - 0.6, len = sweep / 2 - r0;
+      const b = add(arm, bladeGeo(len, 0, 0, true), bl, r0, 0, 0); b.rotation.x = pitch;
+    } else {                                                             // paddles on a short iron from under the drum's rim
+      const len = st.bladeLen || (sweep / 2 - st.motorR + 0.5), r0 = sweep / 2 - len;
+      box(arm, Math.max(1.5, r0 - st.motorR + 2.5), 0.4, 1.4, body, st.motorR - 1.0 + Math.max(1.5, r0 - st.motorR + 2.5) / 2, 0, 0);
+      const b = add(arm, bladeGeo(len, st.paddle[0], st.paddle[1], false), bl, r0, 0, 0); b.rotation.x = pitch;
+    }
+  }
+  rotor.userData.hub = [0, (mTop + mBot) / 2 - st.motorH * 0.1, 0];
+  g.userData.rotor = rotor;
+  return g;
+}
 const BUILD = {
+  // Hansgrohe ShowerSelect thermostatic trim for 2 functions, square (15763821, brushed nickel), on an iBox Universal Plus
+  // rough. 155 mm square plate; two round on/off push buttons side by side in the upper half (rain head, handheld); the
+  // thermostat below them: a round collar with the temperature scale and the 100 F safety stop, and a plain round knob.
+  shower_thermostat(s) {
+    const [W, H] = s, g = new THREE.Group(), bn = brushedNickel(), dk = mat('trim recess grey', 0x6d6f70, 0.45, 0.6);
+    const plate = new THREE.ExtrudeGeometry(rrShape(W, H, 0.18), { depth: 0.32, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3 });
+    add(g, plate, bn, 0, H / 2, 0);
+    for (const bx of [-0.72, 0.72]) {                                                     // the two Select buttons, slightly proud
+      cyl(g, 0.62, 0.1, dk, bx, H / 2 + 1.05, 0.44, 'z', 40);
+      cyl(g, 0.56, 0.3, bn, bx, H / 2 + 1.05, 0.6, 'z', 40);
+      box(g, 0.34, 0.05, 0.02, dk, bx, H / 2 + 1.05, 0.76);                                // the printed outlet symbol
+    }
+    cyl(g, 1.18, 0.55, bn, 0, H / 2 - 1.05, 0.62, 'z', 48);                                // collar with the scale
+    ring(g, 1.18, 0.05, dk, 0, H / 2 - 1.05, 0.9, 'z', 48);
+    add(g, new THREE.LatheGeometry([[0, 0], [0.82, 0], [0.86, 0.1], [0.86, 1.55], [0.8, 1.68], [0, 1.72]].map(([r, y]) => new THREE.Vector2(r, y)), 48), bn, 0, H / 2 - 1.05, 0.9).rotation.x = Math.PI / 2;
+    box(g, 0.12, 0.34, 0.05, mat('safety stop red', 0xb8352a, 0.4, 0.1), 0, H / 2 - 1.05 + 1.0, 0.92);   // 100 F stop mark
+    return g;
+  },
+  // Hansgrohe Unica S 24 in wall bar (28632820) with its 63 in Techniflex hose, a round wall outlet under it, and the
+  // Raindance Select S 120 3-jet handshower (04529820, 2.0 gpm), all brushed nickel. s = [w, h, d]; it.holder_in is the
+  // slider's height above the item's base (the wall outlet sits at the base).
+  hand_shower(s, it = {}) {
+    const g = new THREE.Group(), bn = brushedNickel(), wh = mat('handshower face', 0xe9e9e6, 0.35, 0.05), hose = mat('shower hose', 0xc8cacc, 0.22, 0.9);
+    const B0 = 4.0, B1 = B0 + 24, HZ = it.holder_in || 21;                                 // bar ends and holder height, inches up
+    cyl(g, 0.85, 0.75, bn, 0, 0, 0.38, 'z', 40);                                          // wall outlet: round rose and the elbow
+    cyl(g, 0.34, 0.9, bn, 0, -0.2, 0.9, 'y', 20);
+    for (const by of [B0, B1]) {                                                            // bar brackets
+      cyl(g, 0.7, 0.35, bn, 0, by, 0.18, 'z', 40);
+      cyl(g, 0.35, 1.25, bn, 0, by, 0.95, 'z', 24);
+    }
+    cyl(g, 0.43, B1 - B0, bn, 0, (B0 + B1) / 2, 1.55, 'y', 28);                            // the 22 mm rod, about 1 1/2 in off the wall
+    // slider and its tilted cradle
+    cyl(g, 0.62, 1.6, bn, 0, HZ, 1.55, 'y', 32);
+    const cr = new THREE.Group(); cr.position.set(0, HZ, 2.4); cr.rotation.x = 0.42; g.add(cr);
+    cyl(cr, 0.7, 1.0, bn, 0, 0, 0.3, 'y', 32);
+    box(cr, 0.6, 0.5, 0.9, bn, 0, -0.05, -0.35);
+    // the handshower in the cradle: handle along its own +y, round head at the top, spray face toward +z
+    const hs = new THREE.Group(); hs.position.set(0, HZ - 4.2, 2.55); hs.rotation.x = 0.42; g.add(hs);
+    add(hs, new THREE.LatheGeometry([[0, 0], [0.5, 0], [0.55, 0.3], [0.52, 1.2], [0.5, 3.0], [0.56, 4.6], [0.66, 5.6], [0.7, 6.0], [0, 6.05]].map(([r, y]) => new THREE.Vector2(r, y)), 32), bn, 0, 0, 0);
+    const head = new THREE.Group(); head.position.set(0, 6.0 + 2.2, 0); hs.add(head);
+    add(head, new THREE.LatheGeometry([[0, -0.55], [2.2, -0.55], [2.375, -0.4], [2.375, 0.3], [2.25, 0.5], [0, 0.55]].map(([r, y]) => new THREE.Vector2(r, y)), 64), bn, 0, 0, 0).rotation.x = Math.PI / 2;
+    cyl(head, 2.0, 0.06, wh, 0, 0, 0.56, 'z', 64);                                         // white silicone spray disc
+    ring(head, 1.0, 0.05, bn, 0, 0, 0.6, 'z', 48);                                         // the three jet rings
+    ring(head, 1.55, 0.04, bn, 0, 0, 0.6, 'z', 48);
+    cyl(head, 0.62, 0.12, bn, 0, 2.3, 0.2, 'z', 32).scale.set(1, 1, 1);                    // Select button on the top edge
+    // hose: from the wall outlet's elbow, down in a loose loop and up into the bottom of the handle
+    g.updateMatrixWorld(true);
+    const end = new THREE.Vector3(0, -0.3, 0).applyMatrix4(hs.matrixWorld.clone().premultiply(new THREE.Matrix4().copy(g.matrixWorld).invert()));
+    const pts = [V(0, -0.6, 0.9), V(0.3, -5, 1.4), V(1.0, -13, 2.6), V(1.6, -17, 3.4), V(1.4, -14, 4.2), V(0.6, end.y - 9, end.z + 1.2), V(0.1, end.y - 3, end.z + 0.2), end];
+    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.33, 12), hose, 0, 0, 0);
+    return g;
+  },
   ceiling_fan: ceilingFan,
   inline_fan(s) {                  // EC mixed flow inline duct fan: black round body along the duct (local z, air out the front), collars (8 in unless given), mounting feet
     const [D, L, C = 8] = s, g = new THREE.Group(), R = D / 2, blk = mat('booster black', 0x202224, 0.5, 0.2);   // C: collar size, in
@@ -1428,7 +1572,7 @@ function place(g, it) {
 // polyline runs (pipes): points in plan feet, radius in inches
 function buildRun(run) {
   const g = new THREE.Group();
-  const m = run.mat === 'pe' ? pe() : run.mat === 'foam' ? foam() : run.mat === 'copper' ? copper() : run.mat === 'condensate' ? greyPlastic() : run.mat === 'pvc' ? whitePlastic() : run.mat === 'pex_hot' ? mat('PEX red', 0xc0322b, 0.5, 0) : run.mat === 'pex_cold' ? mat('PEX blue', 0x2c62b0, 0.5, 0) : run.mat === 'ent' ? mat('ENT blue', 0x2f6fd6, 0.55, 0) : pe();
+  const m = run.mat === 'pe' ? pe() : run.mat === 'foam' ? foam() : run.mat === 'copper' ? copper() : run.mat === 'condensate' ? greyPlastic() : run.mat === 'pvc' ? whitePlastic() : run.mat === 'pex_hot' ? mat('PEX red', 0xc0322b, 0.5, 0) : run.mat === 'pex_cold' ? mat('PEX blue', 0x2c62b0, 0.5, 0) : run.mat === 'ent' ? mat('ENT blue', 0x2f6fd6, 0.55, 0) : run.mat === 'ser' ? mat('SER cable', 0x3b3d40, 0.7, 0) : pe();
   const r = (run.dia || 1.66) / 2 * IN;
   const pts = run.points.map((p) => plan(p[0], p[1], p[2]));
   for (let i = 0; i < pts.length - 1; i++) tube(g, pts[i], pts[i + 1], r, m);

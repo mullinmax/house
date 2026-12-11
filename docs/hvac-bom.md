@@ -68,24 +68,24 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| 4 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 38 ft in the model |  |
+| 4 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 37 ft in the model |  |
 | 6 in round pipe, 30 ga snap lock | Exhaust | 9 | x 5 ft | 38 ft in the model |  |
 | 6 in round pipe, 30 ga snap lock | Supply | 10 | x 5 ft | 42 ft in the model |  |
 | 7 in round pipe, 30 ga snap lock | Supply | 5 | x 5 ft | 19 ft in the model |  |
 | 8 in round pipe, 30 ga snap lock | ERV | 4 | x 5 ft | 17 ft in the model |  |
-| 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 5 | x 5 ft | 20 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
+| 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 6 | x 5 ft | 23 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 8 in round pipe, 30 ga snap lock | Exhaust | 10 | x 5 ft | 41 ft in the model |  |
-| 8 in round pipe, 30 ga snap lock | Supply | 13 | x 5 ft | 56 ft in the model |  |
+| 8 in round pipe, 30 ga snap lock | Supply | 12 | x 5 ft | 52 ft in the model |  |
 | 10 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 4 | x 5 ft | 16 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
-| 10 in round pipe, 30 ga snap lock | Return | 12 | x 5 ft | 52 ft in the model |  |
+| 10 in round pipe, 30 ga snap lock | Return | 12 | x 5 ft | 51 ft in the model |  |
 | 12 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 1 | x 5 ft | 1 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 6 in flex duct, R-6 insulated | Return runs through the trusses | 1 | x 25 ft box | 4 ft in the model | Pull it tight, no sags; support every 4 ft |
 | 10 in flex duct, R-6 insulated | Return runs through the trusses | 1 | x 25 ft box | 14 ft in the model | Pull it tight, no sags; support every 4 ft |
 | 4 in adjustable 90 elbow |  | 8 | ea | Counted from the bends in the model |  |
 | 6 in adjustable 90 elbow |  | 13 | ea | Counted from the bends in the model |  |
 | 7 in adjustable 90 elbow |  | 5 | ea | Counted from the bends in the model |  |
-| 8 in adjustable 90 elbow |  | 19 | ea | Counted from the bends in the model |  |
-| 8 in adjustable 45 elbow |  | 3 | ea | Counted from the bends in the model |  |
+| 8 in adjustable 90 elbow |  | 16 | ea | Counted from the bends in the model |  |
+| 8 in adjustable 45 elbow |  | 5 | ea | Counted from the bends in the model |  |
 | 10 in adjustable 90 elbow |  | 7 | ea | Counted from the bends in the model |  |
 | 10 in adjustable 45 elbow |  | 2 | ea | Counted from the bends in the model |  |
 | 6 in round takeoff (starting collar) with volume damper | Off a rectangular trunk, main or plenum | 10 | ea |  | Supply branches get a manual damper to set at air balancing (M-10) |
@@ -110,20 +110,24 @@ Trunks, plenums and boxes are usually made to measure by a sheet metal shop once
 | 10 x 6 in supply to Pantry | Fabricated | 1 | piece | 0.4 ft, 0 turns |  |
 | 12 x 10 in kitchen riser | part of Kitchen supply duct | 1 | piece | 0.9 ft, 0 turns |  |
 | 14 x 8 in kitchen supply duct | Fabricated | 1 | piece | 8.6 ft, 0 turns |  |
+| 10 x 6 in supply to Loft | part of Supply to Loft | 1 | piece | 1.3 ft, 0 turns |  |
+| 10 x 6 in supply to Entry / family | part of Supply to Entry / family | 1 | piece | 1.3 ft, 0 turns |  |
+| 10 x 6 in supply to Entry / family | part of Supply to Entry / family | 1 | piece | 1.3 ft, 0 turns |  |
 | 34 x 20 in main return grille collar | Fabricated | 1 | piece | 0.6 ft, 0 turns | 1 in acoustic liner |
 | 14 x 36 in main return drop box | part of Main return (M-10) | 1 | piece | 2.9 ft, 0 turns | 1 in acoustic liner |
 | 34 x 14 in main return trunk | part of Main return (M-10) | 1 | piece | 4.8 ft, 0 turns | 1 in acoustic liner |
 | 14 x 24 in return plenum box | Fabricated | 1 | piece | 3.2 ft, 0 turns |  |
-| 50 x 10 in bedroom 1 return header box | part of Bedroom 1 return | 1 | piece | 0.6 ft, 0 turns |  |
+| 34 x 10 in bedroom 1 return header box | part of Bedroom 1 return | 1 | piece | 0.6 ft, 0 turns |  |
 | 12 x 6 in supply to Bedroom 1, west register | Fabricated | 1 | piece | 0.3 ft, 0 turns |  |
 | 12 x 6 in supply to Bedroom 1, east register | Fabricated | 1 | piece | 0.3 ft, 0 turns |  |
 | 20 x 4 in study high return boot | Fabricated | 1 | piece | 1.4 ft, 0 turns |  |
 | 20 x 4 in bedroom 2 high return | Fabricated | 1 | piece | 1.4 ft, 0 turns |  |
 | 10 x 3-1/4 in range hood duct | Fabricated | 1 | piece | 1.7 ft, 1 turns |  |
 | Wall stack 11.88 x 2-1/2 in | In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit) | 1 | ea | 8 ft total | Plus one stack head per stack, or a header box |
-| Wall stack 11-3/4 x 2-1/2 in | In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit) | 3 | ea | 29 ft total | Plus one stack head per stack, or a header box |
+| Wall stack 11-3/4 x 2-1/2 in | In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit) | 2 | ea | 19 ft total | Plus one stack head per stack, or a header box |
 | Wall stack 12.12 x 2-1/2 in | In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit) | 1 | ea | 8 ft total | Plus one stack head per stack, or a header box |
 | Wall stack 11.64 x 2-1/2 in | In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit) | 1 | ea | 8 ft total | Plus one stack head per stack, or a header box |
+| Wall stack 12.01 x 2-1/2 in | In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit) | 1 | ea | 10 ft total | Plus one stack head per stack, or a header box |
 | Wall stack 10 x 2-1/2 in | In a 2x4 stud bay (stock 3-1/4 in deep stacks also fit) | 1 | ea | 9 ft total | Plus one stack head per stack, or a header box |
 | Stack head, wall stack to side round collar | Sits on the top plate in the truss bay over the stack; the round collar is on its south face, so the round runs straight off it with no elbow beside the wall. About 12 x 4 in, 8 to 11 in tall | 4 | ea |  | The stud bay and the truss bay over it are about 2 in apart: the head is as wide as the part they share |
 
@@ -169,43 +173,43 @@ Estimated from the joint and length counts above.
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| Duct mastic, water based, UL 181 |  | 7 | gal | About 249 joints |  |
-| Foil tape, UL 181A-P / 181B-FX |  | 10 | roll |  |  |
+| Duct mastic, water based, UL 181 |  | 7 | gal | About 257 joints |  |
+| Foil tape, UL 181A-P / 181B-FX |  | 11 | roll |  |  |
 | #8 x 1/2 in self drilling sheet metal screws | 3 per joint | 800 | ea |  |  |
 | Flex duct clamps or nylon duct ties | 2 per flex connection | 16 | ea |  |  |
-| Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap | Rigid every 5 ft, flex every 4 ft, rect every 4 ft | 99 | hangers | About 3 ft of strap each |  |
+| Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap | Rigid every 5 ft, flex every 4 ft, rect every 4 ft | 100 | hangers | About 3 ft of strap each |  |
 | Acoustic duct liner, 1 in | Main return box and trunk | 1 | roll |  | Often supplied by the sheet metal shop |
-| Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 42 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
+| Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 44 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
 
 ## Every run in the model
 
 | Run | System | Room | Size | Length ft | CFM | Flex | Truss crossings | Wall stacks |
 |---|---|---|---|---|---|---|---|---|
-| Bath 1 exhaust | Exhaust | Bath 1 | 6 in round | 11.9 |  |  |  |  |
-| Master toilet exhaust | Exhaust | Bath 1 | 4 in round | 18.8 |  |  |  |  |
+| Bath 1 exhaust | Exhaust | Bath 1 | 6 in round | 11.7 |  |  |  |  |
+| Master toilet exhaust | Exhaust | Bath 1 | 4 in round | 18.5 |  |  |  |  |
 | Bath 2 exhaust | Exhaust | Bath 2 | 6 in round | 0.9 |  |  |  |  |
 | Litter box exhaust | Exhaust | Utility | 4 in round | 7.8 | 20 |  |  |  |
 | Bath exhaust main | Exhaust | None | 6 in round | 66.3 |  |  |  |  |
 | Powder exhaust | Exhaust | Powder | 4 in round | 11.2 |  |  |  |  |
 | Range hood duct | Range hood | Kitchen | 10 x 3-1/4 in | 1.7 |  |  |  |  |
 | Range hood makeup air duct | Range hood makeup air | Attic | 10 in round | 17.1 | 600 |  |  |  |
-| Bedroom 1 return | Return |  | 10 in round | 52.5 |  |  |  |  |
+| Bedroom 1 return | Return |  | 10 in round | 51.9 |  |  |  |  |
 | Bedroom 2 high return | Return | Bedroom 2 | 20 x 4 in | 1.4 |  |  |  |  |
 | Bedrooms 2 and 3 return | Return |  | 10 in round | 19.0 |  | yes | 1 | 2 |
 | Main return (M-10) | Return |  | 34 x 20 in | 8.3 |  |  |  |  |
 | Return plenum box | Return |  | 14 x 24 in | 3.2 |  |  |  |  |
 | Study high return | Return | Bedroom 4 / study | 20 x 4 in | 1.4 |  |  |  |  |
-| Supply to Bath 1 | Supply | Bath 1 | 6 in round | 11.3 | 49 |  |  |  |
+| Supply to Bath 1 | Supply | Bath 1 | 6 in round | 11.1 | 49 |  |  |  |
 | Supply to Bath 2 | Supply | Bath 2 | 6 in round | 2.0 | 37 |  |  | 1 |
 | Supply to Bedroom 1, west register | Supply | Bedroom 1 | 12 x 6 in | 0.3 | 69 |  |  | 1 |
 | Supply to Bedroom 1, east register | Supply | Bedroom 1 | 12 x 6 in | 0.3 | 69 |  |  | 1 |
 | Supply to Bedroom 2 | Supply | Bedroom 2 | 8 in round | 2.7 | 78 |  |  | 1 |
 | Supply to Bedroom 3 | Supply | Bedroom 3 | 8 in round | 4.1 | 127 |  |  |  |
-| Supply to Closet 1 | Supply | Closet 1 | 6 in round | 2.9 | 33 |  |  |  |
+| Supply to Closet 1 | Supply | Closet 1 | 6 in round | 2.7 | 33 |  |  |  |
 | Supply to Closet 2 | Supply | Closet 2 | 6 in round | 6.0 | 32 |  |  |  |
 | Supply to Closet 3 | Supply | Closet 3 | 6 in round | 0.8 | 26 |  |  |  |
-| Supply to Entry / family | Supply | Entry / family | 8 in round | 18.9 | 112 |  |  |  |
-| Supply to Entry / family | Supply | Entry / family | 8 in round | 18.9 | 112 |  |  |  |
+| Supply to Entry / family | Supply | Entry / family | 8 in round | 18.7 | 112 |  |  |  |
+| Supply to Entry / family | Supply | Entry / family | 8 in round | 18.7 | 112 |  |  |  |
 | Supply to Hall 2 | Supply | Hall 2 | 6 in round | 5.8 | 15 |  |  |  |
 | Supply to Hall 2 | Supply | Hall 2 | 6 in round | 1.8 | 16 |  |  |  |
 | Supply to Kitchen / dining | Supply | Kitchen / dining | 8 in round | 0.6 | 127 |  |  |  |
@@ -214,7 +218,7 @@ Estimated from the joint and length counts above.
 | Supply to Laundry | Supply | Laundry | 6 in round | 4.5 | 40 |  |  |  |
 | Supply to Living | Supply | Living | 7 in round | 12.8 | 70 |  | 2 |  |
 | Supply to Living | Supply | Living | 7 in round | 6.3 | 70 |  |  |  |
-| Supply to Loft | Supply | Loft | 8 in round | 8.9 | 88 |  |  |  |
+| Supply to Loft | Supply | Loft | 8 in round | 8.6 | 88 |  |  |  |
 | Supply to Pantry | Supply | Pantry | 10 x 6 in | 0.4 | 22 |  |  |  |
 | Supply to Powder | Supply | Powder | 6 in round | 6.8 | 15 |  | 5 |  |
 | Supply to Bedroom 4 / study | Supply | Bedroom 4 / study | 8 in round | 2.7 | 98 |  |  | 1 |

@@ -850,12 +850,13 @@
   },
   {
    "kind": "outlet",
-   "x": 39.637,
+   "x": 40.95,
    "y": 15.0,
    "z_in": 16,
    "facing": 0,
    "level": "main",
-   "src": "U-11 #96"
+   "src": "U-11 #96",
+   "note": "Moved east one stud bay (from x 39.637) 12/10/2026: the master bedroom's east supply stack took its bay so the service feed has the first full bay by the east wall."
   },
   {
    "kind": "data",

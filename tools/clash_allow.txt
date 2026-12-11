@@ -92,6 +92,9 @@
 # the breaker panel's four 1 in conduits come up through the slab and the bottom plate of the hall 2 south wall into the panel (owner 11/30/2026)
 ^slab \[house slab\] vs panel_conduit_\d \[pipe\]
 ^framing\.wall\.\d+ \[house framing\] vs panel_conduit_\d \[pipe\]
+^panel_conduit_\d \[pipe\] vs framing\.wall\.\d+ \[house framing\]
+# their kitchen ends stub up through the floor of the cabinet each one feeds (owner 12/10/2026: oven, cooktop, island, sink)
+^cabinet\.(west|south|island)\.\d+ \[house cabinet\] vs panel_conduit_\d \[pipe\]
 # a towel hangs through its ring and rests on it (bath hardware, 12/1/2026)
 ^bath\.towel\.(\S+) \[house furniture\] vs bath\.hw\.\1 \[house furniture\]
 # the heat pump condensate line and the washer box piping (12/6/2026): the tube goes into the clerestory wall from the attic side just above the deck,
@@ -102,3 +105,6 @@
 ^(washer_(drain|hot|cold)|hp_cond_(line|drop)) \[pipe\] vs framing\.wall\.\d+
 ^slab \[house slab\] vs washer_(drain|hot|cold) \[pipe\]
 ^attic\.deck \[house floor\] vs hp_cond_line \[pipe\] @trusses   # the condensate tube goes down through the deck into the wall
+# service feed (12/10/2026): bored through the studs and the cripples over the closet pocket door header in wall C, on purpose
+^service_feed \[pipe\] vs framing\.(wall|header)\.\d+ \[house framing\]
+^framing\.(wall|header)\.\d+ \[house framing\] vs service_feed \[pipe\]

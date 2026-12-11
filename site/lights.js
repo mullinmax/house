@@ -418,7 +418,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
           zone: zoneOf(Z, x + fr.x * 1.5, y + fr.z * 1.5, z), key: k, room: k, label: `${k} lights` });
       } else if (it.builder === 'strip_light') {
         addLight({ id: it.id, kind: 'under cabinet', type: 'rect', pos: P(x, y, z - 0.02), dir: new THREE.Vector3(0, -1, 0), u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, 0.025],
-          lm: it.lumens || 550, color: 0xfff0dc, zone: zoneOf(Z, x, y, z), key: `${k} under cabinet`, room: k, label: 'Under cabinet lights' });
+          lm: it.lumens || 550, color: it.key ? 0xffe2c0 : 0xfff0dc, zone: zoneOf(Z, x, y, z), key: it.key || `${k} under cabinet`, room: k, label: it.label || 'Under cabinet lights' });
       } else if (it.builder === 'sconce') {
         // bathroom vanity sconces are bare opal glass, so they glow all round (no drum)
         const bath = it.style === 'bath';

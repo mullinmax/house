@@ -15,7 +15,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { N8AOPass } from 'n8ao';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { buildEquipment, cullBaked, setDuctXray, infoHTML, equipMaterials } from './equipment.js';
-import { buildHouse, houseRecordAt } from './house.js';
+import { buildHouse, houseRecordAt, fingerprint } from './house.js';
 import { createMeasure } from './measure.js';
 import { createPhoto } from './photo.js';
 import { createLights } from './lights.js';
@@ -180,11 +180,23 @@ function progress(frac, msg) {
 const LATER = /^(furniture|trees)/i;
 // Appliances, mechanical equipment, ducts and trusses: data in models/equipment.json, geometry built by equipment.js.
 let equipData = null, equip = null;
+const modelPrint = {};
+let concealData = null;         // models/conceal.json, when it matches the model files (see concealCombo)
+const concealed = [];           // meshes it hides in some combination of layers          // fingerprints of house.json and equipment.json, to match conceal.json against
 async function getEquipment() {
   try {
     const r = await fetch('models/equipment.json', { cache: 'no-cache' });
-    if (r.ok) return await r.json();
+    if (r.ok) { const t = await r.text(); modelPrint.equipment = fingerprint(t); return JSON.parse(t); }
   } catch (e) { /* the walkthrough works without it */ }
+  return null;
+}
+// Parts shut inside other layers (studs and SIP foam behind drywall and siding, and so on), written at deploy by
+// tools/conceal.mjs. Only used when it was worked out from these very model files.
+async function getConceal() {
+  try {
+    const r = await fetch('models/conceal.json', { cache: 'no-cache' });
+    if (r.ok) return await r.json();
+  } catch (e) { /* not there (a local copy of the site): everything is drawn */ }
   return null;
 }
 
@@ -193,7 +205,7 @@ let house = null, houseMeta = {}, houseSpawns = {}, houseRecords = [];
 async function getHouse() {
   try {
     const r = await fetch('models/house.json', { cache: 'no-cache' });
-    if (r.ok) return await r.json();
+    if (r.ok) { const t = await r.text(); modelPrint.house = fingerprint(t); return JSON.parse(t); }
   } catch (e) { console.warn('house.json failed to load', e); }
   return null;
 }
@@ -208,13 +220,15 @@ function loadLazy(re) {
   }
 }
 async function loadAll() {
-  const [man, eq, hd] = await Promise.all([getManifest(), getEquipment(), getHouse()]);
+  const [man, eq, hd, cc] = await Promise.all([getManifest(), getEquipment(), getHouse(), getConceal()]);
   manifest = man; equipData = eq;
+  if (cc && cc.house === modelPrint.house && cc.equipment === modelPrint.equipment) concealData = cc;
+  else if (cc) console.warn('conceal.json is for other model files: drawing everything');
   setupSlice();
   let parts = man.parts || [];
   if (hd) {
     const skip = new Set((eq && eq.items || []).map((it) => it.id));      // appliances the equipment layer draws for real
-    house = buildHouse(hd, { skip });
+    house = buildHouse(hd, { skip, conceal: concealData });
     houseMeta = hd.meta || {}; houseSpawns = hd.spawns || {}; houseRecords = hd.records || [];
     mergeEquipEdits();
     world.add(house.root);
@@ -465,6 +479,7 @@ function prepare(roots, first) {
     if (part && !/^(site|trees)$/i.test(part.name)) for (const m of mats) if (m) { m.clippingPlanes = [upperPlane]; m.clipShadows = true; houseMats.add(m); capSection(m); }
     if (((part && /^furniture/i.test(part.name)) || o.userData.layer === 'furniture') && !o.userData.tog) furnitureMeshes.push(o);
     if (o.userData.tog) (togMeshes[o.userData.tog] ||= []).push(o);
+    if (o.userData.conceal) concealed.push(o);
     if (!o.isInstancedMesh && mats[0] && mats[0].name === 'Attic Deck') bakedDeck.push(o);
     if (o.isInstancedMesh) {          // instanced trees: drawn only, no collision or picking. Names do not survive gltfpack, so the distant woods are told apart by instance count (a hundred or more vs. a few dozen near the house)
       for (const mm of mats) if (mm && mm.transparent) {
@@ -534,7 +549,7 @@ function linkRoom(R, how) {
 //   v=o|w|n  mode     p=x,y,z  camera (plan feet, z up)     t=x,y,z  orbit centre     a=yaw,pitch  walk look (deg)
 //   room=    room     night    cut=ft  height slice         crouch   hide=,show=  layers   info=  equipment id
 const SHARE_KEYS = ['v', 'p', 't', 'a', 'night', 'cut', 'crouch', 'hide', 'show', 'info'];
-const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Airvent', 'Trusses', 'Util'];
+const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Airvent', 'Trusses', 'Util', 'Sipscrews'];
 const LAYER_DEFAULT = {};
 for (const k of LAYERS_ALL()) LAYER_DEFAULT[k] = $('l' + k).checked;
 const r1 = (n) => String(Math.round(n * 10) / 10);
@@ -1053,7 +1068,7 @@ function leaveOrbit(fly) {
   if (was !== 'orbit') { if (fly !== undefined && fly !== noclip) setNoclip(fly); return; }
   vel.set(0, 0, 0); lastRoom = null;
   if (fly) { camera.up.set(0, 1, 0); setNoclip(true); return; }
-  if (noclip) noclip = false, $('tClip').setAttribute('aria-pressed', false), vy = 0;
+  if (noclip) { noclip = false; $('tClip').setAttribute('aria-pressed', false); vy = 0; if (concealCombo() !== concealWas) applyToggles(); }
   eyeH = crouch ? CROUCH : EYE;
   const fwd = orbit.target.clone().sub(camera.position); fwd.y = 0;
   if (fwd.lengthSq() < 1e-4) { fwd.set(0, 1, 0).applyQuaternion(camera.quaternion); fwd.y = 0; }   // straight down: screen up is ahead
@@ -1099,7 +1114,18 @@ const show = (o, on) => o.traverse((m) => m.layers.set(on ? 0 : 1));
 const LAYERS = LAYERS_ALL();
 const layerOn = (k) => $('l' + k).checked;
 let sliced = false, airTold = false;
+// Hidden parts: what conceal.json says is shut inside the layers that are on is not drawn at all (owner, 12/10/2026:
+// "if you can't see it, don't render it"). Indoor frames on a GTX 1070 were 10 to 15% faster without the studs, foam and
+// OSB, and plumbing and wiring will add more of them. Everything is drawn while a slice cuts the house open, while
+// flying through walls (No clip), and the ducts while Duct x-ray shows them through everything.
+let concealOff = new URLSearchParams(location.search).has('drawall');     // ?drawall: draw hidden parts too (checks)
+function concealCombo() {
+  if (!concealData || sliced || noclip || concealOff) return -1;
+  return (layerOn('Drywall') ? 1 : 0) | (layerOn('Extwalls') ? 2 : 0) | (layerOn('Roof') ? 4 : 0) | (layerOn('Finish') ? 8 : 0) | (layerOn('Openings') ? 16 : 0);
+}
+let concealWas = -2;    // the combination last applied, so No clip only redoes the layers when it changes something
 function applyToggles() {
+  for (const o of concealed) show(o, true);      // the layer rules below decide again, then the hidden ones go
   const roofOn = layerOn('Roof') && !sliced;
   for (const o of roofNodes) show(o, roofOn);     // a slice lifts the roof off too, or it would cover the cut
   for (const o of utilNodes) show(o, layerOn('Util'));
@@ -1107,7 +1133,7 @@ function applyToggles() {
   if (layerOn('Furniture') || layerOn('Finish')) loadLazy(/^furniture/i);
   for (const o of furnitureMeshes) show(o, layerOn('Furniture'));
   for (const [k, list] of Object.entries(togMeshes)) {
-    const id = { drywall: 'Drywall', extwalls: 'Extwalls', openings: 'Openings', finish: 'Finish', framing: 'Framing', electrical: 'Electrical', appliances: 'Appliances' }[k];
+    const id = { drywall: 'Drywall', extwalls: 'Extwalls', openings: 'Openings', finish: 'Finish', framing: 'Framing', electrical: 'Electrical', appliances: 'Appliances', sipscrews: 'Sipscrews' }[k];
     if (id) for (const o of list) show(o, layerOn(id) && (roofOn || !underRoof(o)));    // ceilings are drywall under the roof: both must be on
   }
   // One Trees layer for everything that grows (owner, 11/17/2026: no separate Distant trees). Low quality (or ?lite) leaves the far woods out, for slow devices
@@ -1126,6 +1152,8 @@ function applyToggles() {
     show(equip.layers.trusses, layerOn('Trusses'));
     for (const o of bakedDeck) show(o, house ? true : !layerOn('Trusses'));     // the baked house's thin deck gives way to the trusses' own
   }
+  const cc = concealWas = concealCombo();
+  if (cc >= 0) for (const o of concealed) if ((o.userData.conceal >>> cc) & 1 && !(o.userData.duct && layerOn('Xray'))) show(o, false);
   syncWalls();
   if (xray !== layerOn('Xray')) { xray = layerOn('Xray'); setDuctXray(xray, equip.layers.ducts); }
   $('rowXray').classList.toggle('off', !layerOn('Ducts'));
@@ -1427,6 +1455,7 @@ function addEquipment() {
     pickables.push(o);
     if (!o.userData.pass) colliders.push(o);
   });
+  if (concealData) equip.root.traverse((o) => { const m = o.isMesh && concealData.items[o.userData.equipId]; if (m) { o.userData.conceal = m; concealed.push(o); } });
   batchDraw([equip.root]);
   for (const b of document.querySelectorAll('[data-act="equip"]')) b.hidden = false;
   applyToggles();
@@ -1686,6 +1715,7 @@ function blocked(origin, dir, dist) {
 function setCrouch(on) { crouch = on; for (const b of document.querySelectorAll('[data-act="crouch"]')) b.setAttribute('aria-pressed', on); }
 function setNoclip(on) {
   noclip = on; $('tClip').setAttribute('aria-pressed', on); vy = 0;
+  if (concealCombo() !== concealWas) applyToggles();     // flying through walls shows what is inside them
   if (!on) {   // land on whatever is below your eyes
     eyeH = crouch ? CROUCH : EYE;
     const g = groundAt(camera.position, eyeH); camera.position.y = Math.max(camera.position.y, g + eyeH);
@@ -1960,4 +1990,4 @@ renderer.setAnimationLoop(frame);
 
 loadAll().catch((e) => { console.error(e); $('loadmsg').textContent = 'The model could not be loaded.'; });
 window.__B = THREE.Box3; window.__T = THREE; window.__walk = { lights, airflow, frame, applyOp, orbit, resetView, setSlice, applyToggles, goRoom, closeModal,
-  simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, setQuality, render: draw, post, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };
+  simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, setQuality, render: draw, post, setConceal(on) { concealOff = !on; applyToggles(); return concealWas; }, get concealed() { return concealed; }, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };

@@ -9,14 +9,6 @@
    "Appliance shortlist 11/15/2026"
   ],
   "replace_nodes": [
-   "Light_Bed1_10_base",
-   "Light_Bed1_10_lens",
-   "Light_Bed2_11_base",
-   "Light_Bed2_11_lens",
-   "Light_Bed3_12_base",
-   "Light_Bed3_12_lens",
-   "Light_Study_13_base",
-   "Light_Study_13_lens",
    "Light_Kitchen_0_base",
    "Light_Kitchen_0_lens",
    "Light_Kitchen_0_trim",
@@ -47,6 +39,18 @@
    "Light_Living_9_base",
    "Light_Living_9_lens",
    "Light_Living_9_trim",
+   "Light_Bed1_10_base",
+   "Light_Bed1_10_lens",
+   "Light_Bed1_10_trim",
+   "Light_Bed2_11_base",
+   "Light_Bed2_11_lens",
+   "Light_Bed2_11_trim",
+   "Light_Bed3_12_base",
+   "Light_Bed3_12_lens",
+   "Light_Bed3_12_trim",
+   "Light_Study_13_base",
+   "Light_Study_13_lens",
+   "Light_Study_13_trim",
    "Light_Bath1_14_base",
    "Light_Bath1_14_lens",
    "Light_Bath1_14_trim",
@@ -109,26 +113,6 @@
    "Light_Porch_33_trim"
   ],
   "lights_moved": {
-   "Light Bed1 10": [
-    37.6,
-    6.6,
-    8.05
-   ],
-   "Light Bed2 11": [
-    11.0,
-    5.6,
-    8.05
-   ],
-   "Light Bed3 12": [
-    8.7,
-    17.0,
-    7.7
-   ],
-   "Light Study 13": [
-    27.4,
-    5.6,
-    8.05
-   ],
    "Light Kitchen 0": [
     3.999,
     46.001,
@@ -179,14 +163,29 @@
     25.0,
     16.65
    ],
+   "Light Bed1 10": [
+    33.801,
+    5.801,
+    10.54
+   ],
+   "Light Bed2 11": [
+    11.001,
+    9.0,
+    11.55
+   ],
+   "Light Bed3 12": [
+    8.699,
+    20.701,
+    8.7
+   ],
+   "Light Study 13": [
+    27.401,
+    9.0,
+    11.55
+   ],
    "Light Bath1 14": [
     34.501,
     26.001,
-    8.7
-   ],
-   "Light Bath1 shower 15": [
-    40.449,
-    31.202,
     8.7
    ],
    "Light Bath1 toilet 16": [
@@ -2617,7 +2616,7 @@
      ],
      [
       "Distances",
-      "About 10.8 ft from the ERV exhaust hood and 13.3 ft from the range hood cap (10 ft required)"
+      "About 12.5 ft from the ERV exhaust hood and 13.3 ft from the range hood cap (10 ft required)"
      ]
     ],
     "notes": [
@@ -3104,12 +3103,12 @@
      ],
      [
       "Conduits",
-      "Four 1 in conduits up through the slab under it: one to the island, two to the range and wall ovens, one not found yet"
+      "Four 1 in conduits up through the slab under it: to the wall oven, the cooktop, the island and under the kitchen sink"
      ]
     ],
     "notes": [
-     "The owner 11/30/2026: the conduits are already in the slab. The fourth one's far end has not been found (not at the east exterior wall); it is left undrawn past the panel.",
-     "A-11 labels the electrical panel at the laundry's east end and shows a meter and disconnect; the service feed is not drawn yet."
+     "The owner 11/30/2026: the conduits are already in the slab. The owner 12/10/2026: they go to the island, under the oven, under the cooktop and under the kitchen sink. Where each one comes up is ASSUMED until it is found on site; they are drawn as straight runs under the slab.",
+     "A-11 labels the electrical panel at the laundry's east end and shows a meter and disconnect."
     ]
    }
   },
@@ -3189,14 +3188,14 @@
   },
   {
    "id": "fan_bed1",
-   "name": "Ceiling fan with light",
+   "name": "Ceiling fan",
    "category": "Ceiling fan",
    "system": "electrical.fans",
    "room": "Bedroom 1",
    "layer": "fans",
    "builder": "ceiling_fan",
    "size": [
-    52,
+    54,
     31.2
    ],
    "at": [
@@ -3207,13 +3206,21 @@
    "facing": 0,
    "slope": -0.3183,
    "blades": 3,
-   "light": true,
+   "light": false,
+   "style": "concept",
    "info": {
-    "model": "52 in DC ceiling fan, matte black with light oak blades, LED light kit (ASSUMED)",
+    "model": "Minka Aire Concept IV 54 in, F465L-CL, Bond built in (its light kit left off)",
+    "price": "private",
+    "links": [
+     [
+      "Minka Aire Concept IV 54 (Lamps Plus)",
+      "https://www.lampsplus.com/products/86R34"
+     ]
+    ],
     "specs": [
      [
       "Size",
-      "52 in, 3 blades"
+      "54 in, 3 blades"
      ],
      [
       "Blades",
@@ -3228,8 +3235,12 @@
       "DC, 6 speeds and reverse, wall control or remote"
      ],
      [
-      "Light",
-      "Light kit with E26 sockets and Hue White Ambiance bulbs (tunable white, CRI 80+, about 1,600 lumens in all), the room's ceiling light, bound to the wall switch"
+      "Airflow",
+      "About 1,668 CFM at 2.6 W on low, 6,249 CFM at 32.4 W on high (maker's figures)"
+     ],
+     [
+      "Slope",
+      "Needs Minka's sloped ceiling adapter on the north roof"
      ],
      [
       "Mount",
@@ -3237,16 +3248,15 @@
      ]
     ],
     "notes": [
-     "Over the middle of the bed, so on a warm night the downdraft reaches the bed without the light kit in your eyes from the pillows.",
-     "On the sloped ceiling the fan needs a fan rated box fixed to the roof panel and a canopy that takes the slope (about 18 degrees under the 3.82:12 north roof; most fans allow 30). In a SIP roof the box and the wire chase to it have to be planned with the panel maker before the panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree.",
-     "For Home Assistant later: a DC fan with a local network control, or a radio remote fan run through a bridge such as Bond, so speed, direction and the light can be automated. Model ASSUMED."
+     "Over the middle of the bed, so on a warm night the downdraft reaches the bed.",
+     "On the sloped ceiling the fan needs a fan rated box fixed to the roof panel and a canopy that takes the slope (about 18 degrees under the 3.82:12 north roof; most fans allow 30). In a SIP roof the box and the wire chase to it have to be planned with the panel maker before the panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree."
     ],
     "placement": "Ceiling of Bedroom 1, x 37.6 ft, y 6.6 ft."
    }
   },
   {
    "id": "fan_bed2",
-   "name": "Ceiling fan with light",
+   "name": "Ceiling fan",
    "category": "Ceiling fan",
    "system": "electrical.fans",
    "room": "Bedroom 2",
@@ -3264,9 +3274,17 @@
    "facing": 0,
    "slope": -0.3183,
    "blades": 3,
-   "light": true,
+   "light": false,
+   "style": "simple",
    "info": {
-    "model": "44 in DC ceiling fan, matte black with light oak blades, LED light kit (ASSUMED)",
+    "model": "Minka Aire Simple 44 in, F786-CL (coal), remote RC400 run through a Bond Bridge Pro; no light",
+    "price": "private",
+    "links": [
+     [
+      "Minka Aire Simple (52 in page; the 44 in is F786-CL)",
+      "https://www.beeslighting.com/products/minka-aire-f787-cl-simple-52-inch-propeller-outdoor-ceiling-fan-with-remote-coal-finish"
+     ]
+    ],
     "specs": [
      [
       "Size",
@@ -3285,8 +3303,16 @@
       "DC, 6 speeds and reverse, wall control or remote"
      ],
      [
-      "Light",
-      "Light kit with E26 sockets and Hue White Ambiance bulbs (tunable white, CRI 80+, about 1,600 lumens in all), the room's ceiling light, bound to the wall switch"
+      "Airflow",
+      "About 1,626 CFM at 3.7 W on low (maker's figure); 6 speeds and reverse"
+     ],
+     [
+      "Control",
+      "RC400 remote codes learned by the Bond Bridge Pro (Home Assistant)"
+     ],
+     [
+      "Slope",
+      "A245 slope kit on the north roof"
      ],
      [
       "Mount",
@@ -3294,23 +3320,22 @@
      ]
     ],
     "notes": [
-     "Where the ceiling light was, just off the foot of the bed. 44 in suits a room of about 100 sq ft.",
-     "On the sloped ceiling the fan needs a fan rated box fixed to the roof panel and a canopy that takes the slope (about 18 degrees under the 3.82:12 north roof; most fans allow 30). In a SIP roof the box and the wire chase to it have to be planned with the panel maker before the panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree.",
-     "For Home Assistant later: a DC fan with a local network control, or a radio remote fan run through a bridge such as Bond, so speed, direction and the light can be automated. Model ASSUMED."
+     "Where the ceiling light was, just off the foot of the bed. 44 in suits a room of about 100 sq ft. The room's wafer light moved 3.4 ft south, clear of the blades.",
+     "On the sloped ceiling the fan needs a fan rated box fixed to the roof panel and a canopy that takes the slope (about 18 degrees under the 3.82:12 north roof; most fans allow 30). In a SIP roof the box and the wire chase to it have to be planned with the panel maker before the panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree."
     ],
     "placement": "Ceiling of Bedroom 2, x 11.0 ft, y 5.6 ft."
    }
   },
   {
    "id": "fan_bed3",
-   "name": "Ceiling fan with light",
+   "name": "Ceiling fan",
    "category": "Ceiling fan",
    "system": "electrical.fans",
    "room": "Bedroom 3",
    "layer": "fans",
    "builder": "ceiling_fan",
    "size": [
-    48,
+    44,
     10.2
    ],
    "at": [
@@ -3321,13 +3346,21 @@
    "facing": 0,
    "slope": 0.0,
    "blades": 3,
-   "light": true,
+   "light": false,
+   "style": "simple",
    "info": {
-    "model": "48 in DC ceiling fan, matte black with light oak blades, LED light kit (ASSUMED)",
+    "model": "Minka Aire Simple 44 in, F786-CL (coal), remote RC400 run through a Bond Bridge Pro; no light",
+    "price": "private",
+    "links": [
+     [
+      "Minka Aire Simple (52 in page; the 44 in is F786-CL)",
+      "https://www.beeslighting.com/products/minka-aire-f787-cl-simple-52-inch-propeller-outdoor-ceiling-fan-with-remote-coal-finish"
+     ]
+    ],
     "specs": [
      [
       "Size",
-      "48 in, 3 blades"
+      "44 in, 3 blades"
      ],
      [
       "Blades",
@@ -3342,27 +3375,34 @@
       "DC, 6 speeds and reverse, wall control or remote"
      ],
      [
-      "Light",
-      "Light kit with E26 sockets and Hue White Ambiance bulbs (tunable white, CRI 80+, about 1,600 lumens in all), the room's ceiling light, bound to the wall switch"
+      "Airflow",
+      "About 1,626 CFM at 3.7 W on low (maker's figure); 6 speeds and reverse"
+     ],
+     [
+      "Control",
+      "RC400 remote codes learned by the Bond Bridge Pro (Home Assistant)"
+     ],
+     [
+      "Slope",
+      "A245 slope kit on the north roof"
      ]
     ],
     "notes": [
-     "On a fan rated pancake box screwed to the bottom chord of the truss at x 8.7. The bay beside it (x 7.7) carries the 10 in bedroom 2 and 3 return right on top of the drywall, so a deeper box cannot go there. Moved about 2 ft east of the old light so the blade tips stay about 2 1/2 ft clear of the ceiling supply register at x 3.7: blades passing through a register's jet push its air back up and make it sound louder.",
-     "For Home Assistant later: a DC fan with a local network control, or a radio remote fan run through a bridge such as Bond, so speed, direction and the light can be automated. Model ASSUMED."
+     "On a fan rated pancake box screwed to the bottom chord of the truss at x 8.7. The bay beside it (x 7.7) carries the 10 in bedroom 2 and 3 return right on top of the drywall, so a deeper box cannot go there. Moved about 2 ft east of the old light so the blade tips stay about 2 1/2 ft clear of the ceiling supply register at x 3.7: blades passing through a register's jet push its air back up and make it sound louder."
     ],
     "placement": "Ceiling of Bedroom 3, x 8.7 ft, y 17.0 ft."
    }
   },
   {
    "id": "fan_study",
-   "name": "Ceiling fan with light",
+   "name": "Ceiling fan",
    "category": "Ceiling fan",
    "system": "electrical.fans",
    "room": "Bedroom 4 / study",
    "layer": "fans",
    "builder": "ceiling_fan",
    "size": [
-    42,
+    44,
     27.4
    ],
    "at": [
@@ -3373,17 +3413,25 @@
    "facing": 0,
    "slope": -0.3183,
    "blades": 3,
-   "light": true,
+   "light": false,
+   "style": "simple",
    "info": {
-    "model": "42 in DC ceiling fan, matte black with light oak blades, LED light kit (ASSUMED)",
+    "model": "Minka Aire Simple 44 in, F786-CL (coal), remote RC400 run through a Bond Bridge Pro; no light",
+    "price": "private",
+    "links": [
+     [
+      "Minka Aire Simple (52 in page; the 44 in is F786-CL)",
+      "https://www.beeslighting.com/products/minka-aire-f787-cl-simple-52-inch-propeller-outdoor-ceiling-fan-with-remote-coal-finish"
+     ]
+    ],
     "specs": [
      [
       "Size",
-      "42 in, 3 blades"
+      "44 in, 3 blades"
      ],
      [
       "Blades",
-      "8 ft 6 in above the floor, 21 in below the ceiling at the low side"
+      "8 ft 6 in above the floor, 20 in below the ceiling at the low side"
      ],
      [
       "Downrod",
@@ -3394,8 +3442,16 @@
       "DC, 6 speeds and reverse, wall control or remote"
      ],
      [
-      "Light",
-      "Light kit with E26 sockets and Hue White Ambiance bulbs (tunable white, CRI 80+, about 1,600 lumens in all), the room's ceiling light, bound to the wall switch"
+      "Airflow",
+      "About 1,626 CFM at 3.7 W on low (maker's figure); 6 speeds and reverse"
+     ],
+     [
+      "Control",
+      "RC400 remote codes learned by the Bond Bridge Pro (Home Assistant)"
+     ],
+     [
+      "Slope",
+      "A245 slope kit on the north roof"
      ],
      [
       "Mount",
@@ -3406,8 +3462,7 @@
      "A smaller fan, over the desk chair, in place of the ceiling light. It hangs about 5 ft out from the door wall, where the two supply registers and the returns are, and the blades are about 2 1/2 ft lower than the registers.",
      "How it helps the air: the supply comes in high at the door wall and throws along the sloped ceiling toward the window, and the returns are in the same wall. In cooling, forward (downdraft) pulls that supply air down over the chair and the computers before it comes back, and the breeze lets the thermostat sit a degree or two warmer. In heating, warm air stays up under the high side of the ceiling by the high return; the fan on low in reverse (updraft) turns the air over the whole room.",
      "Warm air from the computers rises toward the high side, where the high return is. The fan mixes; it does not move air out of the room. The supply and returns still do that, so this is a companion to the ducts, not a fix for an undersized one.",
-     "On the sloped ceiling the fan needs a fan rated box fixed to the roof panel and a canopy that takes the slope (about 18 degrees under the 3.82:12 north roof; most fans allow 30). In a SIP roof the box and the wire chase to it have to be planned with the panel maker before the panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree.",
-     "For Home Assistant later: a DC fan with a local network control, or a radio remote fan run through a bridge such as Bond, so speed, direction and the light can be automated. Model ASSUMED."
+     "On the sloped ceiling the fan needs a fan rated box fixed to the roof panel and a canopy that takes the slope (about 18 degrees under the 3.82:12 north roof; most fans allow 30). In a SIP roof the box and the wire chase to it have to be planned with the panel maker before the panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree."
     ],
     "placement": "Ceiling of Bedroom 4 / study, x 27.4 ft, y 5.6 ft."
    }
@@ -3431,14 +3486,22 @@
    ],
    "facing": 0,
    "slope": -0.3183,
-   "blades": 3,
+   "blades": 5,
    "light": false,
+   "style": "dyno",
    "info": {
-    "model": "60 in DC ceiling fan, matte black with light oak blades (ASSUMED)",
+    "model": "Minka Aire Dyno XL 60 in, F1001-CL (coal), Bond built in (its light kit left off)",
+    "price": "private",
+    "links": [
+     [
+      "Minka Aire Dyno XL 60 (Bees Lighting)",
+      "https://www.beeslighting.com/products/minka-aire-f1001-bbr-cl-minka-aire-dyno-xl-60-smart-ceiling-fan-dc-brushed-brass-coal-black"
+     ]
+    ],
     "specs": [
      [
       "Size",
-      "60 in, 3 blades"
+      "60 in, 5 blades"
      ],
      [
       "Blades",
@@ -3453,6 +3516,14 @@
       "DC, 6 speeds and reverse, wall control or remote"
      ],
      [
+      "Airflow",
+      "1,807 CFM at 3.2 W on low, 5,987 CFM at 34.1 W on high (maker's figures)"
+     ],
+     [
+      "Downrod",
+      "Up to 72 in; rated for slopes to 18 degrees"
+     ],
+     [
       "Mount",
       "Sloped ceiling, 3.82:12"
      ]
@@ -3460,8 +3531,7 @@
     "notes": [
      "Trial fan (owner, 11/19/2026: try one, it may come out later). Centred over the living room itself, x 16.66 to 31.12 and y 22.87 to 34.62, leaving out the loft side (owner, 11/20/2026). The blade tips pass about 5 in from the flush ceiling light at x 21.0 in plan, though about 5-1/2 ft below it; if the light flickers through the blades, move that light toward the west wall. The ceiling here is about 18 ft, so it hangs on a rod with the blades 12 ft 6 in up. In winter, on low in reverse, it pushes the warm air that collects up under this tall ceiling back down to the seating.",
      "Raised from 10 ft (owner, 12/7/2026) so someone sitting at the north end of the loft balcony sees the whole TV under the blades. 12 ft 6 in clears a seated eye (on the balcony deck or a chair) to every corner of a 70 in TV; a standing eye needs about 13 ft 9 in.",
-     "On the sloped ceiling the fan needs a fan rated box fixed to the roof panel and a canopy that takes the slope (about 18 degrees under the 3.82:12 north roof; most fans allow 30). In a SIP roof the box and the wire chase to it have to be planned with the panel maker before the panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree.",
-     "For Home Assistant later: a DC fan with a local network control, or a radio remote fan run through a bridge such as Bond, so speed, direction and the light can be automated. Model ASSUMED."
+     "On the sloped ceiling the fan needs a fan rated box fixed to the roof panel and a canopy that takes the slope (about 18 degrees under the 3.82:12 north roof; most fans allow 30). In a SIP roof the box and the wire chase to it have to be planned with the panel maker before the panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree."
     ],
     "placement": "Ceiling of Living, x 23.9 ft, y 28.8 ft."
    }
@@ -3487,10 +3557,18 @@
    "slope": 0.1667,
    "blades": 10,
    "light": true,
+   "style": "barn",
    "light_z": 8.55,
    "lumens": 816,
    "info": {
     "model": "Minka Aire Barn 65 in, F864L-HBZ (heirloom bronze, barnwood blades), Bond built in",
+    "price": "private",
+    "links": [
+     [
+      "Minka Aire Barn 65 (Bees Lighting)",
+      "https://www.beeslighting.com/products/minka-aire-f864l-hbz-barn-65-inch-farmhouse-windmill-smart-ceiling-fan-with-light-and-remote-heirloom-bronze-with-barnwood-blades?variant=40504396251194"
+     ]
+    ],
     "specs": [
      [
       "Size",
@@ -3528,8 +3606,7 @@
     "notes": [
      "The owner's pick for the dining table (12/8/2026).",
      "Over the middle of the dining table, the middle of the open kitchen, dining and family room (owner, 12/7/2026: move the common room fan to the middle of the room, over the dining table). It was between the entry and the family cans at x 36.5, y 42.5. The nearest ceiling light is the dining can about 4 ft north; the 65 in blade tips stay about 1-1/2 ft clear of it in plan, so they never pass under it. Blades 9 ft up, about 6-1/2 ft over the table top. It replaces the dining pendant (owner, 12/7/2026). Its built in light is the table light (owner, 12/8/2026: just use the fan's light); its colour temperature is set once by a switch on the fan.",
-     "On the sloped ceiling the fan needs a fan rated box fixed to the roof panel and a canopy that takes the slope (about 18 degrees under the 3.82:12 north roof; most fans allow 30). In a SIP roof the box and the wire chase to it have to be planned with the panel maker before the panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree.",
-     "For Home Assistant later: a DC fan with a local network control, or a radio remote fan run through a bridge such as Bond, so speed, direction and the light can be automated. Model ASSUMED."
+     "On the sloped ceiling the fan needs a fan rated box fixed to the roof panel and a canopy that takes the slope (about 18 degrees under the 3.82:12 north roof; most fans allow 30). In a SIP roof the box and the wire chase to it have to be planned with the panel maker before the panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree."
     ],
     "placement": "Ceiling of Dining, x 23.9 ft, y 43.3 ft."
    }
@@ -4123,6 +4200,238 @@
    "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
+   "room": "Bed1",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    6.69,
+    0.5
+   ],
+   "at": [
+    33.801,
+    5.801,
+    10.836
+   ],
+   "facing": 0,
+   "slope": -0.3183,
+   "info": {
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "private",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
+     ],
+     [
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
+     ],
+     [
+      "Ceiling",
+      "10.84 ft, sloped 3.82:12"
+     ]
+    ],
+    "notes": [
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
+    ],
+    "placement": "Ceiling of Bed1, x 33.8 ft, y 5.8 ft."
+   }
+  },
+  {
+   "id": "can_light_12",
+   "name": "Hue Slim downlight, 6 in",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bed2",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    6.69,
+    0.5
+   ],
+   "at": [
+    11.001,
+    9.0,
+    11.855
+   ],
+   "facing": 0,
+   "slope": -0.3183,
+   "info": {
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "private",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
+     ],
+     [
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
+     ],
+     [
+      "Ceiling",
+      "11.86 ft, sloped 3.82:12"
+     ]
+    ],
+    "notes": [
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
+    ],
+    "placement": "Ceiling of Bed2, x 11.0 ft, y 9.0 ft."
+   }
+  },
+  {
+   "id": "can_light_13",
+   "name": "Hue Slim downlight, 6 in",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bed3",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    6.69,
+    0.5
+   ],
+   "at": [
+    8.699,
+    20.701,
+    9.0
+   ],
+   "facing": 0,
+   "slope": 0,
+   "info": {
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "private",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
+     ],
+     [
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
+     ],
+     [
+      "Ceiling",
+      "9.00 ft, flat"
+     ]
+    ],
+    "notes": [
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
+    ],
+    "placement": "Ceiling of Bed3, x 8.7 ft, y 20.7 ft."
+   }
+  },
+  {
+   "id": "can_light_14",
+   "name": "Hue Slim downlight, 6 in",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Study",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    6.69,
+    0.5
+   ],
+   "at": [
+    27.401,
+    9.0,
+    11.855
+   ],
+   "facing": 0,
+   "slope": -0.3183,
+   "info": {
+    "model": "Philips Hue White and Color Ambiance Slim Downlight 6 in (Zigbee)",
+    "price": "private",
+    "links": [
+     [
+      "Hue Slim 6 in (Philips Hue)",
+      "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-slim-downlight-6-inch/046677609375"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "1,200 lm at 4000 K, 720 lm at 2700 K, tunable white plus color"
+     ],
+     [
+      "CRI",
+      "90+"
+     ],
+     [
+      "Size",
+      "6.69 in across, 1.38 in tall, 6 in cutout, IP44 (damp)"
+     ],
+     [
+      "Control",
+      "Zigbee, bound to the room's Inovelli switch"
+     ],
+     [
+      "Ceiling",
+      "11.86 ft, sloped 3.82:12"
+     ]
+    ],
+    "notes": [
+     "The only Zigbee wafer found with a published CRI of 90+ and a good reliability record. Juno Connect wafers were dropped after Inovelli forum reports of dropouts.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
+     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
+    ],
+    "placement": "Ceiling of Study, x 27.4 ft, y 9.0 ft."
+   }
+  },
+  {
+   "id": "can_light_15",
+   "name": "Hue Slim downlight, 6 in",
+   "category": "Lighting",
+   "system": "electrical.lighting",
    "room": "Bath 1",
    "layer": "lighting",
    "builder": "can_light",
@@ -4177,65 +4486,7 @@
    }
   },
   {
-   "id": "can_light_12",
-   "name": "Wet rated LED wafer, 6 in (shower)",
-   "category": "Lighting",
-   "system": "electrical.lighting",
-   "room": "Bath 1 shower",
-   "layer": "lighting",
-   "builder": "can_light",
-   "size": [
-    6.7,
-    0.5
-   ],
-   "at": [
-    40.449,
-    31.202,
-    9
-   ],
-   "facing": 0,
-   "slope": 0,
-   "info": {
-    "model": "Juno WF6 90 CRI wafer, wet location listed (plain)",
-    "price": "private",
-    "links": [
-     [
-      "Juno wafers (Bees Lighting)",
-      "https://www.beeslighting.com/collections/canless-recessed-lighting"
-     ]
-    ],
-    "specs": [
-     [
-      "Light",
-      "About 1,000 lm, fixed color temperature"
-     ],
-     [
-      "CRI",
-      "90"
-     ],
-     [
-      "Rating",
-      "Wet location, for over the shower"
-     ],
-     [
-      "Control",
-      "Its own paddle, Inovelli normal mode"
-     ],
-     [
-      "Ceiling",
-      "9.00 ft, flat"
-     ]
-    ],
-    "notes": [
-     "The Hue Slim is IP44 (damp), not wet rated, so the light directly over the shower is a plain wet rated wafer.",
-     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
-     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
-    ],
-    "placement": "Ceiling of Bath 1 shower, x 40.4 ft, y 31.2 ft."
-   }
-  },
-  {
-   "id": "can_light_13",
+   "id": "can_light_17",
    "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4293,7 +4544,7 @@
    }
   },
   {
-   "id": "can_light_14",
+   "id": "can_light_18",
    "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4351,7 +4602,7 @@
    }
   },
   {
-   "id": "can_light_15",
+   "id": "can_light_19",
    "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4409,7 +4660,7 @@
    }
   },
   {
-   "id": "can_light_16",
+   "id": "can_light_20",
    "name": "Plain LED wafer, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4463,7 +4714,7 @@
    }
   },
   {
-   "id": "can_light_17",
+   "id": "can_light_21",
    "name": "Plain LED wafer, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4517,7 +4768,7 @@
    }
   },
   {
-   "id": "can_light_18",
+   "id": "can_light_22",
    "name": "Plain LED wafer, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4571,7 +4822,7 @@
    }
   },
   {
-   "id": "can_light_19",
+   "id": "can_light_23",
    "name": "Plain LED wafer, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4585,7 +4836,7 @@
    "at": [
     34.149,
     18.901,
-    9
+    9.0
    ],
    "facing": 0,
    "slope": 0,
@@ -4625,7 +4876,7 @@
    }
   },
   {
-   "id": "can_light_20",
+   "id": "can_light_24",
    "name": "Plain LED wafer, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4679,7 +4930,7 @@
    }
   },
   {
-   "id": "can_light_21",
+   "id": "can_light_25",
    "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4737,7 +4988,7 @@
    }
   },
   {
-   "id": "can_light_22",
+   "id": "can_light_26",
    "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4795,7 +5046,7 @@
    }
   },
   {
-   "id": "can_light_23",
+   "id": "can_light_27",
    "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4853,7 +5104,7 @@
    }
   },
   {
-   "id": "can_light_24",
+   "id": "can_light_28",
    "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4911,7 +5162,7 @@
    }
   },
   {
-   "id": "can_light_25",
+   "id": "can_light_29",
    "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -4969,7 +5220,7 @@
    }
   },
   {
-   "id": "can_light_26",
+   "id": "can_light_30",
    "name": "LED shop light",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -5014,7 +5265,7 @@
    }
   },
   {
-   "id": "can_light_27",
+   "id": "can_light_31",
    "name": "LED shop light",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -5059,7 +5310,7 @@
    }
   },
   {
-   "id": "can_light_28",
+   "id": "can_light_32",
    "name": "LED shop light",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -5104,7 +5355,7 @@
    }
   },
   {
-   "id": "can_light_29",
+   "id": "can_light_33",
    "name": "LED shop light",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -5149,7 +5400,7 @@
    }
   },
   {
-   "id": "can_light_30",
+   "id": "can_light_34",
    "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
    "system": "electrical.lighting",
@@ -5266,6 +5517,613 @@
      "Added 11/30/2026 (owner): the hall between the pocket door and the corner was dark. On the hall switch with the other three hall wafers. Position ASSUMED, not on U-11."
     ],
     "placement": "Ceiling of the hall between the pocket door and the corner, x 14.4 ft, y 19.0 ft."
+   }
+  },
+  {
+   "id": "shower_wash_w1",
+   "name": "Wall wash downlight, 2 in, wet rated (shower)",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1 shower",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    2.8,
+    0.5
+   ],
+   "at": [
+    39.466,
+    24.56,
+    9.0
+   ],
+   "facing": 0,
+   "slope": 0.0,
+   "aim": [
+    -0.55,
+    0,
+    -0.835
+   ],
+   "beam": 70,
+   "lumens": 650,
+   "info": {
+    "model": "2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)",
+    "price": "private",
+    "links": [
+     [
+      "WAC Aether 2 in invisible wall wash, wet location (example)",
+      "https://build.com/wac-lighting-r2arwl-a/s1523662"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"
+     ],
+     [
+      "Rating",
+      "Wet location (ETL), for over the shower"
+     ],
+     [
+      "Aim",
+      "Washes the west wall from about 1 ft off it"
+     ],
+     [
+      "Control",
+      "Phase dimmable; all six on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
+     ]
+    ],
+    "notes": [
+     "Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
+     "Replaces the 6 in wet rated wafer that was centred over the shower.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Shower ceiling, x 39.5 ft, y 24.6 ft."
+   }
+  },
+  {
+   "id": "shower_wash_w2",
+   "name": "Wall wash downlight, 2 in, wet rated (shower)",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1 shower",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    2.8,
+    0.5
+   ],
+   "at": [
+    39.466,
+    27.84,
+    9.0
+   ],
+   "facing": 0,
+   "slope": 0.0,
+   "aim": [
+    -0.55,
+    0,
+    -0.835
+   ],
+   "beam": 70,
+   "lumens": 650,
+   "info": {
+    "model": "2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)",
+    "price": "private",
+    "links": [
+     [
+      "WAC Aether 2 in invisible wall wash, wet location (example)",
+      "https://build.com/wac-lighting-r2arwl-a/s1523662"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"
+     ],
+     [
+      "Rating",
+      "Wet location (ETL), for over the shower"
+     ],
+     [
+      "Aim",
+      "Washes the west wall from about 1 ft off it"
+     ],
+     [
+      "Control",
+      "Phase dimmable; all six on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
+     ]
+    ],
+    "notes": [
+     "Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
+     "Replaces the 6 in wet rated wafer that was centred over the shower.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Shower ceiling, x 39.5 ft, y 27.8 ft."
+   }
+  },
+  {
+   "id": "shower_wash_w3",
+   "name": "Wall wash downlight, 2 in, wet rated (shower)",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1 shower",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    2.8,
+    0.5
+   ],
+   "at": [
+    39.466,
+    31.13,
+    9.0
+   ],
+   "facing": 0,
+   "slope": 0.0,
+   "aim": [
+    -0.55,
+    0,
+    -0.835
+   ],
+   "beam": 70,
+   "lumens": 650,
+   "info": {
+    "model": "2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)",
+    "price": "private",
+    "links": [
+     [
+      "WAC Aether 2 in invisible wall wash, wet location (example)",
+      "https://build.com/wac-lighting-r2arwl-a/s1523662"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"
+     ],
+     [
+      "Rating",
+      "Wet location (ETL), for over the shower"
+     ],
+     [
+      "Aim",
+      "Washes the west wall from about 1 ft off it"
+     ],
+     [
+      "Control",
+      "Phase dimmable; all six on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
+     ]
+    ],
+    "notes": [
+     "Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
+     "Replaces the 6 in wet rated wafer that was centred over the shower.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Shower ceiling, x 39.5 ft, y 31.1 ft."
+   }
+  },
+  {
+   "id": "shower_wash_e1",
+   "name": "Wall wash downlight, 2 in, wet rated (shower)",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1 shower",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    2.8,
+    0.5
+   ],
+   "at": [
+    41.5,
+    24.56,
+    9.0
+   ],
+   "facing": 0,
+   "slope": 0.0,
+   "aim": [
+    0.55,
+    0,
+    -0.835
+   ],
+   "beam": 70,
+   "lumens": 650,
+   "info": {
+    "model": "2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)",
+    "price": "private",
+    "links": [
+     [
+      "WAC Aether 2 in invisible wall wash, wet location (example)",
+      "https://build.com/wac-lighting-r2arwl-a/s1523662"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"
+     ],
+     [
+      "Rating",
+      "Wet location (ETL), for over the shower"
+     ],
+     [
+      "Aim",
+      "Washes the east wall from about 1 ft off it"
+     ],
+     [
+      "Control",
+      "Phase dimmable; all six on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
+     ]
+    ],
+    "notes": [
+     "Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
+     "Replaces the 6 in wet rated wafer that was centred over the shower.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Shower ceiling, x 41.5 ft, y 24.6 ft."
+   }
+  },
+  {
+   "id": "shower_wash_e2",
+   "name": "Wall wash downlight, 2 in, wet rated (shower)",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1 shower",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    2.8,
+    0.5
+   ],
+   "at": [
+    41.5,
+    27.84,
+    9.0
+   ],
+   "facing": 0,
+   "slope": 0.0,
+   "aim": [
+    0.55,
+    0,
+    -0.835
+   ],
+   "beam": 70,
+   "lumens": 650,
+   "info": {
+    "model": "2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)",
+    "price": "private",
+    "links": [
+     [
+      "WAC Aether 2 in invisible wall wash, wet location (example)",
+      "https://build.com/wac-lighting-r2arwl-a/s1523662"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"
+     ],
+     [
+      "Rating",
+      "Wet location (ETL), for over the shower"
+     ],
+     [
+      "Aim",
+      "Washes the east wall from about 1 ft off it"
+     ],
+     [
+      "Control",
+      "Phase dimmable; all six on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
+     ]
+    ],
+    "notes": [
+     "Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
+     "Replaces the 6 in wet rated wafer that was centred over the shower.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Shower ceiling, x 41.5 ft, y 27.8 ft."
+   }
+  },
+  {
+   "id": "shower_wash_e3",
+   "name": "Wall wash downlight, 2 in, wet rated (shower)",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1 shower",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    2.8,
+    0.5
+   ],
+   "at": [
+    41.5,
+    31.13,
+    9.0
+   ],
+   "facing": 0,
+   "slope": 0.0,
+   "aim": [
+    0.55,
+    0,
+    -0.835
+   ],
+   "beam": 70,
+   "lumens": 650,
+   "info": {
+    "model": "2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)",
+    "price": "private",
+    "links": [
+     [
+      "WAC Aether 2 in invisible wall wash, wet location (example)",
+      "https://build.com/wac-lighting-r2arwl-a/s1523662"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"
+     ],
+     [
+      "Rating",
+      "Wet location (ETL), for over the shower"
+     ],
+     [
+      "Aim",
+      "Washes the east wall from about 1 ft off it"
+     ],
+     [
+      "Control",
+      "Phase dimmable; all six on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"
+     ]
+    ],
+    "notes": [
+     "Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
+     "Replaces the 6 in wet rated wafer that was centred over the shower.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Shower ceiling, x 41.5 ft, y 31.1 ft."
+   }
+  },
+  {
+   "id": "shower_niche_led",
+   "name": "Niche LED strip, wet rated",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1 shower",
+   "layer": "lighting",
+   "builder": "strip_light",
+   "size": [
+    46.0,
+    0.5,
+    0.5
+   ],
+   "at": [
+    40.483,
+    32.8,
+    4.65
+   ],
+   "facing": 0,
+   "lumens": 380,
+   "key": "Bath 1 niche",
+   "label": "Shower niche light",
+   "info": {
+    "model": "Wet location listed 24 V LED tape in a small aluminium channel with an opal lens, tucked behind the front edge of the niche top (MOCKUP)",
+    "price": null,
+    "links": [
+     [
+      "WAC InvisiLED Outdoor wet rated tape (example)",
+      "https://cdn.shopify.com/s/files/1/0503/4239/6071/files/invisiled-outdoor-wet-rated-led-tape-light-specification-guide-fix.pdf"
+     ],
+     [
+      "BTF-Lighting LM052 (camera flicker test)",
+      "https://www.thesmarthomehookup.com/a-zero-flicker-local-control-analog-led-strip-controller/"
+     ]
+    ],
+    "specs": [
+     [
+      "Strip",
+      "2700 K, CRI 90, about 100 lm per foot (e.g. WAC InvisiLED Outdoor, IP65, wet listed)"
+     ],
+     [
+      "Length",
+      "About 3 ft 10 in, wall to wall"
+     ],
+     [
+      "Driver",
+      "24 V class 2, outside the shower: in the master bath cabinet beside it or in the loft floor, with an access panel. A BTF-Lighting LM052 Zigbee dimmer if it should dim with the room"
+     ],
+     [
+      "Where",
+      "Front edge of the niche top, so you see the lit bottles and back, never the strip"
+     ]
+    ],
+    "notes": [
+     "The lit niche is what the eye goes to in the first reference photo. It also works as a soft night light for the bath on its own.",
+     "Schluter's LIPROTEC niche is the tile world's packaged version (UL 2108, IP67, but 3000 K and sized 12 x 20 in), not wall to wall.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bath 1 shower, x 40.5 ft, y 32.8 ft."
+   }
+  },
+  {
+   "id": "shower_thermostat_a",
+   "name": "Shower thermostat A (one per person)",
+   "category": "Plumbing",
+   "system": "plumbing.shower",
+   "room": "Bath 1 shower",
+   "layer": "appliances",
+   "builder": "shower_thermostat",
+   "size": [
+    6.1,
+    6.1,
+    3.0
+   ],
+   "at": [
+    38.486,
+    27.95,
+    3.746
+   ],
+   "facing": 90,
+   "info": {
+    "model": "Hansgrohe ShowerSelect thermostatic trim for 2 functions, square, brushed nickel (15763821) on an iBox Universal Plus rough with service stops (01850181)",
+    "price": "private",
+    "links": [
+     [
+      "Hansgrohe ShowerSelect 2 function square thermostatic trim, brushed nickel 15763821",
+      "https://www.supplyhouse.com/Hansgrohe-15763821-ShowerSelect-Thermostatic-Trim-for-2-Functions-Square-Brushed-Nickel-15763821"
+     ],
+     [
+      "Hansgrohe iBox Universal Plus rough with service stops 01850181",
+      "https://www.supplyhouse.com/Hansgrohe-01850181-Rough-iBox-Universal-Plus-with-Service-Stops-0-75-01850181"
+     ]
+    ],
+    "specs": [
+     [
+      "Plate",
+      "155 mm (6 1/8 in) square, centre 4 ft up"
+     ],
+     [
+      "Buttons",
+      "Two Select push buttons: rain head, handheld (on and off only, full flow)"
+     ],
+     [
+      "Thermostat",
+      "Wax cartridge holds the set temperature; 100 F safety stop, adjustable limit"
+     ],
+     [
+      "Flow",
+      "About 6.6 gpm upper outlet, 6 gpm lower at 45 psi (25 and 23 l/min at 3 bar)"
+     ],
+     [
+      "Rough",
+      "iBox Universal Plus, 3/4 in inlets, 2 outlets, service stops behind the trim"
+     ]
+    ],
+    "notes": [
+     "Thermostat A: one person leaves this one at their temperature; pressing either button starts that outlet at that temperature.",
+     "Both valves feed both outlets: each valve's rain outlet and handheld outlet tee into one line each, with a 1/2 in spring check valve on every branch so one valve can never push water back through the other.",
+     "Purely mechanical: no power, no app, nothing to fail but a cartridge. Running both at once mixes the two temperatures at the head.",
+     "MOCKUP (owner, 12/11/2026). Plumber to confirm the teed outlets before rough in."
+    ],
+    "placement": "Shower west wall, y 27.95 ft, centre 4 ft up."
+   }
+  },
+  {
+   "id": "shower_thermostat_b",
+   "name": "Shower thermostat B (one per person)",
+   "category": "Plumbing",
+   "system": "plumbing.shower",
+   "room": "Bath 1 shower",
+   "layer": "appliances",
+   "builder": "shower_thermostat",
+   "size": [
+    6.1,
+    6.1,
+    3.0
+   ],
+   "at": [
+    38.486,
+    28.75,
+    3.746
+   ],
+   "facing": 90,
+   "info": {
+    "model": "Hansgrohe ShowerSelect thermostatic trim for 2 functions, square, brushed nickel (15763821) on an iBox Universal Plus rough with service stops (01850181)",
+    "price": "private",
+    "links": [
+     [
+      "Hansgrohe ShowerSelect 2 function square thermostatic trim, brushed nickel 15763821",
+      "https://www.supplyhouse.com/Hansgrohe-15763821-ShowerSelect-Thermostatic-Trim-for-2-Functions-Square-Brushed-Nickel-15763821"
+     ],
+     [
+      "Hansgrohe iBox Universal Plus rough with service stops 01850181",
+      "https://www.supplyhouse.com/Hansgrohe-01850181-Rough-iBox-Universal-Plus-with-Service-Stops-0-75-01850181"
+     ]
+    ],
+    "specs": [
+     [
+      "Plate",
+      "155 mm (6 1/8 in) square, centre 4 ft up"
+     ],
+     [
+      "Buttons",
+      "Two Select push buttons: rain head, handheld (on and off only, full flow)"
+     ],
+     [
+      "Thermostat",
+      "Wax cartridge holds the set temperature; 100 F safety stop, adjustable limit"
+     ],
+     [
+      "Flow",
+      "About 6.6 gpm upper outlet, 6 gpm lower at 45 psi (25 and 23 l/min at 3 bar)"
+     ],
+     [
+      "Rough",
+      "iBox Universal Plus, 3/4 in inlets, 2 outlets, service stops behind the trim"
+     ]
+    ],
+    "notes": [
+     "Thermostat B: one person leaves this one at their temperature; pressing either button starts that outlet at that temperature.",
+     "Both valves feed both outlets: each valve's rain outlet and handheld outlet tee into one line each, with a 1/2 in spring check valve on every branch so one valve can never push water back through the other.",
+     "Purely mechanical: no power, no app, nothing to fail but a cartridge. Running both at once mixes the two temperatures at the head.",
+     "MOCKUP (owner, 12/11/2026). Plumber to confirm the teed outlets before rough in."
+    ],
+    "placement": "Shower west wall, y 28.75 ft, centre 4 ft up."
+   }
+  },
+  {
+   "id": "shower_handshower",
+   "name": "Handshower on a slide bar",
+   "category": "Plumbing",
+   "system": "plumbing.shower",
+   "room": "Bath 1 shower",
+   "layer": "appliances",
+   "builder": "hand_shower",
+   "size": [
+    5.0,
+    30.0,
+    6.0
+   ],
+   "at": [
+    38.486,
+    30.55,
+    3.2
+   ],
+   "facing": 90,
+   "holder_in": 22,
+   "info": {
+    "model": "Hansgrohe Raindance Select S 120 3-jet handshower, 2.0 gpm (04529820) on a Unica S 24 in wall bar with 63 in Techniflex hose (28632820), brushed nickel; round wall outlet with check valve",
+    "price": "private",
+    "links": [
+     [
+      "Raindance Select S 120 handshower (hansgrohe)",
+      "https://www.hansgrohe-usa.com/articledetail-raindance-select-s-handshower-120-3-jet-2-0-gpm-04529820"
+     ],
+     [
+      "Unica S 24 in wall bar with hose",
+      "https://www.supplyhouse.com/Hansgrohe-28632820-Unica-Wallbar-S-24-Brushed-Nickel-28632820"
+     ]
+    ],
+    "specs": [
+     [
+      "Head",
+      "4 3/4 in round, three sprays (rain, massage, mixed), Select button on top to switch"
+     ],
+     [
+      "Bar",
+      "24 in, bottom bracket about 3 ft 7 in up, top about 5 ft 7 in"
+     ],
+     [
+      "Hose",
+      "63 in"
+     ]
+    ],
+    "notes": [
+     "Same maker and finish as the thermostats, so the trims match.",
+     "Fed from both thermostats' handheld outlets, teed behind the wall."
+    ],
+    "placement": "Shower west wall, south of the valves, y 30.55 ft."
    }
   },
   {
@@ -6350,13 +7208,18 @@
    "facing": 0,
    "drop_in": 8,
    "full_drop": 37.5,
+   "blackout": true,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6366,7 +7229,11 @@
      ],
      [
       "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
+      "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"
+     ],
+     [
+      "Mount",
+      "Outside mount, lapping the casing about 3 in each side to cut edge light"
      ],
      [
       "Group",
@@ -6374,8 +7241,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
     ],
@@ -6403,13 +7270,18 @@
    "facing": 0,
    "drop_in": 8,
    "full_drop": 37.5,
+   "blackout": true,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6419,7 +7291,11 @@
      ],
      [
       "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
+      "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"
+     ],
+     [
+      "Mount",
+      "Outside mount, lapping the casing about 3 in each side to cut edge light"
      ],
      [
       "Group",
@@ -6427,8 +7303,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
     ],
@@ -6456,13 +7332,18 @@
    "facing": 0,
    "drop_in": 8,
    "full_drop": 37.5,
+   "blackout": true,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6472,7 +7353,11 @@
      ],
      [
       "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
+      "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"
+     ],
+     [
+      "Mount",
+      "Outside mount, lapping the casing about 3 in each side to cut edge light"
      ],
      [
       "Group",
@@ -6480,8 +7365,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
     ],
@@ -6509,13 +7394,18 @@
    "facing": 0,
    "drop_in": 8,
    "full_drop": 37.5,
+   "blackout": true,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6525,7 +7415,11 @@
      ],
      [
       "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
+      "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"
+     ],
+     [
+      "Mount",
+      "Outside mount, lapping the casing about 3 in each side to cut edge light"
      ],
      [
       "Group",
@@ -6533,8 +7427,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
     ],
@@ -6562,13 +7456,18 @@
    "facing": 0,
    "drop_in": 8,
    "full_drop": 37.5,
+   "blackout": true,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6578,7 +7477,11 @@
      ],
      [
       "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
+      "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"
+     ],
+     [
+      "Mount",
+      "Outside mount, lapping the casing about 3 in each side to cut edge light"
      ],
      [
       "Group",
@@ -6586,8 +7489,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
     ],
@@ -6615,13 +7518,18 @@
    "facing": 0,
    "drop_in": 8,
    "full_drop": 37.5,
+   "blackout": true,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6631,7 +7539,11 @@
      ],
      [
       "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
+      "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"
+     ],
+     [
+      "Mount",
+      "Outside mount, lapping the casing about 3 in each side to cut edge light"
      ],
      [
       "Group",
@@ -6639,8 +7551,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
     ],
@@ -6670,12 +7582,16 @@
    "blackout": true,
    "full_drop": 55.5,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6693,8 +7609,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Outside mount clears the casement crank; Sierra Pacific's Encore folding handle may also allow an inside mount."
     ],
@@ -6724,12 +7640,16 @@
    "blackout": true,
    "full_drop": 73.5,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6747,8 +7667,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Outside mount clears the casement crank; Sierra Pacific's Encore folding handle may also allow an inside mount."
     ],
@@ -7242,7 +8162,7 @@
     0.3
    ],
    "at": [
-    16.664,
+    16.716,
     30.9,
     5.812
    ],
@@ -7287,7 +8207,7 @@
     1.1
    ],
    "at": [
-    16.664,
+    16.716,
     30.65,
     5.333
    ],
@@ -7327,7 +8247,7 @@
     0.3
    ],
    "at": [
-    16.664,
+    16.716,
     30.4,
     5.812
    ],
@@ -7957,7 +8877,7 @@
    ],
    "gangs": 1,
    "at": [
-    11.612,
+    11.609,
     32.725,
     3.479
    ],
@@ -8770,7 +9690,7 @@
    ],
    "gangs": 1,
    "at": [
-    16.664,
+    16.716,
     23.1,
     3.479
    ],
@@ -9334,7 +10254,7 @@
    ],
    "at": [
     7.328,
-    28.585,
+    28.588,
     3.479
    ],
    "facing": 180,
@@ -9661,7 +10581,7 @@
     0.3
    ],
    "at": [
-    16.664,
+    16.716,
     30.377,
     1.146
    ],
@@ -9993,7 +10913,7 @@
     0.3
    ],
    "at": [
-    16.206,
+    16.321,
     30.06,
     1.146
    ],
@@ -10936,7 +11856,7 @@
     0.3
    ],
    "at": [
-    39.637,
+    40.95,
     14.981,
     1.146
    ],
@@ -10957,6 +11877,7 @@
      ]
     ],
     "notes": [
+     "Moved east one stud bay (from x 39.637) 12/10/2026: the master bedroom's east supply stack took its bay so the service feed has the first full bay by the east wall.",
      "The architect's sealed utility plans, 06/14/2026: U-11 main level utility plan (symbol 96).",
      "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this."
     ]
@@ -12362,7 +13283,7 @@
     0.3
    ],
    "at": [
-    11.612,
+    11.609,
     33.038,
     3.479
    ],
@@ -22653,7 +23574,7 @@
   },
   {
    "id": "panel_conduit_1",
-   "name": "Panel conduit 1 (kitchen island)",
+   "name": "Panel conduit 1 (wall oven)",
    "category": "Electrical",
    "system": "electrical",
    "dia": 1.315,
@@ -22661,32 +23582,46 @@
    "in_wall": true,
    "points": [
     [
-     29.39,
+     1.0,
+     43.1,
+     0.5
+    ],
+    [
+     1.0,
+     43.1,
+     -0.33
+    ],
+    [
+     29.345,
      15.262,
      -0.33
     ],
     [
-     29.39,
+     29.345,
      15.262,
      3.042
     ]
    ],
    "info": {
-    "model": "1 in PVC conduit up through the slab into the panel",
+    "model": "1 in PVC conduit, panel to the kitchen under the slab",
     "specs": [
      [
       "Goes to",
-      "kitchen island"
+      "wall oven"
+     ],
+     [
+      "Comes up",
+      "Up inside the oven tower's base, behind the drawer under the double wall oven (west wall) (ASSUMED)"
      ]
     ],
     "notes": [
-     "Runs under the slab to the island (owner 11/30/2026). Far end not drawn yet."
+     "Already in the slab (owner 11/30/2026); goes to the wall oven (owner 12/10/2026). The stub's exact spot and the route under the slab are ASSUMED: drawn straight from the panel. Tape where it comes up on the next visit."
     ]
    }
   },
   {
    "id": "panel_conduit_2",
-   "name": "Panel conduit 2 (range)",
+   "name": "Panel conduit 2 (cooktop)",
    "category": "Electrical",
    "system": "electrical",
    "dia": 1.315,
@@ -22694,32 +23629,46 @@
    "in_wall": true,
    "points": [
     [
-     29.53,
+     1.0,
+     47.0,
+     0.5
+    ],
+    [
+     1.0,
+     47.0,
+     -0.33
+    ],
+    [
+     29.515,
      15.262,
      -0.33
     ],
     [
-     29.53,
+     29.515,
      15.262,
      3.042
     ]
    ],
    "info": {
-    "model": "1 in PVC conduit up through the slab into the panel",
+    "model": "1 in PVC conduit, panel to the kitchen under the slab",
     "specs": [
      [
       "Goes to",
-      "range"
+      "cooktop"
+     ],
+     [
+      "Comes up",
+      "Up inside the drawer base under the cooktop (west wall) (ASSUMED)"
      ]
     ],
     "notes": [
-     "Runs under the slab to the range and wall ovens (owner 11/30/2026). Far end not drawn yet."
+     "Already in the slab (owner 11/30/2026); goes to the cooktop (owner 12/10/2026). The stub's exact spot and the route under the slab are ASSUMED: drawn straight from the panel. Tape where it comes up on the next visit."
     ]
    }
   },
   {
    "id": "panel_conduit_3",
-   "name": "Panel conduit 3 (wall ovens)",
+   "name": "Panel conduit 3 (kitchen island)",
    "category": "Electrical",
    "system": "electrical",
    "dia": 1.315,
@@ -22727,32 +23676,46 @@
    "in_wall": true,
    "points": [
     [
-     29.67,
+     11.3,
+     44.0,
+     0.5
+    ],
+    [
+     11.3,
+     44.0,
+     -0.33
+    ],
+    [
+     29.685,
      15.262,
      -0.33
     ],
     [
-     29.67,
+     29.685,
      15.262,
      3.042
     ]
    ],
    "info": {
-    "model": "1 in PVC conduit up through the slab into the panel",
+    "model": "1 in PVC conduit, panel to the kitchen under the slab",
     "specs": [
      [
       "Goes to",
-      "wall ovens"
+      "kitchen island"
+     ],
+     [
+      "Comes up",
+      "Up inside the island's drawer base, at the back by the beverage fridge bay (ASSUMED)"
      ]
     ],
     "notes": [
-     "Runs under the slab to the range and wall ovens (owner 11/30/2026). Far end not drawn yet."
+     "Already in the slab (owner 11/30/2026); goes to the kitchen island (owner 12/10/2026). The stub's exact spot and the route under the slab are ASSUMED: drawn straight from the panel. Tape where it comes up on the next visit."
     ]
    }
   },
   {
    "id": "panel_conduit_4",
-   "name": "Panel conduit 4 (unknown)",
+   "name": "Panel conduit 4 (kitchen sink)",
    "category": "Electrical",
    "system": "electrical",
    "dia": 1.315,
@@ -22760,26 +23723,317 @@
    "in_wall": true,
    "points": [
     [
-     29.81,
+     8.9,
+     51.05,
+     0.5
+    ],
+    [
+     8.9,
+     51.05,
+     -0.33
+    ],
+    [
+     29.855,
      15.262,
      -0.33
     ],
     [
-     29.81,
+     29.855,
      15.262,
      3.042
     ]
    ],
    "info": {
-    "model": "1 in PVC conduit up through the slab into the panel",
+    "model": "1 in PVC conduit, panel to the kitchen under the slab",
     "specs": [
      [
       "Goes to",
-      "unknown"
+      "kitchen sink"
+     ],
+     [
+      "Comes up",
+      "Up inside the sink base, west side by the dishwasher, clear of the disposal and the RO unit (ASSUMED)"
      ]
     ],
     "notes": [
-     "Where this one comes up is not known yet (owner 11/30/2026). Find it on the next visit."
+     "Already in the slab (owner 11/30/2026); goes to the kitchen sink (owner 12/10/2026). The stub's exact spot and the route under the slab are ASSUMED: drawn straight from the panel. Tape where it comes up on the next visit."
+    ]
+   }
+  },
+  {
+   "id": "service_feed",
+   "name": "Service feed, meter to panel",
+   "category": "Electrical",
+   "system": "electrical",
+   "dia": 1.75,
+   "mat": "ser",
+   "in_wall": true,
+   "points": [
+    [
+     43.35,
+     15.262,
+     1.5
+    ],
+    [
+     42.177,
+     15.262,
+     1.5
+    ],
+    [
+     42.031,
+     15.262,
+     1.514
+    ],
+    [
+     41.89,
+     15.262,
+     1.557
+    ],
+    [
+     41.76,
+     15.262,
+     1.626
+    ],
+    [
+     41.647,
+     15.262,
+     1.72
+    ],
+    [
+     41.553,
+     15.262,
+     1.833
+    ],
+    [
+     41.484,
+     15.262,
+     1.963
+    ],
+    [
+     41.441,
+     15.262,
+     2.104
+    ],
+    [
+     41.427,
+     15.262,
+     2.25
+    ],
+    [
+     41.427,
+     15.262,
+     8.528
+    ],
+    [
+     41.427,
+     15.276,
+     8.674
+    ],
+    [
+     41.427,
+     15.319,
+     8.815
+    ],
+    [
+     41.427,
+     15.388,
+     8.945
+    ],
+    [
+     41.427,
+     15.482,
+     9.058
+    ],
+    [
+     41.427,
+     15.595,
+     9.152
+    ],
+    [
+     41.427,
+     15.725,
+     9.221
+    ],
+    [
+     41.427,
+     15.866,
+     9.264
+    ],
+    [
+     41.427,
+     16.012,
+     9.278
+    ],
+    [
+     41.427,
+     17.2,
+     9.278
+    ],
+    [
+     41.413,
+     17.346,
+     9.278
+    ],
+    [
+     41.37,
+     17.487,
+     9.278
+    ],
+    [
+     41.301,
+     17.617,
+     9.278
+    ],
+    [
+     41.207,
+     17.73,
+     9.278
+    ],
+    [
+     41.094,
+     17.824,
+     9.278
+    ],
+    [
+     40.964,
+     17.893,
+     9.278
+    ],
+    [
+     40.823,
+     17.936,
+     9.278
+    ],
+    [
+     40.677,
+     17.95,
+     9.278
+    ],
+    [
+     30.5,
+     17.95,
+     9.278
+    ],
+    [
+     30.354,
+     17.936,
+     9.278
+    ],
+    [
+     30.213,
+     17.893,
+     9.278
+    ],
+    [
+     30.083,
+     17.824,
+     9.278
+    ],
+    [
+     29.97,
+     17.73,
+     9.278
+    ],
+    [
+     29.876,
+     17.617,
+     9.278
+    ],
+    [
+     29.807,
+     17.487,
+     9.278
+    ],
+    [
+     29.764,
+     17.346,
+     9.278
+    ],
+    [
+     29.75,
+     17.2,
+     9.278
+    ],
+    [
+     29.75,
+     16.012,
+     9.278
+    ],
+    [
+     29.75,
+     15.866,
+     9.264
+    ],
+    [
+     29.75,
+     15.725,
+     9.221
+    ],
+    [
+     29.75,
+     15.595,
+     9.152
+    ],
+    [
+     29.75,
+     15.482,
+     9.058
+    ],
+    [
+     29.75,
+     15.388,
+     8.945
+    ],
+    [
+     29.75,
+     15.319,
+     8.815
+    ],
+    [
+     29.75,
+     15.276,
+     8.674
+    ],
+    [
+     29.75,
+     15.262,
+     8.528
+    ],
+    [
+     29.75,
+     15.262,
+     5.95
+    ]
+   ],
+   "info": {
+    "model": "200 A feeder from the outside meter and disconnect to the breaker panel (ASSUMED 4/0 aluminum SER cable)",
+    "specs": [
+     [
+      "From",
+      "Meter and disconnect on the east outside wall, at the master bedroom's south wall (U-11)"
+     ],
+     [
+      "To",
+      "Top of the breaker panel in the laundry"
+     ],
+     [
+      "Route",
+      "In low through the east wall, sweeps up the first full stud bay, through the top plates, south past the solid truss ends, west along the bottom chords under the closet and master bath ducts, north over the panel, down into it"
+     ],
+     [
+      "Length",
+      "About 25 ft inside the house"
+     ],
+     [
+      "Bends",
+      "About 9 in radius (5 x the cable)"
+     ]
+    ],
+    "notes": [
+     "The owner's route (12/10/2026). The master bedroom's east low supply stack moved one stud bay west so the cable has the first full bay to itself.",
+     "Where it crosses, the ducts are strapped up tight to the attic deck, and the three 8 in runs (family 1 and 2, loft) have a short 10 x 6 in flat oval over it. It passes beside the living room 2 supply in the truss bay over the panel.",
+     "Through the top plates it needs a notch or bore at the south edge where it turns, with a strap like the duct stacks (framer to confirm), and nail plates where it passes studs.",
+     "Cable type, entry height and the bend radius are ASSUMED until the electrician weighs in."
     ]
    }
   },
@@ -23954,12 +25208,12 @@
     [
      38.656,
      17.313,
-     9.494791666666666
+     9.73
     ],
     [
      38.656,
      19.2,
-     9.494791666666666
+     9.73
     ]
    ],
    "cfm": 33,
@@ -24017,12 +25271,12 @@
     [
      34.656,
      17.313,
-     9.494791666666666
+     9.73
     ],
     [
      34.656,
      27.6,
-     9.494791666666666
+     9.73
     ]
    ],
    "cfm": 49,
@@ -24063,11 +25317,8 @@
    ]
   },
   {
-   "id": "s_loft",
-   "name": "Supply to Loft",
-   "category": "HVAC supply duct",
-   "system": "hvac.supply",
-   "room": "Loft",
+   "id": "s_loft_drop",
+   "info_of": "s_loft",
    "type": "supply",
    "shape": "round",
    "size": 8,
@@ -24080,12 +25331,51 @@
     [
      35.989,
      17.313,
-     9.494791666666666
+     9.646
+    ]
+   ]
+  },
+  {
+   "id": "s_loft_oval",
+   "info_of": "s_loft",
+   "type": "supply",
+   "shape": "rect",
+   "size": [
+    10,
+    6
+   ],
+   "points": [
+    [
+     35.989,
+     17.313,
+     9.73
+    ],
+    [
+     35.989,
+     18.6,
+     9.73
+    ]
+   ]
+  },
+  {
+   "id": "s_loft",
+   "name": "Supply to Loft",
+   "category": "HVAC supply duct",
+   "system": "hvac.supply",
+   "room": "Loft",
+   "type": "supply",
+   "shape": "round",
+   "size": 8,
+   "points": [
+    [
+     35.989,
+     18.6,
+     9.646
     ],
     [
      35.989,
      24.6,
-     9.494791666666666
+     9.646
     ],
     [
      35.989,
@@ -24113,9 +25403,11 @@
      ]
     ],
     "notes": [
-     "Floor register in the loft. 8 in, up from 6 in: the run stays in one truss bay, so the 6 in limit on crossing trusses does not apply (duct balance check, 11/18/2026)."
+     "Floor register in the loft. 8 in, up from 6 in: the run stays in one truss bay, so the 6 in limit on crossing trusses does not apply (duct balance check, 11/18/2026).",
+     "Service feed crossing (owner, 12/10/2026): from the trunk takeoff to about 2 ft south it is a 10 x 6 in flat oval strapped up to the attic deck, then a transition back to 8 in round, also strapped up to the deck. The 200 A service cable passes under the oval along the bottom chords. The oval has about the same area as the 8 in round; the balance check puts this register 1% lower than the plain 8 in."
     ]
    },
+   "el": 6,
    "grilles": [
     {
      "at": [
@@ -24131,11 +25423,8 @@
    ]
   },
   {
-   "id": "s_family1",
-   "name": "Supply to Entry / family",
-   "category": "HVAC supply duct",
-   "system": "hvac.supply",
-   "room": "Entry / family",
+   "id": "s_family1_drop",
+   "info_of": "s_family1",
    "type": "supply",
    "shape": "round",
    "size": 8,
@@ -24148,12 +25437,51 @@
     [
      31.989,
      17.313,
-     9.494791666666666
+     9.646
+    ]
+   ]
+  },
+  {
+   "id": "s_family1_oval",
+   "info_of": "s_family1",
+   "type": "supply",
+   "shape": "rect",
+   "size": [
+    10,
+    6
+   ],
+   "points": [
+    [
+     31.989,
+     17.313,
+     9.73
+    ],
+    [
+     31.989,
+     18.6,
+     9.73
+    ]
+   ]
+  },
+  {
+   "id": "s_family1",
+   "name": "Supply to Entry / family",
+   "category": "HVAC supply duct",
+   "system": "hvac.supply",
+   "room": "Entry / family",
+   "type": "supply",
+   "shape": "round",
+   "size": 8,
+   "points": [
+    [
+     31.989,
+     18.6,
+     9.646
     ],
     [
      31.989,
      35.1277,
-     9.494791666666666
+     9.646
     ]
    ],
    "cfm": 112,
@@ -24176,9 +25504,11 @@
      ]
     ],
     "notes": [
-     "Runs in the loft floor to a high sidewall register. 8 in, up from 7 in: 19 ft long but all in one truss bay, so it can be the full size the trusses allow (duct balance check, 11/18/2026)."
+     "Runs in the loft floor to a high sidewall register. 8 in, up from 7 in: 19 ft long but all in one truss bay, so it can be the full size the trusses allow (duct balance check, 11/18/2026).",
+     "Service feed crossing (owner, 12/10/2026): from the trunk takeoff to about 2 ft south it is a 10 x 6 in flat oval strapped up to the attic deck, then a transition back to 8 in round, also strapped up to the deck. The 200 A service cable passes under the oval along the bottom chords. The oval has about the same area as the 8 in round; the balance check puts this register 1% lower than the plain 8 in."
     ]
    },
+   "el": 6,
    "grilles": [
     {
      "at": [
@@ -24195,11 +25525,8 @@
    ]
   },
   {
-   "id": "s_family2",
-   "name": "Supply to Entry / family",
-   "category": "HVAC supply duct",
-   "system": "hvac.supply",
-   "room": "Entry / family",
+   "id": "s_family2_drop",
+   "info_of": "s_family2",
    "type": "supply",
    "shape": "round",
    "size": 8,
@@ -24212,12 +25539,51 @@
     [
      37.323,
      17.313,
-     9.494791666666666
+     9.646
+    ]
+   ]
+  },
+  {
+   "id": "s_family2_oval",
+   "info_of": "s_family2",
+   "type": "supply",
+   "shape": "rect",
+   "size": [
+    10,
+    6
+   ],
+   "points": [
+    [
+     37.323,
+     17.313,
+     9.73
+    ],
+    [
+     37.323,
+     18.6,
+     9.73
+    ]
+   ]
+  },
+  {
+   "id": "s_family2",
+   "name": "Supply to Entry / family",
+   "category": "HVAC supply duct",
+   "system": "hvac.supply",
+   "room": "Entry / family",
+   "type": "supply",
+   "shape": "round",
+   "size": 8,
+   "points": [
+    [
+     37.323,
+     18.6,
+     9.646
     ],
     [
      37.323,
      35.1277,
-     9.494791666666666
+     9.646
     ]
    ],
    "cfm": 112,
@@ -24240,9 +25606,11 @@
      ]
     ],
     "notes": [
-     "Runs in the loft floor to a high sidewall register. 8 in, up from 7 in: 19 ft long but all in one truss bay, so it can be the full size the trusses allow (duct balance check, 11/18/2026)."
+     "Runs in the loft floor to a high sidewall register. 8 in, up from 7 in: 19 ft long but all in one truss bay, so it can be the full size the trusses allow (duct balance check, 11/18/2026).",
+     "Service feed crossing (owner, 12/10/2026): from the trunk takeoff to about 2 ft south it is a 10 x 6 in flat oval strapped up to the attic deck, then a transition back to 8 in round, also strapped up to the deck. The 200 A service cable passes under the oval along the bottom chords. The oval has about the same area as the 8 in round; the balance check puts this register 1% lower than the plain 8 in."
     ]
    },
+   "el": 6,
    "grilles": [
     {
      "at": [
@@ -24945,17 +26313,17 @@
    "type": "return",
    "points": [
     [
-     39.8435,
+     39.1875,
      15.95,
      12.402083333333332
     ],
     [
-     39.8435,
+     39.1875,
      16.622999999999998,
      12.402083333333332
     ],
     [
-     39.8435,
+     39.1875,
      16.622999999999998,
      11.842083333333331
     ],
@@ -25028,12 +26396,12 @@
    "type": "return",
    "points": [
     [
-     39.8435,
+     39.1875,
      15.3,
      12.402083333333332
     ],
     [
-     39.8435,
+     39.1875,
      15.95,
      12.402083333333332
     ]
@@ -25044,14 +26412,14 @@
    "el": 30,
    "shape": "rect",
    "size": [
-    50,
+    34,
     10
    ],
    "info_of": "return_bed1",
    "grilles": [
     {
      "at": [
-      39.8435,
+      39.1875,
       14.9578,
       12.402083333333332
      ],
@@ -25167,12 +26535,12 @@
    ],
    "points": [
     [
-     41.177,
+     39.865,
      15.613,
      10.73875
     ],
     [
-     41.177,
+     39.865,
      15.3,
      10.73875
     ]
@@ -25184,7 +26552,7 @@
    "grilles": [
     {
      "at": [
-      41.271,
+      39.948,
       14.9578,
       1.0
      ],
@@ -25227,17 +26595,17 @@
    "type": "supply",
    "shape": "rect",
    "size": [
-    11.75,
+    12.01,
     2.5
    ],
    "points": [
     [
-     41.271,
+     39.948,
      15.26,
      0.75
     ],
     [
-     41.271,
+     39.948,
      15.26,
      11.03875
     ]
@@ -25342,12 +26710,12 @@
     [
      39.989,
      28.9,
-     9.494791666666666
+     9.73
     ],
     [
      39.989,
      17.8,
-     9.494791666666666
+     9.73
     ],
     [
      39.989,
@@ -25389,12 +26757,12 @@
     [
      33.623,
      31.1,
-     9.494791666666666
+     9.813
     ],
     [
      33.623,
      17.26,
-     9.494791666666666
+     9.813
     ],
     [
      33.623,
@@ -26091,13 +27459,23 @@
     ],
     [
      1.0,
-     22.884999999999994,
-     14.852083333333333
+     29.814166666666665,
+     15.152083333333334
+    ],
+    [
+     1.0,
+     28.264166666666664,
+     13.602083333333333
+    ],
+    [
+     1.0,
+     21.184999999999995,
+     13.602083333333333
     ],
     [
      -0.05,
-     22.884999999999994,
-     14.852083333333333
+     21.184999999999995,
+     13.602083333333333
     ]
    ]
   },
