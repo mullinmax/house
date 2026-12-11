@@ -549,7 +549,7 @@ function linkRoom(R, how) {
 //   v=o|w|n  mode     p=x,y,z  camera (plan feet, z up)     t=x,y,z  orbit centre     a=yaw,pitch  walk look (deg)
 //   room=    room     night    cut=ft  height slice         crouch   hide=,show=  layers   info=  equipment id
 const SHARE_KEYS = ['v', 'p', 't', 'a', 'night', 'cut', 'crouch', 'hide', 'show', 'info'];
-const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Airvent', 'Trusses', 'Util'];
+const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Airvent', 'Trusses', 'Util', 'Sipscrews'];
 const LAYER_DEFAULT = {};
 for (const k of LAYERS_ALL()) LAYER_DEFAULT[k] = $('l' + k).checked;
 const r1 = (n) => String(Math.round(n * 10) / 10);
@@ -1133,7 +1133,7 @@ function applyToggles() {
   if (layerOn('Furniture') || layerOn('Finish')) loadLazy(/^furniture/i);
   for (const o of furnitureMeshes) show(o, layerOn('Furniture'));
   for (const [k, list] of Object.entries(togMeshes)) {
-    const id = { drywall: 'Drywall', extwalls: 'Extwalls', openings: 'Openings', finish: 'Finish', framing: 'Framing', electrical: 'Electrical', appliances: 'Appliances' }[k];
+    const id = { drywall: 'Drywall', extwalls: 'Extwalls', openings: 'Openings', finish: 'Finish', framing: 'Framing', electrical: 'Electrical', appliances: 'Appliances', sipscrews: 'Sipscrews' }[k];
     if (id) for (const o of list) show(o, layerOn(id) && (roofOn || !underRoof(o)));    // ceilings are drywall under the roof: both must be on
   }
   // One Trees layer for everything that grows (owner, 11/17/2026: no separate Distant trees). Low quality (or ?lite) leaves the far woods out, for slow devices
