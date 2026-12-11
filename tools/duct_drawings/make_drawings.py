@@ -19,8 +19,8 @@ E = json.load(open(os.environ.get("EQ_JSON") or os.path.join(ROOT, "site", "mode
 H = json.load(open(os.path.join(ROOT, "site", "models", "house.json")))
 B = json.load(open(os.path.join(ROOT, "site", "models", "bom.json")))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out")
-DATE = os.environ.get("SET_DATE", "December 7, 2026")
-REV = os.environ.get("SET_REV", "N")
+DATE = os.environ.get("SET_DATE", "December 11, 2026")
+REV = os.environ.get("SET_REV", "O")
 
 DU = {d["id"]: d for d in E["ducts"]}
 IT = {i["id"]: i for i in E["items"]}
@@ -392,7 +392,7 @@ def sheet_equipment():
             ["Makeup air fan F-1", "About 13-1/2 dia x 20 long", f"10 in collars. Centerline {ftin(DU['mua']['points'][0][2] - DECK)} above the deck"],
             ["Makeup air damper MD-1", "10 dia x about 12 long", "In line, just east of the fan"],
             ["Shared intake hood WC-1", "12 in collar, about 17 x 17 face", f"West wall, centerline {ftin(DU['mua']['points'][0][2])} above the slab"],
-            ["ERV exhaust hood WC-2", "8 in collar", "West wall, 10 ft 10 in north of WC-1"],
+            ["ERV exhaust hood WC-2", "8 in collar", "West wall, " + ftin(DU["fresh_air_shared"]["points"][0][1] - DU["erv_wall_1"]["points"][-1][1]) + " north of WC-1"],
             ["Flow center", "About 13 W x 22 H x 11 D", "Utility room west wall. Approximate, from the maker's sheet"],
             ["Attic deck to roof underside", f"{ftin(roof(25.2) - DECK)} at the heat pump", f"{ftin(roof(12.0) - DECK)} at the north leg of the trunk, {ftin(roof(33.7) - DECK)} at the makeup air run"]]
     body = f"""<div class="cols2"><div><h3>Geothermal equipment: ordered or on site</h3>
@@ -775,7 +775,7 @@ def sheet_mech():
     n(13.0, 30.0, ['E3 powder exhaust 4" on deck, up into exhaust main'], (4.9, 30.3))
     n(-0.6, 24.6, ['Exhaust main 8" at ' + ftin(DU["ex_main_w"]["points"][5][2] - DECK), 'above deck, fresh air 8"', 'beside it (east) at ' + ftin(DU["erv_to_supply"]["points"][1][2] - DECK), 'over the heat pump'], (3.06, 24.8), "end")
     n(-0.6, 18.6, ['Fresh air drops onto the', 'trunk top and enters it', '2-1/2 ft past the plenum'], (DU["erv_to_supply"]["points"][-1][0], DU["erv_to_supply"]["points"][-1][1]), "end")
-    n(-0.6, 28.4, ['8" insulated ERV exhaust', 'along wall to WC-2, ' + ftin(DU["erv_wall_1"]["points"][3][2] - DECK), 'above deck'], (1.0, 28.4), "end")
+    n(-0.6, 28.4, ['8" insulated ERV exhaust', 'along wall to WC-2, ' + ftin(DU["erv_wall_1"]["points"][-1][2] - DECK), 'above deck'], (1.0, 28.4), "end")
     n(-0.6, 31.6, ['8" insulated ERV intake', 'from the wye, north a short way,', 'then 45 degrees to the ERV'], (1.0, 33.3), "end")
     n(-0.6, 34.6, ['WC-1 12" intake hood', 'and 12 x 10 x 8 wye'], (0.3, in_y), "end")
     n(-0.6, ex_y - 0.3, ['WC-2 8" exhaust hood'], (0, ex_y), "end")
@@ -917,11 +917,11 @@ def section_west():
     run([(w1[0][1], w1[0][2]), (w1[1][1], w1[1][2])], COL["outdoor"])
     box(cv, ey, ez, ey + ed, ez + eh, "#fff", 1.0); cv.text(ey + ed / 2, -(ez + 0.7), "ERV-1", 6.4, weight="bold")
     for k in range(2): cv.line((ey + 0.15 + k * (ed - 0.3), -(ez + eh)), (ey + 0.15 + k * (ed - 0.3), -(roof(ey + 0.15 + k * (ed - 0.3)))), 0.4, "#555", dash="2 1.5")
-    rnd(cv, w1[4][1], w1[4][2], 8, "#fff", 1.2); cv.circ(w1[4][1], -w1[4][2], 0.62, 0.6, "#000")
+    rnd(cv, w1[-1][1], w1[-1][2], 8, "#fff", 1.2); cv.circ(w1[-1][1], -w1[-1][2], 0.62, 0.6, "#000")
     rnd(cv, fa[1], fa[2], 12, "#fff", 1.2); cv.circ(fa[1], -fa[2], 0.71, 0.6, "#000"); rnd(cv, fa[1], fa[2], 10, COL["outdoor"], 0.8)
     km = DU["supply_kitchen_main"]["points"][0]; box(cv, km[1] - 7 / 12, km[2] - 4 / 12, km[1] + 7 / 12, km[2] + 4 / 12, COL["supply"])
     # notes
-    cv.note(20.0, -20.6, ['WC-2: 8" ERV exhaust hood'], (w1[4][1], -w1[4][2] - 0.6), 5.2, "middle")
+    cv.note(20.0, -20.6, ['WC-2: 8" ERV exhaust hood'], (w1[-1][1], -w1[-1][2] - 0.6), 5.2, "middle")
     cv.note(31.0, -20.9, ['WC-1: 12" shared intake hood,', '10" makeup air runs east from it (toward viewer)'], (fa[1], -fa[2] - 0.7), 5.2, "end")
     cv.note(24.6, -17.6, ['8" fresh air to the supply trunk,', 'beside and above the 8" exhaust main'], (25.4, -fs[2][2] - 0.33), 5.2, "middle")
     cv.note(15.0, -15.6, ['Fresh air enters the trunk top', ftin(sp[1][1] - fs[-1][1]) + ' past the plenum'], (fs[-1][1], -(fs[-2][2] + 0.33)), 5.2, "middle")
@@ -929,12 +929,12 @@ def section_west():
     cv.text(km[1] + 7 / 12, -(km[2] + 0.62), "14 x 8 KITCHEN DUCT", 4.6, "end")
     cv.text(12.4, -18.2, "CONDITIONED ATTIC, LOOKING AT THE WEST WALL", 5.6, "start", c="#777")
     cv.text(11.2, -DECK, "ATTIC DECK " + ftin(DECK, True) + " ABOVE SLAB", 5, "start", dy=-3)
-    zdim(cv, w1[4][1] - 1.3, DECK, w1[4][2], 0.0001, ftin(w1[4][2] - DECK) + " TO CL")
+    zdim(cv, w1[-1][1] - 1.3, DECK, w1[-1][2], 0.0001, ftin(w1[-1][2] - DECK) + " TO CL")
     zdim(cv, 33.05, DECK, fa[2], 0.0001, ftin(fa[2] - DECK) + " TO CL")
     zdim(cv, 27.9, DECK, ew[5][2], 0.0001, ftin(ew[5][2] - DECK) + " TO CL")
     cv.text(12.4, -17.7, "Deck to roof underside at the supply plenum: " + ftin(roof(19.4) - DECK), 5.0, "start", c="#777")
     cv.dim((hy + 28 / 12, -(DECK + 0.9)), (ey, -(DECK + 0.9)), -0.0001, "2'-0\"")
-    cv.dim((w1[4][1], -19.2), (fa[1], -19.2), 0.0001, ftin(fa[1] - w1[4][1]) + " HOOD TO HOOD")
+    cv.dim((w1[-1][1], -19.2), (fa[1], -19.2), 0.0001, ftin(fa[1] - w1[-1][1]) + " HOOD TO HOOD")
     sec_title(cv, 9.2, 21.2, "B  SECTION AT THE HEAT PUMP AND ERV, LOOKING WEST", 'Scale 3/8" = 1\'-0". Cut north to south through the mechanical area. Wall hoods and the two wall runs (dashed) are on the west wall beyond.')
     return cv
 
@@ -1011,7 +1011,7 @@ def section_return():
     # ducts over the heat pump and beyond
     ew = DU["ex_main_w"]["points"][5]; fs = DU["erv_to_supply"]["points"][1]
     rnd(cv, ew[0], ew[2], 8, COL["exhaust"]); rnd(cv, fs[0], fs[2], 8, COL["exhaust"])
-    w1 = DU["erv_wall_1"]["points"][3]; rnd(cv, w1[0], w1[2], 8, COL["outdoor"])
+    w1 = DU["erv_wall_1"]["points"][-2]; rnd(cv, w1[0], w1[2], 8, COL["outdoor"])
     b23 = DU["return_bed23"]["points"][-1]; rnd(cv, b23[0], ZT, 10, COL["ret"], dash="3 2")
     cv.pl([(b23[0] - 5 / 12, -(ZT + 0.2)), (b23[0] - 5 / 12, -(DECK + 0.03))], 0.6); cv.pl([(b23[0] + 5 / 12, -(ZT + 0.2)), (b23[0] + 5 / 12, -(DECK + 0.03))], 0.6)
     # notes and heights
@@ -1354,9 +1354,11 @@ def sheet_changes():
         ["N", "Room for the electrical service cable", "M-1, M-3, M-5, M-7", "A 200 A service cable runs west along the bottom chords of the closet trusses, just south of the solid truss ends, from the east wall to the panel. "
               f"Every duct it passes under is strapped up tight to the underside of the attic deck: {s_('s_family1')}, {s_('s_family2')}, {s_('s_loft')}, {s_('s_bath1')}, {s_('s_closet1')}, {X_TAG['ex_bath1']} and {X_TAG['ex_bath1_wc']}. "
               f"The three 8 in runs ({s_('s_family1')}, {s_('s_family2')}, {s_('s_loft')}) leave the trunk as a 10 x 6 in flat oval for about 1 1/2 ft, then transition back to 8 in round. Same airflow (within about 1%)."],
-        ["N", "Master bedroom east supply stack", "M-1, M-2, M-5", f"{s_('s_bed1b')} moves one stud bay west (about 1 ft 4 in), next to {s_('s_bed1')}. Same takeoff, stack and register sizes. The first full stud bay by the east wall now carries the service cable."]]
+        ["N", "Master bedroom east supply stack", "M-1, M-2, M-5", f"{s_('s_bed1b')} moves one stud bay west (about 1 ft 4 in), next to {s_('s_bed1')}. Same takeoff, stack and register sizes. The first full stud bay by the east wall now carries the service cable."],
+        ["O", "ERV exhaust hood moves north", "M-3, M-4, M-5, M-11", "WC-2 moves about 1 ft 8 in north on the west wall, from just south of the wall B line (where the roof beam's posts, jacks and header and the panel screws into them sit) to a clear stretch of panel about 1 ft north of that framing. "
+              "The 8 in insulated exhaust now drops at 45 degrees on the west wall and runs level about 13 ft 7 in above the slab, under the beam, to the hood. About 2 ft longer. It is now about 12 ft 6 in from the intake hood WC-1 (10 ft required)."]]
     sm = [[J.get(i, "new"), S_TAG[i], room(DU[i]["room"])] for i in S_TAG if J.get(i) != S_TAG[i]]
-    DATES = {"K": "Dec 6", "L": "Dec 7", "M": "Dec 7", "N": "Dec 10"}
+    DATES = {"K": "Dec 6", "L": "Dec 7", "M": "Dec 7", "N": "Dec 10", "O": "Dec 11"}
     allrows = [[f"<b>{r[0]}</b>", r[1], r[2], r[3]] for r in history_rows()] + \
               [[f"<b>{r[0]}</b>", DATES.get(r[0], ""), f"<b>{r[1]}.</b> " + r[3], r[2]] for r in rows]
     # two columns: split where the text is about half way, never inside a revision

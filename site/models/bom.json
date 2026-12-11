@@ -465,7 +465,7 @@
      "spec": "ERV outdoor side, insulated",
      "qty": 5,
      "unit": "x 5 ft",
-     "where": "20 ft in the model",
+     "where": "22 ft in the model",
      "note": "Insulate with R-8 wrap or use insulated duct, vapor jacket outside",
      "price": "",
      "status": ""
@@ -1279,7 +1279,7 @@
      "spec": "",
      "qty": 7,
      "unit": "gal",
-     "where": "About 252 joints",
+     "where": "About 253 joints",
      "note": "",
      "price": "",
      "status": ""
@@ -1317,7 +1317,7 @@
     {
      "item": "Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap",
      "spec": "Rigid every 5 ft, flex every 4 ft, rect every 4 ft",
-     "qty": 99,
+     "qty": 100,
      "unit": "hangers",
      "where": "About 3 ft of strap each",
      "note": "",
@@ -1337,7 +1337,7 @@
     {
      "item": "Duct insulation wrap, R-8 with vapor jacket",
      "spec": "ERV outdoor ducts",
-     "qty": 42,
+     "qty": 44,
      "unit": "ft",
      "where": "",
      "note": "Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code",
