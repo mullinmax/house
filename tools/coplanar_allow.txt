@@ -8,3 +8,6 @@
 # The master shower's baked tile wraps the end of the bath wall at x 38.07 to 38.47 (its door end, y 23.95) over about 2 cm2.
 # The shower walls are not built yet and will be redrawn from site measurements (owner 11/30/2026), so it is left for then.
 ^furniture\.wetroom1\.tile \(Tile Wall\) vs wall\.int\.16 \(Drywall\)$
+# The pantry's water bottles stand inside their case wrap, so the pair is never seen. The ray vote on it flipped when the master
+# shower niche split the wall behind the shower into pieces (12/11/2026), nowhere near the pantry.
+^pantry_goods \(Equip water bottle\) vs pantry_goods \(Equip water case wrap\)$

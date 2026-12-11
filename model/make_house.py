@@ -210,6 +210,10 @@ MATERIALS = {
     "Siding": dict(color=MM.get("siding_albedo", MM["siding_color"]), rough=0.735, normal="siding_normal.jpg", normal_scale=0.5, tile=0.9, grain="vertical"),
     "Drywall": dict(color="#FFFFFF", rough=0.84, map="plaster.jpg", tile=1.5),
     "Tile Wall": dict(color="#FFFFFF", rough=0.17, map="tile_wall.jpg", tile=1.0),   # same texture as the baked wet room tile
+    # master shower microcement mockup (owner, 12/11/2026): warm sand trowelled finish, sealed satin (tools/make_microcement.py)
+    "Bottle Amber": dict(color="#5A2E12", rough=0.15), "Bottle Cream": dict(color="#E8E0D2", rough=0.3), "Bottle Sage": dict(color="#8E9A80", rough=0.3),
+    "Stoneware": dict(color="#E4DCCD", rough=0.7), "Plant Leaf": dict(color="#4E6A3A", rough=0.6),
+    "Microcement": dict(color=FU.get("microcement_color", "#D8C6B4"), rough=0.5, map="microcement.jpg", tile=1.4),
     "Trim": dict(color=MM.get("trim_albedo", MM["trim_color"]), rough=0.5),
     "Window Frame": dict(color=MM["window_exterior_color"], rough=0.35, metal=0.3),
     # Plain sawn white oak under a water based clear satin (owner 12/1/2026, option C): tools/make_white_oak.py
@@ -976,6 +980,42 @@ def make_headers():
 
 make_headers()
 
+def _wet_faces(it):
+    """inner faces of the wet room's walls as built (after the drywall growth): x0, x1, y0, y1"""
+    x0w, x1w, y0w, y1w = it["x0"], it["x1"], it["y0"], it["y1"]
+    xm, ym = (x0w + x1w) / 2, (y0w + y1w) / 2
+    fx0 = max([r_[1] for r_ in INT_RECTS if r_[0] < x0w + 0.2 and r_[1] > x0w - 0.6 and r_[2] < ym + 2 and r_[3] > ym] or [x0w])
+    fy0 = max([r_[3] for r_ in INT_RECTS if r_[2] < y0w + 0.2 and r_[3] > y0w - 0.6 and r_[0] < xm and r_[1] > xm] or [y0w])
+    fy1 = min([r_[2] for r_ in INT_RECTS if r_[2] < y1w + 0.6 and r_[3] > y1w - 0.2 and r_[0] < xm and r_[1] > xm] or [y1w])
+    return fx0, min(x1w, HW - T), fy0, fy1
+
+
+# Master shower niche (owner, 12/11/2026: "a little bit recessed and a little bit of a ledge", clear across the shower). The
+# south wall of the wet room is a plain 2x4 partition with the broom closet and the mudroom cubbies behind it, so the niche goes
+# back through the stud bay to the drywall on the far side (studs cut, a flat header over it) and a ledge comes out in front.
+# NICHE_CUTS: (x0, x1, wall face y, back y, z0, z1); the wall piece there is drawn around the hole.
+NICHE_CUTS = []
+for it_ in (FU.get("items", []) if FU.get("enabled") else []):
+    if it_.get("type") == "wetroom" and it_.get("niche"):
+        _f = _wet_faces(it_)
+        _n = it_["niche"]
+        _wall = [r_ for r_ in INT_RECTS if r_[2] - 0.01 <= _f[3] <= r_[2] + 0.01 and r_[0] < (_f[0] + _f[1]) / 2 < r_[1]]
+        if _wall:
+            NICHE_CUTS.append((_f[0], _f[1], _f[3], _wall[0][3] - DW, _n["z0"], _n["z0"] + _n["h"]))
+
+
+def _niche_split(x0, x1, y0, y1, top):
+    """the boxes of a wall piece with a niche cut out of its north face: (x0, x1, y0, y1, z0, z1 or None = top)"""
+    for (nx0, nx1, ny, nb, nz0, nz1) in NICHE_CUTS:
+        if abs(y0 - ny) < 0.02 and x0 < nx1 and x1 > nx0:
+            a, b = max(x0, nx0), min(x1, nx1)
+            out = [(x0, a, y0, y1, 0, None), (b, x1, y0, y1, 0, None)]
+            out = [o for o in out if o[1] - o[0] > 0.005]
+            out += [(a, b, y0, y1, 0, nz0), (a, b, y0, y1, nz1, None), (a, b, nb, y1, nz0, nz1)]
+            return out
+    return None
+
+
 for k, ((x0, x1, y0, y1), top) in enumerate(WALL_PIECES):
     ln, th = max(x1 - x0, y1 - y0), min(x1 - x0, y1 - y0)
     zt = top((x0 + x1) / 2, (y0 + y1) / 2)
@@ -1004,7 +1044,17 @@ for k, ((x0, x1, y0, y1), top) in enumerate(WALL_PIECES):
                 if not any(math.hypot(rx - gcx, ry - gcy) < 1.5 for (rx, ry) in C.get("furnishings", {}).get("door_remove", [])):
                     continue
                 caps.append([(u, v0_, 0), (u, v1_, 0), (u, v1_, h), (u, v0_, h)] if alongx else [(v0_, u, 0), (v1_, u, 0), (v1_, u, h), (v0_, u, h)])
-    box("Drywall", s_["a"], s_["b"], s_["c"], s_["d"], 0, 9, ztop=top, open_ends=tuple(ends))
+    _ns = _niche_split(x0, x1, y0, y1, top)
+    if _ns:
+        for (bx0, bx1, by0, by1, bz0, bz1) in _ns:
+            a_ = s_["a"] if bx0 <= x0 + 1e-6 else bx0
+            b_ = s_["b"] if bx1 >= x1 - 1e-6 else bx1
+            if bz1 is None:
+                box("Drywall", a_, b_, by0, by1, bz0, 9, ztop=top)
+            else:
+                box("Drywall", a_, b_, by0, by1, bz0, bz1)
+    else:
+        box("Drywall", s_["a"], s_["b"], s_["c"], s_["d"], 0, 9, ztop=top, open_ends=tuple(ends))
     for c_ in caps:
         quad("Drywall", c_)
 
@@ -1364,6 +1414,12 @@ if FR.get("enabled", True):
             meas += [u for u in us_ if a - 0.001 <= u <= b - SW + 0.001]
         if spans:
             us = [u for u in us if not any(s0 < u < s1 for s0, s1 in spans)] + meas
+        # the master shower niche (owner, 12/11/2026) cuts the studs in its bay: cripples below a flat 2x sill and above a
+        # doubled flat 2x header, the niche between them
+        ncut = [c_ for c_ in NICHE_CUTS if alongx and t0 - 0.05 < c_[2] < t1 + 0.05]
+        for (nx0, nx1, _ny, _nb, nz0, nz1) in ncut:
+            fbox("Lumber", alongx, max(nx0, a), min(nx1, b), v0, v1, nz0 - 0.1667 - SW, nz0 - 0.1667)
+            fbox("Lumber", alongx, max(nx0, a), min(nx1, b), v0, v1, nz1 + 0.02, nz1 + 0.02 + 2 * SW)
         last = None
         for u in sorted(us):
             u = min(max(u, a), b - SW)
@@ -1371,7 +1427,12 @@ if FR.get("enabled", True):
                 continue
             if any(s0 - 0.001 < u + SW and u < s1 + 0.001 for s0, s1 in skip):
                 continue
-            fbox("Lumber", alongx, u, u + SW, v0, v1, SW, ztop)
+            nc = [c_ for c_ in ncut if c_[0] - 0.001 < u + SW and u < c_[1] + 0.001]
+            if nc:
+                fbox("Lumber", alongx, u, u + SW, v0, v1, SW, nc[0][4] - 0.1667 - SW)
+                fbox("Lumber", alongx, u, u + SW, v0, v1, nc[0][5] + 0.02 + 2 * SW, ztop)
+            else:
+                fbox("Lumber", alongx, u, u + SW, v0, v1, SW, ztop)
             last = u
 
     # ---- the clerestory line: stick framed to the top plate in the photos (shown inside the SIP wall's thickness)
@@ -3907,16 +3968,6 @@ box("Concrete", _pc - _pw / 2, _pc + _pw / 2, HD + 0.0, HD + _pd, -0.6, -0.05)
 # wall arm, a flat disc through the south wall and a black square (an unlit niche) half in the east wall. All of it but
 # the floor tile and the trench drain is dropped and rebuilt here to A-11: bench seat across the north end, trench drain,
 # rain head in the ceiling over the south half, three valve trims and a handheld on a slide bar on the west wall.
-def _wet_faces(it):
-    """inner faces of the wet room's walls as built (after the drywall growth): x0, x1, y0, y1"""
-    x0w, x1w, y0w, y1w = it["x0"], it["x1"], it["y0"], it["y1"]
-    xm, ym = (x0w + x1w) / 2, (y0w + y1w) / 2
-    fx0 = max([r_[1] for r_ in INT_RECTS if r_[0] < x0w + 0.2 and r_[1] > x0w - 0.6 and r_[2] < ym + 2 and r_[3] > ym] or [x0w])
-    fy0 = max([r_[3] for r_ in INT_RECTS if r_[2] < y0w + 0.2 and r_[3] > y0w - 0.6 and r_[0] < xm and r_[1] > xm] or [y0w])
-    fy1 = min([r_[2] for r_ in INT_RECTS if r_[2] < y1w + 0.6 and r_[3] > y1w - 0.2 and r_[0] < xm and r_[1] > xm] or [y1w])
-    return fx0, min(x1w, HW - T), fy0, fy1
-
-
 WET = []
 # "Shower Chrome" is now brushed nickel like the faucets (owner 12/1/2026); it was polished chrome
 MATERIALS.update({"Shower Chrome": dict(color=K.get("hardware_color", "#B8B8B4"), rough=0.3, metal=1.0), "Hose": dict(color="#C9CBCD", rough=0.25, metal=0.9)})
@@ -3932,22 +3983,84 @@ for it in FURN:
                          dict(box=[x0w - 0.2, y0w - 0.1, 0.3, x1w + 0.2, y1w + 0.3, ztop], materials=["Brushed Nickel"]),
                          dict(box=[x0w, y1w - 0.3, 3.0, x1w + 0.3, y1w + 0.3, 6.0], materials=["Appliance Interior"])]
     room = room_at((fx0 + fx1) / 2, (fy0 + fy1) / 2)
-    rec(f"furniture.{it['id']}.tile", "furniture", "Shower wall tile", "furniture", tog="finish", room=room,
-        info=dict(model="Wall tile, floor to ceiling on all four wet room walls (finish ASSUMED)",
-                  notes=["Stops at the shower side of the walk in opening; the jambs and the bath side stay painted drywall (owner, 11/21/2026: the tile came out of the shower)."]))
+    MC = it.get("finish") == "microcement"
+    WM = "Microcement" if MC else "Tile Wall"
+    if MC:
+        # Microcement mockup (owner, 12/11/2026, from two reference photos): one seamless trowelled finish on the walls, floor and
+        # bench, no grout lines. The baked floor tile goes; a thin microcement floor and a slot drain grate replace it.
+        tt = 0.02                                                  # board, mesh and three or four thin coats, about 1/4 in
+        WEB_META["cull"].append(dict(box=[x0w - 0.2, y0w - 0.1, -0.1, x1w + 0.2, y1w + 0.1, 0.05], materials=["Tile Floor", "Brushed Nickel"]))   # floor tile and the old trench grate
+        rec(f"furniture.{it['id']}.tile", "furniture", "Shower microcement", "furniture", tog="finish", room=room,
+            info=dict(model="Microcement, warm sand, walls floor to ceiling, floor and bench in one seamless finish, sealed satin (MOCKUP, owner 12/11/2026; colour ASSUMED from his reference photos)",
+                      specs=[["Build up", "Waterproof membrane over cement board or foam board, mesh, two base coats, two fine top coats, sealer; about 1/4 in"],
+                             ["Colour", "Warm sand, about " + FU.get("microcement_color", "#D8C6B4") + " (ASSUMED)"], ["Floor", "Same finish, sloped to the trench drain, slip resistant top coat"]],
+                      notes=["Stops at the shower side of the walk in opening, as the tile did; the bath floor outside stays stained concrete.",
+                             "No grout lines, so the lighting carries the look: a grazing wall light shows the trowel marks the way the reference photos do."]))
+        box("Microcement", fx0, fx1, fy0, fy1, 0.0, 0.014)                                # floor
+        dy_ = it.get("drain_y", (fy0 + fy1) / 2)
+        box("Shower Chrome", fx0 + 0.06, fx1 - 0.06, dy_ - 0.11, dy_ + 0.11, 0.0, 0.018)   # slot drain grate, wall to wall
+        box("Black Metal" if "Black Metal" in MATERIALS else "Shower Chrome", fx0 + 0.1, fx1 - 0.1, dy_ - 0.02, dy_ + 0.02, 0.0, 0.0185)
+    else:
+        rec(f"furniture.{it['id']}.tile", "furniture", "Shower wall tile", "furniture", tog="finish", room=room,
+            info=dict(model="Wall tile, floor to ceiling on all four wet room walls (finish ASSUMED)",
+                      notes=["Stops at the shower side of the walk in opening; the jambs and the bath side stay painted drywall (owner, 11/21/2026: the tile came out of the shower)."]))
     o0, o1 = it.get("walk_in", [0, 0])
-    box("Tile Wall", fx0, fx0 + tt, fy0, o0, 0.01, ztop)          # west wall, either side of the walk in opening
-    box("Tile Wall", fx0, fx0 + tt, o1, fy1, 0.01, ztop)
-    box("Tile Wall", fx1 - tt, fx1, fy0 + tt, fy1 - tt, 0.01, ztop)   # east
-    box("Tile Wall", fx0 + tt, fx1 - tt, fy0, fy0 + tt, 0.01, ztop)   # north
-    box("Tile Wall", fx0 + tt, fx1 - tt, fy1 - tt, fy1, 0.01, ztop)   # south
-    # bench seat across the full width of the north end, tiled, quartz top (A-11 BENCH SEAT)
+    zf = 0.014 if MC else 0.01
+    ej = 0.003 if MC else 0.0                           # stop a hair short of the jamb drywall so the end faces never flicker
+    box(WM, fx0, fx0 + tt, fy0, o0 - ej, zf, ztop)      # west wall, either side of the walk in opening
+    box(WM, fx0, fx0 + tt, o1 + ej, fy1, zf, ztop)
+    box(WM, fx1 - tt, fx1, fy0 + tt, fy1 - tt, zf, ztop)   # east
+    box(WM, fx0 + tt, fx1 - tt, fy0, fy0 + tt, zf, ztop)   # north
+    NI = it.get("niche") if MC else None
+    if NI:
+        cut = [c_ for c_ in NICHE_CUTS if abs(c_[2] - fy1) < 0.02]
+        nb = cut[0][3] if cut else fy1 + 0.29                      # back of the stud bay: the far side's drywall
+        nz0, nz1 = NI["z0"], NI["z0"] + NI["h"]
+        led, lt = NI.get("ledge", 0.25), NI.get("ledge_t", 0.1667)
+        rec(f"furniture.{it['id']}.niche", "furniture", "Shower niche with ledge", "furniture", tog="finish", room=room,
+            info=dict(model=f"Recessed niche wall to wall across the south wall, with a ledge out in front (MOCKUP, owner 12/11/2026)",
+                      specs=[["Opening", f"{ftin(fx1 - fx0 - 2 * tt)} wide (wall to wall), {ftin(NI['h'])} tall"], ["Shelf", f"{ftin(led + (nb - fy1))} deep: {ftin(nb - fy1 - tt)} recessed plus a {ftin(led)} ledge"],
+                             ["Height", f"shelf top {ftin(nz0)} off the floor"], ["Light", "Wet rated LED strip tucked behind the front edge of the niche top, lighting the bottles and the back"]],
+                      notes=["The wall behind is a plain 2x4 partition (broom closet and mudroom cubbies on the far side), so the recess goes back through the stud bay to the far side's drywall; the studs are cut and a flat 2x header spans the 4 ft opening. "
+                             "Going deeper would push into the broom closet and the cubbies.", "The ledge is a cement board box wrapped in the same microcement, its top pitched slightly toward the shower so it drains.",
+                             "Check before framing: that nothing from the loft bears on this partition, and that no plumbing or wiring is in that bay."]))
+        box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1, zf, nz0 - lt)                  # south wall below the ledge
+        box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1, nz1, ztop)                     # and above the niche
+        box(WM, fx0 + tt, fx1 - tt, fy1 - led, nb, nz0 - lt, nz0)                 # the ledge, into the recess
+        box(WM, fx0 + tt, fx1 - tt, nb - tt, nb, nz0, nz1)                        # niche back
+        box(WM, fx0 + tt, fx1 - tt, fy1 - 0.003, nb, nz1, nz1 + tt)               # niche top
+        box(WM, fx0, fx0 + tt, fy1, nb, nz0, nz1 + tt)                            # niche ends: the west partition's face carried in
+        box(WM, fx1 - tt, fx1, fy1, nb, nz0, nz1 + tt)                            # and the outside wall's
+        box(WM, fx0, fx0 + tt, fy1 - led, fy1, nz0 - lt, nz0)                     # ends of the ledge are on the side walls already
+    else:
+        box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1, zf, ztop)   # south
+    # bench seat across the full width of the north end (A-11 BENCH SEAT): tiled with a quartz top, or all microcement
     bd, bh = it.get("bench_d", 13 / 12), it.get("bench_h", 1.5)
     rec(f"furniture.{it['id']}.bench", "furniture", "Shower bench", "furniture", tog="finish", room=room,
-        info=dict(model=f"Built in tiled bench, wall to wall across the north end, {ftin(bd)} deep, seat {ftin(bh)} high, quartz top (A-11 BENCH SEAT; finish ASSUMED)",
-                  notes=["Runs the full width of the shower (owner, 11/21/2026: it stopped short of the west wall). It ends at the walk in opening's north jamb, as A-11 draws it."]))
-    box("Tile Wall", fx0 + tt, fx1 - tt, fy0 + tt, fy0 + bd - 0.02, 0.01, bh - 0.07)
-    box("Counter", fx0 + tt, fx1 - tt, fy0 + tt, fy0 + bd, bh - 0.07, bh)
+        info=dict(model=f"Built in bench, wall to wall across the north end, {ftin(bd)} deep, seat {ftin(bh)} high, " + ("microcement all over, rounded front edge (MOCKUP)" if MC else "tiled, quartz top (A-11 BENCH SEAT; finish ASSUMED)"),
+                  notes=["Runs the full width of the shower (owner, 11/21/2026: it stopped short of the west wall). It ends at the walk in opening's north jamb, as A-11 draws it."]
+                        + (["Towels on the warmer and a plant at this end, by the bench (owner, 12/11/2026)."] if MC else [])))
+    if MC:
+        box(WM, fx0 + tt, fx1 - tt, fy0 + tt, fy0 + bd, zf, bh)
+        # Belongings: bottles on the niche ledge, and a plant in a stoneware pot on the bench's east end by the towel warmer
+        rec(f"furniture.{it['id']}.things", "furniture", "Shower bottles and plant", "furniture", room=room,
+            info=dict(model="Shampoo and soap bottles, a plant in a stoneware pot (stand ins)", notes=["The owner, 12/11/2026: towels and the plant go at the bench end, north of the shower."]))
+        if NI:
+            yb_ = fy1 + (nb - fy1 - led) / 2 + 0.02
+            for bx, bhh, r_, col in ((0.3, 0.72, 0.12, "Bottle Amber"), (0.58, 0.62, 0.12, "Bottle Cream"), (0.84, 0.55, 0.11, "Bottle Sage"),
+                                    (fx1 - fx0 - 0.95, 0.66, 0.12, "Bottle Amber"), (fx1 - fx0 - 0.68, 0.48, 0.14, "Bottle Cream")):
+                cyl(col, fx0 + bx, yb_, nz0, nz0 + bhh, r_)
+                cyl("Black Metal", fx0 + bx, yb_, nz0 + bhh, nz0 + bhh + 0.08, 0.04)
+        px, py = fx1 - 0.55, fy0 + bd / 2 + 0.02
+        cyl("Stoneware", px, py, bh, bh + 0.75, 0.3, 0.24)                         # pot
+        for k_ in range(9):                                                         # fronds fanning up out of it
+            ang = k_ * 2.4
+            lx, ly = px + 0.28 * math.cos(ang), py + 0.2 * math.sin(ang)
+            hexa("Plant Leaf", [(px - 0.02, py - 0.02, bh + 0.7), (px + 0.02, py - 0.02, bh + 0.7), (px + 0.02, py + 0.02, bh + 0.7), (px - 0.02, py + 0.02, bh + 0.7),
+                                (lx - 0.07, ly - 0.03, bh + 1.6 + 0.12 * (k_ % 3)), (lx + 0.07, ly - 0.03, bh + 1.6 + 0.12 * (k_ % 3)), (lx + 0.07, ly + 0.03, bh + 1.6 + 0.12 * (k_ % 3)), (lx - 0.07, ly + 0.03, bh + 1.6 + 0.12 * (k_ % 3))])
+    else:
+        box("Tile Wall", fx0 + tt, fx1 - tt, fy0 + tt, fy0 + bd - 0.02, 0.01, bh - 0.07)
+        box("Counter", fx0 + tt, fx1 - tt, fy0 + tt, fy0 + bd, bh - 0.07, bh)
     # rain head flush with the ceiling over the south half (A-11 RAIN HEAD), on a short ceiling arm
     hx, hy = it.get("head_x", (fx0 + fx1) / 2), it.get("head_y", 29.82)
     rec(f"furniture.{it['id']}.rain", "furniture", "Rain shower head", "furniture", tog="finish", room=room,
@@ -3957,6 +4070,8 @@ for it in FURN:
     cyl("Shower Chrome", hx, hy, ztop - 0.62, ztop - 0.58, 0.5, 0.48)
     cyl("Shower Chrome", hx, hy, ztop - 0.02, ztop, 0.12)
     # three valve trims and the handheld on a slide bar, west wall south of the drain (A-11)
+    if it.get("controls") == "two_thermostats":       # the two thermostats and the handheld are equipment items (make_equipment.py)
+        continue
     xv = fx0 + tt
     rec(f"furniture.{it['id']}.valves", "furniture", "Shower valves and handheld", "furniture", tog="finish", room=room,
         info=dict(model="Thermostatic valve with two volume controls (rain head, handheld), and a handheld on a 30 in slide bar (A-11; models ASSUMED)",
