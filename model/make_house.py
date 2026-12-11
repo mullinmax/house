@@ -4179,6 +4179,59 @@ if CL1.get("enabled"):
                 U(sh, L0 + t_, L1 - t_, 0, dep, 6.2, 6.26)
             for zr_ in rods:
                 U("Brushed Nickel", L0 + t_, L1 - t_, dep / 2 - 0.03, dep / 2 + 0.03, zr_ - 0.03, zr_ + 0.03)
+    EB = CL1.get("east_bay")
+    if EB:                                                      # the east bay U (owner's reference photo, 12/11/2026)
+        bx0, by0, bx1, by1 = EB["rect"]
+        BD, SD, UD = EB["base_depth_in"] / 12, EB["shoe_depth_in"] / 12, EB["upper_depth_in"] / 12
+        CT, ZR, RO, ZU = EB["counter_in"] / 12, EB["rod_in"] / 12, EB["rod_off_in"] / 12, EB["upper_in"] / 12
+        KICK, TH = 0.33, 0.0625
+        rec("closet1.bay_base", "furniture", "Closet drawers, counter and shoe shelves", "furniture", tog="finish", room="Closet 1",
+            info=dict(model=f"Built-in U, painted: two drawer banks {ftin(BD)} deep under a {ftin(CT)} counter, shoe shelves {ftin(SD)} deep between them",
+                      specs=[["Drawers", "two banks of four (two wide, two high), north and south walls"], ["Shoe shelves", "three open shelves on the east wall, under the counter"],
+                             ["Floor left open", f"{ftin(by1 - by0 - 2 * BD)} between the drawer banks, {ftin(bx1 - bx0 - SD)} from the doorway to the shoe shelves"]],
+                      notes=["After the owner's reference photo (12/11/2026). Every size is a first sketch, ASSUMED."]))
+        xf = bx1 - SD                                           # the drawer fronts stop where the shoe shelves start
+        for sgn, yw in ((1, by0), (-1, by1)):                   # north bank, south bank; sgn points into the room
+            box(sh, bx0, bx1, yw, yw + sgn * (BD - 0.25), 0, KICK)                         # recessed toe kick
+            box(sh, bx0, bx1, yw, yw + sgn * (BD - 0.07), KICK, CT - 0.1)                   # carcass
+            box(sh, bx0, bx1, yw, yw + sgn * (BD + 0.06), CT - 0.1, CT)                     # counter, 3/4 in nosing
+            cw = (xf - bx0 - 0.06) / 2
+            for c in range(2):
+                for r_ in range(2):
+                    dz = (CT - 0.1 - KICK - 0.04) / 2
+                    dx0, dz0 = bx0 + 0.04 + c * cw, KICK + 0.03 + r_ * dz
+                    box(sh, dx0, dx0 + cw - 0.03, yw + sgn * (BD - 0.07), yw + sgn * BD, dz0, dz0 + dz - 0.03)        # drawer front
+                    box("Black Metal", dx0 + cw / 2 - 0.06, dx0 + cw / 2 + 0.03, yw + sgn * BD, yw + sgn * (BD + 0.09), dz0 + dz / 2 - 0.05, dz0 + dz / 2 + 0.03)   # knob
+        ya, yb = by0 + BD, by1 - BD                             # shoe shelves on the east wall, between the banks
+        box(sh, xf + 0.2, bx1, ya, yb, 0, KICK)
+        box(sh, xf - 0.06, bx1, ya, yb, CT - 0.1, CT)
+        SHOE_Z = [KICK + k * (CT - 0.1 - KICK) / 3 for k in range(3)]
+        for zs in SHOE_Z:
+            box(sh, xf, bx1, ya, yb, zs, zs + TH)
+        rec("closet1.bay_upper", "furniture", "Closet rods and upper cubbies", "furniture", tog="finish", room="Closet 1",
+            info=dict(model=f"Hanging rods on three walls at {ftin(ZR)}, two tiers of open cubbies {ftin(UD)} deep from {ftin(ZU)} to the ceiling",
+                      specs=[["Rod length", f"{ftin(2 * (bx1 - bx0 - 2 * RO - 0.1) + (by1 - by0))} in all (the corners overlap)"], ["Hanging height", f"{ftin(ZR - CT)} from the rod to the counter"],
+                             ["Cubbies", "twelve, about 12 in high; the top tier needs a step stool"]],
+                      notes=["After the owner's reference photo (12/11/2026). Every size is a first sketch, ASSUMED.", "Long dresses and coats go on a rod elsewhere: the counter is under these rods."]))
+        ZT = FH - 0.04                                          # top of the cubbies, just under the ceiling
+        zm = (ZU + ZT) / 2
+        for sgn, yw in ((1, by0), (-1, by1)):
+            for zs in (ZU, zm - TH / 2, ZT - TH):
+                box(sh, bx0, bx1, yw, yw + sgn * UD, zs, zs + TH)
+            for xd in (bx0, (bx0 + bx1 - UD) / 2 - TH / 2, bx1 - UD - TH):
+                box(sh, xd, xd + TH, yw, yw + sgn * (UD - 0.01), ZU + TH, ZT - TH)
+            yr = yw + sgn * RO                                  # side rod: stub wall to a hanger bracket short of the east rod's clothes
+            xr1 = bx1 - 2 * RO - 0.1
+            box("Brushed Nickel", bx0, xr1, yr - 0.045, yr + 0.045, ZR - 0.045, ZR + 0.045)
+            box("Brushed Nickel", xr1 - 0.03, xr1 + 0.03, yr - 0.03, yr + 0.03, ZR - 0.06, ZU)
+        ua, ub = by0 + UD, by1 - UD                             # east cubbies between the side ones
+        for zs in (ZU, zm - TH / 2, ZT - TH):
+            box(sh, bx1 - UD, bx1, ua, ub, zs, zs + TH)
+        for yd in (ua, (ua + ub) / 2 - TH / 2, ub - TH):
+            box(sh, bx1 - UD + 0.01, bx1, yd, yd + TH, ZU + TH, ZT - TH)
+        xr = bx1 - RO                                           # east rod wall to wall, a bracket at mid span
+        box("Brushed Nickel", xr - 0.045, xr + 0.045, by0, by1, ZR - 0.045, ZR + 0.045)
+        box("Brushed Nickel", xr - 0.03, xr + 0.03, (by0 + by1) / 2 - 0.03, (by0 + by1) / 2 + 0.03, ZR - 0.06, ZU)
     # belongings: clothes on the rods, folded stacks on the shelves, shoes on the floor of the shelf towers
     rec("closet1.clothes", "furniture", "Clothes", "furniture", room="Closet 1",
         info=dict(model="Hanging clothes, folded stacks and shoes (stand ins)", notes=["Belongings, so they go with that layer."]))
@@ -4221,6 +4274,37 @@ if CL1.get("enabled"):
                 a += _rg.uniform(0.13, 0.2)
         for a in [L0 + 0.15 + k * 1.0 for k in range(int((L1 - L0 - 0.3) / 1.0))]:  # folded stacks on the top shelf
             U(paint(_rg.choice(GARMENTS)), a, a + 0.8, 0.2, dep - 0.3, 7.36, 7.36 + _rg.uniform(0.3, 0.6))
+    if CL1.get("east_bay"):
+        def _hang(horiz, a, c):                                 # one garment on a hanger: horiz = rod runs east-west, a = place along it, c = rod centre line
+            ln = _rg.choice([2.3, 2.6, 2.9, 3.3]) * _rg.uniform(0.92, 1.05)
+            col = paint(_rg.choice(GARMENTS))
+            if horiz:
+                box("Brushed Nickel", a + 0.03, a + 0.05, c - 0.02, c + 0.02, ZR - 0.12, ZR + 0.07)
+                box(col, a, a + 0.07, c - 0.72, c + 0.72, ZR - 0.12 - ln, ZR - 0.12)
+            else:
+                box("Brushed Nickel", c - 0.02, c + 0.02, a + 0.03, a + 0.05, ZR - 0.12, ZR + 0.07)
+                box(col, c - 0.72, c + 0.72, a, a + 0.07, ZR - 0.12 - ln, ZR - 0.12)
+        for sgn, yw in ((1, by0), (-1, by1)):
+            a = bx0 + 0.25
+            while a < bx1 - 2 * RO - 0.3:
+                _hang(True, a, yw + sgn * RO); a += _rg.uniform(0.13, 0.2)
+        a = by0 + 2 * RO + 0.05
+        while a < by1 - 2 * RO - 0.1:
+            _hang(False, a, bx1 - RO); a += _rg.uniform(0.13, 0.2)
+        for zs in SHOE_Z:                                       # pairs of shoes
+            a = ya + 0.15
+            while a < yb - 0.8:
+                if _rg.random() < 0.8:
+                    col = paint(_rg.choice(["#2B2420", "#6E4B32", "#E8E6E1", "#1E1E1E"]))
+                    for o in (0, 0.38):
+                        box(col, xf + 0.12, bx1 - 0.1, a + o, a + o + 0.3, zs + TH, zs + TH + 0.32)
+                a += 0.95
+        for (cx0, cx1, cy0, cy1) in ([(bx0 + 0.2, (bx0 + bx1 - UD) / 2 - 0.2, by0 + 0.1, by0 + UD - 0.15), ((bx0 + bx1 - UD) / 2 + 0.2, bx1 - UD - 0.2, by0 + 0.1, by0 + UD - 0.15),
+                                      (bx0 + 0.2, (bx0 + bx1 - UD) / 2 - 0.2, by1 - UD + 0.15, by1 - 0.1), ((bx0 + bx1 - UD) / 2 + 0.2, bx1 - UD - 0.2, by1 - UD + 0.15, by1 - 0.1),
+                                      (bx1 - UD + 0.15, bx1 - 0.1, ua + 0.25, (ua + ub) / 2 - 0.25), (bx1 - UD + 0.15, bx1 - 0.1, (ua + ub) / 2 + 0.25, ub - 0.25)]):
+            for zs in (ZU + TH, zm + TH / 2):                   # folded stacks and bins in the cubbies
+                if _rg.random() < 0.75:
+                    box(paint(_rg.choice(GARMENTS)), cx0, cx1, cy0, cy1, zs, zs + _rg.uniform(0.35, 0.75))
 
 MATERIALS.update({
     "Rubber": dict(color="#1F2121", rough=0.95),
