@@ -184,11 +184,6 @@
     26.001,
     8.7
    ],
-   "Light Bath1 shower 15": [
-    40.449,
-    31.202,
-    8.7
-   ],
    "Light Bath1 toilet 16": [
     34.8,
     31.099,
@@ -4177,64 +4172,6 @@
    }
   },
   {
-   "id": "can_light_12",
-   "name": "Wet rated LED wafer, 6 in (shower)",
-   "category": "Lighting",
-   "system": "electrical.lighting",
-   "room": "Bath 1 shower",
-   "layer": "lighting",
-   "builder": "can_light",
-   "size": [
-    6.7,
-    0.5
-   ],
-   "at": [
-    40.449,
-    31.202,
-    9
-   ],
-   "facing": 0,
-   "slope": 0,
-   "info": {
-    "model": "Juno WF6 90 CRI wafer, wet location listed (plain)",
-    "price": "private",
-    "links": [
-     [
-      "Juno wafers (Bees Lighting)",
-      "https://www.beeslighting.com/collections/canless-recessed-lighting"
-     ]
-    ],
-    "specs": [
-     [
-      "Light",
-      "About 1,000 lm, fixed color temperature"
-     ],
-     [
-      "CRI",
-      "90"
-     ],
-     [
-      "Rating",
-      "Wet location, for over the shower"
-     ],
-     [
-      "Control",
-      "Its own paddle, Inovelli normal mode"
-     ],
-     [
-      "Ceiling",
-      "9.00 ft, flat"
-     ]
-    ],
-    "notes": [
-     "The Hue Slim is IP44 (damp), not wet rated, so the light directly over the shower is a plain wet rated wafer.",
-     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant.",
-     "A wafer light needs only about 1 in of depth, which suits the SIP roof panels where a can would not fit; its wiring and box still have to be planned with the panel maker. Positions are the model's lighting plan, not on U-11 (ASSUMED)."
-    ],
-    "placement": "Ceiling of Bath 1 shower, x 40.4 ft, y 31.2 ft."
-   }
-  },
-  {
    "id": "can_light_13",
    "name": "Hue Slim downlight, 6 in",
    "category": "Lighting",
@@ -5266,6 +5203,189 @@
      "Added 11/30/2026 (owner): the hall between the pocket door and the corner was dark. On the hall switch with the other three hall wafers. Position ASSUMED, not on U-11."
     ],
     "placement": "Ceiling of the hall between the pocket door and the corner, x 14.4 ft, y 19.0 ft."
+   }
+  },
+  {
+   "id": "shower_wash_s",
+   "name": "Wall wash downlight, 2 in, wet rated (shower)",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1 shower",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    2.8,
+    0.5
+   ],
+   "at": [
+    40.483,
+    31.75,
+    9.0
+   ],
+   "facing": 0,
+   "slope": 0.0,
+   "aim": [
+    0,
+    0.55,
+    -0.835
+   ],
+   "beam": 70,
+   "lumens": 900,
+   "info": {
+    "model": "2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)",
+    "price": "private",
+    "links": [
+     [
+      "WAC Aether 2 in invisible wall wash, wet location (example)",
+      "https://build.com/wac-lighting-r2arwl-a/s1523662"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"
+     ],
+     [
+      "Rating",
+      "Wet location (ETL), for over the shower"
+     ],
+     [
+      "Aim",
+      "Washes the south wall and niche from about 1 ft off it"
+     ],
+     [
+      "Control",
+      "Phase dimmable; on the shower paddle, Inovelli in normal mode"
+     ]
+    ],
+    "notes": [
+     "Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
+     "Replaces the 6 in wet rated wafer that was centred over the shower.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Shower ceiling, x 40.5 ft, y 31.8 ft."
+   }
+  },
+  {
+   "id": "shower_wash_n",
+   "name": "Wall wash downlight, 2 in, wet rated (shower)",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1 shower",
+   "layer": "lighting",
+   "builder": "can_light",
+   "size": [
+    2.8,
+    0.5
+   ],
+   "at": [
+    40.483,
+    24.2,
+    9.0
+   ],
+   "facing": 0,
+   "slope": 0.0,
+   "aim": [
+    0,
+    -0.55,
+    -0.835
+   ],
+   "beam": 70,
+   "lumens": 650,
+   "info": {
+    "model": "2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)",
+    "price": "private",
+    "links": [
+     [
+      "WAC Aether 2 in invisible wall wash, wet location (example)",
+      "https://build.com/wac-lighting-r2arwl-a/s1523662"
+     ]
+    ],
+    "specs": [
+     [
+      "Light",
+      "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"
+     ],
+     [
+      "Rating",
+      "Wet location (ETL), for over the shower"
+     ],
+     [
+      "Aim",
+      "Washes the north wall over the bench from about 1 ft off it"
+     ],
+     [
+      "Control",
+      "Phase dimmable; on the shower paddle, Inovelli in normal mode"
+     ]
+    ],
+    "notes": [
+     "Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
+     "Replaces the 6 in wet rated wafer that was centred over the shower.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Shower ceiling, x 40.5 ft, y 24.2 ft."
+   }
+  },
+  {
+   "id": "shower_niche_led",
+   "name": "Niche LED strip, wet rated",
+   "category": "Lighting",
+   "system": "electrical.lighting",
+   "room": "Bath 1 shower",
+   "layer": "lighting",
+   "builder": "strip_light",
+   "size": [
+    46.0,
+    0.5,
+    0.5
+   ],
+   "at": [
+    40.483,
+    32.8,
+    4.65
+   ],
+   "facing": 0,
+   "lumens": 380,
+   "key": "Bath 1 niche",
+   "label": "Shower niche light",
+   "info": {
+    "model": "Wet location listed 24 V LED tape in a small aluminium channel with an opal lens, tucked behind the front edge of the niche top (MOCKUP)",
+    "price": null,
+    "links": [
+     [
+      "WAC InvisiLED Outdoor wet rated tape (example)",
+      "https://cdn.shopify.com/s/files/1/0503/4239/6071/files/invisiled-outdoor-wet-rated-led-tape-light-specification-guide-fix.pdf"
+     ],
+     [
+      "BTF-Lighting LM052 (camera flicker test)",
+      "https://www.thesmarthomehookup.com/a-zero-flicker-local-control-analog-led-strip-controller/"
+     ]
+    ],
+    "specs": [
+     [
+      "Strip",
+      "2700 K, CRI 90, about 100 lm per foot (e.g. WAC InvisiLED Outdoor, IP65, wet listed)"
+     ],
+     [
+      "Length",
+      "About 3 ft 10 in, wall to wall"
+     ],
+     [
+      "Driver",
+      "24 V class 2, outside the shower: in the master bath cabinet beside it or in the loft floor, with an access panel. A BTF-Lighting LM052 Zigbee dimmer if it should dim with the room"
+     ],
+     [
+      "Where",
+      "Front edge of the niche top, so you see the lit bottles and back, never the strip"
+     ]
+    ],
+    "notes": [
+     "The lit niche is what the eye goes to in the first reference photo. It also works as a soft night light for the bath on its own.",
+     "Schluter's LIPROTEC niche is the tile world's packaged version (UL 2108, IP67, but 3000 K and sized 12 x 20 in), not wall to wall.",
+     "Lighting plan 11/29/2026 (owner): Zigbee lights on Home Assistant, wall switches are Inovelli Blue 2-1 in smart bulb mode, bound to their lights so on, off and dimming work even with Home Assistant down. Color temperature shifts and scenes need Home Assistant."
+    ],
+    "placement": "Bath 1 shower, x 40.5 ft, y 32.8 ft."
    }
   },
   {

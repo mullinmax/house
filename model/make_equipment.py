@@ -1897,6 +1897,10 @@ def _light_kind(room):
     if room == "Bath1 shower": return "wet"
     if room in ("Pantry", "Utility", "Laundry", "Closet 1"): return "plain"
     return "hue"
+# Master shower microcement mockup (owner, 12/11/2026): the wet rated wafer is replaced by two small wall washers and the niche
+# strip, [furnishings] wetroom item lights = "wash".
+_WR = next((i for i in CFG.get("furnishings", {}).get("items", []) if i.get("type") == "wetroom"), {})
+SHOWER_WASH = _WR.get("lights") == "wash"
 _n_cl = 0
 for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "models", "manifest.json"))).get("lights", []):
     _nm = _L["name"]
@@ -1915,6 +1919,9 @@ for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
     _ceil = ["Ceiling", f"{_z:.2f} ft" + (f", sloped {abs(_sl) * 12:.2f}:12" if abs(_sl) > 0.001 else ", flat")]
     _n_cl += 1
     _P = LIGHT_PRODUCT[_light_kind(_L["room"])]
+    if _nm == "Light Bath1 shower 15" and SHOWER_WASH:     # the shower's wafer gives way to the wall washers below
+        FAN_META["replace_nodes"] += [f"{_nm} {p_}".replace(" ", "_") for p_ in ("base", "lens", "trim")]
+        continue
     items.append(dict(id=f"can_light_{_n_cl:02d}", name=_P["name"], category="Lighting",
         system="electrical.lighting", room=_rm, layer="lighting", builder="can_light", size=[_P["dia"], 0.5],
         at=[_x, _y, _z], facing=0, slope=_sl,
@@ -1951,6 +1958,34 @@ def light(id, name, room, builder, size, at, facing, model, specs, notes, glow=N
         info=dict(model=model, price=PRICE_PRIVATE if price else None, links=links or [], specs=specs, notes=notes + [LIGHT_PLAN_NOTE], placement=f"{room}, x {at[0]:.1f} ft, y {at[1]:.1f} ft.")))
     for g in (glow or []):
         LIGHTS_ADDED.append(dict(at=g, lm=lm, room=room))
+
+# ------------------------------------------------------------------ master shower lights (owner, 12/11/2026)
+# Microcement has no grout lines, so the light makes the room: in both of the owner's reference photos the walls glow because
+# light grazes them and the niche is lit from inside. Two 2 in wet listed wall washers in the 9 ft ceiling, one about 1 ft off
+# the south (niche) wall and one over the bench washing the north wall, plus a wet listed LED strip behind the niche's top edge.
+# All 2700 K, CRI 90, on the master bath's shower switch. Faces from make_house: shower x 38.47-42.5, south wall 32.77, bench
+# north wall 22.92, niche shelf 3.5 ft, top 4.67 ft.
+if SHOWER_WASH:
+    _WASH_LINK = ["WAC Aether 2 in invisible wall wash, wet location (example)", "https://build.com/wac-lighting-r2arwl-a/s1523662"]
+    _TAPE_LINK = ["WAC InvisiLED Outdoor wet rated tape (example)", "https://cdn.shopify.com/s/files/1/0503/4239/6071/files/invisiled-outdoor-wet-rated-led-tape-light-specification-guide-fix.pdf"]
+    _XC = (38.466 + 42.5) / 2
+    for _id, _y, _ay, _lm, _wall in (("shower_wash_s", 31.75, 0.55, 900, "the south wall and niche"), ("shower_wash_n", 24.2, -0.55, 650, "the north wall over the bench")):
+        items.append(dict(id=_id, name="Wall wash downlight, 2 in, wet rated (shower)", category="Lighting", system="electrical.lighting", room="Bath 1 shower", layer="lighting",
+            builder="can_light", size=[2.8, 0.5], at=[round(_XC, 3), _y, 9.0], facing=0, slope=0.0, aim=[0, _ay, -0.835], beam=70, lumens=_lm,
+            info=dict(model="2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)", price=PRICE_PRIVATE, links=[_WASH_LINK],
+                specs=[["Light", "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"], ["Rating", "Wet location (ETL), for over the shower"], ["Aim", f"Washes {_wall} from about 1 ft off it"],
+                       ["Control", "Phase dimmable; on the shower paddle, Inovelli in normal mode"]],
+                notes=["Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
+                       "Replaces the 6 in wet rated wafer that was centred over the shower.", LIGHT_PLAN_NOTE],
+                placement=f"Shower ceiling, x {_XC:.1f} ft, y {_y:.1f} ft.")))
+    light("shower_niche_led", "Niche LED strip, wet rated", "Bath 1 shower", "strip_light", [46.0, 0.5, 0.5], [round(_XC, 3), 32.80, 4.65], 0,
+          "Wet location listed 24 V LED tape in a small aluminium channel with an opal lens, tucked behind the front edge of the niche top (MOCKUP)",
+          [["Strip", "2700 K, CRI 90, about 100 lm per foot (e.g. WAC InvisiLED Outdoor, IP65, wet listed)"], ["Length", "About 3 ft 10 in, wall to wall"],
+           ["Driver", "24 V class 2, outside the shower: in the master bath cabinet beside it or in the loft floor, with an access panel. A BTF-Lighting LM052 Zigbee dimmer if it should dim with the room"],
+           ["Where", "Front edge of the niche top, so you see the lit bottles and back, never the strip"]],
+          ["The lit niche is what the eye goes to in the first reference photo. It also works as a soft night light for the bath on its own.",
+           "Schluter's LIPROTEC niche is the tile world's packaged version (UL 2108, IP67, but 3000 K and sized 12 x 20 in), not wall to wall."],
+          lm=0, lumens=380, links=[_TAPE_LINK, LM052], key="Bath 1 niche", label="Shower niche light")
 
 # study camera panels: east wall either side of the monitor, north one the key (window side), south one the fill
 for _id, _y, _role in (("study_panel_key", 1.6, "Key"), ("study_panel_fill", 5.4, "Fill")):
