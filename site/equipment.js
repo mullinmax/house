@@ -352,7 +352,7 @@ function printMat(key, w, h, draw, rough = 0.12, metal = 0.3) {      // a printe
 // Ceiling fan (owner, 11/19/2026). Local inches: origin at the canopy on the ceiling, everything hangs below it
 // (negative y). size = [blade sweep, canopy to blade plane]; it.slope = ceiling rise per foot toward local +z (north).
 // The blades are a separate "rotor" that buildEquipment keeps apart from the bake, so the walkthrough can spin them.
-function ceilingFan(s, it) {
+function ceilingFanGeneric(s, it) {
   const [sweep, drop] = s, g = new THREE.Group();
   const black = mat('fan matte black', 0x1b1c1d, 0.55, 0.25), oak = mat('fan blade oak', 0xb89468, 0.6, 0);
   const opal = mat('fan light opal', 0xf4f1ea, 0.4, 0, { emissive: 0xfff3dc, emissiveIntensity: 0.25 });
@@ -377,6 +377,78 @@ function ceilingFan(s, it) {
   return g;
 }
 
+// it.style picks the owner's chosen fan (12/11/2026), after the maker's photos and spec sheets; no style = the old generic fan.
+//   simple:  Minka Aire Simple (F786/F787): coal, slim motor, three slim propeller blades of coal ABS, 14 degrees
+//   concept: Minka Aire Concept IV 54 (F465L-CL): coal, wide low drum with an etched opal light flush in its bottom, three coal metal paddles
+//   dyno:    Minka Aire Dyno XL 60 (F1001-CL): coal, flat motor, five coal plywood blades 23.5 x 5.4 in, 12 degrees, etched lens 7 in across
+//   barn:    Minka Aire Barn 65 (F864L-HBZ): heirloom bronze windmill, ten barnwood slats on bronze arms off a ring, clear ribbed glass light
+const FAN_STYLE = {
+  simple:  { body: 0x232425, blade: 0x26272a, bladeRough: 0.45, motorR: 3.6, motorH: 2.4, capR: 2.6, nb: 3, pitch: 14, prop: true },
+  concept: { body: 0x232425, blade: 0x2a2b2d, bladeRough: 0.4, bladeMetal: 0.35, motorR: 7.2, motorH: 3.0, capR: 0, nb: 3, pitch: 14, paddle: [5.0, 6.4], lens: 6.2 },
+  dyno:    { body: 0x232425, blade: 0x2b2c2e, bladeRough: 0.6, motorR: 5.4, motorH: 2.6, capR: 0, nb: 5, pitch: 12, paddle: [5.39, 5.39], bladeLen: 23.5, lens: 3.5 },
+  barn:    { body: 0x4a3a2b, bodyRough: 0.55, bodyMetal: 0.45, blade: 0x6e6458, bladeRough: 0.85, motorR: 6.0, motorH: 4.0, capR: 0, nb: 10, pitch: 16, slat: true, glass: true },
+};
+function bladeGeo(len, w0, w1, prop) {               // a flat blade in its own plane, root at x = 0, tip at x = len, rounded tip
+  const sh = new THREE.Shape();
+  if (prop) {                                         // propeller: narrow neck, widest a third out, tapering to a rounded tip, swept back
+    sh.moveTo(0, -0.9); sh.bezierCurveTo(len * 0.25, -2.8, len * 0.45, -2.9, len * 0.8, -2.0);
+    sh.quadraticCurveTo(len * 1.0, -1.4, len * 0.98, 0.2); sh.quadraticCurveTo(len * 0.9, 1.3, len * 0.6, 1.5);
+    sh.bezierCurveTo(len * 0.35, 1.9, len * 0.15, 1.4, 0, 0.9); sh.lineTo(0, -0.9);
+  } else {
+    const r = Math.min(w1 / 2, 2.0);
+    sh.moveTo(0, -w0 / 2); sh.lineTo(len - r, -w1 / 2); sh.quadraticCurveTo(len, -w1 / 2, len, -w1 / 2 + r);
+    sh.lineTo(len, w1 / 2 - r); sh.quadraticCurveTo(len, w1 / 2, len - r, w1 / 2); sh.lineTo(0, w0 / 2); sh.lineTo(0, -w0 / 2);
+  }
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.28, bevelEnabled: false, curveSegments: 10 });
+  geo.translate(0, 0, -0.14); geo.rotateX(-Math.PI / 2);    // shape's y becomes local z: the blade lies flat in the x-z plane
+  return geo;
+}
+function ceilingFan(s, it) {
+  const [sweep, drop] = s, g = new THREE.Group(), st = FAN_STYLE[it.style];
+  if (!st) return ceilingFanGeneric(s, it);
+  const body = mat(`fan body ${it.style}`, st.body, st.bodyRough ?? 0.5, st.bodyMetal ?? 0.25);
+  const bl = mat(`fan blade ${it.style}`, st.blade, st.bladeRough, st.bladeMetal || 0);
+  const cnp = new THREE.Group(); cnp.rotation.x = Math.atan(-(it.slope || 0)); g.add(cnp);
+  cyl(cnp, 3.0, 3.4, body, 0, -1.2, 0, 'y', 32, 3.25);              // canopy (6.5 in across), tucked into the ceiling
+  const mTop = -drop + st.motorH * 0.6, mBot = mTop - st.motorH;
+  cyl(g, 0.38, Math.max(0.1, -2.6 - mTop), body, 0, (mTop - 2.6) / 2, 0, 'y', 12);   // 3/4 in downrod
+  cyl(g, 1.1, 1.3, body, 0, -2.4, 0, 'y', 16);                          // ball
+  cyl(g, 1.4, 1.0, body, 0, mTop + 0.5, 0, 'y', 16);                    // coupler
+  if (st.prop) {                                                         // Simple: a slim can, rounded off below
+    cyl(g, st.motorR * 0.8, st.motorH, body, 0, (mTop + mBot) / 2, 0, 'y', 32, st.motorR);
+    const cap = add(g, new THREE.SphereGeometry(st.motorR, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), body, 0, mBot, 0); cap.scale.y = 0.45;
+  } else if (st.glass) {                                                 // Barn: drum, a band, then the clear ribbed glass light under it
+    cyl(g, st.motorR * 0.85, st.motorH, body, 0, (mTop + mBot) / 2, 0, 'y', 40, st.motorR);
+    cyl(g, st.motorR * 0.75, 0.8, body, 0, mBot - 0.4, 0, 'y', 40);
+    const glass = mat('fan ribbed glass', 0xf2efe6, 0.15, 0, it.light ? { emissive: 0xfff3dc, emissiveIntensity: 0.35, transparent: true, opacity: 0.85 } : { transparent: true, opacity: 0.6 });
+    cyl(g, 4.2, 4.2, glass, 0, mBot - 0.8 - 2.1, 0, 'y', 24, 4.6);      // 24 flats read as the ribs
+    cyl(g, 1.0, 0.8, body, 0, mBot - 0.8 - 4.6, 0, 'y', 16);            // finial
+  } else {                                                               // Concept IV and Dyno XL: a low drum with the light lens flush under it
+    cyl(g, st.motorR * 0.92, st.motorH, body, 0, (mTop + mBot) / 2, 0, 'y', 48, st.motorR);
+    const lens = mat('fan etched lens', 0xeeebe4, 0.5, 0, it.light ? { emissive: 0xfff3dc, emissiveIntensity: 0.3 } : {});
+    cyl(g, st.lens, 0.5, lens, 0, mBot - 0.25, 0, 'y', 40, st.lens * 0.96);
+  }
+  const rotor = new THREE.Group(); rotor.name = 'rotor';
+  const n = st.nb, pitch = THREE.MathUtils.degToRad(st.pitch);
+  for (let k = 0; k < n; k++) {
+    const arm = new THREE.Group(); arm.rotation.y = (k / n) * Math.PI * 2; rotor.add(arm);
+    if (st.slat) {                                                       // Barn: bronze arm out to each slat, slats from 40% of the radius to the tip
+      const r0 = sweep / 2 * 0.38, len = sweep / 2 - r0;
+      box(arm, r0 - st.motorR + 1.5, 0.45, 0.9, body, st.motorR - 0.5 + (r0 - st.motorR + 1.5) / 2, 0.3, 0);
+      const b = add(arm, bladeGeo(len, 3.2, 4.0, false), bl, r0 - 1.0, 0, 0); b.rotation.x = pitch;
+    } else if (st.prop) {
+      const r0 = st.motorR - 0.6, len = sweep / 2 - r0;
+      const b = add(arm, bladeGeo(len, 0, 0, true), bl, r0, 0, 0); b.rotation.x = pitch;
+    } else {                                                             // paddles on a short iron from under the drum's rim
+      const len = st.bladeLen || (sweep / 2 - st.motorR + 0.5), r0 = sweep / 2 - len;
+      box(arm, Math.max(1.5, r0 - st.motorR + 2.5), 0.4, 1.4, body, st.motorR - 1.0 + Math.max(1.5, r0 - st.motorR + 2.5) / 2, 0, 0);
+      const b = add(arm, bladeGeo(len, st.paddle[0], st.paddle[1], false), bl, r0, 0, 0); b.rotation.x = pitch;
+    }
+  }
+  rotor.userData.hub = [0, (mTop + mBot) / 2 - st.motorH * 0.1, 0];
+  g.userData.rotor = rotor;
+  return g;
+}
 const BUILD = {
   ceiling_fan: ceilingFan,
   inline_fan(s) {                  // EC mixed flow inline duct fan: black round body along the duct (local z, air out the front), collars (8 in unless given), mounting feet

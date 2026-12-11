@@ -3212,6 +3212,7 @@
    "slope": -0.3183,
    "blades": 3,
    "light": false,
+   "style": "concept",
    "info": {
     "model": "Minka Aire Concept IV 54 in, F465L-CL, Bond built in (its light kit left off)",
     "price": "private",
@@ -3279,6 +3280,7 @@
    "slope": -0.3183,
    "blades": 3,
    "light": false,
+   "style": "simple",
    "info": {
     "model": "Minka Aire Simple 44 in, F786-CL (coal), remote RC400 run through a Bond Bridge Pro; no light",
     "price": "private",
@@ -3350,6 +3352,7 @@
    "slope": 0.0,
    "blades": 3,
    "light": false,
+   "style": "simple",
    "info": {
     "model": "Minka Aire Simple 44 in, F786-CL (coal), remote RC400 run through a Bond Bridge Pro; no light",
     "price": "private",
@@ -3416,6 +3419,7 @@
    "slope": -0.3183,
    "blades": 3,
    "light": false,
+   "style": "simple",
    "info": {
     "model": "Minka Aire Simple 44 in, F786-CL (coal), remote RC400 run through a Bond Bridge Pro; no light",
     "price": "private",
@@ -3487,8 +3491,9 @@
    ],
    "facing": 0,
    "slope": -0.3183,
-   "blades": 3,
+   "blades": 5,
    "light": false,
+   "style": "dyno",
    "info": {
     "model": "Minka Aire Dyno XL 60 in, F1001-CL (coal), Bond built in (its light kit left off)",
     "price": "private",
@@ -3501,7 +3506,7 @@
     "specs": [
      [
       "Size",
-      "60 in, 3 blades"
+      "60 in, 5 blades"
      ],
      [
       "Blades",
@@ -3557,6 +3562,7 @@
    "slope": 0.1667,
    "blades": 10,
    "light": true,
+   "style": "barn",
    "light_z": 8.55,
    "lumens": 816,
    "info": {

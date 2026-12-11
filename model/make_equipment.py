@@ -1802,7 +1802,7 @@ SLOPE_NOTE = ("On the sloped ceiling the fan needs a fan rated box fixed to the 
               "panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree.")
 HA_NOTE = ("For Home Assistant later: a DC fan with a local network control, or a radio remote fan run through a bridge such as Bond, so speed, "
            "direction and the light can be automated. Model ASSUMED.")
-def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3, model=None, extra=(), links=()):
+def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3, model=None, extra=(), links=(), style=None):
     c, slope = ceiling_at(x, y)
     drop = round((c - blade_z) * 12, 1)
     rod = max(0.0, drop - 9.0)                               # canopy, ball and motor take about 9 in
@@ -1815,7 +1815,7 @@ def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3,
     if slope:
         specs.append(["Mount", f"Sloped ceiling, {abs(slope) * 12:.2f}:12"])
     items.append(dict(id=id, name="Ceiling fan" + (" with light" if light else ""), category="Ceiling fan", system="electrical.fans", room=room, layer="fans",
-        builder="ceiling_fan", size=[sweep, drop], at=[x, y, round(c, 3)], facing=0, slope=round(slope, 4), blades=blades, light=bool(light),
+        builder="ceiling_fan", size=[sweep, drop], at=[x, y, round(c, 3)], facing=0, slope=round(slope, 4), blades=blades, light=bool(light), **({'style': style} if style else {}),
         **(dict(light_z=round(blade_z - 0.45, 2), lumens=light) if light and not isinstance(light, bool) else {}),
         info=dict(model=model or (f"{sweep} in DC ceiling fan, matte black with light oak blades" + (", LED light kit" if light else "") + " (ASSUMED)"),
                   **(dict(price=PRICE_PRIVATE, links=[list(l) for l in links]) if links else {}), specs=specs, notes=notes + ([SLOPE_NOTE] if slope else []) + ([] if model else [HA_NOTE]),
@@ -1828,11 +1828,11 @@ def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3,
 # The owner's fan picks (12/7 to 12/11/2026, doc "Efficient Home Assistant ceiling fans"): Minka Aire DC fans, Bond for Home Assistant (speed,
 # direction), no fan light in use except over the dining table (owner, 12/8/2026: "just use the fan's light"). The bedrooms and study keep a
 # tunable Hue Slim wafer of their own, moved clear of the blades (LIGHT_SHIFT), in place of the old Hue light kits.
-_SIMPLE = dict(model="Minka Aire Simple 44 in, F786-CL (coal), remote RC400 run through a Bond Bridge Pro; no light",
+_SIMPLE = dict(style="simple", model="Minka Aire Simple 44 in, F786-CL (coal), remote RC400 run through a Bond Bridge Pro; no light",
                extra=[["Airflow", "About 1,626 CFM at 3.7 W on low (maker's figure); 6 speeds and reverse"], ["Control", "RC400 remote codes learned by the Bond Bridge Pro (Home Assistant)"],
                       ["Slope", "A245 slope kit on the north roof"]],
                links=[["Minka Aire Simple (52 in page; the 44 in is F786-CL)", "https://www.beeslighting.com/products/minka-aire-f787-cl-simple-52-inch-propeller-outdoor-ceiling-fan-with-remote-coal-finish"]])
-fan("fan_bed1", "Bedroom 1", 37.6, 6.6, 54, 8.5, False, ["Over the middle of the bed, so on a warm night the downdraft reaches the bed."],
+fan("fan_bed1", "Bedroom 1", 37.6, 6.6, 54, 8.5, False, style="concept", notes=["Over the middle of the bed, so on a warm night the downdraft reaches the bed."],
     model="Minka Aire Concept IV 54 in, F465L-CL, Bond built in (its light kit left off)",
     extra=[["Airflow", "About 1,668 CFM at 2.6 W on low, 6,249 CFM at 32.4 W on high (maker's figures)"], ["Slope", "Needs Minka's sloped ceiling adapter on the north roof"]],
     links=[["Minka Aire Concept IV 54 (Lamps Plus)", "https://www.lampsplus.com/products/86R34"]])
@@ -1849,7 +1849,7 @@ fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 44, 8.5, False, [
     "air over the whole room.",
     "Warm air from the computers rises toward the high side, where the high return is. The fan mixes; it does not move air out of the room. The supply and "
     "returns still do that, so this is a companion to the ducts, not a fix for an undersized one."], **_SIMPLE)
-fan("fan_living", "Living", 23.89, 28.75, 60, 12.5, False, model="Minka Aire Dyno XL 60 in, F1001-CL (coal), Bond built in (its light kit left off)",
+fan("fan_living", "Living", 23.89, 28.75, 60, 12.5, False, style="dyno", blades=5, model="Minka Aire Dyno XL 60 in, F1001-CL (coal), Bond built in (its light kit left off)",
     extra=[["Airflow", "1,807 CFM at 3.2 W on low, 5,987 CFM at 34.1 W on high (maker's figures)"], ["Downrod", "Up to 72 in; rated for slopes to 18 degrees"]],
     links=[["Minka Aire Dyno XL 60 (Bees Lighting)", "https://www.beeslighting.com/products/minka-aire-f1001-bbr-cl-minka-aire-dyno-xl-60-smart-ceiling-fan-dc-brushed-brass-coal-black"]],
     notes=["Trial fan (owner, 11/19/2026: try one, it may come out later). Centred over the living room "
@@ -1858,7 +1858,7 @@ fan("fan_living", "Living", 23.89, 28.75, 60, 12.5, False, model="Minka Aire Dyn
     "with the blades 12 ft 6 in up. In winter, on low in reverse, it pushes the warm air that collects up under this tall ceiling back down to the seating.",
     "Raised from 10 ft (owner, 12/7/2026) so someone sitting at the north end of the loft balcony sees the whole TV under the blades. 12 ft 6 in clears a seated eye "
     "(on the balcony deck or a chair) to every corner of a 70 in TV; a standing eye needs about 13 ft 9 in."])
-fan("fan_family", "Dining", 23.9, 43.3, 65, 9.0, 816, model="Minka Aire Barn 65 in, F864L-HBZ (heirloom bronze, barnwood blades), Bond built in", blades=10,
+fan("fan_family", "Dining", 23.9, 43.3, 65, 9.0, 816, style="barn", model="Minka Aire Barn 65 in, F864L-HBZ (heirloom bronze, barnwood blades), Bond built in", blades=10,
     extra=[["Airflow", "3,364 CFM at 4.9 W on low, 8,707 CFM at 50.5 W on high (maker's figures)"],
            ["Built in light", "30 W LED under the motor, about 816 delivered lumens (the maker's sheets disagree), CRI 90, dimmable through Bond, colour temperature picked once with a switch (2700 to 5000 K); not tunable from Home Assistant. The table's light (owner, 12/8/2026)"],
            ["Slope", "Rated for ceilings up to 18 degrees; downrod 10 in included, longer to order"]],
