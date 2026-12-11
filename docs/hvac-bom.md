@@ -73,7 +73,7 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 6 in round pipe, 30 ga snap lock | Supply | 10 | x 5 ft | 42 ft in the model |  |
 | 7 in round pipe, 30 ga snap lock | Supply | 5 | x 5 ft | 19 ft in the model |  |
 | 8 in round pipe, 30 ga snap lock | ERV | 4 | x 5 ft | 17 ft in the model |  |
-| 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 5 | x 5 ft | 20 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
+| 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 5 | x 5 ft | 22 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 8 in round pipe, 30 ga snap lock | Exhaust | 10 | x 5 ft | 41 ft in the model |  |
 | 8 in round pipe, 30 ga snap lock | Supply | 12 | x 5 ft | 52 ft in the model |  |
 | 10 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 4 | x 5 ft | 16 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
@@ -173,13 +173,13 @@ Estimated from the joint and length counts above.
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| Duct mastic, water based, UL 181 |  | 7 | gal | About 252 joints |  |
+| Duct mastic, water based, UL 181 |  | 7 | gal | About 253 joints |  |
 | Foil tape, UL 181A-P / 181B-FX |  | 11 | roll |  |  |
 | #8 x 1/2 in self drilling sheet metal screws | 3 per joint | 800 | ea |  |  |
 | Flex duct clamps or nylon duct ties | 2 per flex connection | 16 | ea |  |  |
-| Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap | Rigid every 5 ft, flex every 4 ft, rect every 4 ft | 99 | hangers | About 3 ft of strap each |  |
+| Hanger strap, 1 in galvanized or 1-1/2 in flex saddle strap | Rigid every 5 ft, flex every 4 ft, rect every 4 ft | 100 | hangers | About 3 ft of strap each |  |
 | Acoustic duct liner, 1 in | Main return box and trunk | 1 | roll |  | Often supplied by the sheet metal shop |
-| Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 42 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
+| Duct insulation wrap, R-8 with vapor jacket | ERV outdoor ducts | 44 | ft |  | Supply and return ducts sit inside the SIP envelope, so they do not need insulation by code |
 
 ## Every run in the model
 

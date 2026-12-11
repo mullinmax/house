@@ -1366,7 +1366,7 @@ if HSTYLE == "shelf_wrap" and WRAP_V == "2":
 # The ERV is balanced, so it gives nothing back for what the hood blows out. In a house this tight a 600 CFM hood would pull the whole
 # house under suction instead. A 10 in outdoor air duct, closed by a motorized damper, with an inline fan, all started by the hood:
 #   the ERV's fresh air hood on the west wall, made 12 in and shared through a wye just inside (owner, 11/21/2026: no second hole;
-#   10.8 ft from the ERV exhaust hood, 13.3 ft from the range hood cap: both over the 10 ft 1504.3 / Broan asks for). The fresh air hood is the south one
+#   12.5 ft from the ERV exhaust hood (10.8 until 12/11/2026), 13.3 ft from the range hood cap: both over the 10 ft 1504.3 / Broan asks for). The fresh air hood is the south one
 #   of the two ERV holes, at the pantry (owner, 11/22/2026: swap intake and exhaust so the shared intake duct is shorter), so the makeup air
 #   12/3/2026 (owner): the makeup air now goes into the RETURN side, not the kitchen supply duct. It runs east from the shared hood
 #   (fan and damper there, easy to reach over the pantry), turns north east of the ERV and drops into the top of the main return trunk
@@ -1377,7 +1377,10 @@ MUA_D = 10                                         # in. 600 CFM is about 1,100 
 def roof_under_n(y): return CFG["roof"]["north_wall_height"] + y * CFG["roof"]["north_pitch"] / 12 - 0.9
 MUA_Y0 = HP_S + 2.0 + 24.8 / 12 + 2.05                              # shares the ERV's fresh air opening (owner, 11/21/2026: no second hole in the wall); same y as OA_Y below.
                                                    # The south hole, by the pantry (owner, 11/22/2026: swapped with the exhaust so this duct is shorter)
-ERV_EX_Y = MUA_Y0 - 10.8                           # the ERV exhaust hood, 10.8 ft north, over bedroom 3's attic (where the fresh air hood was until 11/22/2026)
+ERV_EX_Y = MUA_Y0 - 12.5                           # the ERV exhaust hood, 12.5 ft north, over bedroom 3's attic (where the fresh air hood was until 11/22/2026).
+                                                   # Moved 1.7 ft north from 10.8 (owner, 12/11/2026): at y 22.88 it came through the wall on the posts and header that
+                                                   # carry wall B's LVL roof beam and on the SIP screw column into them (u 22.64); now it is a clear panel field
+                                                   # about 1 ft north of that framing
 SH_D = 12                                          # shared intake: 12 in hood and stub, about 870 ft per minute with the ERV (80) and the makeup air (600) both running
 SH_Z = 13.9                                        # centre of the shared stub through the wall and of the makeup air run straight off it; the insulated ERV intake (centre 12.76) passes under it
 SH_X = WALL_X + 0.1                                # the wye, just inside the wall
@@ -1489,10 +1492,14 @@ assert HY - OA_Y >= 10, "ERV intake within 10 ft of the range hood outlet (4101:
 # Fresh air from outdoors: off the wye at the shared hood, a short way north along the wall, then 45 degrees across to the south west port.
 ducts.append(dict(id="erv_wall_0", info_of="erv", type="erv", shape="round", size=8,
                   points=[[ERV_P4[0], ERV_P4[1], ERV_TOP], [ERV_P4[0], ERV_P4[1], SH_Z], [OA_X, ERV_P4[1] + (ERV_P4[0] - OA_X), SH_Z], [OA_X, OA_Y, SH_Z]]))
-# Stale air to outdoors: up from the south east port, west over the intake port to the wall, north along the wall sloping down to its hood.
-ERV_HOOD_Z = DECK + 4.8
+# Stale air to outdoors: up from the south east port, west over the intake port to the wall, north along the wall,
+# down at 45 degrees once clear of the intake, then level under wall B's roof beam line (y about 22.4 to 22.9: the LVL that carries the north roof panel joint, its posts and the west wall
+# jacks and header it bears on, ASSUMED bottom about 14.3 ft) to its hood about 1 ft north of that framing (owner, 12/11/2026).
+ERV_HOOD_Z = DECK + 3.55                           # 13.6 ft: the duct top stays about 5 in under the beam
 ducts.append(dict(id="erv_wall_1", info_of="erv", type="erv", shape="round", size=8,
-                  points=[[ERV_P3[0], ERV_P3[1], ERV_TOP], [ERV_P3[0], ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1], ERV_Z3], [OA_X, ERV_EX_Y, ERV_HOOD_Z], [-0.05, ERV_EX_Y, ERV_HOOD_Z]]))
+                  points=[[ERV_P3[0], ERV_P3[1], ERV_TOP], [ERV_P3[0], ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1] - 0.9, ERV_Z3],
+                          [OA_X, ERV_P3[1] - 0.9 - (ERV_Z3 - ERV_HOOD_Z), ERV_HOOD_Z],
+                          [OA_X, ERV_EX_Y, ERV_HOOD_Z], [-0.05, ERV_EX_Y, ERV_HOOD_Z]]))
 # Fresh air to building: up from the north east port, north over the heat pump beside the stale air main, onto the east half of the
 # trunk top and into the trunk about 2-1/2 ft past the plenum (clear of the heater, see the ERV notes).
 ducts.append(dict(id="erv_to_supply", info_of="erv", type="erv", shape="round", size=8,
