@@ -516,7 +516,20 @@ def sip_layers(frame, zbot, top, holes, top_in=None, u_ext=(0, 0), outer_holes=(
     panel("OSB", frame, E0, E0 + OSB, zbot, top, oh)
     panel("EPS Foam", frame, E0 + OSB, E0 + SIP_T - OSB, zbot, top, oh)
     panel("OSB", frame, E0 + SIP_T - OSB, E0 + SIP_T, zbot, top, holes)
-    panel("Drywall", frame, T - GYP, T, zbot, top_in or top, holes)
+    panel("Drywall", frame, T - GYP, T, zbot, clip_u(top_in or top, T, max(s_[2] for s_ in (top_in or top)) - T), holes)
+
+
+def clip_u(segs, ua, ub):
+    """top segments [u0, z0, u1, z1] cut to ua..ub: the gypsum stops at the inside corners, so with SIP panels off it doesn't
+    poke into the other wall's panel end as a white strip at the outside corner (owner 12/11/2026)"""
+    out = []
+    for u0, z0, u1, z1 in segs:
+        a, b = max(u0, ua), min(u1, ub)
+        if b - a < 1e-6:
+            continue
+        zf = lambda u: z0 + (z1 - z0) * (u - u0) / (u1 - u0) if u1 != u0 else z0
+        out.append([a, zf(a), b, zf(b)])
+    return out
 
 
 def ext_top(segs, u0, u1, zf):
