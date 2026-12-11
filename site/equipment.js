@@ -403,6 +403,27 @@ function bladeGeo(len, w0, w1, prop) {               // a flat blade in its own 
   geo.translate(0, 0, -0.14); geo.rotateX(-Math.PI / 2);    // shape's y becomes local z: the blade lies flat in the x-z plane
   return geo;
 }
+// Barn 65 (maker's photos): the ten slats hang in five pairs. Each pair shares one bronze bracket off the motor's side:
+// two arched straps, one rising over and down onto the upper slat, one curving out and down onto the lower slat, each
+// landing on a small dark bronze block screwed to the slat's top face. The two slats of a pair sit 18 degrees either side
+// of the bracket (so all ten are evenly spaced in plan) and about 2 1/2 in apart in height. Sizes are read off the photos.
+function barnPair(arm, sweep, st, body, bl, pitch) {
+  const a = Math.PI / 10, R = st.motorR, r0 = 9.5, len = sweep / 2 - r0, rb = 12.0;
+  const blk = mat('fan bracket block barn', 0x2e241b, 0.6, 0.4);
+  const P = (r, y, t) => new THREE.Vector3(r * Math.cos(t), y, -r * Math.sin(t));
+  box(arm, 1.6, 3.0, 2.2, body, R - 0.1, -0.4, 0);                       // the bracket's foot on the motor's side
+  for (const [side, yb, path] of [
+    [1, 0.6, [[R + 0.4, 0.8, 0], [8.2, 2.3, 0.25], [10.8, 2.4, 0.6], [rb, 1.35, 1]]],      // upper slat: up and over
+    [-1, -1.9, [[R + 0.4, -1.2, 0], [8.6, -0.6, 0.3], [11.2, -0.3, 0.7], [rb, -1.15, 1]]],  // lower slat: out and down
+  ]) {
+    const pts = path.map(([r, y, f]) => P(r, y, side * a * f));
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    add(arm, new THREE.TubeGeometry(curve, 24, 0.34, 8, false), body, 0, 0, 0);
+    const sub = new THREE.Group(); sub.rotation.y = side * a; sub.position.y = yb; arm.add(sub);
+    const b = add(sub, bladeGeo(len, 3.0, 4.6, false), bl, r0, 0, 0); b.rotation.x = pitch;
+    box(b, 2.6, 0.45, 1.6, blk, rb - r0, 0.14 + 0.22, 0);                // block on the slat's top face, under the strap's end
+  }
+}
 function ceilingFan(s, it) {
   const [sweep, drop] = s, g = new THREE.Group(), st = FAN_STYLE[it.style];
   if (!st) return ceilingFanGeneric(s, it);
@@ -421,8 +442,8 @@ function ceilingFan(s, it) {
     cyl(g, st.motorR * 0.85, st.motorH, body, 0, (mTop + mBot) / 2, 0, 'y', 40, st.motorR);
     cyl(g, st.motorR * 0.75, 0.8, body, 0, mBot - 0.4, 0, 'y', 40);
     const glass = mat('fan ribbed glass', 0xf2efe6, 0.15, 0, it.light ? { emissive: 0xfff3dc, emissiveIntensity: 0.35, transparent: true, opacity: 0.85 } : { transparent: true, opacity: 0.6 });
-    cyl(g, 4.2, 4.2, glass, 0, mBot - 0.8 - 2.1, 0, 'y', 24, 4.6);      // 24 flats read as the ribs
-    cyl(g, 1.0, 0.8, body, 0, mBot - 0.8 - 4.6, 0, 'y', 16);            // finial
+    cyl(g, 4.6, 1.8, glass, 0, mBot - 0.8 - 0.9, 0, 'y', 24, 3.8);      // shallow ribbed bowl (photos); 24 flats read as the ribs
+    cyl(g, 0.9, 0.5, body, 0, mBot - 0.8 - 2.05, 0, 'y', 16);           // finial
   } else {                                                               // Concept IV and Dyno XL: a low drum with the light lens flush under it
     cyl(g, st.motorR * 0.92, st.motorH, body, 0, (mTop + mBot) / 2, 0, 'y', 48, st.motorR);
     const lens = mat('fan etched lens', 0xeeebe4, 0.5, 0, it.light ? { emissive: 0xfff3dc, emissiveIntensity: 0.3 } : {});
@@ -432,10 +453,8 @@ function ceilingFan(s, it) {
   const n = st.nb, pitch = THREE.MathUtils.degToRad(st.pitch);
   for (let k = 0; k < n; k++) {
     const arm = new THREE.Group(); arm.rotation.y = (k / n) * Math.PI * 2; rotor.add(arm);
-    if (st.slat) {                                                       // Barn: bronze arm out to each slat, slats from 40% of the radius to the tip
-      const r0 = sweep / 2 * 0.38, len = sweep / 2 - r0;
-      box(arm, r0 - st.motorR + 1.5, 0.45, 0.9, body, st.motorR - 0.5 + (r0 - st.motorR + 1.5) / 2, 0.3, 0);
-      const b = add(arm, bladeGeo(len, 3.2, 4.0, false), bl, r0 - 1.0, 0, 0); b.rotation.x = pitch;
+    if (st.slat) {                                                       // Barn: see barnPair (two slats per bracket)
+      if (k % 2 === 0) barnPair(arm, sweep, st, body, bl, pitch);
     } else if (st.prop) {
       const r0 = st.motorR - 0.6, len = sweep / 2 - r0;
       const b = add(arm, bladeGeo(len, 0, 0, true), bl, r0, 0, 0); b.rotation.x = pitch;
