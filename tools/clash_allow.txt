@@ -105,3 +105,6 @@
 ^(washer_(drain|hot|cold)|hp_cond_(line|drop)) \[pipe\] vs framing\.wall\.\d+
 ^slab \[house slab\] vs washer_(drain|hot|cold) \[pipe\]
 ^attic\.deck \[house floor\] vs hp_cond_line \[pipe\] @trusses   # the condensate tube goes down through the deck into the wall
+# service feed (12/10/2026): bored through the studs and the cripples over the closet pocket door header in wall C, on purpose
+^service_feed \[pipe\] vs framing\.(wall|header)\.\d+ \[house framing\]
+^framing\.(wall|header)\.\d+ \[house framing\] vs service_feed \[pipe\]

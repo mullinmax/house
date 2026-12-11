@@ -652,6 +652,24 @@ ducts.append(dict(id="supply_trunk", name="Supply trunk", category="HVAC supply 
 ducts.append(dict(id="supply_plenum", info_of="supply_trunk", type="supply", shape="rect", size=[26, 24], parent=None, points=[[HP_CX, HP_N - 0.75, DECK + 1.0], [HP_CX, HP_N - 2.05, DECK + 1.0]]))
 def drop(x, y0, ys, zt=ZT):      # leave the trunk's side, drop into the truss space, run to ys
     return [[x, y0, DECK + 0.45], [x, y0 + (0.25 if ys > y0 else -0.25), zt], [x, ys, zt]]
+# Service feed crossing (owner, 12/10/2026): the 200 A cable runs west along the bottom of the truss space just south of the solid
+# truss ends over the closet. The ducts it passes under are strapped up tight to the attic deck, and the 8 in runs become a short
+# 10 x 6 in flat oval (about the same area as the 8 in round) where it crosses, so it has about 2 in of room under them.
+def ztop(d):                      # centre of a round d in duct strapped up to the underside of the attic deck
+    return round(CEIL + TRUSS_IN / 12 - d / 24 - 0.01, 3)
+SVC_YX = 17.95                   # where the service feed crosses, along the bottom chords (first web opening south of the solid ends)
+OVAL = [10, 6]                    # flat oval drawn as a 10 x 6 in box
+YOV = round(SVC_YX + 0.65, 2)     # the oval runs from the trunk takeoff to here, then a transition back to 8 in round
+ZOV = round(CEIL + TRUSS_IN / 12 - OVAL[1] / 24 - 0.01, 3)
+OVAL_NOTE = ("Service feed crossing (owner, 12/10/2026): from the trunk takeoff to about 2 ft south it is a 10 x 6 in flat oval strapped up to the attic deck, "
+             "then a transition back to 8 in round, also strapped up to the deck. The 200 A service cable passes under the oval along the bottom chords. "
+             "The oval has about the same area as the 8 in round; the balance check puts this register 1% lower than the plain 8 in.")
+def oval_drop(id, x, ys):         # the oval piece (drawn), and the round run's points from the transition on
+    ducts.append(dict(id=id + "_drop", info_of=id, type="supply", shape="round", size=8,
+                      points=[[x, YE + 0.75, DECK + 0.45], [x, YE + 1.0, ztop(8)]]))
+    ducts.append(dict(id=id + "_oval", info_of=id, type="supply", shape="rect", size=list(OVAL),
+                      points=[[x, YE + 1.0, ZOV], [x, YOV, ZOV]]))
+    return [[x, YOV, ztop(8)], [x, ys, ztop(8)]]
 
 # The floor trusses sit on one 16 in grid across the house (they run continuous over the interior walls), so every
 # truss bay lines up from room to room: trusses at x = TG + 4/3 k, bays centred halfway between (owner measured
@@ -801,15 +819,17 @@ ducts[-1]["cross_ok"] = 7                          # tools/truss_clash.py: this 
 supply("s_living2", "Living", 70, 7, drop(bay(29.7), YS, 22.62), dict(at=[bay(29.7), 22.9, ZT], size=[12, 6], wall=S),
        "Hall 1 has no supply of its own (owner, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening.")
 XC1 = bay(38.7)                                   # the closet's east bay (owner, 12/7/2026): it was over the west wall shelving; here it sits over the open floor of the
-supply("s_closet1", "Closet 1", 33, 6, drop(XC1, YS, 19.2), dict(at=[XC1, 19.2, CEIL - 0.02], size=[6, 10]),   # east bay, next to the exterior wall, and its air crosses the closet on the way out
+supply("s_closet1", "Closet 1", 33, 6, drop(XC1, YS, 19.2, ztop(6)), dict(at=[XC1, 19.2, CEIL - 0.02], size=[6, 10]),   # east bay, next to the exterior wall, and its air crosses the closet on the way out
        "Over the open middle of the closet's east bay, by the exterior wall, so the air sweeps the whole closet on its way out through the doors (owner, 12/7/2026). "
        "Its own truss bay: the master shower exhaust is one bay east and the master bedroom supply takeoffs are on the trunk's other face.")
 XB1A, XB1 = bay(34.7), bay(36.0)                  # bath 1 and the loft in neighbouring bays (16 in trusses leave too little room for both in one)
-supply("s_bath1", "Bath 1", 49, 6, drop(XB1A, YS, 27.6), dict(at=[XB1A, 27.6, CEIL - 0.02], size=[10, 6]), "Runs in the loft floor.")
-supply("s_loft", "Loft", 88, 8, drop(XB1, YS, 24.6) + [[XB1, 24.6, DECK + 0.01]], dict(at=[XB1, 24.6, DECK + 0.01], size=[12, 4]),
-       "Floor register in the loft. 8 in, up from 6 in: the run stays in one truss bay, so the 6 in limit on crossing trusses does not apply (duct balance check, 11/18/2026).")
+supply("s_bath1", "Bath 1", 49, 6, drop(XB1A, YS, 27.6, ztop(6)), dict(at=[XB1A, 27.6, CEIL - 0.02], size=[10, 6]), "Runs in the loft floor.")
+supply("s_loft", "Loft", 88, 8, oval_drop("s_loft", XB1, 24.6) + [[XB1, 24.6, DECK + 0.01]], dict(at=[XB1, 24.6, DECK + 0.01], size=[12, 4]),
+       "Floor register in the loft. 8 in, up from 6 in: the run stays in one truss bay, so the 6 in limit on crossing trusses does not apply (duct balance check, 11/18/2026).", el=6)
+ducts[-1]["info"]["notes"].append(OVAL_NOTE)
 for k, x in enumerate([31.7, 37.7]):
-    supply(f"s_family{k+1}", "Entry / family", 112, 8, drop(bay(x), YS, YC2 - 0.03), dict(at=[bay(x), YREG_S, ZT], size=[14, 6], wall=S), "Runs in the loft floor to a high sidewall register. 8 in, up from 7 in: 19 ft long but all in one truss bay, so it can be the full size the trusses allow (duct balance check, 11/18/2026).")
+    supply(f"s_family{k+1}", "Entry / family", 112, 8, oval_drop(f"s_family{k+1}", bay(x), YC2 - 0.03), dict(at=[bay(x), YREG_S, ZT], size=[14, 6], wall=S), "Runs in the loft floor to a high sidewall register. 8 in, up from 7 in: 19 ft long but all in one truss bay, so it can be the full size the trusses allow (duct balance check, 11/18/2026).", el=6)
+    ducts[-1]["info"]["notes"].append(OVAL_NOTE)
 # Bedroom 1's supply is now LOW, in the two old return stacks, and its return HIGH into the header box behind the wall (owner,
 # 12/6/2026): built with the returns below.
 XB1S = 35.3
@@ -1027,7 +1047,8 @@ if not PC_ATTIC:
 # north attic wall, comes down onto the deck east of the trunk's west leg and runs south to the return plenum.
 ZR = ZTR + 8 / 12 + 5 / 12 + 0.02                  # centre of a 10 in round lying on top of the 18 x 16 supply trunk
 ZH = ZTR + 8 / 12 + 0.54 + 5 / 12 + 0.04           # centre of the header, clear above the 6 in exhaust main on the trunk
-XB1B = stud_bay(41.2, 2)                                        # the second stack, one stud bay further east: the outlet at x 39.6 sits between them
+XB1B = stud_bay(39.9, 2)                                        # the second stack, in the next stud bay east. It was one bay further east (x 41.2) until the owner
+                                                                # moved it west (12/10/2026) so the service feed has the first full bay by the east wall to itself; the outlet that sat in this bay moved east
 XBH = (XB1R + XB1B) / 2
 HBW = round((XB1B - XB1R) * 12 + 14 + 4)           # header box width (in): over both stacks
 Y_RL, X_RL, Y_RN = YE + 0.31, XJ - 0.31, YN + 0.31 # the return's lane on the trunk top: south side of the east leg, west side of the jog, south side of the north leg
@@ -1087,7 +1108,7 @@ def exhaust(id, name, dia, points, grilles=None, note=None, info_of=None, room=N
 XE1 = bay(39.7)
 Y_EL, X_EL, Y_EN = YE - 0.48, XJ + 0.48, YN - 0.48  # the exhaust main's lane on the trunk top: the other side from the bedroom 1 return
 YE1 = 28.9                                        # grille between the bench and the rain head: at y 30.0 it lapped over the head's ceiling flange and the shower light (clash_audit 11/27/2026)
-exhaust("ex_bath1", "Bath 1 exhaust", 6, [[XE1, YE1, ZT], [XE1, 17.8, ZT], [XE1, 17.8, EX]], room="Bath 1",
+exhaust("ex_bath1", "Bath 1 exhaust", 6, [[XE1, YE1, ztop(6)], [XE1, 17.8, ztop(6)], [XE1, 17.8, EX]], room="Bath 1",
         grilles=[dict(at=[XE1, YE1, CEIL - 0.02], size=[8, 8], valve=6)], note=ENOTE + " Runs north in one loft floor truss bay, east of the family supply drop, then up onto the deck. "
         "The grille sits about 11 in north of the rain head, over the wet zone.")
 # Master toilet room pickup (owner, 12/6/2026: the ERV should pull from the toilet as well as the shower). The water closet is its own
@@ -1100,7 +1121,7 @@ exhaust("ex_bath1", "Bath 1 exhaust", 6, [[XE1, YE1, ZT], [XE1, 17.8, ZT], [XE1,
 XWC, YWC = round(bay(33.3) + 0.30, 3), 31.1       # east side of the bay just east of the toilet, over the front of the bowl (toilet centre x 32.75, y 31.1)
 YWC_DN = round(YS + 2 / 12 + 0.03, 3)             # down the supply trunk's south face
 ZWC_HI = round(ZTR + 8 / 12 + 10 / 12 + 2 / 12 + 0.05, 3)   # over the 10 in bedroom 1 return on the trunk top
-exhaust("ex_bath1_wc", "Master toilet exhaust", 4, [[XWC, YWC, ZT], [XWC, YWC_DN, ZT], [XWC, YWC_DN, ZWC_HI], [XWC, Y_EL, ZWC_HI], [XWC, Y_EL, ZTOP + 0.2]], room="Bath 1",
+exhaust("ex_bath1_wc", "Master toilet exhaust", 4, [[XWC, YWC, ztop(4)], [XWC, YWC_DN, ztop(4)], [XWC, YWC_DN, ZWC_HI], [XWC, Y_EL, ZWC_HI], [XWC, Y_EL, ZTOP + 0.2]], room="Bath 1",
         grilles=[dict(at=[XWC, YWC, CEIL - 0.02], size=[6, 6], valve=4)], note=ENOTE + " The master toilet room has a door of its own, so it gets its own pickup "
         "as well as the one over the shower (owner, 12/6/2026). 4 in round: a tee on top of the 6 in exhaust main, up and over the bedroom 1 return beside it, "
         "straight down the supply trunk's south face and through the attic deck, then about 14 ft south in the loft floor truss bay beside the toilet, sharing that bay "
@@ -1661,6 +1682,49 @@ for k, (to, x, y, where) in enumerate([
         info=dict(model="1 in PVC conduit, panel to the kitchen under the slab", specs=[["Goes to", to], ["Comes up", where + " (ASSUMED)"]],
                   notes=["Already in the slab (owner 11/30/2026); goes to the " + to + " (owner 12/10/2026). The stub's exact spot and the route under the slab are ASSUMED: "
                          "drawn straight from the panel. Tape where it comes up on the next visit."])))
+
+# ------------------------------------------------------------------ service feed, meter to panel (owner 12/10/2026)
+# U-11 puts the meter and disconnect on the east outside wall where the master bedroom's south wall (wall C) meets it.
+# The owner's route: in low through the east wall, sweep up through the small bay by the east wall and the first full bay
+# (the bedroom's east supply stack moved one bay west to free it), up through the top plates into the truss bay between the
+# last two grid trusses, south past the solid truss ends, west along the bottom chords through the first row of web openings,
+# then north in the truss bay over the panel (beside the living room 2 supply) and down the wall into the top of the panel.
+# The ducts it passes under are strapped up to the deck and the 8 in ones get a short flat oval (see SVC_YX above).
+SVC_D = 1.75                                     # 4/0-4/0-4/0-2/0 aluminum SER, about 1 3/4 in (ASSUMED until the electrician picks it)
+SVC_R = 0.75                                     # bend radius, about 5 x the cable (NEC 338.24 / 300.34)
+SVC_YW = 15.262                                  # wall C centre line
+SVC_Z0 = 1.5                                     # enters 18 in up (ASSUMED)
+SVC_ZC = round(CEIL + 0.07 + 1.5 / 12 + SVC_D / 24 + 0.01, 3)   # resting on the bottom chords (tools/truss_clash.py's chord line)
+SVC_XE = round(stud_bay(41.2, 2) + 0.25, 3)       # in the first full stud bay from the east wall, east half (truss bay 40.76 to 41.89 above)
+SVC_XW = round(PNL_X + 0.15, 3)                  # down into the panel, in the truss bay east of the living room 2 supply
+def _arc(c, r, a0, a1, plane, fixed, n=8):       # plane "xz" (y fixed) or "yz" (x fixed) or "xy" (z fixed)
+    out = []
+    for i in range(n + 1):
+        t = math.radians(a0 + (a1 - a0) * i / n); u, v = c[0] + r * math.cos(t), c[1] + r * math.sin(t)
+        out.append([round(u, 3), fixed, round(v, 3)] if plane == "xz" else [fixed, round(u, 3), round(v, 3)] if plane == "yz" else [round(u, 3), round(v, 3), fixed])
+    return out
+_svc = ([[43.35, SVC_YW, SVC_Z0]]
+        + _arc((SVC_XE + SVC_R, SVC_Z0 + SVC_R), SVC_R, 270, 180, "xz", SVC_YW)                    # sweep up in the wall
+        + _arc((SVC_YW + SVC_R, SVC_ZC - SVC_R), SVC_R, 180, 90, "yz", SVC_XE)                     # over the plates, heading south
+        + _arc((SVC_XE - SVC_R, SVC_YX - SVC_R), SVC_R, 0, 90, "xy", SVC_ZC)                       # turn west just past the solid ends
+        + _arc((SVC_XW + SVC_R, SVC_YX - SVC_R), SVC_R, 90, 180, "xy", SVC_ZC)                     # turn north over the panel
+        + _arc((SVC_YW + SVC_R, SVC_ZC - SVC_R), SVC_R, 90, 180, "yz", SVC_XW)                     # down into the wall
+        + [[SVC_XW, SVC_YW, round(PNL_TOP / 12 - 0.05, 3)]])
+runs.append(dict(id="service_feed", name="Service feed, meter to panel", category="Electrical", system="electrical", dia=SVC_D, mat="ser",
+    in_wall=True, points=_svc,
+    info=dict(model="200 A feeder from the outside meter and disconnect to the breaker panel (ASSUMED 4/0 aluminum SER cable)",
+        specs=[["From", "Meter and disconnect on the east outside wall, at the master bedroom's south wall (U-11)"],
+               ["To", "Top of the breaker panel in the laundry"],
+               ["Route", "In low through the east wall, sweeps up the first full stud bay, through the top plates, south past the solid truss ends, "
+                         "west along the bottom chords under the closet and master bath ducts, north over the panel, down into it"],
+               ["Length", "About 25 ft inside the house"],
+               ["Bends", "About 9 in radius (5 x the cable)"]],
+        notes=["The owner's route (12/10/2026). The master bedroom's east low supply stack moved one stud bay west so the cable has the first full bay to itself.",
+               "Where it crosses, the ducts are strapped up tight to the attic deck, and the three 8 in runs (family 1 and 2, loft) have a short 10 x 6 in flat oval "
+               "over it. It passes beside the living room 2 supply in the truss bay over the panel.",
+               "Through the top plates it needs a notch or bore at the south edge where it turns, with a strap like the duct stacks (framer to confirm), "
+               "and nail plates where it passes studs.",
+               "Cable type, entry height and the bend radius are ASSUMED until the electrician weighs in."])))
 
 items.append(dict(id="server_rack_outlet", name="Rack receptacle", category="Outlet", system="electrical", room="Attic", layer="electrical",
     builder="wall_box", size=[2.75, 4.5, 0.3], at=[round(built_face(11.664, "x", 23.1) - 0.024, 4), 23.1, DECK + 1.5], facing=270,
