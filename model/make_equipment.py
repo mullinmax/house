@@ -1950,7 +1950,6 @@ items.append(dict(id="can_light_hall_mid", name=_P["name"], category="Lighting",
 LIGHTS_ADDED = []
 YUJI = ["Yuji CRI MAX 5 in 1 RGBWW strip", "https://store.yujiintl.com/products/cri-max-cri-95-5-in-1-rgbww-full-gamut-led-flexible-strip"]
 LM052 = ["BTF-Lighting LM052 (camera flicker test)", "https://www.thesmarthomehookup.com/a-zero-flicker-local-control-analog-led-strip-controller/"]
-SMARTWINGS = ["SmartWings motorized roller shade", "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"]
 HUE_A19 = ["Hue White Ambiance A19 2 pack", "https://www.philips-hue.com/en-us/p/hue-white-ambiance-60w-a19-2pack-e26-smart-bulbs/046677590949"]
 def light(id, name, room, builder, size, at, facing, model, specs, notes, glow=None, lm=600, price=None, links=None, **kw):
     items.append(dict(id=id, name=name, category="Lighting", system="electrical.lighting", room=room, layer="lighting", builder=builder,
@@ -2077,10 +2076,12 @@ for _id, _y, _side in (("porch_lantern", 42.05, "south"), ("porch_lantern_n", 36
           ["RGB at the front door (owner 11/29/2026). One of a matched pair flanking the door, both on the porch switch."], glow=[[43.7, _y, 6.0]], lm=500, price=PRICE_PRIVATE,
           links=[["Hue Lucca outdoor wall light", "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-lucca-outdoor-wall-light/046677609603"]])
 
-# motorized Zigbee roller shades, hardwired 24 V from the attic (owner 11/29/2026)
+# motorized Zigbee roller shades, hardwired 12 V DC from the attic (owner 11/29/2026; SmartWings DC motors are 12 V, corrected 12/11/2026)
 _CLR = CFG["clerestory"]
-_sh_notes = ["Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-             "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+SW_CLR = ["SmartWings hardwired 100% blackout roller shade", "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"]
+SW_PANEL = ["SmartWings 9 output DC power panel", "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"]
+_sh_notes = ["Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+             "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
              "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size."]
 for _k in range(_CLR["count"]):
     _cx = round(_CLR["first_center_x"] + _k * _CLR["spacing"], 3)
@@ -2089,8 +2090,9 @@ for _k in range(_CLR["count"]):
         continue
     items.append(dict(id=f"shade_clerestory_{_k + 1}", name=f"Clerestory shade {_k + 1}", category="Window shade", system="electrical.shades", room=_over, layer="lighting",
         builder="roller_shade", size=[_CLR["width"] * 12 + 3, 3.5, 3.75], at=[_cx, 34.616, _CLR["head"] + 0.32], facing=0, drop_in=8, full_drop=round((_CLR["head"] - _CLR["sill"]) * 12 + 1.5, 2),
-        info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric", price=PRICE_PRIVATE,
-                  links=[SMARTWINGS], specs=[["Window", f"W30-30 awning, sill {_CLR['sill']:.0f} ft, head {_CLR['head']:.0f} ft"], ["Fabric", "Light filtering or 5% solar screen (south facing)"],
+        blackout=True,
+        info=dict(model="SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC", price=PRICE_PRIVATE,
+                  links=[SW_CLR, SW_PANEL], specs=[["Window", f"W30-30 awning, sill {_CLR['sill']:.0f} ft, head {_CLR['head']:.0f} ft"], ["Fabric", "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"], ["Mount", "Outside mount, lapping the casing about 3 in each side to cut edge light"],
                                              ["Group", "The clerestory shades move together on a sun and temperature schedule (none on the attic windows)"]],
                   notes=_sh_notes + [
                       "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."],
@@ -2099,7 +2101,7 @@ for _id, _nm, _rm, _o, _w in (("shade_study", "Study window shade", "Bedroom 4 /
     _op = next(o for o in CFG["openings"] if o["id"] == _o)
     items.append(dict(id=_id, name=_nm, category="Window shade", system="electrical.shades", room=_rm, layer="lighting", builder="roller_shade",
         size=[_w, 3.5, 3.75], at=[round((_op["start"] + _op["end"]) / 2, 3), 0.5417, round(_op["head"] + 0.32, 3)], facing=180, drop_in=6, blackout=True, full_drop=round((_op["head"] - _op["sill"]) * 12 + 1.5, 2),
-        info=dict(model="SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric", price=PRICE_PRIVATE, links=[SMARTWINGS],
+        info=dict(model="SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC", price=PRICE_PRIVATE, links=[SW_CLR, SW_PANEL],
                   specs=[["Window", f"{_o.split()[0]} casement"], ["Fabric", "Blackout (owner 11/29/2026)"],
                          ["Scene", "Closes for the On camera scene" if _id == "shade_study" else "Closes at bedtime, opens on a wake up scene"]],
                   notes=_sh_notes + ["Outside mount clears the casement crank; Sierra Pacific's Encore folding handle may also allow an inside mount."],
