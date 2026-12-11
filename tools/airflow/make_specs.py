@@ -146,7 +146,8 @@ def master(mode, lay):
         # XB1R / XB1B = stud_bay(38.6, 2) / stud_bay(39.9, 2).
         sup = [dict(name='sup%d' % i, wall='S', at=[xx, y1, 1.0], size=[12, 6], cfm=q / 2, ak=0.72)
                for i, xx in enumerate((38.51, 39.865))]
-        r = rets(q, [(dict(wall='S', at=[39.84, y1, 12.4], size=[30, 8]), 0.78)], ucut)
+        # high return: the 30 x 8 grille is centred on the header box over both stacks, x = (XB1R + XB1B) / 2 in make_equipment
+        r = rets(q, [(dict(wall='S', at=[39.1875, y1, 12.4], size=[30, 8]), 0.78)], ucut)
     else:
         r = rets(q, [(dict(wall='S', at=[41.0, y1, 12.0], size=[20, 8]), 0.88)], ucut)
     wn = win(34.09, 39.91, -1, y0 + 0.25, 2.13, 8.03)
