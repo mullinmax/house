@@ -1802,34 +1802,45 @@ SLOPE_NOTE = ("On the sloped ceiling the fan needs a fan rated box fixed to the 
               "panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree.")
 HA_NOTE = ("For Home Assistant later: a DC fan with a local network control, or a radio remote fan run through a bridge such as Bond, so speed, "
            "direction and the light can be automated. Model ASSUMED.")
-def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3, model=None, extra=()):
+def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3, model=None, extra=(), links=(), style=None):
     c, slope = ceiling_at(x, y)
     drop = round((c - blade_z) * 12, 1)
     rod = max(0.0, drop - 9.0)                               # canopy, ball and motor take about 9 in
     low = c - sweep / 24 * abs(slope) - blade_z              # blade tip to the ceiling on the low side
     specs = [["Size", f"{sweep} in, {blades} blades"], ["Blades", f"{blade_z * 12 // 12:.0f} ft {blade_z * 12 % 12:.0f} in above the floor, {low * 12:.0f} in below the ceiling at the low side"],
              ["Downrod", f"About {rod:.0f} in" if rod > 3 else "Close mount on a short rod"], ["Motor", "DC, 6 speeds and reverse, wall control or remote"]]
-    if light and not any(e[0] == "Built in light" for e in extra):
+    if light is True and not any(e[0] == "Built in light" for e in extra):
         specs.append(["Light", "Light kit with E26 sockets and Hue White Ambiance bulbs (tunable white, CRI 80+, about 1,600 lumens in all), the room's ceiling light, bound to the wall switch"])
     specs += list(extra)
     if slope:
         specs.append(["Mount", f"Sloped ceiling, {abs(slope) * 12:.2f}:12"])
     items.append(dict(id=id, name="Ceiling fan" + (" with light" if light else ""), category="Ceiling fan", system="electrical.fans", room=room, layer="fans",
-        builder="ceiling_fan", size=[sweep, drop], at=[x, y, round(c, 3)], facing=0, slope=round(slope, 4), blades=blades, light=bool(light),
+        builder="ceiling_fan", size=[sweep, drop], at=[x, y, round(c, 3)], facing=0, slope=round(slope, 4), blades=blades, light=bool(light), **({'style': style} if style else {}),
         **(dict(light_z=round(blade_z - 0.45, 2), lumens=light) if light and not isinstance(light, bool) else {}),
         info=dict(model=model or (f"{sweep} in DC ceiling fan, matte black with light oak blades" + (", LED light kit" if light else "") + " (ASSUMED)"),
-                  specs=specs, notes=notes + ([SLOPE_NOTE] if slope else []) + [HA_NOTE],
+                  **(dict(price=PRICE_PRIVATE, links=[list(l) for l in links]) if links else {}), specs=specs, notes=notes + ([SLOPE_NOTE] if slope else []) + ([] if model else [HA_NOTE]),
                   placement=f"Ceiling of {room}, x {x:.1f} ft, y {y:.1f} ft.")))
     if light_name:
         FAN_META["replace_nodes"] += [f"{light_name} base".replace(" ", "_"), f"{light_name} lens".replace(" ", "_")]   # three.js names, spaces as _
         FAN_META["lights_moved"][light_name] = [x, y, round(blade_z - 0.45, 2)]
 
-fan("fan_bed1", "Bedroom 1", 37.6, 6.6, 52, 8.5, True, ["Over the middle of the bed, so on a warm night the downdraft reaches the bed without the light kit in your eyes from the pillows."], "Light Bed1 10")
-fan("fan_bed2", "Bedroom 2", 11.0, 5.6, 44, 8.5, True, ["Where the ceiling light was, just off the foot of the bed. 44 in suits a room of about 100 sq ft."], "Light Bed2 11")
-fan("fan_bed3", "Bedroom 3", 8.7, 17.0, 48, 8.15, True, ["On a fan rated pancake box screwed to the bottom chord of the truss at x 8.7. The bay beside it (x 7.7) "
+
+# The owner's fan picks (12/7 to 12/11/2026, doc "Efficient Home Assistant ceiling fans"): Minka Aire DC fans, Bond for Home Assistant (speed,
+# direction), no fan light in use except over the dining table (owner, 12/8/2026: "just use the fan's light"). The bedrooms and study keep a
+# tunable Hue Slim wafer of their own, moved clear of the blades (LIGHT_SHIFT), in place of the old Hue light kits.
+_SIMPLE = dict(style="simple", model="Minka Aire Simple 44 in, F786-CL (coal), remote RC400 run through a Bond Bridge Pro; no light",
+               extra=[["Airflow", "About 1,626 CFM at 3.7 W on low (maker's figure); 6 speeds and reverse"], ["Control", "RC400 remote codes learned by the Bond Bridge Pro (Home Assistant)"],
+                      ["Slope", "A245 slope kit on the north roof"]],
+               links=[["Minka Aire Simple (52 in page; the 44 in is F786-CL)", "https://www.beeslighting.com/products/minka-aire-f787-cl-simple-52-inch-propeller-outdoor-ceiling-fan-with-remote-coal-finish"]])
+fan("fan_bed1", "Bedroom 1", 37.6, 6.6, 54, 8.5, False, style="concept", notes=["Over the middle of the bed, so on a warm night the downdraft reaches the bed."],
+    model="Minka Aire Concept IV 54 in, F465L-CL, Bond built in (its light kit left off)",
+    extra=[["Airflow", "About 1,668 CFM at 2.6 W on low, 6,249 CFM at 32.4 W on high (maker's figures)"], ["Slope", "Needs Minka's sloped ceiling adapter on the north roof"]],
+    links=[["Minka Aire Concept IV 54 (Lamps Plus)", "https://www.lampsplus.com/products/86R34"]])
+fan("fan_bed2", "Bedroom 2", 11.0, 5.6, 44, 8.5, False, ["Where the ceiling light was, just off the foot of the bed. 44 in suits a room of about 100 sq ft. The room's wafer light moved 3.4 ft south, clear of the blades."], **_SIMPLE)
+fan("fan_bed3", "Bedroom 3", 8.7, 17.0, 44, 8.15, False, ["On a fan rated pancake box screwed to the bottom chord of the truss at x 8.7. The bay beside it (x 7.7) "
     "carries the 10 in bedroom 2 and 3 return right on top of the drywall, so a deeper box cannot go there. Moved about 2 ft east of the old light so the blade tips "
-    "stay about 2 1/2 ft clear of the ceiling supply register at x 3.7: blades passing through a register's jet push its air back up and make it sound louder."], "Light Bed3 12")
-fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 42, 8.5, True, [
+    "stay about 2 1/2 ft clear of the ceiling supply register at x 3.7: blades passing through a register's jet push its air back up and make it sound louder."], **_SIMPLE)
+fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 44, 8.5, False, [
     "A smaller fan, over the desk chair, in place of the ceiling light. It hangs about 5 ft out from the door wall, where the two supply registers and the "
     "returns are, and the blades are about 2 1/2 ft lower than the registers.",
     "How it helps the air: the supply comes in high at the door wall and throws along the sloped ceiling toward the window, and the returns are in the same wall. "
@@ -1837,17 +1848,21 @@ fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 42, 8.5, True, [
     "degree or two warmer. In heating, warm air stays up under the high side of the ceiling by the high return; the fan on low in reverse (updraft) turns the "
     "air over the whole room.",
     "Warm air from the computers rises toward the high side, where the high return is. The fan mixes; it does not move air out of the room. The supply and "
-    "returns still do that, so this is a companion to the ducts, not a fix for an undersized one."], "Light Study 13")
-fan("fan_living", "Living", 23.89, 28.75, 60, 12.5, False, ["Trial fan (owner, 11/19/2026: try one, it may come out later). Centred over the living room "
+    "returns still do that, so this is a companion to the ducts, not a fix for an undersized one."], **_SIMPLE)
+fan("fan_living", "Living", 23.89, 28.75, 60, 12.5, False, style="dyno", blades=5, model="Minka Aire Dyno XL 60 in, F1001-CL (coal), Bond built in (its light kit left off)",
+    extra=[["Airflow", "1,807 CFM at 3.2 W on low, 5,987 CFM at 34.1 W on high (maker's figures)"], ["Downrod", "Up to 72 in; rated for slopes to 18 degrees"]],
+    links=[["Minka Aire Dyno XL 60 (Bees Lighting)", "https://www.beeslighting.com/products/minka-aire-f1001-bbr-cl-minka-aire-dyno-xl-60-smart-ceiling-fan-dc-brushed-brass-coal-black"]],
+    notes=["Trial fan (owner, 11/19/2026: try one, it may come out later). Centred over the living room "
     "itself, x 16.66 to 31.12 and y 22.87 to 34.62, leaving out the loft side (owner, 11/20/2026). The blade tips pass about 5 in from the flush ceiling "
     "light at x 21.0 in plan, though about 5-1/2 ft below it; if the light flickers through the blades, move that light toward the west wall. The ceiling here is about 18 ft, so it hangs on a rod "
     "with the blades 12 ft 6 in up. In winter, on low in reverse, it pushes the warm air that collects up under this tall ceiling back down to the seating.",
     "Raised from 10 ft (owner, 12/7/2026) so someone sitting at the north end of the loft balcony sees the whole TV under the blades. 12 ft 6 in clears a seated eye "
     "(on the balcony deck or a chair) to every corner of a 70 in TV; a standing eye needs about 13 ft 9 in."])
-fan("fan_family", "Dining", 23.9, 43.3, 65, 9.0, 816, model="Minka Aire Barn 65 in, F864L-HBZ (heirloom bronze, barnwood blades), Bond built in", blades=10,
+fan("fan_family", "Dining", 23.9, 43.3, 65, 9.0, 816, style="barn", model="Minka Aire Barn 65 in, F864L-HBZ (heirloom bronze, barnwood blades), Bond built in", blades=10,
     extra=[["Airflow", "3,364 CFM at 4.9 W on low, 8,707 CFM at 50.5 W on high (maker's figures)"],
            ["Built in light", "30 W LED under the motor, about 816 delivered lumens (the maker's sheets disagree), CRI 90, dimmable through Bond, colour temperature picked once with a switch (2700 to 5000 K); not tunable from Home Assistant. The table's light (owner, 12/8/2026)"],
            ["Slope", "Rated for ceilings up to 18 degrees; downrod 10 in included, longer to order"]],
+    links=[["Minka Aire Barn 65 (Bees Lighting)", "https://www.beeslighting.com/products/minka-aire-f864l-hbz-barn-65-inch-farmhouse-windmill-smart-ceiling-fan-with-light-and-remote-heirloom-bronze-with-barnwood-blades?variant=40504396251194"]],
     notes=["The owner's pick for the dining table (12/8/2026).","Over the middle of the dining table, the middle of the open kitchen, dining and family room (owner, 12/7/2026: "
     "move the common room fan to the middle of the room, over the dining table). It was between the entry and the family cans at x 36.5, y 42.5. "
     "The nearest ceiling light is the dining can about 4 ft north; the 65 in blade tips stay about 1-1/2 ft clear of it in plan, so they never pass under it. "
@@ -1865,7 +1880,9 @@ _CL = json.load(open(_CL_P)) if os.path.exists(_CL_P) else {}
 _CL_ROOM = {"Bath1": "Bath 1", "Bath1 shower": "Bath 1 shower", "Bath1 toilet": "Bath 1 toilet", "Bath2": "Bath 2"}
 # lights moved off things the clash audit found them on (11/27/2026), plan ft [dx, dy]: the shower light sat on the rain
 # head's ceiling arm, the closet 1 light lapped over the closet supply grille
-LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 0.0]}
+LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 0.0],
+               # bedroom and study wafers, clear of the fan blades by about 1-1/2 ft so the blades do not strobe them (12/11/2026, fans without light kits)
+               "Light Bed1 10": [-3.0, 0.0], "Light Bed2 11": [0.0, 3.4], "Light Bed3 12": [2.2, 4.1], "Light Study 13": [0.4, 3.4]}
 # Hood box mockup (owner, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
 # centred on the hood box about 2-1/2 ft off the wall, so the deep upper shelf's edge shadows the whole box face. The ceiling there
 # slopes down to the south, so the wafer drops with it (1 ft south is 0.1667 ft lower).
@@ -1913,7 +1930,7 @@ for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
     if _nm in LIGHT_SHIFT:
         _x, _y = round(_x + LIGHT_SHIFT[_nm][0], 3), round(_y + LIGHT_SHIFT[_nm][1], 3)
     _z, _sl = _CL[_nm]
-    if _HOOD_CAN and _nm == "Light Kitchen 0":
+    if _nm in LIGHT_SHIFT:                       # a wafer moved north or south follows a sloped ceiling (1 ft south on a 2:12 is 0.1667 ft lower)
         _z = round(_z - LIGHT_SHIFT[_nm][1] * _sl, 3)
     if _L["room"] == "Garage":       # pole barn (owner 11/22/2026): no ceiling, the lights hang flat under the truss bottom chords
         _PB = CFG["garage"].get("pole_barn", {}); _PV1 = (_PB.get("siding_in", 0.75) + 1.5 + _PB.get("post_in", 5.5)) / 12
