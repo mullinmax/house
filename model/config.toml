@@ -1002,7 +1002,7 @@ washer_in = 2.0                 # owner: about 2 in silver washers
 head_in = 0.45                  # black screw head
 wall_screw_in = 8.0             # 6 1/2 in SIP plus about 1 1/2 in into the framing. Length ASSUMED
 roof_screw_in = 12.0            # 10 1/4 in roof SIP plus about 1 3/4 in into the plates. Length ASSUMED
-show_on_finish = true           # draw the washers on the siding / roofing so they can be seen; the real ones sit on the OSB under it
+show_on_finish = false          # owner 12/11/2026: under the siding, rain screen, roofing and underlayment, on the SIP's outer OSB. Turn SIP panels (walls) or Roof off to see them
 # Wall columns: wall, u = plan position along the wall (y for W/E, x for N), z0 to z1 = lowest and highest washer seen, oc_in apart.
 # into = what they screw into. Columns sit on the interior wall lines (built centre lines) they line up with, within 1 to 4 in.
 wall_columns = [
@@ -1024,12 +1024,14 @@ wall_columns = [
   { wall = "N", u = 31.268, z0 = 1.07, z1 = 8.1,   oc_in = 12, into = "the study / master bedroom wall", seen = "DJI_0617 to 0619" },
   { wall = "N", u = 42.96,  z0 = 0.9,  z1 = 6.82,  oc_in = 12, into = "the east wall's end (north east corner)", seen = "DJI_0619" } ]
 # Wall rows: wall, z = height, u0 to u1 along the wall, oc_in apart, start_in = offset of the first screw from u0 (two rows stagger).
-# Both side walls carry two rows where the attic floor trusses run along them: into the end truss's bottom and top chords.
+# Both side walls carry two parallel rows about 10 in apart, the full length of the wall from the north bedroom windows (west)
+# or the master bedroom wall (east) to the south corner (owner 12/11/2026: two rows on the west wall). Into the end truss's chords
+# north of the clerestory wall; south of it, READING, the plates and rim of the low roof side.
 wall_rows = [
-  { wall = "W", z = 9.1, u0 = 11.0,  u1 = 34.6, oc_in = 12, start_in = 0, into = "the end floor truss, bottom chord", seen = "DJI_0599 to 0603" },
-  { wall = "W", z = 9.9, u0 = 11.0,  u1 = 34.6, oc_in = 12, start_in = 6, into = "the end floor truss, top chord", seen = "DJI_0599 to 0603" },
-  { wall = "E", z = 9.1, u0 = 15.45, u1 = 34.6, oc_in = 12, start_in = 0, into = "the end floor truss, bottom chord", seen = "DJI_0620 to 0626" },
-  { wall = "E", z = 9.9, u0 = 15.45, u1 = 34.6, oc_in = 12, start_in = 6, into = "the end floor truss, top chord", seen = "DJI_0620 to 0626" } ]
+  { wall = "W", z = 9.07, u0 = 8.75, u1 = 51.9, oc_in = 12, start_in = 0, into = "the end floor truss, bottom chord", seen = "DJI_0599 to 0603" },
+  { wall = "W", z = 9.93, u0 = 8.75, u1 = 51.9, oc_in = 12, start_in = 0, into = "the end floor truss, top chord", seen = "DJI_0599 to 0603" },
+  { wall = "E", z = 9.15, u0 = 15.45, u1 = 51.5, oc_in = 12, start_in = 0, into = "the end floor truss, bottom chord", seen = "DJI_0620 to 0626" },
+  { wall = "E", z = 10.09, u0 = 15.45, u1 = 51.5, oc_in = 12, start_in = 0, into = "the end floor truss, top chord", seen = "DJI_0620 to 0626" } ]
 # Roof rows: roof N (high) or S (low), axis x = a row running east-west at y, from a to b in x; axis y = running north-south at x.
 # The north roof's panels end on the bearing lines S-12 shows (the bedroom hall's north wall, wall C east of the master bedroom's west wall,
 # wall B with its LVL): both panels are screwed there, so those joints carry two rows, 3 in either side, staggered.

@@ -3292,10 +3292,11 @@ def sip_screws():
         return dict(model=f"{n} panel screws with {SS.get('washer_in', 2):g}\" washers, {oc:g}\" apart",
                     specs=[["Into", into], ["Spacing", f"{oc:g}\" on centre"], ["Count", str(n)], ["Seen in", f"Drone photos 12/10/2026: {seen}"]],
                     notes=[note, "Positions read off the drone photos: about 2 to 3 in on the walls. Screw length ASSUMED.",
-                           "Drawn on the siding and roofing so they show; the real washers sit on the OSB under them."] if on_finish else [note])
+                           "Drawn on the siding and roofing so they show; the real washers sit on the OSB under them." if on_finish else
+                           "On the SIP's outer OSB, under the rain screen and siding (walls) or the underlayment and metal (roof). Turn SIP panels or Roof off to see them."])
 
     # walls: the face the washers sit on, and how deep the shank goes
-    wv = (VF - 0.004) if on_finish else E0
+    wv = (VF - 0.004) if on_finish else E0 - 0.003        # just off the outer OSB face, under the rain screen and siding
     wlen = (E0 - wv) + SS.get("wall_screw_in", 8.0) / 12
     WALLN = {"W": "west", "E": "east", "N": "north", "S": "south"}
     k = 0
@@ -3341,13 +3342,13 @@ def sip_screws():
             ts.append(t); t += oc / 12
         k += 1
         nm = "high roof" if north else "low roof"
-        rec(f"sipscrew.roof.{k}", "fixture", f"SIP screws, {nm}", "roof", tog="sipscrews",
+        rec(f"sipscrew.roof.{k}", "fixture", f"SIP screws, {nm}", "shell", tog="sipscrews",
             info=card("row", len(ts), oc, r_["into"], r_.get("seen", ""), f"A row on the {nm} ({'east-west' if r_['axis'] == 'x' else 'north-south'})."))
         for t in ts:
             x, y = (t, r_["at"]) if r_["axis"] == "x" else (r_["at"], t)
-            ztop = zf(y) + R["panel_thickness"] + (0.02 if on_finish else 0.0)   # just proud of the roofing (log depth needs a little gap)
+            ztop = zf(y) + R["panel_thickness"] + (0.02 if on_finish else -0.024)   # on the roofing, or (owner 12/11/2026) just under the roof's top face: on the OSB, under the underlayment and metal
             tan = (1.0, 0.0, 0.0)
-            screw((x, y, ztop), nrm, tan, rlen_extra + (0.02 if on_finish else 0.0))
+            screw((x, y, ztop), nrm, tan, rlen_extra + (0.02 if on_finish else -0.024))
 
 
 MATERIALS.update({"Screw Washer": dict(color="#D4D8DC", rough=0.4, metal=0.2), "Screw Head": dict(color="#1B1C1E", rough=0.5)})
