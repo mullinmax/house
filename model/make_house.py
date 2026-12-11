@@ -4006,90 +4006,101 @@ MATERIALS.update({
 
 
 def web_bench(it):
-    """Built-in mudroom unit filling the entry alcove, after the owner's reference photo (11/17/2026). Seen from the
-    front, left to right: a base cabinet with a stone counter and a tall cabinet over it, then the bench with open bays
-    (a rubber boot tray with a divider in each), a paneled back with coat hooks, open cubbies above the hooks, and glass
-    door cabinets across the top. u runs left to right seen from the front, v from the back wall out, z up."""
-    W, D, Ztop = it.get("w", 8.0), it.get("alcove_d", 1.5), it.get("top", 7.95)
-    h, d = it.get("h", 1.5), it.get("d", 1.25)
-    cw = it.get("cab_w", 2.0)                                   # left column: base cabinet + tall cabinet
+    """Built-in hall tree filling the entry alcove, after the owner's reference photo (12/11/2026, a hall tree with a
+    bench, shoe cubbies and coat hooks). No cabinets: full height end panels, beadboard back with stiles between the
+    bays, a bench seat with nothing under it but bay dividers (no bottom shelf or toe kick, so rubber boot trays sit
+    right on the floor), a hook rail with two double hooks per bay, open cubbies across the top holding lidded bins
+    (two per cubby), and a crown on top. u runs left to right seen from the front, v from the back wall out, z up."""
+    W, Ztop = it.get("w", 8.0), it.get("top", 7.95)
+    h, d = it.get("h", 1.5), it.get("d", 1.25)                  # seat top and case depth
     fr0 = frame_at(it["x"], it["y"] - d / 2, it["facing"])      # origin at the back wall, centre of the unit
     fr = lambda u, v: fr0(W / 2 - u, v)
-    M, P = "Mudroom Paint", 0.06
+    M, S, P = "Mudroom Paint", it.get("seat_mat", "Mudroom Paint"), 0.06
+    n = max(1, int(it.get("bays", 4)))
+    zc0 = it.get("cubby_z", 6.15)                               # cubby floor (bottom of the shelf)
+    zc1 = zc0 + 0.06 + it.get("cubby_clear_in", 13.0) / 12      # underside of the top board
+    zt = zc1 + 0.06                                             # top of the case, crown above
+    crown = it.get("crown_top", 7.72)                           # stays under the 7'-9" opening head so it shows
 
     def L(mat, u0, u1, v0, v1, z0, z1):
         lbox(mat, fr, u0, u1, v0, v1, z0, z1)
 
-    def knob(u, v, z):
-        L("Black Metal", u - 0.04, u + 0.04, v, v + 0.06, z - 0.04, z + 0.04)
-
-    def doors(u0, u1, v, z0, z1, n, glass=False):              # shaker doors on a carcass face at depth v
-        dw = (u1 - u0) / n
-        for k in range(n):
-            a0, a1 = u0 + k * dw + 0.01, u0 + (k + 1) * dw - 0.01
-            if glass:
-                for (p0, p1, q0, q1) in ((a0, a1, z0, z0 + 0.2), (a0, a1, z1 - 0.2, z1), (a0, a0 + 0.2, z0, z1), (a1 - 0.2, a1, z0, z1)):
-                    L(M, p0, p1, v, v + 0.06, q0, q1)
-                L("Cabinet Glass", a0 + 0.2, a1 - 0.2, v + 0.02, v + 0.04, z0 + 0.2, z1 - 0.2)
-            else:
-                L(M, a0, a1, v, v + 0.04, z0, z1)
-                for (p0, p1, q0, q1) in ((a0, a1, z0, z0 + 0.2), (a0, a1, z1 - 0.2, z1), (a0, a0 + 0.2, z0, z1), (a1 - 0.2, a1, z0, z1)):
-                    L(M, p0, p1, v + 0.04, v + 0.07, q0, q1)  # raised stiles and rails
-            knob(a1 - 0.12 if k % 2 == 0 else a0 + 0.12, v + (0.06 if glass else 0.07), z0 + 0.3 if z0 > 4 else z1 - 0.3)
-
-    # ---- left column: base cabinet with a drawer, stone counter, tall cabinet over it
-    L(M, 0, cw, 0, D - 0.25, 0.0, 0.33)                                                   # toe kick
-    L(M, 0, cw, 0, D - 0.1, 0.33, 2.9)                                                    # base carcass
-    L(M, 0.01, cw - 0.01, D - 0.1, D - 0.06, 2.45, 2.88)                                  # drawer front
-    knob(cw / 2 - 0.2, D - 0.06, 2.66); knob(cw / 2 + 0.2, D - 0.06, 2.66)
-    doors(0, cw, D - 0.1, 0.36, 2.42, 2)
-    L("Stone Counter", 0, cw, 0, D, 2.9, 3.0)
-    L("Stone Counter", 0, cw, 0, 0.06, 3.0, 3.35)                                         # backsplash
-    L(M, 0, cw, 0, 1.0, 4.5, 6.55)                                                        # tall cabinet carcass
-    doors(0, cw, 1.0, 4.5, 6.55, 2)
-    # ---- bench, open below in bays, a rubber boot tray with a divider in each bay
-    b0u = cw
-    n = max(1, int(it.get("bays", 3)))
-    bw = (W - b0u - (n + 1) * P) / n
-    L(M, b0u, W, 0, d, h - 0.12, h)                                                       # seat
-    for k in range(n + 1):
-        a0 = b0u + k * (bw + P)
-        L(M, a0, a0 + P, 0, d - 0.03, 0.0, h - 0.12)                                      # end panels and bay dividers
-    lip, rim = 0.11, 0.03                                                                 # 1 1/4 in tall rubber lip
-    for k in range(n):
-        a0 = b0u + P + k * (bw + P) + 0.04
-        a1 = a0 + bw - 0.08
-        v0, v1 = 0.05, d - 0.03
+    Wi = W - 2 * P
+    bw = (Wi - (n - 1) * P) / n                                 # clear width of a bay
+    bay0 = [P + k * (bw + P) for k in range(n)]                 # left edge of each bay
+    # ---- case: end panels to the top, back panel, beadboard
+    L(M, 0, P, 0, d, 0.0, zt); L(M, W - P, W, 0, d, 0.0, zt)
+    L(M, P, W - P, 0, 0.02, h - 0.1, zt)                        # backer, from the seat up (the wall and its outlets show under the bench)
+    pw, gap = it.get("bead_in", 3.5) / 12, 0.02                 # beadboard: 3 1/2 in planks with a shadow line between
+    u = P
+    while u < W - P - 0.01:
+        L(M, u, min(u + pw - gap, W - P), 0.02, 0.04, h - 0.1, zt); u += pw
+    # ---- bench: seat with a 1 in overhang, an apron under its front edge, bay dividers to the floor (no bottom shelf)
+    L(S, P, W - P, 0.04, d + 0.08, h - 0.1, h)
+    L(M, P, W - P, d - 0.06, d, h - 0.35, h - 0.1)              # apron
+    for a in bay0[1:]:
+        L(M, a - P, a, 0.0, d - 0.06, 0.0, h - 0.1)             # dividers under the seat
+    # rubber boot trays on the floor, one per bay, 1 1/4 in lip
+    lip, rim = 0.11, 0.03
+    for a in bay0:
+        a0, a1 = a + 0.04, a + bw - 0.04
+        v0, v1 = 0.06, d - 0.02
         L("Rubber", a0, a1, v0, v1, 0.0, 0.02)
         L("Rubber", a0, a1, v0, v0 + rim, 0.02, lip); L("Rubber", a0, a1, v1 - rim, v1, 0.02, lip)
         L("Rubber", a0, a0 + rim, v0 + rim, v1 - rim, 0.02, lip); L("Rubber", a1 - rim, a1, v0 + rim, v1 - rim, 0.02, lip)
-        ns = int(it.get("tray_slots", 2))
-        for j in range(1, ns):                                                            # divider across the tray
-            am = a0 + j * (a1 - a0) / ns
-            L("Rubber", am - rim / 2, am + rim / 2, v0 + rim, v1 - rim, 0.02, lip - 0.02)
-        for j in range(1, 4):                                                             # low drain ridges
+        for j in range(1, 4):                                   # low drain ridges
             vv = v0 + j * (v1 - v0) / 4
             L("Rubber", a0 + rim, a1 - rim, vv - 0.01, vv + 0.01, 0.02, 0.045)
-    # ---- paneled back, hooks, open cubbies, glass uppers
-    L(M, b0u, W, 0, 0.04, h, 5.75)                                                        # back panel
-    for (p0, p1, q0, q1) in ((b0u + 0.25, W - 0.25, h + 0.25, h + 0.4), (b0u + 0.25, W - 0.25, 4.7, 4.85),
-                             (b0u + 0.25, b0u + 0.4, h + 0.25, 4.85), (W - 0.4, W - 0.25, h + 0.25, 4.85)):
-        L(M, p0, p1, 0.04, 0.07, q0, q1)                                                  # raised panel frame
-    L(M, b0u, W, 0.04, 0.09, 5.05, 5.4)                                                   # hook board
-    nh = int(it.get("hooks", 5))
-    for k in range(nh):
-        u = b0u + 0.5 + k * (W - b0u - 1.0) / max(1, nh - 1)
-        L("Black Metal", u - 0.03, u + 0.03, 0.09, 0.3, 5.12, 5.18)
-        L("Black Metal", u - 0.03, u + 0.03, 0.26, 0.31, 5.0, 5.3)
-    L(M, b0u, W, 0, 1.0, 5.75, 5.83)                                                      # cubby bottom
-    L(M, b0u, W, 0, 1.0, 6.5, 6.58)                                                       # cubby top
-    nc = int(it.get("cubbies", 2))
-    for k in range(nc + 1):
-        u = b0u + k * (W - b0u - P) / nc
-        L(M, u, u + P, 0, 1.0, 5.83, 6.5)
-    L(M, 0, W, 0, 1.0, 6.58, Ztop - 0.25)                                                 # upper cabinets
-    doors(0, W, 1.0, 6.6, Ztop - 0.27, int(it.get("glass_doors", 8)), glass=True)
-    L(M, 0, W, 0, 1.12, Ztop - 0.25, Ztop)                                                # crown band
+    # ---- back above the bench: flat stiles between the bays, a bottom rail over the seat, the hook rail
+    zr0, zr1 = zc0 - 0.55, zc0 - 0.2                            # hook rail, a little under the cubby shelf
+    L(M, P, W - P, 0.04, 0.09, h, h + 0.25)                     # bottom rail over the seat
+    for a in bay0[1:]:
+        L(M, a - P / 2 - 0.15, a - P / 2 + 0.15, 0.04, 0.09, h + 0.25, zr0)
+    L(M, P, W - P, 0.04, 0.11, zr0, zr1)                        # hook rail
+    for a in bay0:
+        for f in (0.25, 0.75):                                  # two double hooks per bay
+            u = a + f * bw
+            zm = (zr0 + zr1) / 2
+            L("Black Metal", u - 0.03, u + 0.03, 0.11, 0.14, zm - 0.07, zm + 0.07)          # base plate
+            L("Black Metal", u - 0.02, u + 0.02, 0.14, 0.36, zm - 0.02, zm + 0.02)          # long arm
+            L("Black Metal", u - 0.02, u + 0.02, 0.32, 0.36, zm + 0.02, zm + 0.12)          # its tip, turned up
+            L("Black Metal", u - 0.02, u + 0.02, 0.14, 0.22, zm - 0.12, zm - 0.08)          # short arm, below
+            L("Black Metal", u - 0.02, u + 0.02, 0.19, 0.22, zm - 0.08, zm - 0.02)
+    # ---- open cubbies across the top
+    L(M, P, W - P, 0.04, d, zc0, zc0 + 0.06)                    # cubby floor
+    L(M, P, W - P, 0.04, d, zc1, zt)                            # top board
+    for a in bay0[1:]:
+        L(M, a - P, a, 0.04, d, zc0 + 0.06, zc1)                # cubby dividers, in line with the stiles
+    L(M, 0, W, d - 0.04, d, zt, crown - 0.12)                  # frieze band (wall to wall, so no returns at the ends)
+    L(M, 0, W, 0.0, d + 0.06, crown - 0.12, crown - 0.05)   # crown, stepped out
+    L(M, 0, W, 0.0, d + 0.12, crown - 0.05, crown)
+    # ---- lidded bins in the cubbies (belongings, so they go with that layer)
+    nb = int(it.get("bins_per_cubby", 2))
+    if nb:
+        bwid, bdep, bht = it.get("bin_in", [14.25, 10.25, 9.5])
+        bwid, bdep, bht = bwid / 12, bdep / 12, bht / 12
+        rec(f"furniture.{it['id']}.bins", "furniture", "Lidded storage bins", "furniture", room=room_at(it["x"], it["y"]),
+            info=dict(model="Heritage Home Large Textured Bin with Lid, taupe (14 1/4 x 10 1/4 x 9 1/2 in)",
+                      specs=[["Count", f"{nb * n}, {nb} in each cubby"], ["Cubby", f"{round(bw * 12, 1)} in wide, {round((zc1 - zc0 - 0.06) * 12, 1)} in tall, {round((d - 0.04) * 12, 1)} in deep"]],
+                      notes=["The owner's pick for the hall tree cubbies (12/11/2026). Long side faces out, so the end handles are at the sides."],
+                      links=[["Product page", "https://www.containerstore.com/s/bed-bath-and-beyond/bath-bed-bath-and-beyond/heritage-home-textured-bin-w--lid/12d?productId=11031976&skuId=10115866"]]))
+        g = (bw - nb * bwid) / (nb + 1)
+        z0 = zc0 + 0.06
+        for a in bay0:
+            for j in range(nb):
+                u0 = a + g + j * (bwid + g)
+                v1 = d - 0.08
+                L("Bin Taupe", u0 + 0.01, u0 + bwid - 0.01, v1 - bdep + 0.01, v1 - 0.01, z0, z0 + bht - 0.05)   # body, a hair narrower at the base
+                for zz in (z0 + 0.15, z0 + 0.3, z0 + 0.45, z0 + 0.6):                                        # woven texture bands
+                    L("Bin Taupe Dark", u0 + 0.012, u0 + bwid - 0.012, v1 - 0.005, v1 - 0.0, zz - 0.012, zz + 0.012)
+                L("Bin Lid", u0, u0 + bwid, v1 - bdep, v1, z0 + bht - 0.05, z0 + bht)                         # lid
+
+
+MATERIALS.update({
+    "Bin Taupe": dict(color="#B3A999", rough=0.9),
+    "Bin Taupe Dark": dict(color="#9C9384", rough=0.95),
+    "Bin Lid": dict(color="#BDB4A6", rough=0.8),
+})
 
 
 def web_towel_warmer(it):
@@ -4920,18 +4931,19 @@ WEB_INFO = {
                                   notes=["Under the 70 in TV, centred on it (owner 11/21/2026). A console a little wider than the TV (about 62 in) reads best.",
                                          "The TV's centre is at 72 in as U-11 draws it, so there is about 2 ft 8 in of wall between the console and the TV. Lowering the TV to 42 to 48 in to its centre would close that up; the mount blocking has to be set before drywall.",
                                          "The 16 in outlet behind it (U-11 #64) is hidden by the console; run cords through holes in its back. The plant that stood here moved to the south wall."]),
-    "bench": lambda it: dict(model="Built-in mudroom unit, painted light sage (A-11 bench and cubbies; style from the owner's reference photo, details ASSUMED)",
-                             specs=[["Size", f"{ftin(it.get('w', 8.0))} wide, up to {ftin(it.get('top', 7.95))}"],
-                                    ["Bench", f"{ftin(it.get('w', 8.0) - it.get('cab_w', 2.0))} long, seat {ftin(it.get('h', 1.5))} high, {int(it.get('bays', 3))} open bays, each with a black rubber boot tray split by a divider"],
-                                    ["Left side", "base cabinet with a drawer and stone counter, tall cabinet above"],
-                                    ["Above the bench", f"paneled back, {int(it.get('hooks', 5))} black coat hooks, {int(it.get('cubbies', 2))} open cubbies, glass door cabinets across the top"]],
-                             notes=["Rubber boot trays with dividers instead of shoe cubbies, and the mudroom layout from his reference photo (owner, 11/17/2026)."]),
+    "bench": lambda it: dict(model="Built-in hall tree, painted light sage (A-11 bench and cubbies; style from the owner's reference photo, details ASSUMED)",
+                             specs=[["Size", f"{ftin(it.get('w', 8.0))} wide, {ftin(it.get('d', 1.25))} deep, crown at {ftin(it.get('crown_top', 7.72))}"],
+                                    ["Bench", f"seat {ftin(it.get('h', 1.5))} high, open underneath in {int(it.get('bays', 4))} bays with nothing but dividers, a black rubber boot tray on the floor in each"],
+                                    ["Above the bench", f"beadboard back, {2 * int(it.get('bays', 4))} black double coat hooks on a rail"],
+                                    ["Top", f"{int(it.get('bays', 4))} open cubbies, {int(it.get('cubby_clear_in', 13))} in clear, with lidded bins"]],
+                             notes=["Restyled as a hall tree from the owner's reference photo (12/11/2026): no cabinets, and no bottom shelf or toe kick under the bench, so boot trays sit on the floor.",
+                                    "Was a base cabinet with a stone counter, a tall cabinet and glass door uppers (11/17/2026)."]),
     "towel_warmer": lambda it: dict(model="Wall mounted towel warmer, satin brass (A-11; brass per the owner 12/1/2026, model ASSUMED)", notes=["Moved here from the WC doorway, where it hung in the air (owner, 11/17/2026)."]),
 }
 # Bolted down pieces show with the cabinets and trim, not with Belongings (owner, 11/20/2026: anything bolted down is
 # not a belonging).
 BUILT_IN = {"bench", "towel_warmer", "vanity", "toilet"}
-WEB_NAMES = {"bench": "Mudroom bench and cabinets", "bed": "Queen bed", "nightstand": "Nightstand", "table_lamp": "Table lamp", "desk_lamp": "Desk lamp", "l_desk": "L-shaped standing desk", "office_chair": "Office chair", "towel_warmer": "Towel warmer", "tv_console": "TV console", "l_couch": "L sectional couch",
+WEB_NAMES = {"bench": "Hall tree bench", "bed": "Queen bed", "nightstand": "Nightstand", "table_lamp": "Table lamp", "desk_lamp": "Desk lamp", "l_desk": "L-shaped standing desk", "office_chair": "Office chair", "towel_warmer": "Towel warmer", "tv_console": "TV console", "l_couch": "L sectional couch",
              "dining_table": "Dining table", "dining_chair": "Dining chair", "fruit_bowl": "Fruit bowl", "jute_rug": "Dining rug", "bar_stool": "Counter stool", "seated_person": "Seated person, 6 ft (mockup)", "vanity": "Vanity", "toilet": "Toilet"}
 for it in FURN:
     if it.get("moved_from"):
