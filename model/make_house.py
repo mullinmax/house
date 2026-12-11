@@ -4034,6 +4034,14 @@ for it in FURN:
         box(WM, fx0, fx0 + tt, fy1 - led, fy1, nz0 - lt, nz0)                     # ends of the ledge are on the side walls already
     else:
         box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1, zf, ztop)   # south
+    FL = it.get("foot_ledge") if MC else None
+    if FL:   # small ledge across the south end for a foot while shaving (owner, 12/11/2026)
+        fd, fh = FL.get("d", 0.5), FL.get("h", 1.5)
+        rec(f"furniture.{it['id']}.foot_ledge", "furniture", "Shower foot ledge", "furniture", tog="finish", room=room,
+            info=dict(model=f"Foot ledge wall to wall across the south end under the niche, {ftin(fd)} deep, top {ftin(fh)} high, microcement all over (MOCKUP)",
+                      notes=["The owner, 12/11/2026: a small bench about 6 in deep on the south side, mostly to put a foot up for shaving.",
+                             f"Height ASSUMED at {ftin(fh)}, a common foot rest height; easy to change. Built like the bench: a cement board box under the membrane, top pitched slightly toward the drain."]))
+        box(WM, fx0 + tt, fx1 - tt, fy1 - tt - fd, fy1 - tt, zf, fh)
     # bench seat across the full width of the north end (A-11 BENCH SEAT): tiled with a quartz top, or all microcement
     bd, bh = it.get("bench_d", 13 / 12), it.get("bench_h", 1.5)
     rec(f"furniture.{it['id']}.bench", "furniture", "Shower bench", "furniture", tog="finish", room=room,
