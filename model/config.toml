@@ -1024,14 +1024,14 @@ wall_columns = [
   { wall = "N", u = 31.268, z0 = 1.07, z1 = 8.1,   oc_in = 12, into = "the study / master bedroom wall", seen = "DJI_0617 to 0619" },
   { wall = "N", u = 42.96,  z0 = 0.9,  z1 = 6.82,  oc_in = 12, into = "the east wall's end (north east corner)", seen = "DJI_0619" } ]
 # Wall rows: wall, z = height, u0 to u1 along the wall, oc_in apart, start_in = offset of the first screw from u0 (two rows stagger).
-# Both side walls carry two parallel rows about 10 in apart, the full length of the wall from the north bedroom windows (west)
-# or the master bedroom wall (east) to the south corner (owner 12/11/2026: two rows on the west wall). Into the end truss's chords
-# north of the clerestory wall; south of it, READING, the plates and rim of the low roof side.
+# Both side walls carry two rows about 10 in apart, staggered 6 in, into the end floor truss's chords: only where that truss runs,
+# from the bedroom hall's north wall (west) or wall C (east) to the clerestory wall. The 12/10 photos show none south of the clerestory
+# wall (owner 12/11/2026: screws only where there is framing behind the panel). make_house also drops any screw inside a window or door.
 wall_rows = [
-  { wall = "W", z = 9.07, u0 = 8.75, u1 = 51.9, oc_in = 12, start_in = 0, into = "the end floor truss, bottom chord", seen = "DJI_0599 to 0603" },
-  { wall = "W", z = 9.93, u0 = 8.75, u1 = 51.9, oc_in = 12, start_in = 0, into = "the end floor truss, top chord", seen = "DJI_0599 to 0603" },
-  { wall = "E", z = 9.15, u0 = 15.45, u1 = 51.5, oc_in = 12, start_in = 0, into = "the end floor truss, bottom chord", seen = "DJI_0620 to 0626" },
-  { wall = "E", z = 10.09, u0 = 15.45, u1 = 51.5, oc_in = 12, start_in = 0, into = "the end floor truss, top chord", seen = "DJI_0620 to 0626" } ]
+  { wall = "W", z = 9.07, u0 = 11.0, u1 = 34.6, oc_in = 12, start_in = 0, into = "the end floor truss, bottom chord", seen = "DJI_0599 to 0603" },
+  { wall = "W", z = 9.93, u0 = 11.0, u1 = 34.6, oc_in = 12, start_in = 6, into = "the end floor truss, top chord", seen = "DJI_0599 to 0603" },
+  { wall = "E", z = 9.15, u0 = 15.45, u1 = 34.6, oc_in = 12, start_in = 0, into = "the end floor truss, bottom chord", seen = "DJI_0620 to 0626" },
+  { wall = "E", z = 10.09, u0 = 15.45, u1 = 34.6, oc_in = 12, start_in = 6, into = "the end floor truss, top chord", seen = "DJI_0620 to 0626" } ]
 # Roof rows: roof N (high) or S (low), axis x = a row running east-west at y, from a to b in x; axis y = running north-south at x.
 # The north roof's panels end on the bearing lines S-12 shows (the bedroom hall's north wall, wall C east of the master bedroom's west wall,
 # wall B with its LVL): both panels are screwed there, so those joints carry two rows, 3 in either side, staggered.

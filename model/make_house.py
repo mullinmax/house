@@ -3301,7 +3301,16 @@ def sip_screws():
     WALLN = {"W": "west", "E": "east", "N": "north", "S": "south"}
     k = 0
 
+    def in_opening(wall, u, z, m=2.5 / 12):
+        """a screw over a window or door rough opening has nothing behind it to bite (owner 12/11/2026)"""
+        for o in OPEN:
+            if o["wall"] == wall and o["start"] - m < u < o["end"] + m and o["sill"] - m < z < max(o["head"], o.get("head_end", 0)) + m:
+                return True
+        return False
+
     def wall_screw(wall, u, z):
+        if in_opening(wall, u, z):
+            return
         f = wall_frame(wall)
         x0, y0 = f(u, wv); x1, y1 = f(u, wv - 1)                                 # v grows inward, so v - 1 is outward
         nrm = (x1 - x0, y1 - y0, 0.0)
