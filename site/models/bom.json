@@ -463,9 +463,9 @@
     {
      "item": "8 in round pipe, 30 ga snap lock",
      "spec": "ERV outdoor side, insulated",
-     "qty": 5,
+     "qty": 6,
      "unit": "x 5 ft",
-     "where": "22 ft in the model",
+     "where": "23 ft in the model",
      "note": "Insulate with R-8 wrap or use insulated duct, vapor jacket outside",
      "price": "",
      "status": ""
@@ -583,7 +583,7 @@
     {
      "item": "8 in adjustable 45 elbow",
      "spec": "",
-     "qty": 3,
+     "qty": 5,
      "unit": "ea",
      "where": "Counted from the bends in the model",
      "note": "",
@@ -1279,7 +1279,7 @@
      "spec": "",
      "qty": 7,
      "unit": "gal",
-     "where": "About 253 joints",
+     "where": "About 257 joints",
      "note": "",
      "price": "",
      "status": ""

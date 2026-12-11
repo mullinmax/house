@@ -73,7 +73,7 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 6 in round pipe, 30 ga snap lock | Supply | 10 | x 5 ft | 42 ft in the model |  |
 | 7 in round pipe, 30 ga snap lock | Supply | 5 | x 5 ft | 19 ft in the model |  |
 | 8 in round pipe, 30 ga snap lock | ERV | 4 | x 5 ft | 17 ft in the model |  |
-| 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 5 | x 5 ft | 22 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
+| 8 in round pipe, 30 ga snap lock | ERV outdoor side, insulated | 6 | x 5 ft | 23 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
 | 8 in round pipe, 30 ga snap lock | Exhaust | 10 | x 5 ft | 41 ft in the model |  |
 | 8 in round pipe, 30 ga snap lock | Supply | 12 | x 5 ft | 52 ft in the model |  |
 | 10 in round pipe, 30 ga snap lock | Range hood makeup air outdoor side, insulated | 4 | x 5 ft | 16 ft in the model | Insulate with R-8 wrap or use insulated duct, vapor jacket outside |
@@ -85,7 +85,7 @@ Counted from the model with 10 percent extra. Anything that crosses the floor tr
 | 6 in adjustable 90 elbow |  | 13 | ea | Counted from the bends in the model |  |
 | 7 in adjustable 90 elbow |  | 5 | ea | Counted from the bends in the model |  |
 | 8 in adjustable 90 elbow |  | 16 | ea | Counted from the bends in the model |  |
-| 8 in adjustable 45 elbow |  | 3 | ea | Counted from the bends in the model |  |
+| 8 in adjustable 45 elbow |  | 5 | ea | Counted from the bends in the model |  |
 | 10 in adjustable 90 elbow |  | 7 | ea | Counted from the bends in the model |  |
 | 10 in adjustable 45 elbow |  | 2 | ea | Counted from the bends in the model |  |
 | 6 in round takeoff (starting collar) with volume damper | Off a rectangular trunk, main or plenum | 10 | ea |  | Supply branches get a manual damper to set at air balancing (M-10) |
@@ -173,7 +173,7 @@ Estimated from the joint and length counts above.
 
 | Item | Spec | Qty | Unit | Where | Notes |
 |---|---|---|---|---|---|
-| Duct mastic, water based, UL 181 |  | 7 | gal | About 253 joints |  |
+| Duct mastic, water based, UL 181 |  | 7 | gal | About 257 joints |  |
 | Foil tape, UL 181A-P / 181B-FX |  | 11 | roll |  |  |
 | #8 x 1/2 in self drilling sheet metal screws | 3 per joint | 800 | ea |  |  |
 | Flex duct clamps or nylon duct ties | 2 per flex connection | 16 | ea |  |  |
