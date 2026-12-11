@@ -6350,13 +6350,18 @@
    "facing": 0,
    "drop_in": 8,
    "full_drop": 37.5,
+   "blackout": true,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6366,7 +6371,11 @@
      ],
      [
       "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
+      "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"
+     ],
+     [
+      "Mount",
+      "Outside mount, lapping the casing about 3 in each side to cut edge light"
      ],
      [
       "Group",
@@ -6374,8 +6383,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
     ],
@@ -6403,13 +6412,18 @@
    "facing": 0,
    "drop_in": 8,
    "full_drop": 37.5,
+   "blackout": true,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6419,7 +6433,11 @@
      ],
      [
       "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
+      "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"
+     ],
+     [
+      "Mount",
+      "Outside mount, lapping the casing about 3 in each side to cut edge light"
      ],
      [
       "Group",
@@ -6427,8 +6445,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
     ],
@@ -6456,13 +6474,18 @@
    "facing": 0,
    "drop_in": 8,
    "full_drop": 37.5,
+   "blackout": true,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6472,7 +6495,11 @@
      ],
      [
       "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
+      "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"
+     ],
+     [
+      "Mount",
+      "Outside mount, lapping the casing about 3 in each side to cut edge light"
      ],
      [
       "Group",
@@ -6480,8 +6507,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
     ],
@@ -6509,13 +6536,18 @@
    "facing": 0,
    "drop_in": 8,
    "full_drop": 37.5,
+   "blackout": true,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6525,7 +6557,11 @@
      ],
      [
       "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
+      "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"
+     ],
+     [
+      "Mount",
+      "Outside mount, lapping the casing about 3 in each side to cut edge light"
      ],
      [
       "Group",
@@ -6533,8 +6569,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
     ],
@@ -6562,13 +6598,18 @@
    "facing": 0,
    "drop_in": 8,
    "full_drop": 37.5,
+   "blackout": true,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6578,7 +6619,11 @@
      ],
      [
       "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
+      "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"
+     ],
+     [
+      "Mount",
+      "Outside mount, lapping the casing about 3 in each side to cut edge light"
      ],
      [
       "Group",
@@ -6586,8 +6631,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
     ],
@@ -6615,13 +6660,18 @@
    "facing": 0,
    "drop_in": 8,
    "full_drop": 37.5,
+   "blackout": true,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, light filtering or 5% screen fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6631,7 +6681,11 @@
      ],
      [
       "Fabric",
-      "Light filtering or 5% solar screen (south facing)"
+      "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"
+     ],
+     [
+      "Mount",
+      "Outside mount, lapping the casing about 3 in each side to cut edge light"
      ],
      [
       "Group",
@@ -6639,8 +6693,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Openers: prewired now (24 V plus a control cable to each head, and a rain sensor run); actuator hardware picked later. Rain must close them without HA."
     ],
@@ -6670,12 +6724,16 @@
    "blackout": true,
    "full_drop": 55.5,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6693,8 +6751,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Outside mount clears the casement crank; Sierra Pacific's Encore folding handle may also allow an inside mount."
     ],
@@ -6724,12 +6782,16 @@
    "blackout": true,
    "full_drop": 73.5,
    "info": {
-    "model": "SmartWings motorized roller shade, Zigbee motor, hardwired DC, blackout fabric",
+    "model": "SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC",
     "price": "private",
     "links": [
      [
-      "SmartWings motorized roller shade",
-      "https://smarthomecompared.com/window-coverings/smartwings-motorized-roller-shade"
+      "SmartWings hardwired 100% blackout roller shade",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"
+     ],
+     [
+      "SmartWings 9 output DC power panel",
+      "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"
      ]
     ],
     "specs": [
@@ -6747,8 +6809,8 @@
      ]
     ],
     "notes": [
-     "Hardwired 24 V (owner 11/29/2026): one supply in the attic, a 16/2 run to each window head pulled while the framing is open. No batteries to charge.",
-     "With HA down the SmartWings RF remote still drives them on its own radio. Zigbee2MQTT handles these better than ZHA per HA owners.",
+     "Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
+     "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
      "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size.",
      "Outside mount clears the casement crank; Sierra Pacific's Encore folding handle may also allow an inside mount."
     ],
