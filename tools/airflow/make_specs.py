@@ -141,9 +141,11 @@ def master(mode, lay):
         sup = [dict(name='sup%d' % i, wall='S', at=[xx, y1, 1.0], size=[10, 4], cfm=q / 2, ak=0.72)
                for i, xx in enumerate((38.6, 41.27))]
         r = rets(q, [(dict(wall='S', at=[35.3, y1, 11.0], size=[14, 8]), 0.85)], ucut)
-    elif lay == 'B':     # as built 12/7/2026: two 12x6 low supplies in the old stacks; 30x8 high return on the header box
+    elif lay == 'B':     # as built 12/7/2026: two 12x6 low supplies in the stacks; 30x8 high return on the header box.
+        # 12/10/2026 (service line, PR 177): the east stack moved one stud bay west, so the stacks sit at make_equipment's
+        # XB1R / XB1B = stud_bay(38.6, 2) / stud_bay(39.9, 2).
         sup = [dict(name='sup%d' % i, wall='S', at=[xx, y1, 1.0], size=[12, 6], cfm=q / 2, ak=0.72)
-               for i, xx in enumerate((38.6, 41.27))]
+               for i, xx in enumerate((38.51, 39.865))]
         r = rets(q, [(dict(wall='S', at=[39.84, y1, 12.4], size=[30, 8]), 0.78)], ucut)
     else:
         r = rets(q, [(dict(wall='S', at=[41.0, y1, 12.0], size=[20, 8]), 0.88)], ucut)
