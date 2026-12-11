@@ -4037,6 +4037,7 @@ for it in FURN:
             # the stud bay back at the floor. Face at the floor 1 1/2 in in front of the far drywall (flat 2x4 backing).
             yr, yl, zl = nb - 0.125 - tt, fy1 - led, nz0 - lt
             prism_x(WM, fx0 + tt, fx1 - tt, [(nb, zf), (nb, zl), (yl, zl), (yr, zf)])
+            box(WM, fx0 + tt, fx1 - tt, fy1, yr, 0.0, zf)        # floor carried into the recess to the foot of the slope
             zc = zf + (zl - zf) * (yr - fy1) / (yr - yl)          # where the slope passes the old wall face
             for xs, xe in ((fx0, fx0 + tt), (fx1 - tt, fx1)):     # side walls carried into the opening, as for the niche
                 prism_x(WM, xs, xe, [(fy1, zf), (nb, zf), (nb, zl), (fy1, zc)])
