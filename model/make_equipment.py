@@ -1969,16 +1969,18 @@ if SHOWER_WASH:
     _WASH_LINK = ["WAC Aether 2 in invisible wall wash, wet location (example)", "https://build.com/wac-lighting-r2arwl-a/s1523662"]
     _TAPE_LINK = ["WAC InvisiLED Outdoor wet rated tape (example)", "https://cdn.shopify.com/s/files/1/0503/4239/6071/files/invisiled-outdoor-wet-rated-led-tape-light-specification-guide-fix.pdf"]
     _XC = (38.466 + 42.5) / 2
-    # third washer over the towel warmer on the east wall (owner, 12/11/2026: "it feels a little dark ... maybe a light over the towel rack")
-    for _id, _x, _y, _ax, _ay, _lm, _wall in (("shower_wash_s", _XC, 31.75, 0, 0.55, 1000, "the south wall and niche"), ("shower_wash_n", _XC - 0.5, 23.9, 0, -0.55, 800, "the north wall over the bench"),
-                                               ("shower_wash_e", 41.5, 25.2, 0.55, 0, 800, "the east wall and the towel warmer"),
-                                               # fourth over the two thermostats on the west wall (owner, 12/11/2026: "one more light over the controls makes sense")
-                                               ("shower_wash_w", 39.5, 28.35, -0.55, 0, 800, "the west wall and the two thermostats")):
+    # Owner 12/11/2026: the four washers placed one per job looked scattered. Now two mirrored rows of three, 1 ft off the long
+    # walls and evenly spaced along the shower, each row washing its own wall (west row lights the thermostats, east row the
+    # towel warmer); the niche keeps its strip and the rain head sits on the centre line between the rows.
+    _ROWS = [(38.466 + 1.0, -0.55, "west"), (42.5 - 1.0, 0.55, "east")]
+    _YS = [round(22.918 + (32.772 - 22.918) * (i + 0.5) / 3, 2) for i in range(3)]
+    _WASH = [(f"shower_wash_{side[0]}{i + 1}", x, y, ax, 0, 650, f"the {side} wall") for x, ax, side in _ROWS for i, y in enumerate(_YS)]
+    for _id, _x, _y, _ax, _ay, _lm, _wall in _WASH:
         items.append(dict(id=_id, name="Wall wash downlight, 2 in, wet rated (shower)", category="Lighting", system="electrical.lighting", room="Bath 1 shower", layer="lighting",
             builder="can_light", size=[2.8, 0.5], at=[round(_x, 3), _y, 9.0], facing=0, slope=0.0, aim=[_ax, _ay, -0.835], beam=70, lumens=_lm,
             info=dict(model="2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)", price=PRICE_PRIVATE, links=[_WASH_LINK],
                 specs=[["Light", "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"], ["Rating", "Wet location (ETL), for over the shower"], ["Aim", f"Washes {_wall} from about 1 ft off it"],
-                       ["Control", "Phase dimmable; all four on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"]],
+                       ["Control", "Phase dimmable; all six on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"]],
                 notes=["Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
                        "Replaces the 6 in wet rated wafer that was centred over the shower.", LIGHT_PLAN_NOTE],
                 placement=f"Shower ceiling, x {_x:.1f} ft, y {_y:.1f} ft.")))
