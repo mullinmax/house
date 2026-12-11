@@ -4,13 +4,23 @@
 Question (owner, 12/11/2026): would a long thin ERV exhaust slot in the ceiling at the shower entry catch the steam before
 it reaches the rest of the bath, compared with the round valve over the shower?
 
-    python3 gen_fds.py OUT_DIR [--cell 0.05] [--t-shower 600] [--t-after 300] [case ...]
+    python3 gen_fds.py OUT_DIR [--cell 0.05] [--t-shower 600] [--t-after 300] [--nmesh 1] [case ...]
 
 Case names are four letters:
     opening   F full height (9 ft, as modelled)      H header at 83 in (like the other doors)
     exhaust   V round valve over the shower (as built in the model)   S ceiling slot at the entry (1 in x 30 in)
+              G standard 6 x 12 in ceiling grille at the entry: long side along the opening, centred on its width,
+                near edge 4 in inside the shower from the wall face (F) or the header face (H); same CFM as V and S
     ERV       n normal (20 CFM each valve)           b boost (50 shower, 45 toilet)
     blower    0 heat pump blower off                 1 blower on (42 CFM from the bath ceiling register)
+Run each case in its own directory with FDS 6.11 (checked with 6.11.2): `OMP_NUM_THREADS=4 fds_openmp CASE.fds`
+(the plain `fds` binary ignores OpenMP), or with --nmesh N as `mpiexec -n N fds CASE.fds`. check_run.py prints the
+vent flows, the water evaporated and the humidity peaks of a run; status.sh prints progress of a directory of runs.
+Notes on the outputs: the humidity of the room air is carried in FDS's background AIR and the evaporated water in the
+tracked WATER VAPOR species, so use the 'WATER VAPOR' column of CASE_mass.csv (all water vapour), not 'LUMPED WATER
+VAPOR'; MLR_WATER VAPOR in CASE_hrr.csv is evaporation minus what the vents removed. Drops that reach the floor of the
+box are removed (FDS's default drain), so the wet floor does not evaporate; drops on the person and walls do. There is
+no condensation model: relative humidity above 100 % marks where fog or wet walls would be.
 Plan coordinates are the house model's feet (x east, y south in the model's sense, z up); the FDS box is the master
 bath, origin at its (x0, y0) corner.
 """
@@ -48,18 +58,30 @@ def nice(n):
         n += 1
 
 
-def gen(case, cell, t_shower, t_after):
+def gen(case, cell, t_shower, t_after, nmesh=1):
     opening, exh, erv, blower = case
     LX, LY, LZ = X(X1), Y(Y1), Z(ZC)
     I, J, K = (nice(round(L / cell)) for L in (LX, LY, LZ))
-    dx, dy = LX / I, LY / J
+    dx, dy, dz = LX / I, LY / J, LZ / K
+    # Snap the shower wall, the opening and the slot to the grid here, so that vents, walls and flux planes line up
+    # exactly at any cell size (FDS would snap each one on its own, and a ceiling vent that lands under the wall or
+    # header is silently dead). Values stay in model feet so box() works; the wall is at least one cell thick.
+    def sx(x): return X0 + round(X(x) / dx) * dx / FT
+    def sy(y): return Y0 + round(Y(y) / dy) * dy / FT
+    WALL_W, OPEN_Y = sx(globals()["WALL_W"]), tuple(sy(y) for y in globals()["OPEN_Y"])
+    WALL_E = max(sx(globals()["WALL_E"]), WALL_W + dx / FT)
     t0 = 30.0
     t_end = t0 + t_shower + t_after
     q_sh, q_wc = (50.0, 45.0) if erv == "b" else (20.0, 20.0)
     o = []
     A = o.append
     A("&HEAD CHID='%s', TITLE='Master shower steam: opening %s, exhaust %s, ERV %s, blower %s' /" % (case, opening, exh, erv, blower))
-    A("&MESH IJK=%d,%d,%d, XB=0,%.4f,0,%.4f,0,%.4f /" % (I, J, K, LX, LY, LZ))
+    if nmesh == 1:
+        A("&MESH IJK=%d,%d,%d, XB=0,%.4f,0,%.4f,0,%.4f /" % (I, J, K, LX, LY, LZ))
+    else:                       # equal slabs along y, one MPI process each: mpiexec -n NMESH fds case.fds
+        assert J % nmesh == 0 and nice(J // nmesh) == J // nmesh, "J=%d does not split into %d meshes" % (J, nmesh)
+        for m in range(nmesh):
+            A("&MESH IJK=%d,%d,%d, XB=0,%.4f,%.4f,%.4f,0,%.4f /" % (I, J // nmesh, K, LX, m * LY / nmesh, (m + 1) * LY / nmesh, LZ))
     A("&TIME T_END=%.0f /" % t_end)
     A("&MISC TMPA=21., HUMIDITY=40. /")
     A("&DUMP DT_SLCF=5., DT_DEVC=2., DT_PART=5., MASS_FILE=.TRUE., DT_MASS=5. /")
@@ -84,6 +106,8 @@ def gen(case, cell, t_shower, t_after):
     # shower surfaces are cement finished (walls and floor of the wet room)
     A("&VENT XB=%s, SURF_ID='cement' / shower floor" % box(WALL_E, Y0, 0, X1, Y1, 0))
     A("&VENT XB=%s, SURF_ID='cement' / shower east wall" % box(X1, Y0, 0, X1, Y1, ZC))
+    A("&VENT XB=%s, SURF_ID='cement' / shower north wall" % box(WALL_E, Y0, 0, X1, Y0, ZC))
+    A("&VENT XB=%s, SURF_ID='cement' / shower south wall" % box(WALL_E, Y1, 0, X1, Y1, ZC))
     # shower: warm droplets from the rain head, 2.0 gpm at 105 F, on from t0 for t_shower
     A("&PART ID='drops', SPEC_ID='WATER VAPOR', DIAMETER=1000., MONODISPERSE=.TRUE., INITIAL_TEMPERATURE=40.5 /")
     A("&PROP ID='rainhead', PART_ID='drops', FLOW_RATE=7.6, PARTICLE_VELOCITY=3., SPRAY_ANGLE=0.,12., PARTICLES_PER_SECOND=3000, FLOW_RAMP='shower' /")
@@ -96,14 +120,18 @@ def gen(case, cell, t_shower, t_after):
     if exh == "V":
         h = 4 / 12
         exb = (VALVE[0] - h, VALVE[1] - h, VALVE[0] + h, VALVE[1] + h)
+    elif exh == "G":            # 6 x 12 in grille, near edge 4 in inside the shower face of the wall or header
+        yc = (OPEN_Y[0] + OPEN_Y[1]) / 2
+        xg = sx(WALL_E + 4 / 12)
+        exb = (xg, sy(yc - 0.5), max(sx(WALL_E + 10 / 12), xg + dx / FT), sy(yc + 0.5))
     else:
-        ys = ((OPEN_Y[0] + OPEN_Y[1]) / 2 - 1.25, (OPEN_Y[0] + OPEN_Y[1]) / 2 + 1.25)      # 30 in long
-        if opening == "F":      # in the ceiling in the plane of the opening, one cell wide (real slot 1 in)
-            xc = (WALL_W + WALL_E) / 2
+        ys = (sy((OPEN_Y[0] + OPEN_Y[1]) / 2 - 1.25), sy((OPEN_Y[0] + OPEN_Y[1]) / 2 + 1.25))      # 30 in long
+        if opening == "F":      # in the ceiling in the plane of the opening (the shower side cell of the wall line), one cell wide (real slot 1 in)
+            xs = WALL_E - dx / FT
         else:                   # tight to the shower side of the header
-            xc = WALL_E + 0.5 * dx / FT
-        exb = (xc - 0.5 * dx / FT, ys[0], xc + 0.5 * dx / FT, ys[1])
-    A("&VENT XB=%s, SURF_ID='ex_shower' / shower exhaust (%s)" % (box(exb[0], exb[1], ZC, exb[2], exb[3], ZC), "valve" if exh == "V" else "slot"))
+            xs = WALL_E
+        exb = (xs, ys[0], xs + dx / FT, ys[1])
+    A("&VENT XB=%s, SURF_ID='ex_shower' / shower exhaust (%s)" % (box(exb[0], exb[1], ZC, exb[2], exb[3], ZC), {"V": "valve", "S": "slot", "G": "grille"}[exh]))
     A("&VENT XB=%s, SURF_ID='ex_wc' / toilet room valve" % box(WC_VALVE[0] - 0.25, WC_VALVE[1] - 0.25, ZC, WC_VALVE[0] + 0.25, WC_VALVE[1] + 0.25, ZC))
     if blower == "1":
         A("&SURF ID='supply', VOLUME_FLOW=%.5f, TMP_FRONT=21., COLOR='BLUE' /" % (-42.0 * CFM))
@@ -114,14 +142,22 @@ def gen(case, cell, t_shower, t_after):
     bath = box(X0, Y0, 0, WALL_W, 28.95, ZC)
     wc = box(X0, 29.41, 0, WALL_W, Y1, ZC)
     for nm, b in (("shower", sh), ("bath", bath), ("wc", wc)):
-        A("&DEVC ID='vap_%s', XB=%s, QUANTITY='DENSITY', SPEC_ID='WATER VAPOR', STATISTICS='VOLUME INTEGRAL' /" % (nm, b))
-        A("&DEVC ID='T_%s', XB=%s, QUANTITY='TEMPERATURE', STATISTICS='VOLUME MEAN' /" % (nm, b))
-        A("&DEVC ID='RH_%s', XB=%s, QUANTITY='RELATIVE HUMIDITY', STATISTICS='VOLUME MEAN' /" % (nm, b))
-    xo = X(WALL_W) - dx        # one cell on the bath side of the opening
-    A("&DEVC ID='vapflow_opening', XB=%.4f,%.4f,%.4f,%.4f,0,%.4f, QUANTITY='MASS FLUX X', SPEC_ID='WATER VAPOR', STATISTICS='AREA INTEGRAL' / + east (into the shower)" % (
-        xo, xo, Y(OPEN_Y[0]), Y(OPEN_Y[1]), LZ))
-    A("&DEVC ID='airflow_opening_out', XB=%.4f,%.4f,%.4f,%.4f,0,%.4f, QUANTITY='MASS FLOW -' / air leaving the shower (west)" % (xo, xo, Y(OPEN_Y[0]), Y(OPEN_Y[1]), LZ))
-    A("&DEVC ID='airflow_opening_in', XB=%.4f,%.4f,%.4f,%.4f,0,%.4f, QUANTITY='MASS FLOW +' /" % (xo, xo, Y(OPEN_Y[0]), Y(OPEN_Y[1]), LZ))
+        A("&DEVC ID='vap_%s', XB=%s, QUANTITY='DENSITY', SPEC_ID='WATER VAPOR', SPATIAL_STATISTIC='VOLUME INTEGRAL' /" % (nm, b))
+        A("&DEVC ID='T_%s', XB=%s, QUANTITY='TEMPERATURE', SPATIAL_STATISTIC='VOLUME MEAN' /" % (nm, b))
+        A("&DEVC ID='RH_%s', XB=%s, QUANTITY='RELATIVE HUMIDITY', SPATIAL_STATISTIC='VOLUME MEAN' /" % (nm, b))
+    # Flux planes: FDS reports the flux on the +x face of the cells the XB passes through, so the plane sits at the
+    # centre of the cells just west of the wall line and is inset from cell faces in y and z.
+    op = "XB=%.4f,%.4f,%.4f,%.4f,%.4f,%.4f" % (X(WALL_W) - 0.5 * dx, X(WALL_W) - 0.5 * dx, Y(OPEN_Y[0]) + 0.2 * dy, Y(OPEN_Y[1]) - 0.2 * dy, 0.2 * dz, LZ - 0.2 * dz)
+    A("&DEVC ID='vapflow_opening', %s, QUANTITY='TOTAL MASS FLUX X', SPEC_ID='WATER VAPOR', SPATIAL_STATISTIC='AREA INTEGRAL' / kg/s, + east (into the shower)" % op)
+    A("&DEVC ID='airflow_opening_out', %s, QUANTITY='MASS FLUX X', SPATIAL_STATISTIC='AREA INTEGRAL', QUANTITY_RANGE(2)=0. / kg/s, gas leaving the shower (west, negative)" % op)
+    A("&DEVC ID='airflow_opening_in', %s, QUANTITY='MASS FLUX X', SPATIAL_STATISTIC='AREA INTEGRAL', QUANTITY_RANGE(1)=0. / kg/s, gas entering the shower" % op)
+    # vent checks: volume flow (CFM, + leaving the room) and water vapour mass flow (kg/s, + leaving the room) through each vent
+    whole = "XB=0,%.4f,0,%.4f,0,%.4f" % (LX, LY, LZ)
+    for nm in ["ex_shower", "ex_wc"] + (["supply"] if blower == "1" else []) + ["OPEN"]:
+        tag = "undercut" if nm == "OPEN" else nm
+        A("&DEVC ID='cfm_%s', %s, QUANTITY='NORMAL VELOCITY', SURF_ID='%s', SPATIAL_STATISTIC='SURFACE INTEGRAL', CONVERSION_FACTOR=%.3f, UNITS='CFM' /" % (tag, whole, nm, 1 / CFM))
+        A("&DEVC ID='vapout_%s', %s, QUANTITY='TOTAL MASS FLUX WALL', SPEC_ID='WATER VAPOR', SURF_ID='%s', SPATIAL_STATISTIC='SURFACE INTEGRAL', CONVERSION_FACTOR=-1. /" % (tag, whole, nm))
+    A("&DEVC ID='RH_max', %s, QUANTITY='RELATIVE HUMIDITY', SPATIAL_STATISTIC='MAX' / above 100 marks fog (no condensation model)" % whole)
     zc = LZ - 0.5 * LZ / K
     A("&DEVC ID='Y_exh_shower', XYZ=%.4f,%.4f,%.4f, QUANTITY='MASS FRACTION', SPEC_ID='WATER VAPOR' /" % (X((exb[0] + exb[2]) / 2), Y((exb[1] + exb[3]) / 2), zc))
     A("&DEVC ID='rho_exh_shower', XYZ=%.4f,%.4f,%.4f, QUANTITY='DENSITY' /" % (X((exb[0] + exb[2]) / 2), Y((exb[1] + exb[3]) / 2), zc))
@@ -148,14 +184,15 @@ def main():
     ap.add_argument("--cell", type=float, default=0.05)
     ap.add_argument("--t-shower", type=float, default=600.0)
     ap.add_argument("--t-after", type=float, default=300.0)
-    a = ap.parse_args()
-    cases = a.cases or ["".join(c) for c in itertools.product("FH", "VS", "nb", "01")]
+    ap.add_argument("--nmesh", type=int, default=1, help="split the box into this many meshes (for MPI runs)")
+    a = ap.parse_intermixed_args()       # cases may follow the options
+    cases = a.cases or ["".join(c) for e in ("VS", "G") for c in itertools.product("FH", e, "nb", "01")]      # 16 original + 8 grille
     for c in cases:
-        assert len(c) == 4 and c[0] in "FH" and c[1] in "VS" and c[2] in "nb" and c[3] in "01", c
+        assert len(c) == 4 and c[0] in "FH" and c[1] in "VSG" and c[2] in "nb" and c[3] in "01", c
         d = os.path.join(a.out, c)
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, c + ".fds"), "w") as f:
-            f.write(gen(c, a.cell, a.t_shower, a.t_after))
+            f.write(gen(c, a.cell, a.t_shower, a.t_after, a.nmesh))
         print(d)
 
 
