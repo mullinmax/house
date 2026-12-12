@@ -4219,11 +4219,12 @@ if CL1.get("enabled"):
         BD, UD, HZ = EB["base_depth_in"] / 12, EB["upper_depth_in"] / 12, EB["hang_depth_in"] / 12
         CT, ZR, RO, ZU, PULL = EB["counter_in"] / 12, EB["rod_in"] / 12, EB["rod_off_in"] / 12, EB["upper_in"] / 12, EB["drawer_pull_in"] / 12
         KICK, TH = 0.33, 0.0625
+        CORNER_Z = [CT + (k + 1) * (ZU - CT) / (EB.get("corner_shelves", 0) + 1) - 0.05 for k in range(EB.get("corner_shelves", 0))]
         xf = bx1 - HZ                                           # the drawers stop where the east wall's long clothes hang in front of the bank
         r_b = rec("closet1.bay_base", "furniture", "Closet drawers and counter", "furniture", tog="finish", room="Closet 1",
             info=dict(model=f"Built-in drawer banks, painted: {ftin(BD)} deep under a {ftin(CT)} counter on the north and south walls, wall to wall",
                       specs=[["Drawers", f"four in each bank (two wide, two high), {ftin((xf - bx0 - 0.06) / 2)} wide, pulling out {ftin(PULL)}"],
-                             ["East end of each bank", f"open shelves for the last {ftin(HZ)}, where the long clothes on the east wall hang in front"],
+                             ["East end of each bank", f"open shelves for the last {ftin(HZ)}, and floating shelves up the corner above the counter to rod level, open to the west and to the room"],
                              ["Floor between the banks", f"{ftin(by1 - by0 - 2 * BD)}; {ftin(by1 - by0 - 2 * BD - PULL)} with one drawer out, {ftin(by1 - by0 - 2 * BD - 2 * PULL)} with two facing drawers out"]],
                       notes=["After the owner's reference photo (12/11/2026), then his changes the same day: 15 in deep banks running to the east wall, nothing but a rod on the east wall. Every size is a sketch, ASSUMED."]))
         for sgn, yw in ((1, by0), (-1, by1)):                   # north bank, south bank; sgn points into the room
@@ -4235,6 +4236,10 @@ if CL1.get("enabled"):
                 box(sh, xd, xd + TH, yw, yw + sgn * (BD - 0.07), KICK + TH, CT - 0.1)
             zmid = (KICK + CT - 0.1) / 2
             box(sh, xf + 0.02, bx1, yw, yw + sgn * (BD - 0.09), zmid, zmid + TH)             # open shelf in the east end
+            for zs in CORNER_Z:                                 # floating shelves up the corner above the counter, to rod level: open to the west and to the room (owner 12/11/2026)
+                yo, RC = yw + sgn * BD, 0.25                    # 3 in radius on the free corner
+                arc = [(xf + RC - RC * math.cos(q * math.pi / 16), yo - sgn * (RC - RC * math.sin(q * math.pi / 16)), zs) for q in range(9)]
+                prism(sh, [(bx1, yw, zs), (xf, yw, zs)] + arc + [(bx1, yo, zs)], (0, 0, 0.1), smooth=False)
             for c in range(2):
                 for r_ in range(2):
                     dz = (CT - 0.1 - KICK - 0.04) / 2
@@ -4358,6 +4363,11 @@ if CL1.get("enabled"):
             a = bx0 + 0.25
             while a < bx1 - 2 * RO - 0.3 - CLR / 2:
                 _hang(True, a, yw + sgn * RO); a += _rg.uniform(0.13, 0.2)
+            for zs in CORNER_Z:                                 # folded stacks and a basket on the corner shelves
+                for a in (xf + 0.35, xf + 1.15):
+                    if _rg.random() < 0.85:
+                        y_ = sorted((yw + sgn * 0.15, yw + sgn * (BD - 0.2)))
+                        box(paint(_rg.choice(GARMENTS)), a, a + _rg.uniform(0.55, 0.7), y_[0], y_[1], zs + 0.1, zs + 0.1 + _rg.uniform(0.3, 0.7))
             for zs in (KICK + TH, (KICK + CT - 0.1) / 2 + TH):  # shoes on the open shelves at the east end of each bank
                 for a in (xf + 0.2, xf + 0.62, xf + 1.15, xf + 1.57):
                     box(paint(_rg.choice(["#2B2420", "#6E4B32", "#E8E6E1", "#1E1E1E"])), a, a + 0.3, yw + sgn * 0.15, yw + sgn * (BD - 0.2), zs, zs + 0.32)
