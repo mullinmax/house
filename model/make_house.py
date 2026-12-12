@@ -4141,6 +4141,9 @@ for it in FURN:
 # A-11 shows clothes shelving along the west room's west wall and around the east bay. Shelf and rod units are fixtures
 # (Cabinets, fixtures and trim); the clothes, folded stacks and shoes are Belongings.
 CL1 = C.get("closet1", {})
+HAMPER_OVER = {"hampers_shelves": "four floating shelves, 12 in deep, no end panels; two free standing hampers on the floor",
+               "hampers_cabinet": "a 32 in counter with two hampers under it and a row of wall cabinets (36 in tall, 13 in deep) from 4'-6\"",
+               "hampers_tiltout": "two tilt out hampers in an 18 in deep cabinet under a 30 in counter, three floating shelves above"}
 GARMENTS = ["#2F3A4A", "#8C9AA6", "#E9E4DA", "#6B7F5E", "#B5533C", "#3D3D3D", "#C9B89A", "#4E6E8E", "#F2F0EA", "#7A4E3A", "#A7B59A", "#1F2A36", "#D7C3B0", "#5B5F7A"]
 if CL1.get("enabled"):
     import random as _rnd
@@ -4163,10 +4166,34 @@ if CL1.get("enabled"):
 
         rec(f"closet1.{u['id']}", "furniture", u.get("name", "Closet shelving"), "furniture", tog="finish", room=room_at((x0u + x1u) / 2, (y0u + y1u) / 2),
             info=dict(model=f"Closet system, painted shelves and brushed nickel rods, {ftin(L1 - L0)} long, {ftin(dep)} deep (layout from A-11 CLOTHES SHELVING; details ASSUMED)",
-                      specs=[["Hanging", {"double": "double hang, rods at 3'-6\" and 7'-0\"", "long": "long hang, rod at 5'-8\"", "shelves": "no rod", "hampers": "one rod at 7'-0\" over two laundry hampers (owner 12/11/2026)"}[u["kind"]]],
+                      specs=[["Over the hampers", HAMPER_OVER[u["kind"]]]] if u["kind"] in HAMPER_OVER else [["Hanging", {"double": "double hang, rods at 3'-6\" and 7'-0\"", "long": "long hang, rod at 5'-8\"", "shelves": "no rod", "hampers": "one rod at 7'-0\" over two laundry hampers (owner 12/11/2026)"}[u["kind"]]],
                              ["Shelves", "top shelf at 7'-4\" and one over the long hang" if u["kind"] != "shelves" else "seven shelves, 12 in apart"]],
                       notes=["Fills the master closet (owner, 11/21/2026)."]))
         t_ = 0.06
+        if u["kind"] in HAMPER_OVER:                            # the west wall over the laundry hampers, three sketches (owner 12/11/2026: shelves or cabinets, not hanging, and no tall end panel)
+            if u["kind"] == "hampers_shelves":                  # A: four thick floating shelves, nothing else
+                for zs in (3.0, 4.25, 5.5, 6.75):
+                    U(sh, L0, L1, 0, 1.0, zs, zs + 0.125)
+            elif u["kind"] == "hampers_cabinet":                # B: a counter the hampers stand under, wall cabinets above
+                U(sh, L0, L1, 0, 1.5, 2.6, 2.7)
+                U(sh, L0, L0 + t_, 0, 1.45, 0, 2.6)             # one low leg at the north end
+                U(sh, L0, L1, 0, 1.1, 4.5, 7.5)
+                dw = (L1 - L0) / 4
+                for k in range(4):
+                    U(sh, L0 + k * dw + 0.01, L0 + (k + 1) * dw - 0.01, 1.1, 1.16, 4.52, 7.48)
+                    ak = L0 + (k + 1) * dw - 0.14 if k % 2 == 0 else L0 + k * dw + 0.06
+                    U("Black Metal", ak, ak + 0.08, 1.16, 1.24, 4.62, 4.7)
+            else:                                               # C: tilt out hamper cabinet at the drawer banks' height, floating shelves above
+                U(sh, L0, L1, 0, 1.25, 0, 0.33)
+                U(sh, L0, L1, 0, 1.43, 0.33, 2.4)
+                U(sh, L0, L1, 0, 1.56, 2.4, 2.5)
+                dw = (L1 - L0) / 2
+                for k in range(2):
+                    U(sh, L0 + k * dw + 0.015, L0 + (k + 1) * dw - 0.015, 1.43, 1.5, 0.36, 2.37)
+                    U("Black Metal", L0 + (k + 0.5) * dw - 0.25, L0 + (k + 0.5) * dw + 0.25, 1.5, 1.58, 2.12, 2.18)
+                for zs in (4.0, 5.25, 6.5):
+                    U(sh, L0, L1, 0, 1.0, zs, zs + 0.125)
+            continue
         for a in (L0, L1 - t_):                                 # end panels
             U(sh, a, a + t_, 0, dep, 0, 7.5)
         if u["kind"] == "shelves":
@@ -4270,6 +4297,22 @@ if CL1.get("enabled"):
             for k in range(int((L1 - L0 - 0.2) / 0.5)):          # shoes on the bottom shelf
                 a = L0 + 0.12 + k * 0.5
                 U(paint(_rg.choice(["#2B2420", "#6E4B32", "#E8E6E1", "#1E1E1E"])), a, a + 0.32, 0.3, dep - 0.2, 0.36, 0.7)
+            continue
+        if u["kind"] in HAMPER_OVER:
+            if u["kind"] != "hampers_tiltout":
+                hw, hd, hh = 20 / 12, 16 / 12, 26 / 12
+                gap = (L1 - L0 - 2 * hw) / 3
+                for k in range(2):
+                    a = L0 + gap + k * (hw + gap)
+                    U(paint("#D8CFBD"), a, a + hw, 0.08, 0.08 + hd, 0, hh - 0.08)
+                    U(paint("#8A6F4E"), a - 0.02, a + hw + 0.02, 0.06, 0.1 + hd, hh - 0.08, hh)
+                    U(paint("#8A6F4E"), a + hw / 2 - 0.25, a + hw / 2 + 0.25, 0.08 + hd, 0.11 + hd, hh - 0.5, hh - 0.38)
+            for zs in {"hampers_shelves": (3.0, 4.25, 5.5, 6.75), "hampers_cabinet": (2.6,), "hampers_tiltout": (2.375, 4.0, 5.25, 6.5)}[u["kind"]]:
+                a = L0 + 0.2                                    # folded stacks and baskets
+                while a < L1 - 0.9:
+                    if _rg.random() < 0.8:
+                        U(paint(_rg.choice(GARMENTS)), a, a + _rg.uniform(0.6, 0.85), 0.15, 0.85, zs + 0.125, zs + 0.125 + _rg.uniform(0.3, 0.7))
+                    a += 1.05
             continue
         rods = [3.5, 7.0] if u["kind"] == "double" else [7.0] if u["kind"] == "hampers" else [5.67]
         if u["kind"] == "hampers":                              # two laundry hampers on the floor under the rod (owner 12/11/2026): 20 W x 16 D x 26 H in, ASSUMED
