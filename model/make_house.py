@@ -4191,6 +4191,9 @@ for it in FURN:
 # A-11 shows clothes shelving along the west room's west wall and around the east bay. Shelf and rod units are fixtures
 # (Cabinets, fixtures and trim); the clothes, folded stacks and shoes are Belongings.
 CL1 = C.get("closet1", {})
+HAMPER_OVER = {"hampers_shelves": "four floating shelves, 12 in deep, no end panels; two free standing hampers on the floor",
+               "hampers_cabinet": "a 32 in counter with two hampers under it and a row of wall cabinets (36 in tall, 13 in deep) from 4'-6\"",
+               "hampers_tiltout": "two tilt out hampers in an 18 in deep cabinet under a 30 in counter, three floating shelves above"}
 GARMENTS = ["#2F3A4A", "#8C9AA6", "#E9E4DA", "#6B7F5E", "#B5533C", "#3D3D3D", "#C9B89A", "#4E6E8E", "#F2F0EA", "#7A4E3A", "#A7B59A", "#1F2A36", "#D7C3B0", "#5B5F7A"]
 if CL1.get("enabled"):
     import random as _rnd
@@ -4213,10 +4216,41 @@ if CL1.get("enabled"):
 
         rec(f"closet1.{u['id']}", "furniture", u.get("name", "Closet shelving"), "furniture", tog="finish", room=room_at((x0u + x1u) / 2, (y0u + y1u) / 2),
             info=dict(model=f"Closet system, painted shelves and brushed nickel rods, {ftin(L1 - L0)} long, {ftin(dep)} deep (layout from A-11 CLOTHES SHELVING; details ASSUMED)",
-                      specs=[["Hanging", {"double": "double hang, rods at 3'-6\" and 7'-0\"", "long": "long hang, rod at 5'-8\"", "shelves": "no rod"}[u["kind"]]],
+                      specs=[["Over the hampers", HAMPER_OVER[u["kind"]]]] if u["kind"] in HAMPER_OVER else [["Hanging", {"double": "double hang, rods at 3'-6\" and 7'-0\"", "long": "long hang, rod at 5'-8\"", "shelves": "no rod", "hampers": "one rod at 7'-0\" over two laundry hampers (owner 12/11/2026)"}[u["kind"]]],
                              ["Shelves", "top shelf at 7'-4\" and one over the long hang" if u["kind"] != "shelves" else "seven shelves, 12 in apart"]],
                       notes=["Fills the master closet (owner, 11/21/2026)."]))
         t_ = 0.06
+        if u["kind"] in HAMPER_OVER:                            # the west wall over the laundry hampers, three sketches (owner 12/11/2026: shelves or cabinets, not hanging, and no tall end panel)
+            if u["kind"] == "hampers_shelves":                  # A: four thick floating shelves, nothing else
+                RC = 0.25                                       # 3 in radius on the free north-east corner, the one you walk past (owner 12/11/2026)
+                for zs in (3.0, 4.25, 5.5, 6.75):
+                    if back == "W" and not along_x:
+                        xa, xb = x0u, x0u + 1.0
+                        ya_, yb_ = L0 - 0.0525, L1 - 0.0525     # the pass that moves furniture off the 5/8 in drywall leaves prisms alone, so the south wall's drywall is allowed for here
+                        arc = [(xb - RC + RC * math.sin(q * math.pi / 16), ya_ + RC - RC * math.cos(q * math.pi / 16), zs) for q in range(9)]
+                        prism(sh, [(xa, ya_, zs)] + arc + [(xb, yb_, zs), (xa, yb_, zs)], (0, 0, 0.125), smooth=False)
+                    else:
+                        U(sh, L0, L1, 0, 1.0, zs, zs + 0.125)
+            elif u["kind"] == "hampers_cabinet":                # B: a counter the hampers stand under, wall cabinets above
+                U(sh, L0, L1, 0, 1.5, 2.6, 2.7)
+                U(sh, L0, L0 + t_, 0, 1.45, 0, 2.6)             # one low leg at the north end
+                U(sh, L0, L1, 0, 1.1, 4.5, 7.5)
+                dw = (L1 - L0) / 4
+                for k in range(4):
+                    U(sh, L0 + k * dw + 0.01, L0 + (k + 1) * dw - 0.01, 1.1, 1.16, 4.52, 7.48)
+                    ak = L0 + (k + 1) * dw - 0.14 if k % 2 == 0 else L0 + k * dw + 0.06
+                    U("Black Metal", ak, ak + 0.08, 1.16, 1.24, 4.62, 4.7)
+            else:                                               # C: tilt out hamper cabinet at the drawer banks' height, floating shelves above
+                U(sh, L0, L1, 0, 1.25, 0, 0.33)
+                U(sh, L0, L1, 0, 1.43, 0.33, 2.4)
+                U(sh, L0, L1, 0, 1.56, 2.4, 2.5)
+                dw = (L1 - L0) / 2
+                for k in range(2):
+                    U(sh, L0 + k * dw + 0.015, L0 + (k + 1) * dw - 0.015, 1.43, 1.5, 0.36, 2.37)
+                    U("Black Metal", L0 + (k + 0.5) * dw - 0.25, L0 + (k + 0.5) * dw + 0.25, 1.5, 1.58, 2.12, 2.18)
+                for zs in (4.0, 5.25, 6.5):
+                    U(sh, L0, L1, 0, 1.0, zs, zs + 0.125)
+            continue
         for a in (L0, L1 - t_):                                 # end panels
             U(sh, a, a + t_, 0, dep, 0, 7.5)
         if u["kind"] == "shelves":
@@ -4224,11 +4258,80 @@ if CL1.get("enabled"):
                 U(sh, L0 + t_, L1 - t_, 0, dep, 0.3 + k * 1.0, 0.36 + k * 1.0)
         else:
             U(sh, L0 + t_, L1 - t_, 0, dep, 7.3, 7.36)          # top shelf
-            rods = [3.5, 7.0] if u["kind"] == "double" else [5.67]
+            rods = [3.5, 7.0] if u["kind"] == "double" else [7.0] if u["kind"] == "hampers" else [5.67]
             if u["kind"] == "long":
                 U(sh, L0 + t_, L1 - t_, 0, dep, 6.2, 6.26)
             for zr_ in rods:
                 U("Brushed Nickel", L0 + t_, L1 - t_, dep / 2 - 0.03, dep / 2 + 0.03, zr_ - 0.03, zr_ + 0.03)
+    EB = CL1.get("east_bay")
+    if EB:                                                      # the east bay U (owner's reference photo, 12/11/2026)
+        bx0, by0, bx1, by1 = EB["rect"]
+        BD, UD, HZ = EB["base_depth_in"] / 12, EB["upper_depth_in"] / 12, EB["hang_depth_in"] / 12
+        CT, ZR, RO, ZU, PULL = EB["counter_in"] / 12, EB["rod_in"] / 12, EB["rod_off_in"] / 12, EB["upper_in"] / 12, EB["drawer_pull_in"] / 12
+        KICK, TH = 0.33, 0.0625
+        CORNER_Z = [CT + (k + 1) * (ZU - CT) / (EB.get("corner_shelves", 0) + 1) - 0.05 for k in range(EB.get("corner_shelves", 0))]
+        xf = bx1 - HZ                                           # the drawers stop where the east wall's long clothes hang in front of the bank
+        r_b = rec("closet1.bay_base", "furniture", "Closet drawers and counter", "furniture", tog="finish", room="Closet 1",
+            info=dict(model=f"Built-in drawer banks, painted: {ftin(BD)} deep under a {ftin(CT)} counter on the north and south walls, wall to wall",
+                      specs=[["Drawers", f"four in each bank (two wide, two high), {ftin((xf - bx0 - 0.06) / 2)} wide, pulling out {ftin(PULL)}"],
+                             ["East end of each bank", f"open shelves for the last {ftin(HZ)}, and floating shelves up the corner above the counter to rod level, open to the west and to the room"],
+                             ["Floor between the banks", f"{ftin(by1 - by0 - 2 * BD)}; {ftin(by1 - by0 - 2 * BD - PULL)} with one drawer out, {ftin(by1 - by0 - 2 * BD - 2 * PULL)} with two facing drawers out"]],
+                      notes=["After the owner's reference photo (12/11/2026), then his changes the same day: 15 in deep banks running to the east wall, nothing but a rod on the east wall. Every size is a sketch, ASSUMED."]))
+        for sgn, yw in ((1, by0), (-1, by1)):                   # north bank, south bank; sgn points into the room
+            box(sh, bx0, bx1, yw, yw + sgn * (BD - 0.25), 0, KICK)                         # recessed toe kick
+            box(sh, bx0, bx1, yw, yw + sgn * (BD - 0.07), KICK, KICK + TH)                  # bottom
+            box(sh, bx0, bx1, yw, yw + sgn * (BD + 0.06), CT - 0.1, CT)                     # counter, 3/4 in nosing
+            cw = (xf - bx0 - 0.06) / 2
+            for xd in (bx0, bx0 + 0.02 + cw, xf - TH + 0.02):                               # end panel and dividers
+                box(sh, xd, xd + TH, yw, yw + sgn * (BD - 0.07), KICK + TH, CT - 0.1)
+            zmid = (KICK + CT - 0.1) / 2
+            box(sh, xf + 0.02, bx1, yw, yw + sgn * (BD - 0.09), zmid, zmid + TH)             # open shelf in the east end
+            for zs in CORNER_Z:                                 # floating shelves up the corner above the counter, to rod level: open to the west and to the room (owner 12/11/2026)
+                yo, RC = yw + sgn * BD, 0.25                    # 3 in radius on the free corner
+                arc = [(xf + RC - RC * math.cos(q * math.pi / 16), yo - sgn * (RC - RC * math.sin(q * math.pi / 16)), zs) for q in range(9)]
+                prism(sh, [(bx1, yw, zs), (xf, yw, zs)] + arc + [(bx1, yo, zs)], (0, 0, 0.1), smooth=False)
+            for c in range(2):
+                for r_ in range(2):
+                    dz = (CT - 0.1 - KICK - 0.04) / 2
+                    dx0, dz0 = bx0 + 0.04 + c * cw, KICK + 0.03 + r_ * dz
+                    dx1, dz1 = dx0 + cw - 0.03, dz0 + dz - 0.03
+                    yf = yw + sgn * (BD - 0.07)
+                    tgt = op(r_b, f"closet1.bay_base.drawer{'N' if sgn > 0 else 'S'}{c}{r_}", "Drawer", "drawer", ((dx0 + dx1) / 2, yf, (dz0 + dz1) / 2), slide=(0, sgn * PULL, 0))["parts"]
+                    with into(tgt):
+                        box(sh, dx0, dx1, yf, yw + sgn * BD, dz0, dz1)                       # drawer front
+                        box("Black Metal", (dx0 + dx1) / 2 - 0.045, (dx0 + dx1) / 2 + 0.045, yw + sgn * BD, yw + sgn * (BD + 0.09), (dz0 + dz1) / 2 - 0.04, (dz0 + dz1) / 2 + 0.04)   # knob
+                        yb_ = yw + sgn * 0.1                                                 # the drawer box behind the front
+                        box("Cabinet Wood", dx0 + 0.06, dx0 + 0.1, yb_, yf - sgn * 0.005, dz0 + 0.06, dz1 - 0.1)
+                        box("Cabinet Wood", dx1 - 0.1, dx1 - 0.06, yb_, yf - sgn * 0.005, dz0 + 0.06, dz1 - 0.1)
+                        box("Cabinet Wood", dx0 + 0.1, dx1 - 0.1, yb_, yb_ + sgn * 0.04, dz0 + 0.06, dz1 - 0.1)
+                        box("Cabinet Wood", dx0 + 0.1, dx1 - 0.1, yb_ + sgn * 0.04, yf - sgn * 0.005, dz0 + 0.06, dz0 + 0.085)
+        rec("closet1.bay_upper", "furniture", "Closet rods and upper cubbies", "furniture", tog="finish", room="Closet 1",
+            info=dict(model=f"Hanging rods on three walls at {ftin(ZR)}, two tiers of open cubbies {ftin(UD)} deep from {ftin(ZU)} to the ceiling",
+                      specs=[["East wall", f"full height hanging, rod at {ftin(EB.get('east_rod_in', EB['rod_in']) / 12)} with a low shoe rack under it, {ftin(by1 - by0 - 2 * BD)} wide between the drawer banks"],
+                             ["North and south walls", f"{ftin(ZR - CT)} of hanging from the rod to the counter, {ftin(bx1 - 2 * RO - 0.1 - bx0)} of rod each"],
+                             ["Cubbies", "twelve, about 12 in high; the top tier needs a step stool"]],
+                      notes=["After the owner's reference photo (12/11/2026). The east wall has no shelves below the rod, for dresses and coats (owner, the same day). Every size is a sketch, ASSUMED."]))
+        ZT = FH - 0.04                                          # top of the cubbies, just under the ceiling
+        zm = (ZU + ZT) / 2
+        for sgn, yw in ((1, by0), (-1, by1)):
+            for zs in (ZU, zm - TH / 2, ZT - TH):
+                box(sh, bx0, bx1, yw, yw + sgn * UD, zs, zs + TH)
+            for xd in (bx0, (bx0 + bx1 - UD) / 2 - TH / 2, bx1 - UD - TH):
+                box(sh, xd, xd + TH, yw, yw + sgn * (UD - 0.01), ZU + TH, ZT - TH)
+            yr = yw + sgn * RO                                  # side rod: stub wall to a hanger bracket short of the east rod's clothes
+            xr1 = bx1 - 2 * RO - 0.1
+            box("Brushed Nickel", bx0, xr1, yr - 0.045, yr + 0.045, ZR - 0.045, ZR + 0.045)
+            box("Brushed Nickel", xr1 - 0.03, xr1 + 0.03, yr - 0.03, yr + 0.03, ZR - 0.06, ZU)
+        ua, ub = by0 + UD, by1 - UD                             # east cubbies between the side ones
+        ZRE = EB.get("east_rod_in", EB["rod_in"]) / 12          # the east rod sits higher, over a shoe rack (owner 12/11/2026), so the east wall keeps only the top tier of cubbies
+        for zs in (zm - TH / 2, ZT - TH):
+            box(sh, bx1 - UD, bx1, ua, ub, zs, zs + TH)
+        for yd in ((ua + ub) / 2 - TH / 2,):                    # no end panels: the corner cubbies are open to both runs (owner 12/11/2026)
+            box(sh, bx1 - UD + 0.01, bx1, yd, yd + TH, zm + TH / 2, ZT - TH)
+        xr = bx1 - RO                                           # east rod between the side cubbies, hung from the shelf above at both ends and mid span
+        box("Brushed Nickel", xr - 0.045, xr + 0.045, ua + 0.08, ub - 0.08, ZRE - 0.045, ZRE + 0.045)
+        for yb_ in (ua + 0.12, (by0 + by1) / 2, ub - 0.12):
+            box("Brushed Nickel", xr - 0.03, xr + 0.03, yb_ - 0.03, yb_ + 0.03, ZRE - 0.06, zm - TH / 2)
     # belongings: clothes on the rods, folded stacks on the shelves, shoes on the floor of the shelf towers
     rec("closet1.clothes", "furniture", "Clothes", "furniture", room="Closet 1",
         info=dict(model="Hanging clothes, folded stacks and shoes (stand ins)", notes=["Belongings, so they go with that layer."]))
@@ -4259,18 +4362,86 @@ if CL1.get("enabled"):
                 a = L0 + 0.12 + k * 0.5
                 U(paint(_rg.choice(["#2B2420", "#6E4B32", "#E8E6E1", "#1E1E1E"])), a, a + 0.32, 0.3, dep - 0.2, 0.36, 0.7)
             continue
-        rods = [3.5, 7.0] if u["kind"] == "double" else [5.67]
+        if u["kind"] in HAMPER_OVER:
+            if u["kind"] != "hampers_tiltout":
+                hw, hd, hh = 20 / 12, 16 / 12, 26 / 12
+                gap = (L1 - L0 - 2 * hw) / 3
+                for k in range(2):
+                    a = L0 + gap + k * (hw + gap)
+                    U(paint("#D8CFBD"), a, a + hw, 0.08, 0.08 + hd, 0, hh - 0.08)
+                    U(paint("#8A6F4E"), a - 0.02, a + hw + 0.02, 0.06, 0.1 + hd, hh - 0.08, hh)
+                    U(paint("#8A6F4E"), a + hw / 2 - 0.25, a + hw / 2 + 0.25, 0.08 + hd, 0.11 + hd, hh - 0.5, hh - 0.38)
+            for zs in {"hampers_shelves": (3.0, 4.25, 5.5, 6.75), "hampers_cabinet": (2.6,), "hampers_tiltout": (2.375, 4.0, 5.25, 6.5)}[u["kind"]]:
+                a = L0 + 0.2                                    # folded stacks and baskets
+                while a < L1 - 0.9:
+                    if _rg.random() < 0.8:
+                        U(paint(_rg.choice(GARMENTS)), a, a + _rg.uniform(0.6, 0.85), 0.15, 0.85, zs + 0.125, zs + 0.125 + _rg.uniform(0.3, 0.7))
+                    a += 1.05
+            continue
+        rods = [3.5, 7.0] if u["kind"] == "double" else [7.0] if u["kind"] == "hampers" else [5.67]
+        if u["kind"] == "hampers":                              # two laundry hampers on the floor under the rod (owner 12/11/2026): 20 W x 16 D x 26 H in, ASSUMED
+            hw, hd, hh = 20 / 12, 16 / 12, 26 / 12
+            gap = (L1 - L0 - 0.12 - 2 * hw) / 3
+            for k in range(2):
+                a = L0 + 0.06 + gap + k * (hw + gap)
+                U(paint("#D8CFBD"), a, a + hw, dep - 0.25 - hd, dep - 0.25, 0, hh - 0.08)
+                U(paint("#8A6F4E"), a - 0.02, a + hw + 0.02, dep - 0.27 - hd, dep - 0.23, hh - 0.08, hh)      # rim
+                U(paint("#8A6F4E"), a + hw / 2 - 0.25, a + hw / 2 + 0.25, dep - 0.25, dep - 0.22, hh - 0.5, hh - 0.38)   # handle
         for zr_ in rods:
             a = L0 + 0.15
             while a < L1 - 0.15:
                 c_ = paint(_rg.choice(GARMENTS))
-                ln = (2.3 if zr_ > 4 and u["kind"] == "double" else 2.4) if u["kind"] == "double" else _rg.choice([2.6, 3.0, 3.6, 4.2])
+                ln = (2.3 if zr_ > 4 and u["kind"] == "double" else 2.4) if u["kind"] == "double" else _rg.choice([2.6, 3.0, 3.6, 4.2] if u["kind"] != "hampers" else [2.6, 3.0, 3.4, 3.8])
                 ln *= _rg.uniform(0.9, 1.05)
                 U("Brushed Nickel", a + 0.03, a + 0.05, dep / 2 - 0.02, dep / 2 + 0.02, zr_ - 0.12, zr_ + 0.04)   # hanger hook
                 U(c_, a, a + 0.07, dep / 2 - 0.8, dep / 2 + 0.8, zr_ - 0.12 - ln, zr_ - 0.12)
                 a += _rg.uniform(0.13, 0.2)
         for a in [L0 + 0.15 + k * 1.0 for k in range(int((L1 - L0 - 0.3) / 1.0))]:  # folded stacks on the top shelf
             U(paint(_rg.choice(GARMENTS)), a, a + 0.8, 0.2, dep - 0.3, 7.36, 7.36 + _rg.uniform(0.3, 0.6))
+    if CL1.get("east_bay"):
+        CLR = EB.get("corner_clear_in", 0) / 12
+        def _hang(horiz, a, c, lens=(2.3, 2.6, 2.9, 3.3), ZR=ZR):      # one garment on a hanger: horiz = rod runs east-west, a = place along it, c = rod centre line
+            ln = _rg.choice(lens) * _rg.uniform(0.92, 1.05)
+            col = paint(_rg.choice(GARMENTS))
+            if horiz:
+                box("Brushed Nickel", a + 0.03, a + 0.05, c - 0.02, c + 0.02, ZR - 0.12, ZR + 0.07)
+                box(col, a, a + 0.07, c - 0.72, c + 0.72, ZR - 0.12 - ln, ZR - 0.12)
+            else:
+                box("Brushed Nickel", c - 0.02, c + 0.02, a + 0.03, a + 0.05, ZR - 0.12, ZR + 0.07)
+                box(col, c - 0.72, c + 0.72, a, a + 0.07, ZR - 0.12 - ln, ZR - 0.12)
+        for sgn, yw in ((1, by0), (-1, by1)):
+            a = bx0 + 0.25
+            while a < bx1 - 2 * RO - 0.3 - CLR / 2:
+                _hang(True, a, yw + sgn * RO); a += _rg.uniform(0.13, 0.2)
+            for zs in CORNER_Z:                                 # folded stacks and a basket on the corner shelves
+                for a in (xf + 0.35, xf + 1.15):
+                    if _rg.random() < 0.85:
+                        y_ = sorted((yw + sgn * 0.15, yw + sgn * (BD - 0.2)))
+                        box(paint(_rg.choice(GARMENTS)), a, a + _rg.uniform(0.55, 0.7), y_[0], y_[1], zs + 0.1, zs + 0.1 + _rg.uniform(0.3, 0.7))
+            for zs in (KICK + TH, (KICK + CT - 0.1) / 2 + TH):  # shoes on the open shelves at the east end of each bank
+                for a in (xf + 0.2, xf + 0.62, xf + 1.15, xf + 1.57):
+                    box(paint(_rg.choice(["#2B2420", "#6E4B32", "#E8E6E1", "#1E1E1E"])), a, a + 0.3, yw + sgn * 0.15, yw + sgn * (BD - 0.2), zs, zs + 0.32)
+        a = by0 + BD + CLR                                      # long clothes on the east wall, kept clear of the corner shelves (owner 12/11/2026)
+        while a < by1 - BD - CLR - 0.05:
+            _hang(False, a, bx1 - RO, lens=(3.6, 4.2, 4.6, 5.0), ZR=ZRE); a += _rg.uniform(0.14, 0.22)
+        sr0, sr1, srd = by0 + BD + CLR, by1 - BD - CLR, EB.get("shoe_rack_depth_in", 0) / 12     # a small two tier shoe rack under the long clothes (owner 12/11/2026)
+        if srd:
+            for zs in (0.42, 1.0):
+                box("Black Metal", bx1 - srd, bx1 - 0.04, sr0, sr1, zs, zs + 0.04)
+                a = sr0 + 0.12
+                while a < sr1 - 0.75:
+                    col = paint(_rg.choice(["#2B2420", "#6E4B32", "#E8E6E1", "#1E1E1E"]))
+                    for o in (0, 0.36):
+                        box(col, bx1 - srd + 0.05, bx1 - 0.1, a + o, a + o + 0.3, zs + 0.04, zs + 0.04 + (0.3 if zs < 0.9 else 0.36))
+                    a += 0.88
+            for ye in (sr0, sr1 - 0.04):
+                box("Black Metal", bx1 - srd, bx1 - 0.04, ye, ye + 0.04, 0, 1.04)
+        for (cx0, cx1, cy0, cy1) in ([(bx0 + 0.2, (bx0 + bx1 - UD) / 2 - 0.2, by0 + 0.1, by0 + UD - 0.15), ((bx0 + bx1 - UD) / 2 + 0.2, bx1 - UD - 0.2, by0 + 0.1, by0 + UD - 0.15),
+                                      (bx0 + 0.2, (bx0 + bx1 - UD) / 2 - 0.2, by1 - UD + 0.15, by1 - 0.1), ((bx0 + bx1 - UD) / 2 + 0.2, bx1 - UD - 0.2, by1 - UD + 0.15, by1 - 0.1),
+                                      (bx1 - UD + 0.15, bx1 - 0.1, ua + 0.25, (ua + ub) / 2 - 0.25), (bx1 - UD + 0.15, bx1 - 0.1, (ua + ub) / 2 + 0.25, ub - 0.25)]):
+            for zs in (ZU + TH, zm + TH / 2):                   # folded stacks and bins in the cubbies
+                if _rg.random() < 0.75:
+                    box(paint(_rg.choice(GARMENTS)), cx0, cx1, cy0, cy1, zs, zs + _rg.uniform(0.35, 0.75))
 
 MATERIALS.update({
     "Rubber": dict(color="#1F2121", rough=0.95),

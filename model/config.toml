@@ -284,7 +284,8 @@ wall_ends = [ { at = [8.0, 10.8], x1 = 12.938, note = "bedroom 2 door west edge 
               { at = [28.0, 10.8], x0 = 26.188, note = "study door east edge (32 in rough opening)" },
               { at = [33.0, 15.26], x1 = 34.291, note = "closet 1 pocket door: a 32 in door against the east jacks, x 34.29 to 36.96 (owner's stud readings 11/20/2026)" },
               { at = [38.0, 15.26], x0 = 36.958, note = "closet 1 pocket door east edge" },
-              { at = [37.5, 21.9], y1 = 22.408, note = "closet 1 south stub, moved 4 1/4 in east: it stops at the closet face of the bath 1 wall" },
+              { at = [37.5, 21.9], y0 = 20.533, y1 = 22.408, note = "closet 1 south stub, moved 4 1/4 in east: it stops at the closet face of the bath 1 wall. Its north end moved north so the east bay doorway is centred on the wall (owner 12/11/2026)" },
+              { at = [37.5, 17.0], y1 = 17.366, note = "closet 1 north stub: the east bay doorway is centred north to south between the bedroom 1 wall and the bath 1 wall and widened from A-11's 33 in to 38 in, y 17.37 to 20.53 (owner 12/11/2026: centre it, maybe a bit wider). The stubs still hide the clothes on the side rods. It was y 18.62 to 21.37, 12 1/2 in south of centre" },
               { at = [40.0, 22.6], x0 = 37.039, note = "the bath 1 / closet 1 wall runs on west to the closet 1 to bath 1 door's east edge, where the stub's corner was" },
               # hall 2 to laundry pocket door as framed (owner's tape 11/30/2026): opening x 20.066 to 25.504, a 32 in door at its west end, the pocket east of it
               { at = [18.0, 15.26], x1 = 20.066, note = "laundry door west edge, 46 in east of wall C's west end (owner 11/30/2026)" },
@@ -613,7 +614,7 @@ exterior_lights = true
 door_add = [ { axis = "x", g0 = 34.372, g1 = 37.039, t0 = 22.408, t1 = 22.866, head = 6.67, name = "Pocket door, closet 1 to bath 1", note = "Closet 1 to bath 1 pocket door (owner 11/20/2026). It slides west into the pocket the framing shows (header 31' 4\" to 37' 3\")." },
              { axis = "y", g0 = 15.491, g1 = 18.158, t0 = 31.122, t1 = 31.581, head = 6.67, note = "laundry to Closet 1, A-11 D28-68" },   # ASSUMED leaf 2'-4"
              { axis = "x", g0 = 39.56, g1 = 42.167, t0 = "clerestory", head = 7.75, header = false, name = "Door, entry closet", note = "Entry closet, A-11 D20-68. 1'-6\" wide since the builder added the beam posts on its west side (11/19/2026); was 2'-6\" x 8'-0\" (owner 11/17/2026). Swing door hinged on the east jamb, opening out into the entry" } ]
-door_remove = [ [37.19, 19.99], [38.27, 25.45] ]   # 2nd: Bath 1 wet-room opening (x 38.12-38.41, y 23.95-26.95) is open, no leaf
+door_remove = [ [37.54, 18.95], [38.27, 25.45] ]   # 2nd: Bath 1 wet-room opening (x 38.12-38.41, y 23.95-26.95) is open, no leaf
 door_pocket = [ [14.16, 22.64, -1], [35.7, 22.64, -1], [22.08, 15.26, 1], [16.43, 24.97, 1], [35.7, 29.18, -1], [35.7, 15.26, -1], [31.35, 16.82, 1] ]   # first: the owner 11/13. The rest are drawn as pocket doors on A-11 (leaf in the opening, pocket in the wall): laundry, living, bath 1 water closet, closet 1 north and west (11/17/2026)
 # hinge side and swing from the A-11 door arcs (11/17/2026): [x, y near the opening, hinge end N/S/E/W, swings toward N/S/E/W]
 # doors not listed keep the default: hinge at the west or north jamb, swinging south or east (closets 2 and 3 already match A-11)
@@ -806,7 +807,7 @@ all_built = "Framed by 11/20/2026 (owner's site photos show nearly every interio
 stud_lines = [ { axis = "x", at = 10.8, x0 = 0.5417, right_edges_in = [1.5, 14, 15.5, 46.75, 48.25, 64.25, 80.5, 96.5, 113, 129, 145.75, 147.25, 148.75, 182.5, 184, 192, 193.5, 227, 228.5, 240.75, 256.5, 272.25, 274.25, 275.75], note = "MEASURED by the owner 11/20/2026: the hall 2 / bedroom 3 north wall (the bedroom 2, bath 2 and study wall), the east edge of every stud in inches east of the inside of the west wall, from the west wall to the study door. 184 / 192 are the bedroom 2 door's east and the bath 2 door's west framing; 275.75 is the study door's west edge" },
                { axis = "x", at = 10.8, x0 = 26.188, right_edges_in = [1.5, 3, 12.25, 28.75, 44.5, 59.75, 62.5], note = "MEASURED by the owner 11/20/2026: the study's hall wall east of its door, hooked on the west face of the door's east jack, east edges of the studs in inches. That face is x 26.19: the door's west edge at 275.75 in on the long wall reading (x 23.52) plus its 32 in rough opening (the model's door sits about 2 in further west, 23.37 to 26.00)" },
                { axis = "x", at = 15.26, x0 = 42.5417, west_edges_in = [1.5, 9.25, 25, 40.75, 57.5, 64, 65.5, 67, 133.5, 135.125, 136.5], note = "MEASURED by the owner 11/20/2026: bedroom 1's south wall, hooked on the east wall (SIP face, no drywall) and read west, the WEST edge of each stud in inches. 64 / 65.5 / 67 and 133.5 / 135.125 / 136.5 are the closet 1 pocket door's king and two jacks each side" } ]
-door_heads = [ [14.16, 22.64, 6.67], [37.54, 19.99, 6.67] ]   # hall 1 pocket door: the as-built header sits at 6'-11" (83 in), so the door is 6'-8" (owner 11/20/2026), not the 8 ft A-11 shows. Closet 1 east bay opening: kept at 6'-8" after its stub walls moved east (11/21/2026)
+door_heads = [ [14.16, 22.64, 6.67], [37.54, 18.95, 6.67] ]   # hall 1 pocket door: the as-built header sits at 6'-11" (83 in), so the door is 6'-8" (owner 11/20/2026), not the 8 ft A-11 shows. Closet 1 east bay opening: kept at 6'-8" after its stub walls moved east (11/21/2026)
 two_by_six = [ { axis = "x", at = 22.637, from = 0.4, to = 42.6, note = "wall B: the living room north wall and the utility / bedroom 3 wall, the whole line (owner 11/30/2026)" },
                { axis = "x", at = 15.262, from = 16.1, to = 42.6, note = "wall C: the hall 2 south wall, on east past the laundry to the master bedroom / closet wall (owner 11/30/2026)" },
                { axis = "y", at = 31.352, from = 22.8, to = 34.7, note = "the living room east wall (the master bath's west wall) (owner 11/30/2026)" },
@@ -1057,13 +1058,30 @@ roof_rows = [
 
 [closet1]                        # master closet shelving (owner 11/21/2026: fill it with shelves and clothes). Layout follows A-11's
 # CLOTHES SHELVING: the west room's west wall, and a U in the east bay. rect = [x0, y0, x1, y1] plan ft, back = wall it stands on,
-# kind = double (rods at 3'-6" and 7'-0"), long (rod at 5'-8"), shelves. Finish and heights ASSUMED
+# kind = double (rods at 3'-6" and 7'-0"), long (rod at 5'-8"), shelves, hampers (one rod at 7'-0" over two laundry hampers), or one of three
+# sketches with storage over the hampers and no tall end panels (owner 12/11/2026): hampers_shelves (A, his pick), hampers_cabinet (B), hampers_tiltout (C). Finish and heights ASSUMED
 enabled = true
 color = "#F1EFEA"
-units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18.5, 33.581, 22.408], back = "W", kind = "double" },
-          { id = "north", name = "Closet shelving, east bay north", rect = [37.737, 15.491, 42.542, 17.491], back = "N", kind = "double" },
-          { id = "east", name = "Closet shelving, east bay east", rect = [40.542, 17.491, 42.542, 22.408], back = "E", kind = "long" },
-          { id = "south", name = "Shelf tower, east bay south", rect = [37.737, 20.908, 40.542, 22.408], back = "S", kind = "shelves" } ]
+units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18.5, 33.581, 22.408], back = "W", kind = "hampers_shelves" } ]
+
+[closet1.east_bay]               # the east bay as a U of built-ins, after the owner's reference photo (12/11/2026) and his changes the same
+# day: drawer banks 15 in deep under a counter on the north and south walls, running to the east wall; nothing on the east wall
+# below its rod, so dresses and coats hang full height; a rod on all three walls; two tiers of open cubbies above the rods up
+# to the ceiling. The doorway is centred on the west side (plan_edits). Sizes are a sketch, ASSUMED: nothing here is from the
+# plans or a cabinet maker.
+rect = [37.737, 15.543, 42.542, 22.356]   # inside drywall faces: stub wall, bedroom 1 wall, east wall, bath 1 wall
+base_depth_in = 15               # drawer banks, north and south (owner 12/11/2026: shallow, so there is room with a drawer out)
+hang_depth_in = 24               # the east 24 in of each bank has open shelves, not drawers: the east wall's long clothes hang in front of it
+corner_clear_in = 10             # hanging clothes kept this far from the open shelves in the north-east and south-east corners, so the shelves show and you can reach in (owner 12/11/2026)
+corner_shelves = 3               # floating shelves stacked up each east corner between the counter and the cubbies, 15 x 24 in, no side panels (owner 12/11/2026)
+drawer_pull_in = 12              # how far a drawer comes out (13 in drawer box on full extension slides)
+counter_in = 30                  # counter top height
+rod_in = 79                      # rod centre height: full height on the east wall, 49 in of hanging over the counters
+east_rod_in = 84                 # the east wall's rod, raised 5 in for a shoe rack under the long clothes (owner 12/11/2026). The east wall keeps only the top tier of cubbies
+shoe_rack_depth_in = 13          # two tier rack on the floor under the east rod, about 12 1/2 in high, between the corner clearances (a Belonging)
+rod_off_in = 12                  # rod centre off the wall
+upper_depth_in = 14              # cubbies
+upper_in = 82                    # underside of the cubbies (just over the 6'-8" doorway head)
 
 [study]                          # The owner 11/29/2026: his desktop moves to a rack mount case in the attic server rack, with fiber cables to the study desk
 pc_in_attic = true               # true: one study supply register, the high return and one low return, and a 2 in cable conduit in the freed stack bay.
