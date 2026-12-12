@@ -4172,8 +4172,14 @@ if CL1.get("enabled"):
         t_ = 0.06
         if u["kind"] in HAMPER_OVER:                            # the west wall over the laundry hampers, three sketches (owner 12/11/2026: shelves or cabinets, not hanging, and no tall end panel)
             if u["kind"] == "hampers_shelves":                  # A: four thick floating shelves, nothing else
+                RC = 0.25                                       # 3 in radius on the free north-east corner, the one you walk past (owner 12/11/2026)
                 for zs in (3.0, 4.25, 5.5, 6.75):
-                    U(sh, L0, L1, 0, 1.0, zs, zs + 0.125)
+                    if back == "W" and not along_x:
+                        xa, xb = x0u, x0u + 1.0
+                        arc = [(xb - RC + RC * math.sin(q * math.pi / 16), L0 + RC - RC * math.cos(q * math.pi / 16), zs) for q in range(9)]
+                        prism(sh, [(xa, L0, zs)] + arc + [(xb, L1, zs), (xa, L1, zs)], (0, 0, 0.125), smooth=False)
+                    else:
+                        U(sh, L0, L1, 0, 1.0, zs, zs + 0.125)
             elif u["kind"] == "hampers_cabinet":                # B: a counter the hampers stand under, wall cabinets above
                 U(sh, L0, L1, 0, 1.5, 2.6, 2.7)
                 U(sh, L0, L0 + t_, 0, 1.45, 0, 2.6)             # one low leg at the north end
