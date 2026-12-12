@@ -4306,28 +4306,25 @@ if CL1.get("enabled"):
                         box("Cabinet Wood", dx0 + 0.1, dx1 - 0.1, yb_, yb_ + sgn * 0.04, dz0 + 0.06, dz1 - 0.1)
                         box("Cabinet Wood", dx0 + 0.1, dx1 - 0.1, yb_ + sgn * 0.04, yf - sgn * 0.005, dz0 + 0.06, dz0 + 0.085)
         rec("closet1.bay_upper", "furniture", "Closet rods and upper cubbies", "furniture", tog="finish", room="Closet 1",
-            info=dict(model=f"Hanging rods on three walls at {ftin(ZR)}, two tiers of open cubbies {ftin(UD)} deep from {ftin(ZU)} to the ceiling",
+            info=dict(model=f"Hanging rods on three walls at {ftin(ZR)}, a row of open cubbies {ftin(UD)} deep at {ftin(ZU)} with an open shelf on top of it",
                       specs=[["East wall", f"full height hanging, rod at {ftin(EB.get('east_rod_in', EB['rod_in']) / 12)} with a low shoe rack under it, {ftin(by1 - by0 - 2 * BD)} wide between the drawer banks"],
                              ["North and south walls", f"{ftin(ZR - CT)} of hanging from the rod to the counter, {ftin(bx1 - 2 * RO - 0.1 - bx0)} of rod each"],
-                             ["Cubbies", "twelve, about 12 in high; the top tier needs a step stool"]],
+                             ["Cubbies", "four, about 12 in high, on the north and south walls; the shelf above them is open to the ceiling, no top panel or dividers, and carries on across the east wall"]],
                       notes=["After the owner's reference photo (12/11/2026). The east wall has no shelves below the rod, for dresses and coats (owner, the same day). Every size is a sketch, ASSUMED."]))
         ZT = FH - 0.04                                          # top of the cubbies, just under the ceiling
         zm = (ZU + ZT) / 2
         for sgn, yw in ((1, by0), (-1, by1)):
-            for zs in (ZU, zm - TH / 2, ZT - TH):
+            for zs in (ZU, zm - TH / 2):                        # no top panel at the ceiling and no dividers over the first tier: things stand on the upper shelf as on a floating shelf (owner 12/11/2026)
                 box(sh, bx0, bx1, yw, yw + sgn * UD, zs, zs + TH)
             for xd in (bx0, (bx0 + bx1 - UD) / 2 - TH / 2, bx1 - UD - TH):
-                box(sh, xd, xd + TH, yw, yw + sgn * (UD - 0.01), ZU + TH, ZT - TH)
+                box(sh, xd, xd + TH, yw, yw + sgn * (UD - 0.01), ZU + TH, zm - TH / 2)
             yr = yw + sgn * RO                                  # side rod: stub wall to a hanger bracket short of the east rod's clothes
             xr1 = bx1 - 2 * RO - 0.1
             box("Brushed Nickel", bx0, xr1, yr - 0.045, yr + 0.045, ZR - 0.045, ZR + 0.045)
             box("Brushed Nickel", xr1 - 0.03, xr1 + 0.03, yr - 0.03, yr + 0.03, ZR - 0.06, ZU)
         ua, ub = by0 + UD, by1 - UD                             # east cubbies between the side ones
         ZRE = EB.get("east_rod_in", EB["rod_in"]) / 12          # the east rod sits higher, over a shoe rack (owner 12/11/2026), so the east wall keeps only the top tier of cubbies
-        for zs in (zm - TH / 2, ZT - TH):
-            box(sh, bx1 - UD, bx1, ua, ub, zs, zs + TH)
-        for yd in ((ua + ub) / 2 - TH / 2,):                    # no end panels: the corner cubbies are open to both runs (owner 12/11/2026)
-            box(sh, bx1 - UD + 0.01, bx1, yd, yd + TH, zm + TH / 2, ZT - TH)
+        box(sh, bx1 - UD, bx1, ua, ub, zm - TH / 2, zm + TH / 2)   # the east wall: one floating shelf in line with the side walls' upper shelf
         xr = bx1 - RO                                           # east rod between the side cubbies, hung from the shelf above at both ends and mid span
         box("Brushed Nickel", xr - 0.045, xr + 0.045, ua + 0.08, ub - 0.08, ZRE - 0.045, ZRE + 0.045)
         for yb_ in (ua + 0.12, (by0 + by1) / 2, ub - 0.12):
