@@ -4208,7 +4208,7 @@ for it in FURN:
         info=dict(model=su.get("model", "One piece thermoformed acrylic tub walls, 6 x 3 in subway relief, glossy white"),
                   specs=[["Height", f"{su.get('height_in', 76)} in above the tub rim"], ["Pieces", "back wall and two end walls, interlocking"],
                          ["Joints", "molded soft valleys in the sheet, no grout"]],
-                  notes=["Mockup for the owner and Erin to sign off (12/12/2026). Tub length and rim height still to be taped on site; "
+                  notes=["Mockup for the owners to sign off (12/12/2026). Tub length and rim height still to be taped on site; "
                          "in the wet zone the window needs a matching acrylic or PVC window trim kit instead of the oak stool and casing."]))
     win = su.get("window")                             # [x0, x1, z0]: the casing's outer edges and its bottom
     if win and win[2] < zt:
