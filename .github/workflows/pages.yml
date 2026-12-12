@@ -10,7 +10,7 @@ name: Deploy walkthrough to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "model/make_bom.py", "tools/conceal.mjs", ".github/workflows/pages.yml"]
+    paths: ["site/**", "model/**", "tools/conceal.mjs", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -32,8 +32,9 @@ jobs:
     timeout-minutes: 25          # tools/conceal.mjs takes about 6 to 10 minutes
     steps:
       - uses: actions/checkout@v4
-      - name: Rebuild the bill of materials from the deployed model
-        run: python3 model/make_bom.py
+      # house.json, equipment.json and bom.json are not in git (12/12/2026); they are built from config.toml here.
+      - name: Build the house, equipment and bill of materials from config.toml
+        run: python3 model/build.py
       # Parts shut inside other layers (studs, SIP foam, later pipes and wires) are not drawn. Worked out here from the
       # very model files being deployed, so it can never be stale; the viewer ignores it if the fingerprints differ.
       - uses: actions/setup-node@v4

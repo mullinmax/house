@@ -5,10 +5,10 @@ name: Coplanar face check
 
 on:
   pull_request:
-    paths: ["site/**", "model/**", "tools/**", ".github/workflows/coplanar.yml"]
+    paths: ["site/**", "model/**", "tools/**", "docs/**", ".gitignore", ".github/workflows/coplanar.yml"]
   push:
     branches: [main]
-    paths: ["site/**", "model/**", "tools/**", ".github/workflows/coplanar.yml"]
+    paths: ["site/**", "model/**", "tools/**", "docs/**", ".gitignore", ".github/workflows/coplanar.yml"]
   workflow_dispatch:
 
 permissions:
@@ -22,6 +22,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # house.json, equipment.json, bom.json and docs/hvac-bom.* are not committed (12/12/2026); they are built here.
+      - name: Build the house, equipment and bill of materials from config.toml
+        run: python3 model/build.py --check
       - name: Look for flush faces that flicker
         run: node tools/coplanar_audit.mjs
       - name: Does every bit of drywall go off with the Drywall layer?
@@ -34,5 +37,3 @@ jobs:
         run: python3 tools/drywall_check.py
       - name: Look around every room for ducts showing through a wall or ceiling
         run: node tools/duct_visible.mjs
-      - name: Is the bill of materials up to date? (a warning only, the Pages deploy rebuilds it)
-        run: python3 model/make_bom.py --check || echo "::warning::docs/hvac-bom.md is out of date, run python3 model/make_bom.py"

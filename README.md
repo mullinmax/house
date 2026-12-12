@@ -21,6 +21,18 @@ Open the site, then:
 - **Slow device?** Add `?lite` to the address to start without shadows or the distant trees.
 - **Phones:** the left stick moves, drag anywhere else to look, tap a door to open it.
 
+## Generated model files are not committed
+
+`site/models/house.json`, `site/models/equipment.json`, `site/models/bom.json` and `docs/hvac-bom.md` / `.csv` are built from `model/config.toml` and are not in git (12/12/2026). Every branch used to commit its own copy, so nearly every merge with `main` conflicted on them. Now the Pages deploy and the pull request checks build them fresh, so a merge only ever touches the real sources.
+
+After a clone, a pull or a merge, and before opening the walkthrough locally or running any tool that reads `site/models/*.json`:
+
+```
+python3 model/build.py        # about 2 s, plain Python 3.11+, no packages
+```
+
+It runs `make_house.py` and `make_equipment.py` twice (each reads the other's last output) and then `make_bom.py`. From nothing it lands byte for byte on what a long lived checkout had. A branch made before 12/12/2026 that still has them gets a "deleted in main, modified here" conflict on its next merge: take the deletion with `git rm site/models/house.json site/models/equipment.json site/models/bom.json docs/hvac-bom.md docs/hvac-bom.csv`, then `python3 model/build.py`.
+
 ## Layout
 
 - `site/index.html`, `site/app.js`: the viewer (three.js 0.160, vendored in `site/vendor`, MIT license).
@@ -63,7 +75,7 @@ Open the site, then:
 `model/make_house.py` (plain Python, no Blender) reads `config.toml` and writes `site/models/house.json`; `site/house.js` builds it in the browser.
 
 ```
-python model/make_house.py            # add --check to list faces that still overlap
+python3 model/build.py                # everything; or python3 model/make_house.py --check to list faces that still overlap
 ```
 
 - It is a port of the house parts of the Blender scripts: slab with the stained finish and diamond saw cuts, exterior walls with board and batten, clerestory, interior walls, headers, windows and doors with trim, roof, fascia, gutters and soffits, vaulted and flat ceilings, the attic deck, the loft with its rail and ladder, kitchen cabinets and island, baseboards and casings, garage, porch and greenhouse.
@@ -81,7 +93,7 @@ python model/make_house.py            # add --check to list faces that still ove
 `site/equipment.js` builds them in the browser from `site/models/equipment.json`, which `model/make_equipment.py` writes (plain Python, no Blender):
 
 ```
-python model/make_equipment.py
+python3 model/build.py                # rebuilds house.json too, since each reads the other
 ```
 
 - Every thing is a record with an id, a name, a `system` (`hvac.supply`, `geothermal.loop`, `plumbing.dhw`, ...), a room, a layer, its geometry (a builder and true size, or a duct or pipe path) and an `info` block for the card. Positions are plan feet, sizes are inches.
