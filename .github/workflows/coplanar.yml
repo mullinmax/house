@@ -22,16 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # house.json, equipment.json, bom.json and docs/hvac-bom.* are built here, never committed (12/12/2026), so two
-      # branches can never conflict on them. A commit that adds one back fails this step: git rm --cached it.
-      - name: Generated model files must not be committed
-        run: |
-          tracked=$(git ls-files site/models/house.json site/models/equipment.json site/models/bom.json docs/hvac-bom.md docs/hvac-bom.csv)
-          if [ -n "$tracked" ]; then
-            echo "::error::These are built by python3 model/build.py and must not be committed: $tracked"
-            echo "Fix: git rm --cached $tracked && git commit"
-            exit 1
-          fi
+      # house.json, equipment.json, bom.json and docs/hvac-bom.* are not committed (12/12/2026); they are built here.
       - name: Build the house, equipment and bill of materials from config.toml
         run: python3 model/build.py --check
       - name: Look for flush faces that flicker

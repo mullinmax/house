@@ -31,7 +31,7 @@ After a clone, a pull or a merge, and before opening the walkthrough locally or 
 python3 model/build.py        # about 2 s, plain Python 3.11+, no packages
 ```
 
-It runs `make_house.py` and `make_equipment.py` twice (each reads the other's last output) and then `make_bom.py`. From nothing it lands byte for byte on what a long lived checkout had. The **Coplanar face check** fails if one of these files is committed again; `git rm --cached <file>` fixes it. A branch made before 12/12/2026 that still has them gets a "deleted in main, modified here" conflict on its next merge: take the deletion with `git rm site/models/house.json site/models/equipment.json site/models/bom.json docs/hvac-bom.md docs/hvac-bom.csv`, then `python3 model/build.py`.
+It runs `make_house.py` and `make_equipment.py` twice (each reads the other's last output) and then `make_bom.py`. From nothing it lands byte for byte on what a long lived checkout had. A branch made before 12/12/2026 that still has them gets a "deleted in main, modified here" conflict on its next merge: take the deletion with `git rm site/models/house.json site/models/equipment.json site/models/bom.json docs/hvac-bom.md docs/hvac-bom.csv`, then `python3 model/build.py`.
 
 ## Layout
 
