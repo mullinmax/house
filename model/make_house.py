@@ -1001,17 +1001,18 @@ for it_ in (FU.get("items", []) if FU.get("enabled") else []):
         _n = it_["niche"]
         _wall = [r_ for r_ in INT_RECTS if r_[2] - 0.01 <= _f[3] <= r_[2] + 0.01 and r_[0] < (_f[0] + _f[1]) / 2 < r_[1]]
         if _wall:
-            NICHE_CUTS.append((_f[0], _f[1], _f[3], _wall[0][3] - DW, _n["z0"], _n["z0"] + _n["h"]))
+            NICHE_CUTS.append((_f[0], _f[1], _f[3], _wall[0][3] - DW, _n["z0"], _n["z0"] + _n["h"], bool(_n.get("lower_slope"))))
 
 
 def _niche_split(x0, x1, y0, y1, top):
     """the boxes of a wall piece with a niche cut out of its north face: (x0, x1, y0, y1, z0, z1 or None = top)"""
-    for (nx0, nx1, ny, nb, nz0, nz1) in NICHE_CUTS:
+    for (nx0, nx1, ny, nb, nz0, nz1, low) in NICHE_CUTS:
         if abs(y0 - ny) < 0.02 and x0 < nx1 and x1 > nx0:
             a, b = max(x0, nx0), min(x1, nx1)
             out = [(x0, a, y0, y1, 0, None), (b, x1, y0, y1, 0, None)]
             out = [o for o in out if o[1] - o[0] > 0.005]
-            out += [(a, b, y0, y1, 0, nz0), (a, b, y0, y1, nz1, None), (a, b, nb, y1, nz0, nz1)]
+            # with the lower wall opened too (owner 12/11/2026) only the far side's drywall stays below the niche
+            out += [(a, b, nb if low else y0, y1, 0, nz0), (a, b, y0, y1, nz1, None), (a, b, nb, y1, nz0, nz1)]
             return out
     return None
 
@@ -1417,7 +1418,12 @@ if FR.get("enabled", True):
         # the master shower niche (owner, 12/11/2026) cuts the studs in its bay: cripples below a flat 2x sill and above a
         # doubled flat 2x header, the niche between them
         ncut = [c_ for c_ in NICHE_CUTS if alongx and t0 - 0.05 < c_[2] < t1 + 0.05]
-        for (nx0, nx1, _ny, _nb, nz0, nz1) in ncut:
+        for (nx0, nx1, _ny, _nb, nz0, nz1, low) in ncut:
+            if low:   # opened to the floor: framed like a doorway, flat 2x4s against the far side's drywall carry the backer
+                for fz in (0.5, 1.5, 2.5):
+                    fbox("Lumber", alongx, max(nx0, a), min(nx1, b), _nb - 0.125, _nb, fz, fz + 0.29)
+                fbox("Lumber", alongx, max(nx0, a), min(nx1, b), v0, v1, nz1 + 0.02, nz1 + 0.02 + 2 * SW)
+                continue
             fbox("Lumber", alongx, max(nx0, a), min(nx1, b), v0, v1, nz0 - 0.1667 - SW, nz0 - 0.1667)
             fbox("Lumber", alongx, max(nx0, a), min(nx1, b), v0, v1, nz1 + 0.02, nz1 + 0.02 + 2 * SW)
         last = None
@@ -1428,7 +1434,9 @@ if FR.get("enabled", True):
             if any(s0 - 0.001 < u + SW and u < s1 + 0.001 for s0, s1 in skip):
                 continue
             nc = [c_ for c_ in ncut if c_[0] - 0.001 < u + SW and u < c_[1] + 0.001]
-            if nc:
+            if nc and nc[0][6]:
+                fbox("Lumber", alongx, u, u + SW, v0, v1, nc[0][5] + 0.02 + 2 * SW, ztop)
+            elif nc:
                 fbox("Lumber", alongx, u, u + SW, v0, v1, SW, nc[0][4] - 0.1667 - SW)
                 fbox("Lumber", alongx, u, u + SW, v0, v1, nc[0][5] + 0.02 + 2 * SW, ztop)
             else:
@@ -4026,7 +4034,17 @@ for it in FURN:
                       notes=["The wall behind is a plain 2x4 partition (broom closet and mudroom cubbies on the far side), so the recess goes back through the stud bay to the far side's drywall; the studs are cut and a flat 2x header spans the 4 ft opening. "
                              "Going deeper would push into the broom closet and the cubbies.", "The ledge is a cement board box wrapped in the same microcement, its top pitched slightly toward the shower so it drains.",
                              "Check before framing: that nothing from the loft bears on this partition, and that no plumbing or wiring is in that bay."]))
-        box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1, zf, nz0 - lt)                  # south wall below the ledge
+        if NI.get("lower_slope"):
+            # owner 12/11/2026: open the lower wall too and let it slope up to the ledge's front edge, so feet and shins get
+            # the stud bay back at the floor. Face at the floor 1 1/2 in in front of the far drywall (flat 2x4 backing).
+            yr, yl, zl = nb - 0.125 - tt, fy1 - led, nz0 - lt
+            prism_x(WM, fx0 + tt, fx1 - tt, [(nb, zf), (nb, zl), (yl, zl), (yr, zf)])
+            box(WM, fx0 + tt, fx1 - tt, fy1, yr, 0.0, zf)        # floor carried into the recess to the foot of the slope
+            zc = zf + (zl - zf) * (yr - fy1) / (yr - yl)          # where the slope passes the old wall face
+            for xs, xe in ((fx0, fx0 + tt), (fx1 - tt, fx1)):     # side walls carried into the opening, as for the niche
+                prism_x(WM, xs, xe, [(fy1, zf), (nb, zf), (nb, zl), (fy1, zc)])
+        else:
+            box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1, zf, nz0 - lt)              # south wall below the ledge
         box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1, nz1, ztop)                     # and above the niche
         box(WM, fx0 + tt, fx1 - tt, fy1 - led, nb, nz0 - lt, nz0)                 # the ledge, into the recess
         box(WM, fx0 + tt, fx1 - tt, nb - tt, nb, nz0, nz1)                        # niche back
@@ -4036,6 +4054,38 @@ for it in FURN:
         box(WM, fx0, fx0 + tt, fy1 - led, fy1, nz0 - lt, nz0)                     # ends of the ledge are on the side walls already
     else:
         box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1, zf, ztop)   # south
+    FL = it.get("foot_ledge") if MC else None
+    if FL:   # bench across the south end for a foot while shaving (owner, 12/11/2026), square or with a 45 degree prow
+        fd, fh, shp = FL.get("d", 0.5), FL.get("h", 1.5), FL.get("shape", "square")
+        wf = fy1 - tt                                                   # the old wall face it is measured from
+        w_ = fx1 - fx0 - 2 * tt
+        shape_txt = {"square": f"{ftin(fd)} deep" + (", its front leaning out at the top at the same angle as the wall under the niche" if FL.get("undercut") else ""), "chamfer": f"a 45 degree corner seat in the south east corner, {ftin(fd)} along each wall"}.get(shp, f"front in two 45 degree faces meeting in a point {ftin(fd)} out from the wall")
+        rec(f"furniture.{it['id']}.foot_ledge", "furniture", "Shower foot bench", "furniture", tog="finish", room=room,
+            info=dict(model=f"Bench across the south end under the niche, {shape_txt}, top {ftin(fh)} high, microcement all over (MOCKUP)",
+                      notes=["The owner, 12/11/2026: a small bench on the south side, mostly to put a foot up for shaving; try 1 ft deep, and a 45 degree chamfer across the south east corner about 1 1/2 ft deep.",
+                             f"Height ASSUMED at {ftin(fh)}, a common foot rest height. Built like the north bench: a cement board box under the membrane, top pitched slightly toward the drain."]))
+        if shp == "chamfer":   # owner 12/11/2026: a 45 degree chamfer seat in the south east corner, d out along both walls
+            back = nb if NI and NI.get("lower_slope") else wf
+            xr = fx1 - tt
+            hexa(WM, [(xr - fd, back, zf), (xr, back, zf), (xr, wf - fd, zf), (xr - fd, wf, zf),
+                      (xr - fd, back, fh), (xr, back, fh), (xr, wf - fd, fh), (xr - fd, wf, fh)])
+        elif shp == "square":
+            back = nb if NI and NI.get("lower_slope") else wf
+            if FL.get("undercut") and NI and NI.get("lower_slope"):
+                # owner 12/11/2026: the bench front leans out at the top like the wall under the niche (same angle)
+                run = fh * ((nb - 0.125 - tt) - (fy1 - NI.get("ledge", 0.25))) / (NI["z0"] - NI.get("ledge_t", 0.1667))
+                prism_x(WM, fx0 + tt, fx1 - tt, [(back, zf), (back, fh), (wf - fd, fh), (wf - fd + run, zf)])
+            else:
+                box(WM, fx0 + tt, fx1 - tt, wf - fd, back, zf, fh)
+        else:
+            xm = (fx0 + fx1) / 2
+            ha = min(fd, w_ / 2)                                       # the 45 degree faces reach the wall this far either side
+            back = nb if NI and NI.get("lower_slope") else wf
+            # two prisms: the left and right halves of the point
+            for side in (-1, 1):
+                xa, xb = (xm - ha, xm) if side < 0 else (xm, xm + ha)
+                hexa(WM, [(xa, back, zf), (xb, back, zf), (xb, (wf - fd + abs(xb - xm)), zf), (xa, (wf - fd + abs(xa - xm)), zf),
+                          (xa, back, fh), (xb, back, fh), (xb, (wf - fd + abs(xb - xm)), fh), (xa, (wf - fd + abs(xa - xm)), fh)])
     # bench seat across the full width of the north end (A-11 BENCH SEAT): tiled with a quartz top, or all microcement
     bd, bh = it.get("bench_d", 13 / 12), it.get("bench_h", 1.5)
     rec(f"furniture.{it['id']}.bench", "furniture", "Shower bench", "furniture", tog="finish", room=room,

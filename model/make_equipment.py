@@ -2000,7 +2000,7 @@ if SHOWER_WASH:
     _WASH = [(f"shower_wash_{side[0]}{i + 1}", x, y, ax, 0, 650, f"the {side} wall") for x, ax, side in _ROWS for i, y in enumerate(_YS)]
     for _id, _x, _y, _ax, _ay, _lm, _wall in _WASH:
         items.append(dict(id=_id, name="Wall wash downlight, 2 in, wet rated (shower)", category="Lighting", system="electrical.lighting", room="Bath 1 shower", layer="lighting",
-            builder="can_light", size=[2.8, 0.5], at=[round(_x, 3), _y, 9.0], facing=0, slope=0.0, aim=[_ax, _ay, -0.835], beam=70, lumens=_lm,
+            builder="can_light", size=[2.8, 0.5], at=[round(_x, 3), _y, 9.0], facing=0, slope=0.0, aim=[_ax, _ay, -0.835], beam=40, lumens=_lm,   # beam = HALF angle in lights.js (80 deg cone); 70 sprayed onto the ceiling
             info=dict(model="2 in round trimless wall wash downlight, wet location listed, 2700 K, CRI 90 (e.g. WAC Aether R2ARWL; MOCKUP, model ASSUMED)", price=PRICE_PRIVATE, links=[_WASH_LINK],
                 specs=[["Light", "About 850 to 1,150 lm, 2700 K, CRI 90, asymmetric wall wash reflector"], ["Rating", "Wet location (ETL), for over the shower"], ["Aim", f"Washes {_wall} from about 1 ft off it"],
                        ["Control", "Phase dimmable; all six on one Inovelli Blue 2-1 Zigbee dimmer in normal mode (dims them directly, works with Home Assistant down, scenes from HA)"]],
