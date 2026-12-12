@@ -1058,10 +1058,10 @@ roof_rows = [
 
 [closet1]                        # master closet shelving (owner 11/21/2026: fill it with shelves and clothes). Layout follows A-11's
 # CLOTHES SHELVING: the west room's west wall, and a U in the east bay. rect = [x0, y0, x1, y1] plan ft, back = wall it stands on,
-# kind = double (rods at 3'-6" and 7'-0"), long (rod at 5'-8"), shelves. Finish and heights ASSUMED
+# kind = double (rods at 3'-6" and 7'-0"), long (rod at 5'-8"), shelves, hampers (one rod at 7'-0" over two laundry hampers, owner 12/11/2026). Finish and heights ASSUMED
 enabled = true
 color = "#F1EFEA"
-units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18.5, 33.581, 22.408], back = "W", kind = "double" } ]
+units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18.5, 33.581, 22.408], back = "W", kind = "hampers" } ]
 
 [closet1.east_bay]               # the east bay as a U of built-ins, after the owner's reference photo (12/11/2026) and his changes the same
 # day: drawer banks 15 in deep under a counter on the north and south walls, running to the east wall; nothing on the east wall

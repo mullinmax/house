@@ -4163,7 +4163,7 @@ if CL1.get("enabled"):
 
         rec(f"closet1.{u['id']}", "furniture", u.get("name", "Closet shelving"), "furniture", tog="finish", room=room_at((x0u + x1u) / 2, (y0u + y1u) / 2),
             info=dict(model=f"Closet system, painted shelves and brushed nickel rods, {ftin(L1 - L0)} long, {ftin(dep)} deep (layout from A-11 CLOTHES SHELVING; details ASSUMED)",
-                      specs=[["Hanging", {"double": "double hang, rods at 3'-6\" and 7'-0\"", "long": "long hang, rod at 5'-8\"", "shelves": "no rod"}[u["kind"]]],
+                      specs=[["Hanging", {"double": "double hang, rods at 3'-6\" and 7'-0\"", "long": "long hang, rod at 5'-8\"", "shelves": "no rod", "hampers": "one rod at 7'-0\" over two laundry hampers (owner 12/11/2026)"}[u["kind"]]],
                              ["Shelves", "top shelf at 7'-4\" and one over the long hang" if u["kind"] != "shelves" else "seven shelves, 12 in apart"]],
                       notes=["Fills the master closet (owner, 11/21/2026)."]))
         t_ = 0.06
@@ -4174,7 +4174,7 @@ if CL1.get("enabled"):
                 U(sh, L0 + t_, L1 - t_, 0, dep, 0.3 + k * 1.0, 0.36 + k * 1.0)
         else:
             U(sh, L0 + t_, L1 - t_, 0, dep, 7.3, 7.36)          # top shelf
-            rods = [3.5, 7.0] if u["kind"] == "double" else [5.67]
+            rods = [3.5, 7.0] if u["kind"] == "double" else [7.0] if u["kind"] == "hampers" else [5.67]
             if u["kind"] == "long":
                 U(sh, L0 + t_, L1 - t_, 0, dep, 6.2, 6.26)
             for zr_ in rods:
@@ -4271,12 +4271,20 @@ if CL1.get("enabled"):
                 a = L0 + 0.12 + k * 0.5
                 U(paint(_rg.choice(["#2B2420", "#6E4B32", "#E8E6E1", "#1E1E1E"])), a, a + 0.32, 0.3, dep - 0.2, 0.36, 0.7)
             continue
-        rods = [3.5, 7.0] if u["kind"] == "double" else [5.67]
+        rods = [3.5, 7.0] if u["kind"] == "double" else [7.0] if u["kind"] == "hampers" else [5.67]
+        if u["kind"] == "hampers":                              # two laundry hampers on the floor under the rod (owner 12/11/2026): 20 W x 16 D x 26 H in, ASSUMED
+            hw, hd, hh = 20 / 12, 16 / 12, 26 / 12
+            gap = (L1 - L0 - 0.12 - 2 * hw) / 3
+            for k in range(2):
+                a = L0 + 0.06 + gap + k * (hw + gap)
+                U(paint("#D8CFBD"), a, a + hw, dep - 0.25 - hd, dep - 0.25, 0, hh - 0.08)
+                U(paint("#8A6F4E"), a - 0.02, a + hw + 0.02, dep - 0.27 - hd, dep - 0.23, hh - 0.08, hh)      # rim
+                U(paint("#8A6F4E"), a + hw / 2 - 0.25, a + hw / 2 + 0.25, dep - 0.25, dep - 0.22, hh - 0.5, hh - 0.38)   # handle
         for zr_ in rods:
             a = L0 + 0.15
             while a < L1 - 0.15:
                 c_ = paint(_rg.choice(GARMENTS))
-                ln = (2.3 if zr_ > 4 and u["kind"] == "double" else 2.4) if u["kind"] == "double" else _rg.choice([2.6, 3.0, 3.6, 4.2])
+                ln = (2.3 if zr_ > 4 and u["kind"] == "double" else 2.4) if u["kind"] == "double" else _rg.choice([2.6, 3.0, 3.6, 4.2] if u["kind"] != "hampers" else [2.6, 3.0, 3.4, 3.8])
                 ln *= _rg.uniform(0.9, 1.05)
                 U("Brushed Nickel", a + 0.03, a + 0.05, dep / 2 - 0.02, dep / 2 + 0.02, zr_ - 0.12, zr_ + 0.04)   # hanger hook
                 U(c_, a, a + 0.07, dep / 2 - 0.8, dep / 2 + 0.8, zr_ - 0.12 - ln, zr_ - 0.12)
