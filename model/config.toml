@@ -1066,7 +1066,7 @@ units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18
 
 [closet1.east_bay]               # the east bay as a U of built-ins, after the owner's reference photo (12/11/2026) and his changes the same
 # day: drawer banks 15 in deep under a counter on the north and south walls, running to the east wall; nothing on the east wall
-# below its rod, so dresses and coats hang full height; a rod on all three walls; two tiers of open cubbies above the rods up
+# below its rod, so dresses and coats hang full height; a rod on all three walls; one row of open cubbies above the side rods with an open shelf on top (no top panel, no dividers up there, owner 12/11/2026), up
 # to the ceiling. The doorway is centred on the west side (plan_edits). Sizes are a sketch, ASSUMED: nothing here is from the
 # plans or a cabinet maker.
 rect = [37.737, 15.543, 42.542, 22.356]   # inside drywall faces: stub wall, bedroom 1 wall, east wall, bath 1 wall
