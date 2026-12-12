@@ -1072,9 +1072,12 @@ units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18
 rect = [37.737, 15.543, 42.542, 22.356]   # inside drywall faces: stub wall, bedroom 1 wall, east wall, bath 1 wall
 base_depth_in = 15               # drawer banks, north and south (owner 12/11/2026: shallow, so there is room with a drawer out)
 hang_depth_in = 24               # the east 24 in of each bank has open shelves, not drawers: the east wall's long clothes hang in front of it
+corner_clear_in = 10             # hanging clothes kept this far from the open shelves in the north-east and south-east corners, so the shelves show and you can reach in (owner 12/11/2026)
 drawer_pull_in = 12              # how far a drawer comes out (13 in drawer box on full extension slides)
 counter_in = 30                  # counter top height
 rod_in = 79                      # rod centre height: full height on the east wall, 49 in of hanging over the counters
+east_rod_in = 84                 # the east wall's rod, raised 5 in for a shoe rack under the long clothes (owner 12/11/2026). The east wall keeps only the top tier of cubbies
+shoe_rack_depth_in = 13          # two tier rack on the floor under the east rod, about 12 1/2 in high, between the corner clearances (a Belonging)
 rod_off_in = 12                  # rod centre off the wall
 upper_depth_in = 14              # cubbies
 upper_in = 82                    # underside of the cubbies (just over the 6'-8" doorway head)
