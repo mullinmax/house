@@ -4198,7 +4198,11 @@ GARMENTS = ["#2F3A4A", "#8C9AA6", "#E9E4DA", "#6B7F5E", "#B5533C", "#3D3D3D", "#
 if CL1.get("enabled"):
     import random as _rnd
     _rg = _rnd.Random(7)
-    sh = paint(CL1.get("color", "#F1EFEA"))
+    # master suite restyle (owner 12/12/2026): every shelf white oak, the drawer banks dark sage, rods and knobs brass
+    sh = "Cabinet Wood" if CL1.get("shelf_finish") == "white_oak" else paint(CL1.get("color", "#F1EFEA"))
+    dr_ = paint(CL1["drawer_color"]) if CL1.get("drawer_color") else sh
+    rod_ = "Bath Brass" if CL1.get("hardware") == "brass" else "Brushed Nickel"
+    knob_ = "Bath Brass" if CL1.get("hardware") == "brass" else "Black Metal"
     for u in CL1.get("units", []):
         x0u, y0u, x1u, y1u = u["rect"]
         along_x = (x1u - x0u) >= (y1u - y0u)
@@ -4215,7 +4219,7 @@ if CL1.get("enabled"):
                 box(mat, xx[0], xx[1], a0, a1, z0, z1)
 
         rec(f"closet1.{u['id']}", "furniture", u.get("name", "Closet shelving"), "furniture", tog="finish", room=room_at((x0u + x1u) / 2, (y0u + y1u) / 2),
-            info=dict(model=f"Closet system, painted shelves and brushed nickel rods, {ftin(L1 - L0)} long, {ftin(dep)} deep (layout from A-11 CLOTHES SHELVING; details ASSUMED)",
+            info=dict(model=f"Closet system, {'white oak' if CL1.get('shelf_finish') == 'white_oak' else 'painted'} shelves and {'brass' if CL1.get('hardware') == 'brass' else 'brushed nickel'} rods, {ftin(L1 - L0)} long, {ftin(dep)} deep (layout from A-11 CLOTHES SHELVING; details ASSUMED)",
                       specs=[["Over the hampers", HAMPER_OVER[u["kind"]]]] if u["kind"] in HAMPER_OVER else [["Hanging", {"double": "double hang, rods at 3'-6\" and 7'-0\"", "long": "long hang, rod at 5'-8\"", "shelves": "no rod", "hampers": "one rod at 7'-0\" over two laundry hampers (owner 12/11/2026)"}[u["kind"]]],
                              ["Shelves", "top shelf at 7'-4\" and one over the long hang" if u["kind"] != "shelves" else "seven shelves, 12 in apart"]],
                       notes=["Fills the master closet (owner, 11/21/2026)."]))
@@ -4262,7 +4266,7 @@ if CL1.get("enabled"):
             if u["kind"] == "long":
                 U(sh, L0 + t_, L1 - t_, 0, dep, 6.2, 6.26)
             for zr_ in rods:
-                U("Brushed Nickel", L0 + t_, L1 - t_, dep / 2 - 0.03, dep / 2 + 0.03, zr_ - 0.03, zr_ + 0.03)
+                U(rod_, L0 + t_, L1 - t_, dep / 2 - 0.03, dep / 2 + 0.03, zr_ - 0.03, zr_ + 0.03)
     EB = CL1.get("east_bay")
     if EB:                                                      # the east bay U (owner's reference photo, 12/11/2026)
         bx0, by0, bx1, by1 = EB["rect"]
@@ -4272,18 +4276,18 @@ if CL1.get("enabled"):
         CORNER_Z = [CT + (k + 1) * (ZU - CT) / (EB.get("corner_shelves", 0) + 1) - 0.05 for k in range(EB.get("corner_shelves", 0))]
         xf = bx1 - HZ                                           # the drawers stop where the east wall's long clothes hang in front of the bank
         r_b = rec("closet1.bay_base", "furniture", "Closet drawers and counter", "furniture", tog="finish", room="Closet 1",
-            info=dict(model=f"Built-in drawer banks, painted: {ftin(BD)} deep under a {ftin(CT)} counter on the north and south walls, wall to wall",
+            info=dict(model=f"Built-in drawer banks, {CL1.get('drawer_name', 'painted')}, white oak counter, {'brass' if CL1.get('hardware') == 'brass' else 'black'} knobs: {ftin(BD)} deep under a {ftin(CT)} counter on the north and south walls, wall to wall",
                       specs=[["Drawers", f"four in each bank (two wide, two high), {ftin((xf - bx0 - 0.06) / 2)} wide, pulling out {ftin(PULL)}"],
                              ["East end of each bank", f"open shelves for the last {ftin(HZ)}, and floating shelves up the corner above the counter to rod level, open to the west and to the room"],
                              ["Floor between the banks", f"{ftin(by1 - by0 - 2 * BD)}; {ftin(by1 - by0 - 2 * BD - PULL)} with one drawer out, {ftin(by1 - by0 - 2 * BD - 2 * PULL)} with two facing drawers out"]],
                       notes=["After the owner's reference photo (12/11/2026), then his changes the same day: 15 in deep banks running to the east wall, nothing but a rod on the east wall. Every size is a sketch, ASSUMED."]))
         for sgn, yw in ((1, by0), (-1, by1)):                   # north bank, south bank; sgn points into the room
-            box(sh, bx0, bx1, yw, yw + sgn * (BD - 0.25), 0, KICK)                         # recessed toe kick
-            box(sh, bx0, bx1, yw, yw + sgn * (BD - 0.07), KICK, KICK + TH)                  # bottom
+            box(dr_, bx0, bx1, yw, yw + sgn * (BD - 0.25), 0, KICK)                        # recessed toe kick
+            box(dr_, bx0, bx1, yw, yw + sgn * (BD - 0.07), KICK, KICK + TH)                 # bottom
             box(sh, bx0, bx1, yw, yw + sgn * (BD + 0.06), CT - 0.1, CT)                     # counter, 3/4 in nosing
             cw = (xf - bx0 - 0.06) / 2
             for xd in (bx0, bx0 + 0.02 + cw, xf - TH + 0.02):                               # end panel and dividers
-                box(sh, xd, xd + TH, yw, yw + sgn * (BD - 0.07), KICK + TH, CT - 0.1)
+                box(dr_, xd, xd + TH, yw, yw + sgn * (BD - 0.07), KICK + TH, CT - 0.1)
             zmid = (KICK + CT - 0.1) / 2
             box(sh, xf + 0.02, bx1, yw, yw + sgn * (BD - 0.09), zmid, zmid + TH)             # open shelf in the east end
             for zs in CORNER_Z:                                 # floating shelves up the corner above the counter, to rod level: open to the west and to the room (owner 12/11/2026)
@@ -4298,8 +4302,8 @@ if CL1.get("enabled"):
                     yf = yw + sgn * (BD - 0.07)
                     tgt = op(r_b, f"closet1.bay_base.drawer{'N' if sgn > 0 else 'S'}{c}{r_}", "Drawer", "drawer", ((dx0 + dx1) / 2, yf, (dz0 + dz1) / 2), slide=(0, sgn * PULL, 0))["parts"]
                     with into(tgt):
-                        box(sh, dx0, dx1, yf, yw + sgn * BD, dz0, dz1)                       # drawer front
-                        box("Black Metal", (dx0 + dx1) / 2 - 0.045, (dx0 + dx1) / 2 + 0.045, yw + sgn * BD, yw + sgn * (BD + 0.09), (dz0 + dz1) / 2 - 0.04, (dz0 + dz1) / 2 + 0.04)   # knob
+                        box(dr_, dx0, dx1, yf, yw + sgn * BD, dz0, dz1)                      # drawer front
+                        box(knob_, (dx0 + dx1) / 2 - 0.045, (dx0 + dx1) / 2 + 0.045, yw + sgn * BD, yw + sgn * (BD + 0.09), (dz0 + dz1) / 2 - 0.04, (dz0 + dz1) / 2 + 0.04)   # knob
                         yb_ = yw + sgn * 0.1                                                 # the drawer box behind the front
                         box("Cabinet Wood", dx0 + 0.06, dx0 + 0.1, yb_, yf - sgn * 0.005, dz0 + 0.06, dz1 - 0.1)
                         box("Cabinet Wood", dx1 - 0.1, dx1 - 0.06, yb_, yf - sgn * 0.005, dz0 + 0.06, dz1 - 0.1)
@@ -4320,15 +4324,15 @@ if CL1.get("enabled"):
                 box(sh, xd, xd + TH, yw, yw + sgn * (UD - 0.01), ZU + TH, zm - TH / 2)
             yr = yw + sgn * RO                                  # side rod: stub wall to a hanger bracket short of the east rod's clothes
             xr1 = bx1 - 2 * RO - 0.1
-            box("Brushed Nickel", bx0, xr1, yr - 0.045, yr + 0.045, ZR - 0.045, ZR + 0.045)
-            box("Brushed Nickel", xr1 - 0.03, xr1 + 0.03, yr - 0.03, yr + 0.03, ZR - 0.06, ZU)
+            box(rod_, bx0, xr1, yr - 0.045, yr + 0.045, ZR - 0.045, ZR + 0.045)
+            box(rod_, xr1 - 0.03, xr1 + 0.03, yr - 0.03, yr + 0.03, ZR - 0.06, ZU)
         ua, ub = by0 + UD, by1 - UD                             # east cubbies between the side ones
         ZRE = EB.get("east_rod_in", EB["rod_in"]) / 12          # the east rod sits higher, over a shoe rack (owner 12/11/2026), so the east wall keeps only the top tier of cubbies
         box(sh, bx1 - UD, bx1, ua, ub, zm - TH / 2, zm + TH / 2)   # the east wall: one floating shelf in line with the side walls' upper shelf
         xr = bx1 - RO                                           # east rod between the side cubbies, hung from the shelf above at both ends and mid span
-        box("Brushed Nickel", xr - 0.045, xr + 0.045, ua + 0.08, ub - 0.08, ZRE - 0.045, ZRE + 0.045)
+        box(rod_, xr - 0.045, xr + 0.045, ua + 0.08, ub - 0.08, ZRE - 0.045, ZRE + 0.045)
         for yb_ in (ua + 0.12, (by0 + by1) / 2, ub - 0.12):
-            box("Brushed Nickel", xr - 0.03, xr + 0.03, yb_ - 0.03, yb_ + 0.03, ZRE - 0.06, zm - TH / 2)
+            box(rod_, xr - 0.03, xr + 0.03, yb_ - 0.03, yb_ + 0.03, ZRE - 0.06, zm - TH / 2)
     # belongings: clothes on the rods, folded stacks on the shelves, shoes on the floor of the shelf towers
     rec("closet1.clothes", "furniture", "Clothes", "furniture", room="Closet 1",
         info=dict(model="Hanging clothes, folded stacks and shoes (stand ins)", notes=["Belongings, so they go with that layer."]))
@@ -4841,7 +4845,7 @@ def web_vanity_carla(it):
     BW, BD, BH = 894 * M, 495 * M, 850 * M        # one base
     W0 = (WT - 2 * BW) / 2                        # top overhang past each end of the pair
     gap = ((s1 - s0) - WT) / 2                    # alcove left over at each end (open, it is freestanding)
-    oak = "Carla White Oak"
+    oak = paint(it["color"]) if it.get("finish") == "paint" else "Carla White Oak"   # painted dark sage (owner 12/12/2026)
     PULL = "Cabinet Pull"                         # satin brass bar pulls in place of the matte black ones it ships with (owner 12/1/2026)
 
     def P(u, v):
@@ -4978,8 +4982,9 @@ def web_vanity_carla(it):
     mr = it.get("mirror")
     if mr:
         mw, mh, mz = mr["w"], mr["h"], mr.get("bottom", 3.5)
+        fm_ = "Bath Brass" if mr.get("frame") == "brass" else "Black Metal"       # brass framed mirrors in the master (owner 12/12/2026)
         for mc in ([WT / 2] if mr.get("single") else sinks):
-            vb("Black Metal", mc - mw / 2, mc + mw / 2, 0, 0.75 * I, mz, mz + mh)
+            vb(fm_, mc - mw / 2, mc + mw / 2, 0, 0.75 * I, mz, mz + mh)
             vb("Vanity Mirror", mc - mw / 2 + 0.6 * I, mc + mw / 2 - 0.6 * I, 0.75 * I, 0.8 * I, mz + 0.6 * I, mz + mh - 0.6 * I)
     for c in it.get("cull", []):
         WEB_META["cull"].append(dict(box=c, materials=["Cabinet Wood", "Counter", "Porcelain", "Brushed Nickel", "Black Glass", "Enamel White",
@@ -5215,17 +5220,19 @@ def web_toilet(it):
 
 def vanity_info(it):
     if it.get("style") == "carla":
-        return dict(model="Moreno Bath Carla 72 in freestanding double vanity, White Oak finish, reinforced acrylic double sink top (SKU CARLA-72D)",
+        fin_ = it.get("color_name", "painted") if it.get("finish") == "paint" else "White Oak"
+        frm_ = "brass" if (it.get("mirror") or {}).get("frame") == "brass" else "black"
+        return dict(model=f"Moreno Bath Carla 72 in freestanding double vanity shape, {fin_} finish, reinforced acrylic double sink top (SKU CARLA-72D)",
                     price=PRICE_PRIVATE,
                     links=[["Moreno Bath Carla 72 in", "https://morenobath.com/carla-72-freestanding-bathroom-vanity-with-double-sink/"],
                            ["Carla spec sheets (Google Drive)", "https://drive.google.com/file/d/1zabO5GkgqbsYFhSRFyPyCq2aMOTR1Tgt/view"]],
                     specs=[["Size", "71 in wide, 19 3/4 in deep, 35 1/2 in to the top of the counter"],
                            ["Build", "two 36 in bases (Carla 36L and 36R, each 894 x 495 x 850 mm) under one 72 in top; 338 lb"],
                            ["Each base, outside in", "four drawers (320 mm wide), then two doors (284 x 514 mm) over a wide drawer (570 mm)"],
-                           ["Fronts", "flat slab, White Oak, on a recessed toe kick plinth 120 mm high"],
+                           ["Fronts", f"flat slab, {fin_}, on a recessed toe kick plinth 120 mm high"],
                            ["Sinks", "two rectangular acrylic bowls about 28 3/4 in apart, centre to centre (from the listing photo; bowl size ASSUMED)"],
                            ["Pulls", "satin brass bars in place of the matte black ones it ships with (owner 12/1/2026): 256 mm (10 1/16 in) and 160 mm (6 5/16 in) hole spacing to reuse the holes"],
-                           ["Not included", "faucets, drains, mirrors (brushed nickel single hole faucets and black framed mirrors shown, ASSUMED)"]],
+                           ["Not included", f"faucets, drains, mirrors (brushed nickel single hole faucets and {frm_} framed mirrors shown, ASSUMED)"]],
                     notes=list(it.get("notes", [])))
     secs, wid = it["sections"], it["widths_in"]
     W = sum(wid)
@@ -5328,6 +5335,21 @@ for pk, pt in C.get("room_paint", {}).items():
     rec(f"paint.{pk}", "wall", f"{pt.get('room', pk)} wall paint", "interior", room=pt.get("room"),
         info=dict(model=f"Walls painted {pt['name']} ({pt['color']})", notes=[pt.get("note", "")]))
     pz0, pz1 = pt.get("z", [0.0, 9.0])
+    if pt.get("top"):
+        # panel skins (master suite, owner 12/12/2026): one "w" panel per face, its top at the ceiling ("flat" = z[1], or
+        # "north_roof" = just under the vaulted ceiling, so a sloped wall top follows the roof), openings cut as holes.
+        # Skins sit 0.6 to 1.4 mm off the face. A face may carry a 6th value, its own bottom (a header face over a doorway that sits back from the wall face).
+        def _ptop(ax, f, a):
+            if pt["top"] == "north_roof":
+                return north_roof_z(a if ax == "x" else f) - 0.02
+            return pz1
+        for fc_ in pt["faces"]:
+            ax, f, sg, a0, a1 = fc_[:5]
+            z0_ = fc_[5] if len(fc_) > 5 else pz0
+            fr_ = (f, 0, 0, 1, sg, 0) if ax == "x" else (0, f, 1, 0, 0, sg)
+            hl_ = [[h[2], h[3], h[4], min(h[5], max(_ptop(ax, f, a0), _ptop(ax, f, a1)) + 0.1)] for h in pt.get("holes", []) if h[0] == ax and abs(h[1] - f) < 1e-3]
+            panel(pm, fr_, 0.002, 0.0045, z0_, [[a0, _ptop(ax, f, a0), a1, _ptop(ax, f, a1)]], hl_)
+        continue
     for ax, f, sg, a0, a1 in pt["faces"]:
         W_ = (ax, f, sg)
         holes = sorted([h for h in pt.get("holes", []) if h[0] == ax and abs(h[1] - f) < 1e-3], key=lambda h: h[2])

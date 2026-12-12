@@ -382,11 +382,13 @@ function ceilingFanGeneric(s, it) {
 //   simple:  Minka Aire Simple (F786/F787): coal, slim motor, three slim propeller blades of coal ABS, 14 degrees
 //   concept: Minka Aire Concept IV 54 (F465L-CL): coal, wide low drum with an etched opal light flush in its bottom, three coal metal paddles
 //   dyno:    Minka Aire Dyno XL 60 (F1001-CL): coal, flat motor, five coal plywood blades 23.5 x 5.4 in, 12 degrees, etched lens 7 in across
+//   koa:     Minka Aire koa propeller fans (Twist 52 F-DK class, Light Wave 44 F845-DK): distressed koa motor and three koa propeller blades
 //   barn:    Minka Aire Barn 65 (F864L-HBZ): heirloom bronze windmill, ten barnwood slats on bronze arms off a ring, clear ribbed glass light
 const FAN_STYLE = {
   simple:  { body: 0x232425, blade: 0x26272a, bladeRough: 0.45, motorR: 3.6, motorH: 2.4, capR: 2.6, nb: 3, pitch: 14, prop: true },
   concept: { body: 0x232425, blade: 0x2a2b2d, bladeRough: 0.4, bladeMetal: 0.35, motorR: 7.2, motorH: 3.0, capR: 0, nb: 3, pitch: 14, paddle: [5.0, 6.4], lens: 6.2 },
   dyno:    { body: 0x232425, blade: 0x2b2c2e, bladeRough: 0.6, motorR: 5.4, motorH: 2.6, capR: 0, nb: 5, pitch: 12, paddle: [5.39, 5.39], bladeLen: 23.5, lens: 3.5 },
+  koa:     { body: 0x7a5237, bodyRough: 0.55, blade: 0x8a5d3d, bladeRough: 0.6, motorR: 4.0, motorH: 3.0, capR: 2.6, nb: 3, pitch: 15, prop: true },   // Minka Aire Twist 52 / Light Wave, distressed koa (owner 12/12/2026)
   barn:    { body: 0x4a3a2b, bodyRough: 0.55, bodyMetal: 0.45, blade: 0x6e6458, bladeRough: 0.85, motorR: 6.0, motorH: 4.0, capR: 0, nb: 10, pitch: 16, slat: true, glass: true },
 };
 function bladeGeo(len, w0, w1, prop) {               // a flat blade in its own plane, root at x = 0, tip at x = len, rounded tip
@@ -644,6 +646,22 @@ const BUILD = {
   },
   sconce(s, it = {}) {             // wall sconce: small black back plate, short arm, linen drum shade over an E26 smart bulb
     const [w, h, d] = s, g = new THREE.Group(), blk = mat('sconce black', 0x1d1f21, 0.5, 0.4);
+    if (it.style === 'alyssa') {
+      // Capital Lighting Alyssa 651721AD, aged brass (master vanity, owner 12/12/2026): 20 1/2 in tall, 5 in wide, 5 in out.
+      // A 5 in round plate in the middle, a short arm to a brass collar, and a faux alabaster glass cylinder (3 1/4 x 9 3/4 in)
+      // above and below it with brass caps at the ends. Two E26 sockets. The glow sits at the collar (lights.js).
+      const brass = mat('aged brass', 0xb08d57, 0.38, 1.0);
+      const alab = mat('alabaster glass', 0xf4eee2, 0.35, 0, { emissive: 0xfff0d8, emissiveIntensity: 0.45 });
+      const H = s[1], ZC = s[2] - 1.625, YC = H / 2, GL = (H - 1.0) / 2 - 0.25;
+      cyl(g, 2.5, 0.75, brass, 0, YC, 0.375, 'z', 32);                                        // round plate over the box
+      cyl(g, 0.4, ZC - 0.75, brass, 0, YC, 0.75 + (ZC - 0.75) / 2, 'z', 16);                   // arm out from the wall
+      cyl(g, 1.75, 1.0, brass, 0, YC, ZC, 'y', 28);                                            // collar between the two glasses
+      for (const sg of [1, -1]) {
+        cyl(g, 1.625, GL, alab, 0, YC + sg * (0.5 + GL / 2), ZC, 'y', 32);                     // alabaster glass cylinder
+        cyl(g, 1.72, 0.25, brass, 0, YC + sg * (0.5 + GL + 0.125), ZC, 'y', 32);               // brass end cap
+      }
+      return g;
+    }
     if (it.style === 'bath') {
       // bathroom vanity light: satin brass (the bath hardware's brass), opal glass cylinders standing in cups on short arms.
       // The glass centre sits about 5 1/2 in up and 5 in out, where lights.js puts the sconce's light.
