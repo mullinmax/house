@@ -441,6 +441,12 @@ function ceilingFan(s, it) {
   if (st.prop) {                                                         // Simple: a slim can, rounded off below
     cyl(g, st.motorR * 0.8, st.motorH, body, 0, (mTop + mBot) / 2, 0, 'y', 32, st.motorR);
     const cap = add(g, new THREE.SphereGeometry(st.motorR, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), body, 0, mBot, 0); cap.scale.y = 0.45;
+    if (it.light) {                                                      // built in LED / light kit (owner 12/12/2026): a short collar and a 5 in etched glass under the cap
+      const lz = mBot - st.motorR * 0.45 + 0.3;
+      const etched = mat('fan kit etched glass', 0xf1eee6, 0.45, 0, { emissive: 0xfff0d8, emissiveIntensity: 0.3 });
+      cyl(g, 2.7, 1.0, body, 0, lz - 0.5, 0, 'y', 28);
+      cyl(g, 2.5, 1.6, etched, 0, lz - 1.8, 0, 'y', 28, 2.2);
+    }
   } else if (st.glass) {                                                 // Barn: drum, a band, then the clear ribbed glass light under it
     cyl(g, st.motorR * 0.85, st.motorH, body, 0, (mTop + mBot) / 2, 0, 'y', 40, st.motorR);
     cyl(g, st.motorR * 0.75, 0.8, body, 0, mBot - 0.4, 0, 'y', 40);

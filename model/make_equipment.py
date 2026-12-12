@@ -1828,23 +1828,27 @@ def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3,
 # The owner's fan picks (12/7 to 12/11/2026, doc "Efficient Home Assistant ceiling fans"): Minka Aire DC fans, Bond for Home Assistant (speed,
 # direction), no fan light in use except over the dining table (owner, 12/8/2026: "just use the fan's light"). The bedrooms and study keep a
 # tunable Hue Slim wafer of their own, moved clear of the blades (LIGHT_SHIFT), in place of the old Hue light kits.
-_SIMPLE = dict(style="simple", model="Minka Aire Simple 44 in, F786-CL (coal), remote RC400 run through a Bond Bridge Pro; no light",
-               extra=[["Airflow", "About 1,626 CFM at 3.7 W on low (maker's figure); 6 speeds and reverse"], ["Control", "RC400 remote codes learned by the Bond Bridge Pro (Home Assistant)"],
+# Bedroom fan lights (owner 12/12/2026, card): fixed 3000 K built in fan lights, dimmable from Home Assistant through Bond (the
+# Bond integration does on, off and brightness only, no colour temperature), with each room's tunable Hue wafer kept beside them.
+_FANLIGHT = ["Built in light", "LED, 3000 K fixed, dimmable, on and off and brightness from Home Assistant through Bond (no colour temperature). The room's tunable Hue wafer stays for tunable white"]
+_SIMPLE = dict(style="simple", model="Minka Aire Simple 44 in, F786-CL (coal), with the K9787L-CL LED light kit, remote RC400 run through a Bond Bridge Pro",
+               extra=[_FANLIGHT, ["Light kit", "Minka Aire K9787L-CL, about 1,300 lm, 3000 K, 5 in etched glass (owner 12/12/2026)"], ["Airflow", "About 1,626 CFM at 3.7 W on low (maker's figure); 6 speeds and reverse"], ["Control", "RC400 remote codes learned by the Bond Bridge Pro (Home Assistant)"],
                       ["Slope", "A245 slope kit on the north roof"]],
-               links=[["Minka Aire Simple (52 in page; the 44 in is F786-CL)", "https://www.beeslighting.com/products/minka-aire-f787-cl-simple-52-inch-propeller-outdoor-ceiling-fan-with-remote-coal-finish"]])
+               links=[["Minka Aire Simple (52 in page; the 44 in is F786-CL)", "https://www.beeslighting.com/products/minka-aire-f787-cl-simple-52-inch-propeller-outdoor-ceiling-fan-with-remote-coal-finish"],
+                      ["Minka Aire Simple LED light kit K9787L-CL (Ferguson)", "https://ferguson.com/product/minka-aire-simple-20w-led-light-kit-in-coal-mk9787lcl/7924037.html"]])
 # Master bedroom (owner 12/12/2026): a koa wood propeller fan to go with the dark sage walls and brass. He linked the Light Wave 44
 # (F845-DK, AC, 3 speeds, reverse by a switch on the motor, fixed 3000 K light); the Twist 52 is the same look with a DC motor,
 # 6 speeds and reverse from the remote and Home Assistant (Minka's smart app is Bond inside). Twist shown until he picks.
-fan("fan_bed1", "Bedroom 1", 37.6, 6.6, 52, 8.5, False, style="koa", notes=["Over the middle of the bed, so on a warm night the downdraft reaches the bed.",
-    "Koa wood to go with the dark sage walls and the brass (owner 12/12/2026). His link was the Light Wave 44 in (F845-DK): same look, but AC, 3 speeds and a reverse switch on the motor. Its built in light is a fixed colour, so the room keeps its tunable wafer and the fan light stays off."],
-    model="Minka Aire Twist 52 in, F678L-DK distressed koa, Smart by Bond (Bond built in), DC; its LED light left off",
-    extra=[["Speeds", "6, reverse from the remote or Home Assistant when stopped"], ["Power", "About 21 W average, 34 W on high (maker's figures)"], ["Slope", "Needs Minka's sloped ceiling adapter on the north roof"]],
+fan("fan_bed1", "Bedroom 1", 37.6, 6.6, 52, 8.5, 1300, style="koa", notes=["Over the middle of the bed, so on a warm night the downdraft reaches the bed.",
+    "Koa wood to go with the dark sage walls and the brass (owner 12/12/2026). His link was the Light Wave 44 in (F845-DK): same look, but AC, 3 speeds and a reverse switch on the motor. Its built in light is a fixed colour (owner 12/12/2026: use it), and the room keeps its tunable wafer."],
+    model="Minka Aire Twist 52 in, F678L-DK distressed koa, Smart by Bond (Bond built in), DC, built in 20 W LED light",
+    extra=[_FANLIGHT, ["Speeds", "6, reverse from the remote or Home Assistant when stopped"], ["Power", "About 21 W average, 34 W on high (maker's figures)"], ["Slope", "Needs Minka's sloped ceiling adapter on the north roof"]],
     links=[["Minka Aire Twist 52 distressed koa (Lamps Plus)", "https://www.lampsplus.com/p/854F2"], ["Minka Aire Light Wave 44 F845-DK (owner's link)", "https://www.beeslighting.com/products/minka-aire-f845-dk-light-wave-44-inch-modern-propeller-ceiling-fan-with-light-and-remote-distressed-koa-finish"]])
-fan("fan_bed2", "Bedroom 2", 11.0, 5.6, 44, 8.5, False, ["Where the ceiling light was, just off the foot of the bed. 44 in suits a room of about 100 sq ft. The room's wafer light moved 3.4 ft south, clear of the blades."], **_SIMPLE)
-fan("fan_bed3", "Bedroom 3", 8.7, 17.0, 44, 8.15, False, ["On a fan rated pancake box screwed to the bottom chord of the truss at x 8.7. The bay beside it (x 7.7) "
+fan("fan_bed2", "Bedroom 2", 11.0, 5.6, 44, 8.5, 1300, ["Where the ceiling light was, just off the foot of the bed. 44 in suits a room of about 100 sq ft. The room's wafer light moved 3.4 ft south, clear of the blades."], **_SIMPLE)
+fan("fan_bed3", "Bedroom 3", 8.7, 17.0, 44, 8.15, 1300, ["On a fan rated pancake box screwed to the bottom chord of the truss at x 8.7. The bay beside it (x 7.7) "
     "carries the 10 in bedroom 2 and 3 return right on top of the drywall, so a deeper box cannot go there. Moved about 2 ft east of the old light so the blade tips "
     "stay about 2 1/2 ft clear of the ceiling supply register at x 3.7: blades passing through a register's jet push its air back up and make it sound louder."], **_SIMPLE)
-fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 44, 8.5, False, [
+fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 44, 8.5, 1300, [
     "A smaller fan, over the desk chair, in place of the ceiling light. It hangs about 5 ft out from the door wall, where the two supply registers and the "
     "returns are, and the blades are about 2 1/2 ft lower than the registers.",
     "How it helps the air: the supply comes in high at the door wall and throws along the sloped ceiling toward the window, and the returns are in the same wall. "
