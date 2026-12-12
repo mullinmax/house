@@ -4182,37 +4182,46 @@ if CL1.get("enabled"):
     EB = CL1.get("east_bay")
     if EB:                                                      # the east bay U (owner's reference photo, 12/11/2026)
         bx0, by0, bx1, by1 = EB["rect"]
-        BD, SD, UD = EB["base_depth_in"] / 12, EB["shoe_depth_in"] / 12, EB["upper_depth_in"] / 12
-        CT, ZR, RO, ZU = EB["counter_in"] / 12, EB["rod_in"] / 12, EB["rod_off_in"] / 12, EB["upper_in"] / 12
+        BD, UD, HZ = EB["base_depth_in"] / 12, EB["upper_depth_in"] / 12, EB["hang_depth_in"] / 12
+        CT, ZR, RO, ZU, PULL = EB["counter_in"] / 12, EB["rod_in"] / 12, EB["rod_off_in"] / 12, EB["upper_in"] / 12, EB["drawer_pull_in"] / 12
         KICK, TH = 0.33, 0.0625
-        rec("closet1.bay_base", "furniture", "Closet drawers, counter and shoe shelves", "furniture", tog="finish", room="Closet 1",
-            info=dict(model=f"Built-in U, painted: two drawer banks {ftin(BD)} deep under a {ftin(CT)} counter, shoe shelves {ftin(SD)} deep between them",
-                      specs=[["Drawers", "two banks of four (two wide, two high), north and south walls"], ["Shoe shelves", "three open shelves on the east wall, under the counter"],
-                             ["Floor left open", f"{ftin(by1 - by0 - 2 * BD)} between the drawer banks, {ftin(bx1 - bx0 - SD)} from the doorway to the shoe shelves"]],
-                      notes=["After the owner's reference photo (12/11/2026). Every size is a first sketch, ASSUMED."]))
-        xf = bx1 - SD                                           # the drawer fronts stop where the shoe shelves start
+        xf = bx1 - HZ                                           # the drawers stop where the east wall's long clothes hang in front of the bank
+        r_b = rec("closet1.bay_base", "furniture", "Closet drawers and counter", "furniture", tog="finish", room="Closet 1",
+            info=dict(model=f"Built-in drawer banks, painted: {ftin(BD)} deep under a {ftin(CT)} counter on the north and south walls, wall to wall",
+                      specs=[["Drawers", f"four in each bank (two wide, two high), {ftin((xf - bx0 - 0.06) / 2)} wide, pulling out {ftin(PULL)}"],
+                             ["East end of each bank", f"open shelves for the last {ftin(HZ)}, where the long clothes on the east wall hang in front"],
+                             ["Floor between the banks", f"{ftin(by1 - by0 - 2 * BD)}; {ftin(by1 - by0 - 2 * BD - PULL)} with one drawer out, {ftin(by1 - by0 - 2 * BD - 2 * PULL)} with two facing drawers out"]],
+                      notes=["After the owner's reference photo (12/11/2026), then his changes the same day: 15 in deep banks running to the east wall, nothing but a rod on the east wall. Every size is a sketch, ASSUMED."]))
         for sgn, yw in ((1, by0), (-1, by1)):                   # north bank, south bank; sgn points into the room
             box(sh, bx0, bx1, yw, yw + sgn * (BD - 0.25), 0, KICK)                         # recessed toe kick
-            box(sh, bx0, bx1, yw, yw + sgn * (BD - 0.07), KICK, CT - 0.1)                   # carcass
+            box(sh, bx0, bx1, yw, yw + sgn * (BD - 0.07), KICK, KICK + TH)                  # bottom
             box(sh, bx0, bx1, yw, yw + sgn * (BD + 0.06), CT - 0.1, CT)                     # counter, 3/4 in nosing
             cw = (xf - bx0 - 0.06) / 2
+            for xd in (bx0, bx0 + 0.02 + cw, xf - TH + 0.02):                               # end panel and dividers
+                box(sh, xd, xd + TH, yw, yw + sgn * (BD - 0.07), KICK + TH, CT - 0.1)
+            zmid = (KICK + CT - 0.1) / 2
+            box(sh, xf + 0.02, bx1, yw, yw + sgn * (BD - 0.09), zmid, zmid + TH)             # open shelf in the east end
             for c in range(2):
                 for r_ in range(2):
                     dz = (CT - 0.1 - KICK - 0.04) / 2
                     dx0, dz0 = bx0 + 0.04 + c * cw, KICK + 0.03 + r_ * dz
-                    box(sh, dx0, dx0 + cw - 0.03, yw + sgn * (BD - 0.07), yw + sgn * BD, dz0, dz0 + dz - 0.03)        # drawer front
-                    box("Black Metal", dx0 + cw / 2 - 0.06, dx0 + cw / 2 + 0.03, yw + sgn * BD, yw + sgn * (BD + 0.09), dz0 + dz / 2 - 0.05, dz0 + dz / 2 + 0.03)   # knob
-        ya, yb = by0 + BD, by1 - BD                             # shoe shelves on the east wall, between the banks
-        box(sh, xf + 0.2, bx1, ya, yb, 0, KICK)
-        box(sh, xf - 0.06, bx1, ya, yb, CT - 0.1, CT)
-        SHOE_Z = [KICK + k * (CT - 0.1 - KICK) / 3 for k in range(3)]
-        for zs in SHOE_Z:
-            box(sh, xf, bx1, ya, yb, zs, zs + TH)
+                    dx1, dz1 = dx0 + cw - 0.03, dz0 + dz - 0.03
+                    yf = yw + sgn * (BD - 0.07)
+                    tgt = op(r_b, f"closet1.bay_base.drawer{'N' if sgn > 0 else 'S'}{c}{r_}", "Drawer", "drawer", ((dx0 + dx1) / 2, yf, (dz0 + dz1) / 2), slide=(0, sgn * PULL, 0))["parts"]
+                    with into(tgt):
+                        box(sh, dx0, dx1, yf, yw + sgn * BD, dz0, dz1)                       # drawer front
+                        box("Black Metal", (dx0 + dx1) / 2 - 0.045, (dx0 + dx1) / 2 + 0.045, yw + sgn * BD, yw + sgn * (BD + 0.09), (dz0 + dz1) / 2 - 0.04, (dz0 + dz1) / 2 + 0.04)   # knob
+                        yb_ = yw + sgn * 0.1                                                 # the drawer box behind the front
+                        box("Cabinet Wood", dx0 + 0.06, dx0 + 0.1, yb_, yf - sgn * 0.005, dz0 + 0.06, dz1 - 0.1)
+                        box("Cabinet Wood", dx1 - 0.1, dx1 - 0.06, yb_, yf - sgn * 0.005, dz0 + 0.06, dz1 - 0.1)
+                        box("Cabinet Wood", dx0 + 0.1, dx1 - 0.1, yb_, yb_ + sgn * 0.04, dz0 + 0.06, dz1 - 0.1)
+                        box("Cabinet Wood", dx0 + 0.1, dx1 - 0.1, yb_ + sgn * 0.04, yf - sgn * 0.005, dz0 + 0.06, dz0 + 0.085)
         rec("closet1.bay_upper", "furniture", "Closet rods and upper cubbies", "furniture", tog="finish", room="Closet 1",
             info=dict(model=f"Hanging rods on three walls at {ftin(ZR)}, two tiers of open cubbies {ftin(UD)} deep from {ftin(ZU)} to the ceiling",
-                      specs=[["Rod length", f"{ftin(2 * (bx1 - bx0 - 2 * RO - 0.1) + (by1 - by0))} in all (the corners overlap)"], ["Hanging height", f"{ftin(ZR - CT)} from the rod to the counter"],
+                      specs=[["East wall", f"full height hanging, rod to floor {ftin(ZR)}, {ftin(by1 - by0 - 2 * BD)} wide between the drawer banks"],
+                             ["North and south walls", f"{ftin(ZR - CT)} of hanging from the rod to the counter, {ftin(bx1 - 2 * RO - 0.1 - bx0)} of rod each"],
                              ["Cubbies", "twelve, about 12 in high; the top tier needs a step stool"]],
-                      notes=["After the owner's reference photo (12/11/2026). Every size is a first sketch, ASSUMED.", "Long dresses and coats go on a rod elsewhere: the counter is under these rods."]))
+                      notes=["After the owner's reference photo (12/11/2026). The east wall has no shelves below the rod, for dresses and coats (owner, the same day). Every size is a sketch, ASSUMED."]))
         ZT = FH - 0.04                                          # top of the cubbies, just under the ceiling
         zm = (ZU + ZT) / 2
         for sgn, yw in ((1, by0), (-1, by1)):
@@ -4275,8 +4284,8 @@ if CL1.get("enabled"):
         for a in [L0 + 0.15 + k * 1.0 for k in range(int((L1 - L0 - 0.3) / 1.0))]:  # folded stacks on the top shelf
             U(paint(_rg.choice(GARMENTS)), a, a + 0.8, 0.2, dep - 0.3, 7.36, 7.36 + _rg.uniform(0.3, 0.6))
     if CL1.get("east_bay"):
-        def _hang(horiz, a, c):                                 # one garment on a hanger: horiz = rod runs east-west, a = place along it, c = rod centre line
-            ln = _rg.choice([2.3, 2.6, 2.9, 3.3]) * _rg.uniform(0.92, 1.05)
+        def _hang(horiz, a, c, lens=(2.3, 2.6, 2.9, 3.3)):      # one garment on a hanger: horiz = rod runs east-west, a = place along it, c = rod centre line
+            ln = _rg.choice(lens) * _rg.uniform(0.92, 1.05)
             col = paint(_rg.choice(GARMENTS))
             if horiz:
                 box("Brushed Nickel", a + 0.03, a + 0.05, c - 0.02, c + 0.02, ZR - 0.12, ZR + 0.07)
@@ -4288,17 +4297,12 @@ if CL1.get("enabled"):
             a = bx0 + 0.25
             while a < bx1 - 2 * RO - 0.3:
                 _hang(True, a, yw + sgn * RO); a += _rg.uniform(0.13, 0.2)
-        a = by0 + 2 * RO + 0.05
-        while a < by1 - 2 * RO - 0.1:
-            _hang(False, a, bx1 - RO); a += _rg.uniform(0.13, 0.2)
-        for zs in SHOE_Z:                                       # pairs of shoes
-            a = ya + 0.15
-            while a < yb - 0.8:
-                if _rg.random() < 0.8:
-                    col = paint(_rg.choice(["#2B2420", "#6E4B32", "#E8E6E1", "#1E1E1E"]))
-                    for o in (0, 0.38):
-                        box(col, xf + 0.12, bx1 - 0.1, a + o, a + o + 0.3, zs + TH, zs + TH + 0.32)
-                a += 0.95
+            for zs in (KICK + TH, (KICK + CT - 0.1) / 2 + TH):  # shoes on the open shelves at the east end of each bank
+                for a in (xf + 0.2, xf + 0.62, xf + 1.15, xf + 1.57):
+                    box(paint(_rg.choice(["#2B2420", "#6E4B32", "#E8E6E1", "#1E1E1E"])), a, a + 0.3, yw + sgn * 0.15, yw + sgn * (BD - 0.2), zs, zs + 0.32)
+        a = by0 + BD + 0.2                                      # long clothes on the east wall, between the banks
+        while a < by1 - BD - 0.25:
+            _hang(False, a, bx1 - RO, lens=(3.6, 4.2, 4.6, 5.0, 5.4)); a += _rg.uniform(0.14, 0.22)
         for (cx0, cx1, cy0, cy1) in ([(bx0 + 0.2, (bx0 + bx1 - UD) / 2 - 0.2, by0 + 0.1, by0 + UD - 0.15), ((bx0 + bx1 - UD) / 2 + 0.2, bx1 - UD - 0.2, by0 + 0.1, by0 + UD - 0.15),
                                       (bx0 + 0.2, (bx0 + bx1 - UD) / 2 - 0.2, by1 - UD + 0.15, by1 - 0.1), ((bx0 + bx1 - UD) / 2 + 0.2, bx1 - UD - 0.2, by1 - UD + 0.15, by1 - 0.1),
                                       (bx1 - UD + 0.15, bx1 - 0.1, ua + 0.25, (ua + ub) / 2 - 0.25), (bx1 - UD + 0.15, bx1 - 0.1, (ua + ub) / 2 + 0.25, ub - 0.25)]):

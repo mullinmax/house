@@ -284,8 +284,8 @@ wall_ends = [ { at = [8.0, 10.8], x1 = 12.938, note = "bedroom 2 door west edge 
               { at = [28.0, 10.8], x0 = 26.188, note = "study door east edge (32 in rough opening)" },
               { at = [33.0, 15.26], x1 = 34.291, note = "closet 1 pocket door: a 32 in door against the east jacks, x 34.29 to 36.96 (owner's stud readings 11/20/2026)" },
               { at = [38.0, 15.26], x0 = 36.958, note = "closet 1 pocket door east edge" },
-              { at = [37.5, 21.9], y0 = 20.3245, y1 = 22.408, note = "closet 1 south stub, moved 4 1/4 in east: it stops at the closet face of the bath 1 wall. Its north end moved north so the east bay doorway is centred on the wall (owner 12/11/2026)" },
-              { at = [37.5, 17.0], y1 = 17.5745, note = "closet 1 north stub: the east bay doorway (33 in, as A-11) is centred north to south between the bedroom 1 wall and the bath 1 wall, y 17.57 to 20.32 (owner 12/11/2026). It was y 18.62 to 21.37, 12 1/2 in south of centre" },
+              { at = [37.5, 21.9], y0 = 20.533, y1 = 22.408, note = "closet 1 south stub, moved 4 1/4 in east: it stops at the closet face of the bath 1 wall. Its north end moved north so the east bay doorway is centred on the wall (owner 12/11/2026)" },
+              { at = [37.5, 17.0], y1 = 17.366, note = "closet 1 north stub: the east bay doorway is centred north to south between the bedroom 1 wall and the bath 1 wall and widened from A-11's 33 in to 38 in, y 17.37 to 20.53 (owner 12/11/2026: centre it, maybe a bit wider). The stubs still hide the clothes on the side rods. It was y 18.62 to 21.37, 12 1/2 in south of centre" },
               { at = [40.0, 22.6], x0 = 37.039, note = "the bath 1 / closet 1 wall runs on west to the closet 1 to bath 1 door's east edge, where the stub's corner was" },
               # hall 2 to laundry pocket door as framed (owner's tape 11/30/2026): opening x 20.066 to 25.504, a 32 in door at its west end, the pocket east of it
               { at = [18.0, 15.26], x1 = 20.066, note = "laundry door west edge, 46 in east of wall C's west end (owner 11/30/2026)" },
@@ -1063,15 +1063,17 @@ enabled = true
 color = "#F1EFEA"
 units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18.5, 33.581, 22.408], back = "W", kind = "double" } ]
 
-[closet1.east_bay]               # the east bay as a U of built-ins, after the owner's reference photo (12/11/2026): two-drawer banks under a
-# counter on the north and south walls, open shoe shelves under the counter on the east wall, a hanging rod on all three walls
-# and two tiers of open cubbies above the rods up to the ceiling. The doorway is centred on the west side (plan_edits).
-# Sizes are a first sketch, ASSUMED: nothing here is from the plans or a cabinet maker.
+[closet1.east_bay]               # the east bay as a U of built-ins, after the owner's reference photo (12/11/2026) and his changes the same
+# day: drawer banks 15 in deep under a counter on the north and south walls, running to the east wall; nothing on the east wall
+# below its rod, so dresses and coats hang full height; a rod on all three walls; two tiers of open cubbies above the rods up
+# to the ceiling. The doorway is centred on the west side (plan_edits). Sizes are a sketch, ASSUMED: nothing here is from the
+# plans or a cabinet maker.
 rect = [37.737, 15.543, 42.542, 22.356]   # inside drywall faces: stub wall, bedroom 1 wall, east wall, bath 1 wall
-base_depth_in = 18               # drawer banks, north and south
-shoe_depth_in = 14               # shoe shelves, east
+base_depth_in = 15               # drawer banks, north and south (owner 12/11/2026: shallow, so there is room with a drawer out)
+hang_depth_in = 24               # the east 24 in of each bank has open shelves, not drawers: the east wall's long clothes hang in front of it
+drawer_pull_in = 12              # how far a drawer comes out (13 in drawer box on full extension slides)
 counter_in = 30                  # counter top height
-rod_in = 79                      # rod centre height: 48 in of hanging over the counter (shirts, jackets, folded trousers; not long dresses)
+rod_in = 79                      # rod centre height: full height on the east wall, 49 in of hanging over the counters
 rod_off_in = 12                  # rod centre off the wall
 upper_depth_in = 14              # cubbies
 upper_in = 82                    # underside of the cubbies (just over the 6'-8" doorway head)
