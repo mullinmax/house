@@ -728,7 +728,7 @@ items = [
   # quartz top), with fewer sections in the smaller rooms. back = drywall face, span = alcove along the wall (raycast in the
   # walkthrough), sections left to right as you face it. Each builds its own mirror; cull takes out the baked vanity and mirror.
   # Hall bath: 42 in (layout of the Ariel Hepburn 42 photo) from the south wall to 18 in off the toilet's centre.
-  { id = "vanity2", type = "vanity", web = true, x = 21.71, y = 8.86, back = 22.581, span = [7.106, 10.606], facing = 270, sections = ["drawers", "sink", "drawers"], widths_in = [11.0, 20.0, 11.0], color = "#2B3A55", color_name = "navy", mirror = { w = 1.667, h = 2.75, bottom = 3.85 }, cull = [[20.75, 6.95, 0.02, 22.6, 10.6, 7.6]], notes = ["Same design as the master vanity with three sections (owner 11/26/2026). 42 in fits between the south wall and 18 in off the toilet's centre (15 in is the code minimum).", "Sink centre is about 1 in south of where the old 3 ft 6 in vanity had it."] },
+  { id = "vanity2", type = "vanity", web = true, x = 21.71, y = 8.86, back = 22.581, span = [7.106, 10.606], facing = 270, sections = ["drawers", "sink", "drawers"], widths_in = [11.0, 20.0, 11.0], color = "#93AAB2", color_name = "KraftMaid Caribbean", mirror = { w = 1.667, h = 2.75, bottom = 3.85 }, cull = [[20.75, 6.95, 0.02, 22.6, 10.6, 7.6]], notes = ["Same design as the master vanity with three sections (owner 11/26/2026). 42 in fits between the south wall and 18 in off the toilet's centre (15 in is the code minimum).", "Sink centre is about 1 in south of where the old 3 ft 6 in vanity had it.", "KraftMaid Caribbean, a soft grey blue (owner 12/12/2026 mockup; was navy #2B3A55). Colour sampled from the KraftMaid swatch photo."] },
   { id = "mirror2", type = "mirror", x = 22.56, y = 8.75, z = 3.9, w = 3.0, h = 3.0, facing = 270 },   # baked; the vanity builds its own now
   { id = "toilet2", type = "toilet", web = true, x = 21.4, y = 5.6, back = 22.581, facing = 270, cull = [[19.9, 4.5, 0.0, 22.58, 6.7, 3.2]] },   # elongated (owner 11/27/2026)
   { id = "towel2", type = "towel", x = 16.3, y = 6.4, z = 4.0, w = 2.0, facing = 90, color = "#E9E4DA" },
@@ -1098,3 +1098,30 @@ faces = [ ["x", 5.914, 1, 28.585, 34.616], ["y", 28.585, 1, 5.914, 11.612], ["x"
 z = [0.0, 9.0]
 holes = [ ["x", 11.612, 28.928, 32.22, 0.0, 6.802] ]
 
+# Hall bath mockup (owner 12/12/2026): Benjamin Moore Lemon Drops 2019-50 walls with a one colour rubber duck stamp
+# pattern, KraftMaid Caribbean vanity. The room sits under the vault, so top = [y, z, rise per ft north to south] follows
+# the sloped ceiling (vault underside 9.1624 ft at the north wall y 0.5417, rising 0.31833 ft per ft south), less 1/8 in.
+# Tile around the tub sits in front of the paint skin, so the faces run full length behind it.
+[room_paint.hall_bath]
+room = "Bath 2"
+name = "Benjamin Moore Lemon Drops 2019-50"
+color = "#FFE89F"               # sampled from the owner's swatch screenshot
+note = "Hall bath walls in Lemon Drops with a rubber duck stamp pattern in KraftMaid Caribbean, the vanity colour (owner 12/12/2026 mockup). Ceiling stays white."
+faces = [ ["x", 16.299, 1, 0.5417, 10.606], ["y", 10.606, -1, 16.299, 22.581], ["x", 22.581, -1, 3.335, 10.606],
+          ["y", 3.335, 1, 21.779, 22.581], ["x", 21.779, -1, 0.5417, 3.335], ["y", 0.5417, 1, 16.299, 21.779] ]
+z = [0.0, 12.5]
+top = [0.5417, 9.1520, 0.31833]
+holes = [ ["y", 10.606, 16.667, 19.333, 0.0, 6.802], ["y", 0.5417, 17.539, 20.539, 6.08, 8.08] ]
+stamp = { color = "#93AAB2", duck_in = 5.5, tile_m = 0.62, opacity = 0.92, map = "duck_stamp.jpg" }   # two ducks per 0.62 m tile in a half drop, about 15 in apart on the diagonal
+
+# Laundry mockup (owner 12/12/2026): #124A5A deep teal on every laundry wall, the open oak linen shelf alcove included.
+# The hall closet (Dyson) is a separate room behind the alcove and stays white inside.
+[room_paint.laundry]
+room = "Laundry"
+name = "Deep teal #124A5A"
+color = "#124A5A"
+note = "Laundry walls, with the open oak linen shelves, in #124A5A from the owner's palette screenshot (12/12/2026 mockup). Ceiling stays white."
+faces = [ ["y", 15.543, 1, 16.664, 31.122], ["x", 31.122, -1, 15.543, 22.356], ["y", 22.356, -1, 20.091, 31.122],
+          ["x", 20.091, 1, 18.522, 22.356], ["y", 18.522, -1, 16.664, 20.091], ["x", 16.664, 1, 15.543, 18.522] ]
+z = [0.0, 8.99]
+holes = [ ["y", 15.543, 20.066, 22.733, 0.0, 6.83], ["x", 31.122, 15.491, 18.158, 0.0, 6.83] ]
