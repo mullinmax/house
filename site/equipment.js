@@ -389,7 +389,7 @@ const FAN_STYLE = {
   concept: { body: 0x232425, blade: 0x2a2b2d, bladeRough: 0.4, bladeMetal: 0.35, motorR: 7.2, motorH: 3.0, capR: 0, nb: 3, pitch: 14, paddle: [5.0, 6.4], lens: 6.2 },
   dyno:    { body: 0x232425, blade: 0x2b2c2e, bladeRough: 0.6, motorR: 5.4, motorH: 2.6, capR: 0, nb: 5, pitch: 12, paddle: [5.39, 5.39], bladeLen: 23.5, lens: 3.5 },
   koa:     { body: 0x7d5a40, bodyRough: 0.5, bodyMetal: 0.05, blade: 0x8b6646, bladeRough: 0.55, nb: 3, twist: true },   // Minka Aire Twist 52, distressed koa (owner 12/12/2026): see twistFan
-  barn:    { body: 0x554a3c, bodyRough: 0.5, bodyMetal: 0.55, blade: 0xa89f91, bladeRough: 0.85, motorR: 4.6, motorH: 4.0, capR: 0, nb: 10, pitch: 22, slat: true, glass: true },
+  barn:    { body: 0x554a3c, bodyRough: 0.5, bodyMetal: 0.55, blade: 0xa89f91, bladeRough: 0.85, motorR: 4.6, motorH: 4.0, capR: 0, nb: 10, pitch: 26, slat: true, glass: true },
 };
 function bladeGeo(len, w0, w1, prop) {               // a flat blade in its own plane, root at x = 0, tip at x = len, rounded tip
   const sh = new THREE.Shape();
@@ -409,7 +409,7 @@ function bladeGeo(len, w0, w1, prop) {               // a flat blade in its own 
 // Barn 65 (maker's photos): the ten slats hang in five pairs. Each pair shares one bronze bracket off the motor's side:
 // two arched straps, one rising over and down onto the upper slat, one curving out and down onto the lower slat, each
 // landing on a small dark bronze block screwed to the slat's top face. The two slats of a pair sit 18 degrees either side
-// of the bracket (so all ten are evenly spaced in plan) and about 2 1/2 in apart in height. Sizes are read off the photos.
+// of the bracket (so all ten are evenly spaced in plan), all at one height. Sizes are read off the photos.
 function paddleGeo(len) {                             // Barn slat: a pointed root, widening to about 6 in two thirds out, a round end
   const sh = new THREE.Shape();
   sh.moveTo(0, 0); sh.lineTo(2.2, -1.9); sh.bezierCurveTo(len * 0.45, -2.6, len * 0.75, -3.3, len * 0.9, -2.9);
@@ -425,8 +425,10 @@ function barnPair(arm, sweep, st, body, bl, pitch) {
   const P = (r, y, t) => new THREE.Vector3(r * Math.cos(t), y, -r * Math.sin(t));
   box(arm, 0.9, 2.2, 1.7, body, R + 0.2, 0.9, 0);                        // the bracket's foot on the housing's side (maker's close up)
   for (const [side, yb, path] of [
-    [1, 0.9, [[R - 0.3, 2.3, 0], [6.6, 3.4, 0.2], [9.2, 3.0, 0.6], [rb, 1.75, 1]]],        // upper slat: off the shoulder, up and over
-    [-1, -1.7, [[R + 0.6, 0.2, 0], [7.4, 0.5, 0.3], [9.6, 0.1, 0.7], [rb, -0.85, 1]]],     // lower slat: out and down
+    // All ten slats turn in one plane (owner 12/12/2026, checked against the maker's side view): they only look layered
+    // because each is pitched steeply and laps its neighbour. One wishbone bracket per pair, both straps alike.
+    [1, 0, [[R - 0.2, 1.4, 0], [6.6, 2.5, 0.25], [9.0, 2.0, 0.65], [rb, 0.8, 1]]],
+    [-1, 0, [[R - 0.2, 1.4, 0], [6.6, 2.5, 0.25], [9.0, 2.0, 0.65], [rb, 0.8, 1]]],
   ]) {
     const pts = path.map(([r, y, f]) => P(r, y, side * a * f));
     const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
