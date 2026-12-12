@@ -12,3 +12,11 @@ __pycache__/
 
 # written at deploy by tools/conceal.mjs (pages.yml), never committed: it must match the model files exactly
 site/models/conceal.json
+
+# built by model/build.py from model/config.toml, never committed (12/12/2026): every Action and the Pages deploy
+# rebuilds them, so branches cannot conflict on them. After a clone or a merge run: python3 model/build.py
+site/models/house.json
+site/models/equipment.json
+site/models/bom.json
+docs/hvac-bom.md
+docs/hvac-bom.csv
