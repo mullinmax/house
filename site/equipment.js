@@ -474,7 +474,7 @@ function twistFan(s, it, st) {
   lathe(g, body, [[3.1, -2.7], [3.1, -2.5], [3.5, -1.9], [3.75, -0.8], [3.6, 0.3], [3.0, 1.6], [2.0, 2.9], [1.1, 4.0], [0.7, 5.0], [0.55, 6.0]], h);
   const ring = mat('fan lens ring dark', 0x2a1f18, 0.5, 0.3);
   const lens = mat('fan etched lens', 0xeeebe4, 0.5, 0, it.light ? { emissive: 0xfff3dc, emissiveIntensity: 0.3 } : {});
-  cyl(g, 3.1, 0.3, ring, 0, h - 2.8, 0, 'y', 40); cyl(g, 2.55, 0.3, lens, 0, h - 2.92, 0, 'y', 40);   // flat LED lens in a dark ring
+  cyl(g, 2.95, 0.3, ring, 0, h - 2.84, 0, 'y', 40); cyl(g, 2.5, 0.3, lens, 0, h - 2.97, 0, 'y', 40);   // flat LED lens in a dark ring
   const rotor = new THREE.Group(); rotor.name = 'rotor';
   const r0 = 1.9, geo = twistBladeGeo(r0, sweep / 2 - r0);
   for (let k = 0; k < st.nb; k++) { const arm = new THREE.Group(); arm.rotation.y = (k / st.nb) * Math.PI * 2; rotor.add(arm); add(arm, geo, bl, 0, 0, 0); }
