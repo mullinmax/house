@@ -1828,19 +1828,27 @@ def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3,
 # The owner's fan picks (12/7 to 12/11/2026, doc "Efficient Home Assistant ceiling fans"): Minka Aire DC fans, Bond for Home Assistant (speed,
 # direction), no fan light in use except over the dining table (owner, 12/8/2026: "just use the fan's light"). The bedrooms and study keep a
 # tunable Hue Slim wafer of their own, moved clear of the blades (LIGHT_SHIFT), in place of the old Hue light kits.
-_SIMPLE = dict(style="simple", model="Minka Aire Simple 44 in, F786-CL (coal), remote RC400 run through a Bond Bridge Pro; no light",
-               extra=[["Airflow", "About 1,626 CFM at 3.7 W on low (maker's figure); 6 speeds and reverse"], ["Control", "RC400 remote codes learned by the Bond Bridge Pro (Home Assistant)"],
+# Bedroom fan lights (owner 12/12/2026, card): fixed 3000 K built in fan lights, dimmable from Home Assistant through Bond (the
+# Bond integration does on, off and brightness only, no colour temperature), with each room's tunable Hue wafer kept beside them.
+_FANLIGHT = ["Built in light", "LED, 3000 K fixed, dimmable, on and off and brightness from Home Assistant through Bond (no colour temperature). The room's tunable Hue wafer stays for tunable white"]
+_SIMPLE = dict(style="simple", model="Minka Aire Simple 44 in, F786-CL (coal), with the K9787L-CL LED light kit, remote RC400 run through a Bond Bridge Pro",
+               extra=[_FANLIGHT, ["Light kit", "Minka Aire K9787L-CL, about 1,300 lm, 3000 K, 5 in etched glass (owner 12/12/2026)"], ["Airflow", "About 1,626 CFM at 3.7 W on low (maker's figure); 6 speeds and reverse"], ["Control", "RC400 remote codes learned by the Bond Bridge Pro (Home Assistant)"],
                       ["Slope", "A245 slope kit on the north roof"]],
-               links=[["Minka Aire Simple (52 in page; the 44 in is F786-CL)", "https://www.beeslighting.com/products/minka-aire-f787-cl-simple-52-inch-propeller-outdoor-ceiling-fan-with-remote-coal-finish"]])
-fan("fan_bed1", "Bedroom 1", 37.6, 6.6, 54, 8.5, False, style="concept", notes=["Over the middle of the bed, so on a warm night the downdraft reaches the bed."],
-    model="Minka Aire Concept IV 54 in, F465L-CL, Bond built in (its light kit left off)",
-    extra=[["Airflow", "About 1,668 CFM at 2.6 W on low, 6,249 CFM at 32.4 W on high (maker's figures)"], ["Slope", "Needs Minka's sloped ceiling adapter on the north roof"]],
-    links=[["Minka Aire Concept IV 54 (Lamps Plus)", "https://www.lampsplus.com/products/86R34"]])
-fan("fan_bed2", "Bedroom 2", 11.0, 5.6, 44, 8.5, False, ["Where the ceiling light was, just off the foot of the bed. 44 in suits a room of about 100 sq ft. The room's wafer light moved 3.4 ft south, clear of the blades."], **_SIMPLE)
-fan("fan_bed3", "Bedroom 3", 8.7, 17.0, 44, 8.15, False, ["On a fan rated pancake box screwed to the bottom chord of the truss at x 8.7. The bay beside it (x 7.7) "
+               links=[["Minka Aire Simple (52 in page; the 44 in is F786-CL)", "https://www.beeslighting.com/products/minka-aire-f787-cl-simple-52-inch-propeller-outdoor-ceiling-fan-with-remote-coal-finish"],
+                      ["Minka Aire Simple LED light kit K9787L-CL (Ferguson)", "https://ferguson.com/product/minka-aire-simple-20w-led-light-kit-in-coal-mk9787lcl/7924037.html"]])
+# Master bedroom (owner 12/12/2026): a koa wood propeller fan to go with the dark sage walls and brass. He linked the Light Wave 44
+# (F845-DK, AC, 3 speeds, reverse by a switch on the motor, fixed 3000 K light); the Twist 52 is the same look with a DC motor,
+# 6 speeds and reverse from the remote and Home Assistant (Minka's smart app is Bond inside). Twist shown until he picks.
+fan("fan_bed1", "Bedroom 1", 37.6, 6.6, 52, 8.5, 1300, style="koa", notes=["Over the middle of the bed, so on a warm night the downdraft reaches the bed.",
+    "Koa wood to go with the dark sage walls and the brass (owner 12/12/2026). His link was the Light Wave 44 in (F845-DK): same look, but AC, 3 speeds and a reverse switch on the motor. Its built in light is a fixed colour (owner 12/12/2026: use it), and the room keeps its tunable wafer."],
+    model="Minka Aire Twist 52 in, F678L-DK distressed koa, Smart by Bond (Bond built in), DC, built in 20 W LED light",
+    extra=[_FANLIGHT, ["Speeds", "6, reverse from the remote or Home Assistant when stopped"], ["Power", "About 21 W average, 34 W on high (maker's figures)"], ["Slope", "Needs Minka's sloped ceiling adapter on the north roof"]],
+    links=[["Minka Aire Twist 52 distressed koa (Lamps Plus)", "https://www.lampsplus.com/p/854F2"], ["Minka Aire Light Wave 44 F845-DK (owner's link)", "https://www.beeslighting.com/products/minka-aire-f845-dk-light-wave-44-inch-modern-propeller-ceiling-fan-with-light-and-remote-distressed-koa-finish"]])
+fan("fan_bed2", "Bedroom 2", 11.0, 5.6, 44, 8.5, 1300, ["Where the ceiling light was, just off the foot of the bed. 44 in suits a room of about 100 sq ft. The room's wafer light moved 3.4 ft south, clear of the blades."], **_SIMPLE)
+fan("fan_bed3", "Bedroom 3", 8.7, 17.0, 44, 8.15, 1300, ["On a fan rated pancake box screwed to the bottom chord of the truss at x 8.7. The bay beside it (x 7.7) "
     "carries the 10 in bedroom 2 and 3 return right on top of the drywall, so a deeper box cannot go there. Moved about 2 ft east of the old light so the blade tips "
     "stay about 2 1/2 ft clear of the ceiling supply register at x 3.7: blades passing through a register's jet push its air back up and make it sound louder."], **_SIMPLE)
-fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 44, 8.5, False, [
+fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 44, 8.5, 1300, [
     "A smaller fan, over the desk chair, in place of the ceiling light. It hangs about 5 ft out from the door wall, where the two supply registers and the "
     "returns are, and the blades are about 2 1/2 ft lower than the registers.",
     "How it helps the air: the supply comes in high at the door wall and throws along the sloped ceiling toward the window, and the returns are in the same wall. "
@@ -2148,13 +2156,27 @@ for _id, _rm, _x, _y, _z, _f, _note in (
         ("sconce_powder_n", "Powder", 5.914, 29.245, 4.95, 90, "Guest bath, north of the mirror over the vanity."),
         ("sconce_powder_s", "Powder", 5.914, 31.445, 4.95, 90, "Guest bath, south of the mirror, toward the toilet."),
         ("sconce_bath2_n", "Bath 2", 22.581, 7.67, 4.95, 270, "Hall bath, north of the mirror over the vanity."),
-        ("sconce_bath2_s", "Bath 2", 22.581, 10.04, 4.95, 270, "Hall bath, south of the mirror. The vanity runs into the south wall, so the mirror is 20 in wide to leave this one about 7 in off the corner (owner 12/1/2026: sconces at the sides, not a bar over the top)."),
-        ("sconce_bath1_n", "Bath 1", 31.581, 23.49, 5.0, 90, "Master bath, north end of the vanity, outside the north mirror."),
-        ("sconce_bath1_m", "Bath 1", 31.581, 25.9075, 5.0, 90, "Master bath, between the two mirrors (they are 21 in wide to make room)."),
-        ("sconce_bath1_s", "Bath 1", 31.581, 28.32, 5.0, 90, "Master bath, south end of the vanity, outside the south mirror.")):
+        ("sconce_bath2_s", "Bath 2", 22.581, 10.04, 4.95, 270, "Hall bath, south of the mirror. The vanity runs into the south wall, so the mirror is 20 in wide to leave this one about 7 in off the corner (owner 12/1/2026: sconces at the sides, not a bar over the top).")):
     _fx, _fy = {90: (0.45, 0), 180: (0, 0.45), 270: (-0.45, 0)}[_f]
     light(_id, "Vanity sconce", _rm, "sconce", [5, 11, 6], [_x, _y, _z], _f, _bsc[0], _bsc[1], [_note] + _bsc[2], style="bath",
           glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.45, 2)]], lm=400, price=PRICE_PRIVATE, links=[HUE_A19])
+
+# master vanity (owner 12/12/2026, his Ferguson link): Capital Lighting Alyssa 651721AD in aged brass, a 20 1/2 in vertical bar
+# with two faux alabaster glass cylinders, one either side of each brass framed mirror (three in all). Mirrors 20 in wide so
+# each sconce has about 2 in of wall to the frames. at = the back plate on the drywall face (x 31.633), z the bottom; the
+# collar between the two glasses is at about 64 in, near eye level.
+_ALY = ("Capital Lighting Alyssa 651721AD, 2 light vertical bath bar, aged brass, faux alabaster glass",
+        [["Size", "20 1/2 in tall, 5 in wide, 5 in out from the wall, 5 in round back plate"], ["Bulbs", "Two E26 (not included): Hue White Ambiance A19, tunable white, Zigbee"],
+         ["Rating", "Damp location, dimmable"], ["Height", "Collar between the glasses at about 64 in, near eye level"],
+         ["Control", "Bulbs bound to the master bath's Inovelli switch (smart bulb mode): on, off and dim work with Home Assistant down; HA sets the colour temperature"]],
+        ["Fit check when it arrives: the glass is 3 1/4 in across, an A19 bulb is 2 3/8 in, so it should drop in; confirm the opening at the glass end.",
+         "Box centred at the collar height, before drywall. Mount vertically (it can also go horizontal)."])
+_ALY_LINKS = [HUE_A19, ["Capital Lighting Alyssa 651721AD (Ferguson)", "https://www.fergusonhome.com/capital-lighting-651721/s1980053"]]
+for _id, _y, _note in (("sconce_bath1_n", 23.508, "Master bath, north end of the vanity, outside the north mirror."),
+                       ("sconce_bath1_m", 25.9075, "Master bath, between the two mirrors."),
+                       ("sconce_bath1_s", 28.307, "Master bath, south end of the vanity, outside the south mirror.")):
+    light(_id, "Vanity sconce", "Bath 1", "sconce", [5, 20.5, 5], [31.633, _y, 4.48], 90, _ALY[0], _ALY[1], [_note] + _ALY[2], style="alyssa",
+          glow=[[round(31.633 + 0.46, 2), _y, round(4.48 + 20.5 / 24, 2)]], lm=700, price=PRICE_PRIVATE, links=_ALY_LINKS)
 
 # front door lantern, south of the entry door on the east wall
 # matched pair either side of the front door (owner 11/29/2026: two of the same kind or one, never two kinds)
