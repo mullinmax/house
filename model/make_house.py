@@ -5324,19 +5324,44 @@ for hw in FU.get("bath_hardware", []):
 
 for pk, pt in C.get("room_paint", {}).items():
     pm = "Wall Paint " + pk
-    MATERIALS[pm] = dict(color=pt["color"], rough=0.84, map="plaster.jpg", tile=1.5)
+    st = pt.get("stamp")
+    if st:   # a stamp pattern baked with the wall colour into one texture (tools/make_duck_stamp.py), so the colour is white
+        MATERIALS[pm] = dict(color="#FFFFFF", rough=0.84, map=st["map"], tile=st["tile_m"])
+        MATERIALS[pm + " m"] = dict(color="#FFFFFF", rough=0.84, map=st["map"].replace(".jpg", "_m.jpg"), tile=st["tile_m"])
+    else:
+        MATERIALS[pm] = dict(color=pt["color"], rough=0.84, map="plaster.jpg", tile=1.5)
+    model = f"Walls painted {pt['name']} ({pt['color']})" + (f" with a stamped pattern in {st['color']}" if st else "")
     rec(f"paint.{pk}", "wall", f"{pt.get('room', pk)} wall paint", "interior", room=pt.get("room"),
-        info=dict(model=f"Walls painted {pt['name']} ({pt['color']})", notes=[pt.get("note", "")]))
+        info=dict(model=model, notes=[pt.get("note", "")]))
     pz0, pz1 = pt.get("z", [0.0, 9.0])
+    top = pt.get("top")                                                                # [y, z, rise per ft]: a sloped ceiling
+
+    def ztop(ax, f, a, top=top, pz1=pz1):
+        if not top:
+            return pz1
+        return min(pz1, top[1] + top[2] * ((a if ax == "x" else f) - top[0]))
+
     for ax, f, sg, a0, a1 in pt["faces"]:
         W_ = (ax, f, sg)
+        # texture u runs along +x / +y, so from inside the room it reads mirrored on these faces: they take the flipped copy
+        pmf = pm + " m" if st and ((ax == "x" and sg > 0) or (ax == "y" and sg < 0)) else pm
         holes = sorted([h for h in pt.get("holes", []) if h[0] == ax and abs(h[1] - f) < 1e-3], key=lambda h: h[2])
         # the skin stops 1/8 in short of each opening, under the casing, so it never meets the jambs
         cuts = [a0] + [c for h in holes for c in (h[2] - 0.01, h[3] + 0.01)] + [a1]
+
+        def piece(b0, b1, z0):
+            t0, t1 = ztop(ax, f, b0), ztop(ax, f, b1)
+            if abs(t0 - t1) < 1e-4:
+                _hb(pmf, W_, b0, b1, 0.0003, 0.0029, z0, t0)
+            else:                                                                      # follows the vault
+                _ring_seg(pmf, W_, [(b0, z0), (b1, z0), (b1, t1), (b0, t0)], 0.0003, 0.0029)
+
         for i in range(0, len(cuts), 2):                                                # full height between the openings
-            _hb(pm, W_, cuts[i], cuts[i + 1], 0.0003, 0.0029, pz0, pz1)
-        for h in holes:                                                                 # over each opening
-            _hb(pm, W_, h[2] - 0.01, h[3] + 0.01, 0.0003, 0.0029, h[5] + 0.01, pz1)
+            piece(cuts[i], cuts[i + 1], pz0)
+        for h in holes:
+            piece(h[2] - 0.01, h[3] + 0.01, h[5] + 0.01)                                # over each opening
+            if h[4] > pz0 + 0.02:                                                       # under a window
+                _hb(pmf, W_, h[2] - 0.01, h[3] + 0.01, 0.0003, 0.0029, pz0, h[4] - 0.01)
 
 WEB_BUILD = {"bed": web_bed, "nightstand": web_nightstand, "table_lamp": web_table_lamp, "desk_lamp": web_desk_lamp,
              "l_desk": web_l_desk, "office_chair": web_office_chair, "towel_warmer": web_towel_warmer, "bench": web_bench,
