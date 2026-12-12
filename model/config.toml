@@ -723,7 +723,7 @@ items = [
   { id = "washer", type = "washer", x = 26.15, y = 21.25, facing = 0 },
   { id = "dryer", type = "dryer", x = 28.75, y = 21.25, facing = 0 },
   # ---- bath 2 (x 16.3-22.6, y 0.6-10.7): alcove tub on the north wall
-  { id = "tub2", type = "tub", x0 = 16.25, x1 = 21.83, y0 = 0.54, y1 = 3.0, curtain = { x = [16.32, 21.77], y = 2.88, rod_z = 6.6, bottom_z = 1.95, drawn = 0.7, color = "#DCD6C8", replaces = "tub_glass_panel" } },   # fabric shower curtain on a straight rod instead of the glass panel (owner 11/21/2026); colour ASSUMED
+  { id = "tub2", type = "tub", x0 = 16.25, x1 = 21.83, y0 = 0.54, y1 = 3.0, curtain = { x = [16.32, 21.77], y = 2.88, rod_z = 6.6, bottom_z = 1.95, drawn = 0.7, color = "#DCD6C8", replaces = "tub_glass_panel" }, surround = { x = [16.299, 21.734], y = [0.542, 3.0], rim_z = 1.5, height_in = 76, window = [17.15, 20.93, 5.74], model = "American Bath Industries style one piece acrylic subway tile tub walls (6 x 3 in relief, glossy white, no grout), 76 in" } },   # acrylic subway surround mockup (owner 12/12/2026); rim height ASSUMED until taped. Fabric shower curtain on a straight rod instead of the glass panel (owner 11/21/2026); colour ASSUMED
   # Vanities (owner 11/26/2026): one Shaker design from his Wyndham Beckett 84 in photo (navy, brushed gold pulls, white
   # quartz top), with fewer sections in the smaller rooms. back = drywall face, span = alcove along the wall (raycast in the
   # walkthrough), sections left to right as you face it. Each builds its own mirror; cull takes out the baked vanity and mirror.
