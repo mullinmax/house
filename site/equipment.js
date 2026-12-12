@@ -382,14 +382,14 @@ function ceilingFanGeneric(s, it) {
 //   simple:  Minka Aire Simple (F786/F787): coal, slim motor, three slim propeller blades of coal ABS, 14 degrees
 //   concept: Minka Aire Concept IV 54 (F465L-CL): coal, wide low drum with an etched opal light flush in its bottom, three coal metal paddles
 //   dyno:    Minka Aire Dyno XL 60 (F1001-CL): coal, flat motor, five coal plywood blades 23.5 x 5.4 in, 12 degrees, etched lens 7 in across
-//   koa:     Minka Aire koa propeller fans (Twist 52 F-DK class, Light Wave 44 F845-DK): distressed koa motor and three koa propeller blades
+//   koa:     Minka Aire Twist 52 (F678L-DK): a distressed koa egg shaped body drawn up into the downrod, three wide koa blades twisting out of its shoulder, flat LED lens underneath
 //   barn:    Minka Aire Barn 65 (F864L-HBZ): heirloom bronze windmill, ten barnwood slats on bronze arms off a ring, clear ribbed glass light
 const FAN_STYLE = {
   simple:  { body: 0x232425, blade: 0x26272a, bladeRough: 0.45, motorR: 3.6, motorH: 2.4, capR: 2.6, nb: 3, pitch: 14, prop: true },
   concept: { body: 0x232425, blade: 0x2a2b2d, bladeRough: 0.4, bladeMetal: 0.35, motorR: 7.2, motorH: 3.0, capR: 0, nb: 3, pitch: 14, paddle: [5.0, 6.4], lens: 6.2 },
   dyno:    { body: 0x232425, blade: 0x2b2c2e, bladeRough: 0.6, motorR: 5.4, motorH: 2.6, capR: 0, nb: 5, pitch: 12, paddle: [5.39, 5.39], bladeLen: 23.5, lens: 3.5 },
-  koa:     { body: 0x7a5237, bodyRough: 0.55, blade: 0x8a5d3d, bladeRough: 0.6, motorR: 4.0, motorH: 3.0, capR: 2.6, nb: 3, pitch: 15, prop: true },   // Minka Aire Twist 52 / Light Wave, distressed koa (owner 12/12/2026)
-  barn:    { body: 0x4a3a2b, bodyRough: 0.55, bodyMetal: 0.45, blade: 0x6e6458, bladeRough: 0.85, motorR: 6.0, motorH: 4.0, capR: 0, nb: 10, pitch: 16, slat: true, glass: true },
+  koa:     { body: 0x7d5a40, bodyRough: 0.5, bodyMetal: 0.05, blade: 0x8b6646, bladeRough: 0.55, nb: 3, twist: true },   // Minka Aire Twist 52, distressed koa (owner 12/12/2026): see twistFan
+  barn:    { body: 0x554a3c, bodyRough: 0.5, bodyMetal: 0.55, blade: 0xa89f91, bladeRough: 0.85, motorR: 4.6, motorH: 4.0, capR: 0, nb: 10, pitch: 22, slat: true, glass: true },
 };
 function bladeGeo(len, w0, w1, prop) {               // a flat blade in its own plane, root at x = 0, tip at x = len, rounded tip
   const sh = new THREE.Shape();
@@ -410,26 +410,82 @@ function bladeGeo(len, w0, w1, prop) {               // a flat blade in its own 
 // two arched straps, one rising over and down onto the upper slat, one curving out and down onto the lower slat, each
 // landing on a small dark bronze block screwed to the slat's top face. The two slats of a pair sit 18 degrees either side
 // of the bracket (so all ten are evenly spaced in plan) and about 2 1/2 in apart in height. Sizes are read off the photos.
+function paddleGeo(len) {                             // Barn slat: a pointed root, widening to about 6 in two thirds out, a round end
+  const sh = new THREE.Shape();
+  sh.moveTo(0, 0); sh.lineTo(2.2, -1.9); sh.bezierCurveTo(len * 0.45, -2.6, len * 0.75, -3.3, len * 0.9, -2.9);
+  sh.quadraticCurveTo(len, -2.2, len, 0); sh.quadraticCurveTo(len, 2.2, len * 0.9, 2.9);
+  sh.bezierCurveTo(len * 0.75, 3.3, len * 0.45, 2.6, 2.2, 1.9); sh.lineTo(0, 0);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: false, curveSegments: 12 });
+  geo.translate(0, 0, -0.15); geo.rotateX(-Math.PI / 2);
+  return geo;
+}
 function barnPair(arm, sweep, st, body, bl, pitch) {
-  const a = Math.PI / 10, R = st.motorR, r0 = 9.5, len = sweep / 2 - r0, rb = 12.0;
+  const a = Math.PI / 10, R = st.motorR, r0 = 6.8, len = sweep / 2 - r0, rb = 10.6;
   const blk = mat('fan bracket block barn', 0x2e241b, 0.6, 0.4);
   const P = (r, y, t) => new THREE.Vector3(r * Math.cos(t), y, -r * Math.sin(t));
-  box(arm, 1.6, 3.0, 2.2, body, R - 0.1, -0.4, 0);                       // the bracket's foot on the motor's side
+  box(arm, 0.9, 2.2, 1.7, body, R + 0.2, 0.9, 0);                        // the bracket's foot on the housing's side (maker's close up)
   for (const [side, yb, path] of [
-    [1, 0.6, [[R + 0.4, 0.8, 0], [8.2, 2.3, 0.25], [10.8, 2.4, 0.6], [rb, 1.35, 1]]],      // upper slat: up and over
-    [-1, -1.9, [[R + 0.4, -1.2, 0], [8.6, -0.6, 0.3], [11.2, -0.3, 0.7], [rb, -1.15, 1]]],  // lower slat: out and down
+    [1, 0.9, [[R - 0.3, 2.3, 0], [6.6, 3.4, 0.2], [9.2, 3.0, 0.6], [rb, 1.75, 1]]],        // upper slat: off the shoulder, up and over
+    [-1, -1.7, [[R + 0.6, 0.2, 0], [7.4, 0.5, 0.3], [9.6, 0.1, 0.7], [rb, -0.85, 1]]],     // lower slat: out and down
   ]) {
     const pts = path.map(([r, y, f]) => P(r, y, side * a * f));
     const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
-    add(arm, new THREE.TubeGeometry(curve, 24, 0.34, 8, false), body, 0, 0, 0);
+    const strap = new THREE.Shape(); strap.moveTo(-0.16, -0.65); strap.lineTo(0.16, -0.65); strap.lineTo(0.16, 0.65); strap.lineTo(-0.16, 0.65); strap.lineTo(-0.16, -0.65);
+    add(arm, new THREE.ExtrudeGeometry(strap, { steps: 24, bevelEnabled: false, extrudePath: curve }), body, 0, 0, 0);   // flat bronze strap, about 1 1/4 in wide
     const sub = new THREE.Group(); sub.rotation.y = side * a; sub.position.y = yb; arm.add(sub);
-    const b = add(sub, bladeGeo(len, 3.0, 4.6, false), bl, r0, 0, 0); b.rotation.x = pitch;
-    box(b, 2.6, 0.45, 1.6, blk, rb - r0, 0.14 + 0.22, 0);                // block on the slat's top face, under the strap's end
+    const b = add(sub, paddleGeo(len), bl, r0, 0, 0); b.rotation.x = pitch;
+    const blkM = cyl(b, 1.0, 0.5, blk, rb - r0, 0.15 + 0.2, 0, 'y', 6); blkM.scale.x = 1.5;   // the dark six sided boss on the slat's top face, under the strap's end
   }
+}
+function lathe(g, m, prof, y0, seg = 40) {             // a turned solid: prof = [[radius, height], ...] from the bottom up
+  return add(g, new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), seg), m, 0, y0, 0);
+}
+// Twist 52 blade (maker's photos): about 5 1/2 in wide for most of its length, leaving the body's shoulder steeply pitched
+// and high, twisting flat as it runs out, swept back a little, narrowing to a rounded tip that turns up slightly.
+function twistBladeGeo(r0, len) {
+  const N = 22, T = 0.3, pos = [], L = [], Tr = [];
+  for (let i = 0; i <= N; i++) {
+    const q = i / N, x = r0 + q * len;
+    let c = q < 0.3 ? 4.4 + (5.6 - 4.4) * (q / 0.3) : 5.6 - (5.6 - 3.4) * Math.pow((q - 0.3) / 0.7, 1.6);
+    if (q > 0.9) c *= Math.sqrt(Math.max(0.02, 1 - Math.pow((q - 0.9) / 0.1, 2)));
+    const pt = THREE.MathUtils.degToRad(40 - 31 * Math.pow(q, 0.6));
+    const yc = 1.5 * Math.pow(1 - q, 3) + (q > 0.8 ? 0.9 * Math.pow((q - 0.8) / 0.2, 2) : 0), zc = -2.2 * q * q;
+    L.push([x, yc + Math.sin(pt) * c / 2, zc + Math.cos(pt) * c / 2]); Tr.push([x, yc - Math.sin(pt) * c / 2, zc - Math.cos(pt) * c / 2]);
+  }
+  const dn = (p) => [p[0], p[1] - T, p[2]], tri = (a, b, c) => pos.push(...a, ...b, ...c);
+  for (let i = 0; i < N; i++) {
+    const l0 = L[i], l1 = L[i + 1], t0 = Tr[i], t1 = Tr[i + 1];
+    tri(t0, l0, l1); tri(t0, l1, t1);                                   // top
+    tri(dn(t0), dn(l1), dn(l0)); tri(dn(t0), dn(t1), dn(l1));           // underside
+    tri(dn(l0), dn(l1), l1); tri(dn(l0), l1, l0);                       // leading edge
+    tri(dn(t0), t1, dn(t1)); tri(dn(t0), t0, t1);                       // trailing edge
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals();
+  return geo;
+}
+function twistFan(s, it, st) {
+  const [sweep, drop] = s, g = new THREE.Group(), h = -drop;          // h = the blade plane
+  const body = mat(`fan body ${it.style}`, st.body, st.bodyRough, st.bodyMetal), bl = mat(`fan blade ${it.style}`, st.blade, st.bladeRough, 0);
+  const cnp = new THREE.Group(); cnp.rotation.x = Math.atan(-(it.slope || 0)); g.add(cnp);
+  cyl(cnp, 2.6, 3.0, body, 0, -1.0, 0, 'y', 32, 3.0);                  // small canopy, tucked into the ceiling
+  cyl(g, 0.45, Math.max(0.1, -2.4 - (h + 5.8)), body, 0, (h + 5.8 - 2.4) / 2, 0, 'y', 14);   // downrod
+  cyl(g, 1.0, 1.2, body, 0, -2.4, 0, 'y', 16);
+  // egg shaped body drawn up into the downrod, about 7 1/2 in across
+  lathe(g, body, [[3.1, -2.7], [3.1, -2.5], [3.5, -1.9], [3.75, -0.8], [3.6, 0.3], [3.0, 1.6], [2.0, 2.9], [1.1, 4.0], [0.7, 5.0], [0.55, 6.0]], h);
+  const ring = mat('fan lens ring dark', 0x2a1f18, 0.5, 0.3);
+  const lens = mat('fan etched lens', 0xeeebe4, 0.5, 0, it.light ? { emissive: 0xfff3dc, emissiveIntensity: 0.3 } : {});
+  cyl(g, 3.1, 0.3, ring, 0, h - 2.8, 0, 'y', 40); cyl(g, 2.55, 0.3, lens, 0, h - 2.92, 0, 'y', 40);   // flat LED lens in a dark ring
+  const rotor = new THREE.Group(); rotor.name = 'rotor';
+  const r0 = 1.9, geo = twistBladeGeo(r0, sweep / 2 - r0);
+  for (let k = 0; k < st.nb; k++) { const arm = new THREE.Group(); arm.rotation.y = (k / st.nb) * Math.PI * 2; rotor.add(arm); add(arm, geo, bl, 0, 0, 0); }
+  rotor.userData.hub = [0, h, 0];
+  g.userData.rotor = rotor;
+  return g;
 }
 function ceilingFan(s, it) {
   const [sweep, drop] = s, g = new THREE.Group(), st = FAN_STYLE[it.style];
   if (!st) return ceilingFanGeneric(s, it);
+  if (st.twist) return twistFan(s, it, st);
   const body = mat(`fan body ${it.style}`, st.body, st.bodyRough ?? 0.5, st.bodyMetal ?? 0.25);
   const bl = mat(`fan blade ${it.style}`, st.blade, st.bladeRough, st.bladeMetal || 0);
   const cnp = new THREE.Group(); cnp.rotation.x = Math.atan(-(it.slope || 0)); g.add(cnp);
@@ -448,11 +504,12 @@ function ceilingFan(s, it) {
       cyl(g, 2.5, 1.6, etched, 0, lz - 1.8, 0, 'y', 28, 2.2);
     }
   } else if (st.glass) {                                                 // Barn: drum, a band, then the clear ribbed glass light under it
-    cyl(g, st.motorR * 0.85, st.motorH, body, 0, (mTop + mBot) / 2, 0, 'y', 40, st.motorR);
-    cyl(g, st.motorR * 0.75, 0.8, body, 0, mBot - 0.4, 0, 'y', 40);
-    const glass = mat('fan ribbed glass', 0xf2efe6, 0.15, 0, it.light ? { emissive: 0xfff3dc, emissiveIntensity: 0.35, transparent: true, opacity: 0.85 } : { transparent: true, opacity: 0.6 });
-    cyl(g, 4.6, 1.8, glass, 0, mBot - 0.8 - 0.9, 0, 'y', 24, 3.8);      // shallow ribbed bowl (photos); 24 flats read as the ribs
-    cyl(g, 0.9, 0.5, body, 0, mBot - 0.8 - 2.05, 0, 'y', 16);           // finial
+    // maker's close up: a stepped bell, a cone off the downrod, a short step, a flared shoulder, a straight drum the
+    // brackets bolt to, then a wider band that holds a shallow frosted glass dome (no finial)
+    const hb = (mTop + mBot) / 2 - st.motorH * 0.1;                      // the blade plane
+    lathe(g, body, [[5.5, -2.9], [5.7, -2.7], [5.7, -1.7], [5.3, -1.5], [4.7, -1.4], [4.6, -1.2], [4.6, 2.2], [4.3, 2.6], [3.3, 3.4], [3.3, 4.0], [3.0, 4.3], [1.3, 6.2], [0.9, 6.6], [0.9, 7.6]], hb);
+    const glass = mat('fan frosted dome', 0xf3eee2, 0.45, 0, it.light ? { emissive: 0xfff0d8, emissiveIntensity: 0.25 } : {});
+    const dome = add(g, new THREE.SphereGeometry(4.7, 40, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), glass, 0, hb - 2.8, 0); dome.scale.y = 0.3;
   } else {                                                               // Concept IV and Dyno XL: a low drum with the light lens flush under it
     cyl(g, st.motorR * 0.92, st.motorH, body, 0, (mTop + mBot) / 2, 0, 'y', 48, st.motorR);
     const lens = mat('fan etched lens', 0xeeebe4, 0.5, 0, it.light ? { emissive: 0xfff3dc, emissiveIntensity: 0.3 } : {});
