@@ -5199,11 +5199,17 @@ def web_toilet(it):
     VC = 20 * I
     tc(PC, VC, 9 * I, 15.5 * I, 5.2 * I, 7.0 * I)                       # bowl, flaring up to the rim
     tb(PC, -6.0 * I, 6.0 * I, 8.5 * I, VC, 9 * I, 15.5 * I)
-    tc(PC, VC, 15.5 * I, 16.3 * I, 7.4 * I)                            # seat
-    tb(PC, -7.4 * I, 7.4 * I, 9.0 * I, VC, 15.5 * I, 16.3 * I)
-    tc(PC, VC, 16.3 * I, 16.9 * I, 7.1 * I)                            # lid, closed
-    tb(PC, -7.1 * I, 7.1 * I, 9.3 * I, VC, 16.3 * I, 16.9 * I)
-    tb("Bath Brass", -7.6 * I, 7.6 * I, 9.0 * I, 10.0 * I, 16.3 * I, 17.1 * I)   # seat hinge bar
+    def td(mat, v0, r, z0, z1, n=24):
+        """one D shaped solid: straight back at v0, a half round front of radius r centred at VC. A cylinder plus a box
+        overlapped on the back half and their coplanar tops rendered black in Cycles (owner 12/12/2026)."""
+        pts = [P(-r, v0)] + [P(-r * math.cos(math.pi * k / n), VC + r * math.sin(math.pi * k / n)) for k in range(n + 1)] + [P(r, v0)]
+        if fc in (270, 0):                                              # keep the outline counter clockwise in plan
+            pts = pts[::-1]
+        prism(mat, [(x, y, z0) for x, y in pts], (0.0, 0.0, z1 - z0))
+
+    td(PC, 9.0 * I, 7.4 * I, 15.5 * I, 16.3 * I)                        # seat
+    td(PC, 9.3 * I, 7.1 * I, 16.3 * I, 16.9 * I)                        # lid, closed
+    tb("Bath Brass", -7.6 * I, 7.6 * I, 8.9 * I, 10.0 * I, 16.2 * I, 17.1 * I)   # seat hinge bar, its foot a little into the seat
     # pedestal, narrower at the floor
     tc(PC, 16 * I, 0, 9 * I, 4.6 * I, 5.0 * I)
     tb(PC, -4.6 * I, 4.6 * I, 7.5 * I, 16 * I, 0, 9 * I)
