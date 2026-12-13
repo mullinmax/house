@@ -5347,7 +5347,8 @@ for pk, pt in C.get("room_paint", {}).items():
         pmf = pm + " m" if st and ((ax == "x" and sg > 0) or (ax == "y" and sg < 0)) else pm
         holes = sorted([h for h in pt.get("holes", []) if h[0] == ax and abs(h[1] - f) < 1e-3], key=lambda h: h[2])
         # the skin stops 1/8 in short of each opening, under the casing, so it never meets the jambs
-        cuts = [a0] + [c for h in holes for c in (h[2] - 0.01, h[3] + 0.01)] + [a1]
+        a0, a1 = a0 + 0.003, a1 - 0.003                                                 # clear of the skin on the next wall at a corner
+        cuts = [a0] + [c for h in holes for c in (max(a0, h[2] - 0.01), min(a1, h[3] + 0.01))] + [a1]
 
         def piece(b0, b1, z0):
             t0, t1 = ztop(ax, f, b0), ztop(ax, f, b1)
@@ -5359,9 +5360,10 @@ for pk, pt in C.get("room_paint", {}).items():
         for i in range(0, len(cuts), 2):                                                # full height between the openings
             piece(cuts[i], cuts[i + 1], pz0)
         for h in holes:
-            piece(h[2] - 0.01, h[3] + 0.01, h[5] + 0.01)                                # over each opening
-            if h[4] > pz0 + 0.02:                                                       # under a window
-                _hb(pmf, W_, h[2] - 0.01, h[3] + 0.01, 0.0003, 0.0029, pz0, h[4] - 0.01)
+            b0, b1 = max(a0, h[2] - 0.01), min(a1, h[3] + 0.01)
+            piece(b0, b1, h[5] + 0.01)                                                  # over each opening
+            if h[4] > pz0 + 0.02:                                                       # under a window or a flush panel
+                _hb(pmf, W_, b0, b1, 0.0003, 0.0029, pz0, h[4] - 0.01)
 
 WEB_BUILD = {"bed": web_bed, "nightstand": web_nightstand, "table_lamp": web_table_lamp, "desk_lamp": web_desk_lamp,
              "l_desk": web_l_desk, "office_chair": web_office_chair, "towel_warmer": web_towel_warmer, "bench": web_bench,

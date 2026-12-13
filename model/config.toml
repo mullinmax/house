@@ -1124,4 +1124,5 @@ note = "Laundry walls, with the open oak linen shelves, in #124A5A from the owne
 faces = [ ["y", 15.543, 1, 16.664, 31.122], ["x", 31.122, -1, 15.543, 22.356], ["y", 22.356, -1, 20.091, 31.122],
           ["x", 20.091, 1, 18.522, 22.356], ["y", 18.522, -1, 16.664, 20.091], ["x", 16.664, 1, 15.543, 18.522] ]
 z = [0.0, 8.99]
-holes = [ ["y", 15.543, 20.066, 22.733, 0.0, 6.83], ["x", 31.122, 15.491, 18.158, 0.0, 6.83] ]
+holes = [ ["y", 15.543, 20.066, 22.733, 0.0, 6.83], ["x", 31.122, 15.209, 18.44, 0.0, 7.084],   # to the casing edges: the head casing sits a hair into the wall here
+          ["y", 15.543, 29.016, 30.184, 3.052, 5.99] ]   # last: the flush breaker panel (equipment.json breaker_panel), paint stops at its edge
