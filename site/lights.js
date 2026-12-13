@@ -421,8 +421,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
           lm: it.lumens || 550, color: it.key ? 0xffe2c0 : 0xfff0dc, zone: zoneOf(Z, x, y, z), key: it.key || `${k} under cabinet`, room: k, label: it.label || 'Under cabinet lights' });
       } else if (it.builder === 'sconce') {
         // bathroom vanity sconces are bare opal glass, so they glow all round (no drum)
-        const bath = it.style === 'bath';
-        addLight({ id: it.id, kind: 'sconce', type: 'point', drum: bath ? 0 : 0.3, pos: P(x, y, z + (bath ? 0.5 : 0.45)).addScaledVector(fr, 0.4 * F), lm: bath ? 500 : 450, zone: zoneOf(Z, x + fr.x, y + fr.z, z), key: k, room: k, label: `${k} lights` });
+        const bath = it.style === 'bath' || it.style === 'alyssa';
+        const up = it.style === 'alyssa' ? it.size[1] / 24 : bath ? 0.5 : 0.45;           // the Alyssa's collar is half way up its 20 1/2 in
+        addLight({ id: it.id, kind: 'sconce', type: 'point', drum: bath ? 0 : 0.3, pos: P(x, y, z + up).addScaledVector(fr, (it.style === 'alyssa' ? 0.46 : 0.4) * F), lm: it.style === 'alyssa' ? 700 : bath ? 500 : 450, zone: zoneOf(Z, x + fr.x, y + fr.z, z), key: k, room: k, label: `${k} lights` });
       } else if (it.builder === 'porch_lantern') {
         addLight({ id: it.id, kind: 'lantern', type: 'point', pos: P(x, y, z + 0.45).addScaledVector(fr, 0.35 * F), lm: 450, zone: 'Outside', key: 'Porch', room: 'Porch', label: 'Front door lights', outside: true });
       }
