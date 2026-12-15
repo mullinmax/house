@@ -5204,11 +5204,17 @@ def web_toilet(it):
     VC = 20 * I
     tc(PC, VC, 9 * I, 15.5 * I, 5.2 * I, 7.0 * I)                       # bowl, flaring up to the rim
     tb(PC, -6.0 * I, 6.0 * I, 8.5 * I, VC, 9 * I, 15.5 * I)
-    tc(PC, VC, 15.5 * I, 16.3 * I, 7.4 * I)                            # seat
-    tb(PC, -7.4 * I, 7.4 * I, 9.0 * I, VC, 15.5 * I, 16.3 * I)
-    tc(PC, VC, 16.3 * I, 16.9 * I, 7.1 * I)                            # lid, closed
-    tb(PC, -7.1 * I, 7.1 * I, 9.3 * I, VC, 16.3 * I, 16.9 * I)
-    tb("Bath Brass", -7.6 * I, 7.6 * I, 9.0 * I, 10.0 * I, 16.3 * I, 17.1 * I)   # seat hinge bar
+    def td(mat, v0, r, z0, z1, n=24):
+        """one D shaped solid: straight back at v0, a half round front of radius r centred at VC. A cylinder plus a box
+        overlapped on the back half and their coplanar tops rendered black in Cycles (owner 12/12/2026)."""
+        pts = [P(-r, v0)] + [P(-r * math.cos(math.pi * k / n), VC + r * math.sin(math.pi * k / n)) for k in range(n + 1)] + [P(r, v0)]
+        if fc in (270, 0):                                              # keep the outline counter clockwise in plan
+            pts = pts[::-1]
+        prism(mat, [(x, y, z0) for x, y in pts], (0.0, 0.0, z1 - z0))
+
+    td(PC, 9.0 * I, 7.4 * I, 15.5 * I, 16.3 * I)                        # seat
+    td(PC, 9.3 * I, 7.1 * I, 16.3 * I, 16.9 * I)                        # lid, closed
+    tb("Bath Brass", -7.6 * I, 7.6 * I, 8.9 * I, 10.0 * I, 16.2 * I, 17.1 * I)   # seat hinge bar, its foot a little into the seat
     # pedestal, narrower at the floor
     tc(PC, 16 * I, 0, 9 * I, 4.6 * I, 5.0 * I)
     tb(PC, -4.6 * I, 4.6 * I, 7.5 * I, 16 * I, 0, 9 * I)
@@ -5331,11 +5337,17 @@ for hw in FU.get("bath_hardware", []):
 
 for pk, pt in C.get("room_paint", {}).items():
     pm = "Wall Paint " + pk
-    MATERIALS[pm] = dict(color=pt["color"], rough=0.84, map="plaster.jpg", tile=1.5)
+    st = pt.get("stamp")
+    if st:   # a stamp pattern baked with the wall colour into one texture (tools/make_duck_stamp.py), so the colour is white
+        MATERIALS[pm] = dict(color="#FFFFFF", rough=0.84, map=st["map"], tile=st["tile_m"])
+        MATERIALS[pm + " m"] = dict(color="#FFFFFF", rough=0.84, map=st["map"].replace(".jpg", "_m.jpg"), tile=st["tile_m"])
+    else:
+        MATERIALS[pm] = dict(color=pt["color"], rough=0.84, map="plaster.jpg", tile=1.5)
+    model = f"Walls painted {pt['name']} ({pt['color']})" + (f" with a stamped pattern in {st['color']}" if st else "")
     rec(f"paint.{pk}", "wall", f"{pt.get('room', pk)} wall paint", "interior", room=pt.get("room"),
-        info=dict(model=f"Walls painted {pt['name']} ({pt['color']})", notes=[pt.get("note", "")]))
+        info=dict(model=model, notes=[pt.get("note", "")]))
     pz0, pz1 = pt.get("z", [0.0, 9.0])
-    if pt.get("top"):
+    if isinstance(pt.get("top"), str):
         # panel skins (master suite, owner 12/12/2026): one "w" panel per face, its top at the ceiling ("flat" = z[1], or
         # "north_roof" = just under the vaulted ceiling, so a sloped wall top follows the roof), openings cut as holes.
         # Skins sit 0.6 to 1.4 mm off the face. A face may carry a 6th value, its own bottom (a header face over a doorway that sits back from the wall face).
@@ -5350,15 +5362,36 @@ for pk, pt in C.get("room_paint", {}).items():
             hl_ = [[h[2], h[3], h[4], min(h[5], max(_ptop(ax, f, a0), _ptop(ax, f, a1)) + 0.1)] for h in pt.get("holes", []) if h[0] == ax and abs(h[1] - f) < 1e-3]
             panel(pm, fr_, 0.002, 0.0045, z0_, [[a0, _ptop(ax, f, a0), a1, _ptop(ax, f, a1)]], hl_)
         continue
+    top = pt.get("slope")                                                              # [y, z, rise per ft]: a sloped ceiling (hall bath)
+
+    def ztop(ax, f, a, top=top, pz1=pz1):
+        if not top:
+            return pz1
+        return min(pz1, top[1] + top[2] * ((a if ax == "x" else f) - top[0]))
+
     for ax, f, sg, a0, a1 in pt["faces"]:
         W_ = (ax, f, sg)
+        # texture u runs along +x / +y, so from inside the room it reads mirrored on these faces: they take the flipped copy
+        pmf = pm + " m" if st and ((ax == "x" and sg > 0) or (ax == "y" and sg < 0)) else pm
         holes = sorted([h for h in pt.get("holes", []) if h[0] == ax and abs(h[1] - f) < 1e-3], key=lambda h: h[2])
         # the skin stops 1/8 in short of each opening, under the casing, so it never meets the jambs
-        cuts = [a0] + [c for h in holes for c in (h[2] - 0.01, h[3] + 0.01)] + [a1]
+        a0, a1 = a0 + 0.003, a1 - 0.003                                                 # clear of the skin on the next wall at a corner
+        cuts = [a0] + [c for h in holes for c in (max(a0, h[2] - 0.01), min(a1, h[3] + 0.01))] + [a1]
+
+        def piece(b0, b1, z0):
+            t0, t1 = ztop(ax, f, b0), ztop(ax, f, b1)
+            if abs(t0 - t1) < 1e-4:
+                _hb(pmf, W_, b0, b1, 0.0003, 0.0029, z0, t0)
+            else:                                                                      # follows the vault
+                _ring_seg(pmf, W_, [(b0, z0), (b1, z0), (b1, t1), (b0, t0)], 0.0003, 0.0029)
+
         for i in range(0, len(cuts), 2):                                                # full height between the openings
-            _hb(pm, W_, cuts[i], cuts[i + 1], 0.0003, 0.0029, pz0, pz1)
-        for h in holes:                                                                 # over each opening
-            _hb(pm, W_, h[2] - 0.01, h[3] + 0.01, 0.0003, 0.0029, h[5] + 0.01, pz1)
+            piece(cuts[i], cuts[i + 1], pz0)
+        for h in holes:
+            b0, b1 = max(a0, h[2] - 0.01), min(a1, h[3] + 0.01)
+            piece(b0, b1, h[5] + 0.01)                                                  # over each opening
+            if h[4] > pz0 + 0.02:                                                       # under a window or a flush panel
+                _hb(pmf, W_, b0, b1, 0.0003, 0.0029, pz0, h[4] - 0.01)
 
 WEB_BUILD = {"bed": web_bed, "nightstand": web_nightstand, "table_lamp": web_table_lamp, "desk_lamp": web_desk_lamp,
              "l_desk": web_l_desk, "office_chair": web_office_chair, "towel_warmer": web_towel_warmer, "bench": web_bench,
