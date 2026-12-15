@@ -213,6 +213,8 @@ MATERIALS = {
     # master shower microcement mockup (owner, 12/11/2026): warm sand trowelled finish, sealed satin (tools/make_microcement.py)
     "Bottle Amber": dict(color="#5A2E12", rough=0.15), "Bottle Cream": dict(color="#E8E0D2", rough=0.3), "Bottle Sage": dict(color="#8E9A80", rough=0.3),
     "Stoneware": dict(color="#E4DCCD", rough=0.7), "Plant Leaf": dict(color="#4E6A3A", rough=0.6),
+    # hall tub surround mockup (owner, 12/12/2026): thermoformed acrylic with a 6 x 3 in subway relief, glossy white (tools/make_subway_acrylic.py).
+    "Subway Acrylic": dict(color="#FFFFFF", rough=0.12, map="subway_acrylic.jpg", normal="subway_acrylic_normal.jpg", normal_scale=1.0, tile=0.3048),
     "Microcement": dict(color=FU.get("microcement_color", "#D8C6B4"), rough=0.5, map="microcement.jpg", tile=1.4),
     "Trim": dict(color=MM.get("trim_albedo", MM["trim_color"]), rough=0.5),
     "Window Frame": dict(color=MM["window_exterior_color"], rough=0.35, metal=0.3),
@@ -4185,6 +4187,112 @@ for it in FURN:
         thin_panel(fab, pts[k], pts[k + 1], zb, zr - 0.12)
     for k in range(0, n + 1, 1):                                                    # rings on the rod
         box("Bath Brass", xs[k] - 0.02, xs[k] + 0.02, yr - 0.05, yr + 0.05, zr - 0.13, zr + 0.06)
+
+
+def half_round(mat, o, d, side, w, h, n, N=10):
+    """a strip with a rounded (half ellipse) section, w wide and h proud, run from point o along vector d.
+    side: unit vector across the strip in the wall plane (the strip spans o +- side * w / 2); n: the wall's outward normal."""
+    pts = []
+    for k in range(N + 1):
+        a = math.pi * k / N
+        c, s_ = math.cos(a) * w / 2, math.sin(a) * h
+        pts.append(tuple(o[i] + side[i] * c + n[i] * s_ for i in range(3)))
+    prism(mat, pts, d, True)
+
+
+def disc(mat, c, n, r, depth, N=28):
+    """a round plate centred at c in the plane normal to unit vector n, pushed depth along n"""
+    a = (0, 0, 1) if abs(n[2]) < 0.9 else (1, 0, 0)
+    u = (n[1] * a[2] - n[2] * a[1], n[2] * a[0] - n[0] * a[2], n[0] * a[1] - n[1] * a[0])
+    L = math.sqrt(sum(x * x for x in u)); u = tuple(x / L for x in u)
+    v = (n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0])
+    pts = [tuple(c[i] + r * (math.cos(2 * math.pi * k / N) * u[i] + math.sin(2 * math.pi * k / N) * v[i]) for i in range(3)) for k in range(N)]
+    prism(mat, pts, tuple(x * depth for x in n), True)
+
+
+def tub_trim(it, su, hw, xf, xfar):
+    """tub and shower trim on the valve end wall (face x = xf, facing -x): round escutcheon and lever, diverter tub
+    spout, angled arm and a small round head. Sizes from the maker's listing; positions are the usual rough-in."""
+    mat = hw.get("material", "Brushed Gold")
+    MATERIALS.setdefault("Brushed Gold", dict(color="#CDAE72", rough=0.32, metal=1.0))   # paler and cooler than the satin brass rod, like the maker's photos
+    y0 = hw.get("y", 1.77)
+    zr = su.get("rim_z", 1.5)
+    zv, zs, zh = hw.get("valve_z", 3.85), hw.get("spout_z", zr + 0.55), hw.get("arm_z", 6.67)
+    W = (-1.0, 0.0, 0.0)                               # out of the wall, into the tub
+    WEB_META["cull"].append(dict(box=[xf - 1.0, y0 - 0.35, zr + 0.2, xf + 0.1, y0 + 0.35, zh + 0.25], materials=["Brushed Nickel"]))   # the generic baked trim
+    rec(f"furniture.{it['id']}.trim", "furniture", "Tub and shower trim", "furniture", tog="finish", room=room_at(xf - 1, y0),
+        info=dict(model=hw.get("model", "Single handle tub and shower trim"),
+                  specs=[["Finish", hw.get("finish", "")], ["Showerhead", hw.get("head", "")], ["Valve", hw.get("valve", "")],
+                         ["Heights", f"spout {ftin(zs)}, handle {ftin(zv)}, shower arm {ftin(zh)} above the floor (usual rough-in, ASSUMED)"]],
+                  notes=hw.get("notes", []) + ([f"Product page: {hw['url']}"] if hw.get("url") else [])))
+    disc(mat, (xf, y0, zv), W, 3.5 / 12, 0.45 / 12)                        # 7 in round escutcheon plate
+    disc(mat, (xf - 0.45 / 12, y0, zv), W, 1.1 / 12, 1.4 / 12)             # handle hub
+    xl = xf - 1.75 / 12
+    box(mat, xl - 0.55 / 12, xl, y0 - 0.4 / 12, y0 + 4.6 / 12, zv - 0.3 / 12, zv + 0.3 / 12)   # slim lever, level when off, pointing to the tub front
+    disc(mat, (xf, y0, zs), W, 1.0 / 12, 7.375 / 12)                       # 7 3/8 in reach round spout
+    disc(mat, (xf - 7.375 / 12, y0, zs), W, 1.0 / 12, 0.05 / 12)
+    cyl(mat, xf - 6.6 / 12, y0, zs + 0.9 / 12, zs + 1.5 / 12, 0.3 / 12)    # diverter pull on top, near the outlet
+    disc(mat, (xf, y0, zh), W, 1.3 / 12, 0.3 / 12)                         # arm flange
+    disc(mat, (xf, y0, zh), W, 0.42 / 12, 5.0 / 12)                        # arm out of the wall
+    dn = (-math.cos(math.radians(45)), 0.0, -math.sin(math.radians(45)))           # head angled down 45 deg toward the tub
+    hc = (xf - 5.6 / 12, y0, zh - 0.4 / 12)
+    disc(mat, hc, dn, 0.5 / 12, 1.0 / 12)                                  # ball joint neck
+    disc(mat, (hc[0] + dn[0] * 0.9 / 12, y0, hc[2] + dn[2] * 0.9 / 12), dn, (3.625 / 2) / 12, 0.7 / 12)   # 3 5/8 in head
+
+
+# ------------------------------------------------------------------ hall tub: one piece acrylic subway surround (owner, 12/12/2026)
+# The owner wants a tile look with no grout: American Bath Industries style thermoformed acrylic walls, 6 x 3 in subway
+# relief pressed into the sheet (soft rounded valleys, nothing to scrub). Back wall plus two end walls, from the tub rim
+# up height_in, cut around the window over the tub. The baked tile on that wall is culled.
+for it in FURN:
+    su = it.get("surround") if it.get("type") == "tub" else None
+    if not su:
+        continue
+    xw, xe = su["x"]                                   # drywall faces at the tub's ends
+    yb, yf = su["y"]                                   # back wall drywall face, tub front
+    zr = su.get("rim_z", 1.5)
+    zt = zr + su.get("height_in", 76) / 12
+    t = su.get("t_in", 0.25) / 12
+    g = 0.003                                          # off the drywall so the backs never touch it
+    WEB_META["cull"].append(dict(box=[xw - 0.05, yb - 0.1, 0.0, xe + 0.05, yf + 0.1, 9.0], materials=["Tile Wall"]))
+    rec(f"furniture.{it['id']}.surround", "furniture", "Tub surround", "furniture", tog="finish", room=room_at((xw + xe) / 2, (yb + yf) / 2),
+        info=dict(model=su.get("model", "One piece thermoformed acrylic tub walls, 6 x 3 in subway relief, glossy white"),
+                  specs=[["Height", f"{su.get('height_in', 76)} in above the tub rim"], ["Pieces", "back wall and two end walls, interlocking"],
+                         ["Joints", "molded soft valleys in the sheet, no grout"]],
+                  notes=["Mockup for the owners to sign off (12/12/2026). Tub length and rim height still to be taped on site; "
+                         "in the wet zone the window needs a matching acrylic or PVC window trim kit instead of the oak stool and casing."]))
+    win = su.get("window")                             # [x0, x1, z0]: the casing's outer edges and its bottom
+    if win and win[2] < zt:
+        wx0, wx1, wz0 = win
+        box("Subway Acrylic", xw, xe, yb + g, yb + g + t, zr, wz0)
+        box("Subway Acrylic", xw, wx0, yb + g, yb + g + t, wz0, zt)
+        box("Subway Acrylic", wx1, xe, yb + g, yb + g + t, wz0, zt)
+    else:
+        box("Subway Acrylic", xw, xe, yb + g, yb + g + t, zr, zt)
+    for x0s, x1s in ((xw + g, xw + g + t), (xe - g - t, xe - g)):
+        box("Subway Acrylic", x0s, x1s, yb + g + t, yf, zr, zt)
+    # finished edges (owner 12/13/2026: "missing a trim kit"): a rounded 1 in acrylic edge cap on the top of every
+    # panel and down the front edge of both end walls, where the walls stop in the open room
+    MATERIALS.setdefault("Acrylic Trim", dict(color="#F6F6F3", rough=0.12))
+    ew, ep = su.get("trim_in", [1.0, 0.375])
+    ew, ep = ew / 12, ep / 12
+    fx = yb + g + t                                    # back panel face
+    tops = [(xw, wx0), (wx1, xe)] if (win and win[2] < zt) else [(xw, xe)]
+    for a, b in tops:                                  # back wall top, cap faces +y and up
+        half_round("Acrylic Trim", (a, fx - t / 2, zt), (b - a, 0, 0), (0, 1, 0), t + 2 * ep, ep, (0, 0, 1))
+    for xs, nx in ((xw + g + t, 1), (xe - g - t, -1)):
+        half_round("Acrylic Trim", (xs - nx * t / 2, fx, zt), (0, yf - fx, 0), (1, 0, 0), t + 2 * ep, ep, (0, 0, 1))   # end wall top
+        half_round("Acrylic Trim", (xs - nx * t / 2, yf, zr), (0, 0, zt - zr), (1, 0, 0), t + 2 * ep, ep, (0, 1, 0))  # front edge
+    if win and win[2] < zt:                            # around the window cut: jambs and sill of the window trim kit flange
+        wx0, wx1, wz0 = win
+        for xs in (wx0, wx1):
+            half_round("Acrylic Trim", (xs, fx, wz0), (0, 0, zt - wz0), (1, 0, 0), ew, ep, (0, 1, 0))
+        half_round("Acrylic Trim", (wx0 - ew / 2, fx, wz0), (wx1 - wx0 + ew, 0, 0), (0, 0, 1), ew, ep, (0, 1, 0))
+    hw = su.get("hardware")
+    if hw:
+        tub_trim(it, su, hw, xe - g - t, xw + g + t)
+
+
 
 
 # ------------------------------------------------------------------ closet 1: shelves, rods and clothes (owner, 11/21/2026)
