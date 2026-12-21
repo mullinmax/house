@@ -210,8 +210,8 @@ id = "W60-60 Kitchen folding"
 wall = "S"
 kind = "casement_pair"
 interior_color = "#7B8770"   # Sherwin-Williams Dried Thyme SW 6186 inside (owner 11/13), white oak elsewhere
-start = 7.039
-end = 13.039
+start = 7.125                    # rough opening taped by the owner 12/21/2026 in the bare SIP hole: 79 in from the west wall's inside plywood face (0.5417) to the west edge, 71 1/2 in wide. Was 7.039 to 13.039 (72 in) from A-11
+end = 13.0833
 sill = 3.0
 head = 9.0                       # the unit was ordered 6 ft tall, not the 5 ft on the drawings (owner 12/10/2026): sill kept at the counter, top raised 1 ft
 [[openings]]
