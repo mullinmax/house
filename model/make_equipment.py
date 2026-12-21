@@ -375,6 +375,12 @@ UV_Z, UV_H = 2.55, 42.0
 # Stick vacuum (owner, 11/19/2026): moved from the utility room to the hall closet off hall 2 (inside x 16.664 to 19.747, y 18.866 to 22.408,
 # door on its west side). It hangs on the closet's back (east) wall, straight across from the door.
 VAC_WALL, VAC_Y = built_face(19.747, "x", 20.64), 20.64   # back wall inside face, and the dock's centre along it (the door's centre line)
+_RVN = CFG["kitchen"]["runs"]["north"]                  # the robot vacuum garage: the fridge wall base marked "roomba" (owner, 12/21/2026)
+_RVU = next(u for u in _RVN["units"] if u[2] == "roomba")
+RV_U, RV_W = (_RVU[0] + _RVU[1]) / 2, _RVU[1] - _RVU[0]  # bay centre along the wall, and the cabinet's width, ft
+RV_BACK = _RVN["back"] + _RVN["facing"] * 0.0625        # face of the bay's 3/4 in back panel
+RV_H, RV_D = 3.0 - 0.125 - 0.5 - 0.1, 1.9 + 0.06 - 0.0625   # bay: floor to the rail under the drawer, back panel to the face (make_house.py roomba)
+RV_OZ = 23                                              # outlet centre height, in
 def dhw(id, name, dia, mat, points, model, notes, specs=None, info_of=None, system="plumbing.dhw", category="Hot water"):
     r = dict(id=id, name=name, category=category, system=system, dia=dia, mat=mat, points=points)
     if info_of: r["info_of"] = info_of; r.pop("name")
@@ -491,6 +497,17 @@ items += [
                ["Would sit", "After the filters, before the preheat tank, with a bypass valve"]],
         notes=["Southeast corner, south of the hall door, so the door still opens fully. A cabinet unit (resin and salt in one box) fits; a twin tank one does not.",
                "Whether it is needed depends on the water test (hardness and iron). Piping to it is not drawn.", APPROX])),
+ # ---- robot vacuum garage (owner, 12/21/2026): the base under the coffee counter (fridge wall, under the glass mug upper) is an open bay
+ # with a drawer over it. The dock stands against the bay's back panel; the robot parks on it, its nose a few inches past the cabinet faces.
+ dict(id="robot_vacuum", name="Robot vacuum on its self emptying dock", category="Cleaning", system="household", room="Kitchen", layer="appliances",
+      builder="robot_vacuum", size=[12.6, 19.2, 15.4], at=[RV_U, RV_BACK + 0.005, 0], facing=180,
+      info=dict(model="Robot vacuum with a self emptying (auto empty) dock, model not picked. Drawn as the Roomba j or Combo class: dock about 12.6 W x 15.4 D x 19.2 H in, robot about 13.3 in across and 3.4 in tall",
+        specs=[["Bay", f"About {RV_W * 12 - 1.5:.1f} in wide x {RV_H * 12:.1f} in tall inside, {RV_D * 12:.1f} in deep from the back panel to the cabinet faces, open to the floor (no toe kick, no bottom rail)"],
+               ["Power", f"One 120 V duplex outlet on the bay's back panel, {RV_OZ} in up, just east of the dock (above the dock's top, so the plug is easy to reach)"],
+               ["Fit", "Dock plus a docked robot is about 26 in deep, so the robot's front sticks out about 3 in past the cabinet faces when parked. A dock without a bin (charge only) would park it fully inside."]],
+        notes=["Owner 12/21/2026: the cabinet under the coffee service counter becomes a robot vacuum station with an outlet. It replaces the drawer over two doors base there; the top drawer stays.",
+               "Model not picked, so the dock size is from the Roomba Clean Base class. Check the real dock's height against the bay and whether its makers want clear space above or beside it.", APPROX],
+        placement="Fridge wall, the 27 in base at the east end of the coffee counter, under the glass door mug upper. The robot drives out into the kitchen aisle toward the island.")),
  # ---- cleaning (owner, 11/19/2026): the stick vacuum lives in the hall closet on its wall charging dock
  dict(id="stick_vacuum", name="Dyson V8 stick vacuum on its wall dock", category="Cleaning", system="household", room="Hall closet", layer="appliances",
       builder="stick_vacuum", size=[9.8, 49.1, 8.8], at=[VAC_WALL - 0.01, VAC_Y, 0], facing=270,
@@ -2267,6 +2284,8 @@ def _eid(kind):
 VAC_OY = VAC_Y - 7 / 12
 _EP["devices"].append(dict(kind="outlet", x=VAC_WALL, y=round(VAC_OY, 3), z_in=18, facing=270, level="main", src="added #vacuum",
     note="Not on U-11. Added for the stick vacuum's charger in the hall closet, just north of its dock (owner, 11/19/2026: the vacuum moved here from the utility room)."))
+_EP["devices"].append(dict(kind="outlet", x=round(RV_U + 4.5 / 12, 3), y=round(RV_BACK, 3), z_in=RV_OZ, facing=180, level="main", src="added #robot_vacuum",
+    note="Not on U-11. Added for the robot vacuum's dock in the open bay under the coffee counter (owner, 12/21/2026), on the bay's back panel above the dock's top. The box mounts in the wall and the cabinet back is cut round it."))
 _tagq = []
 def _tag(n0=None, src=None):                    # every electrical item carries its sheet symbol, for the snap tool
     if _tagq:

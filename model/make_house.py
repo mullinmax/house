@@ -1714,7 +1714,8 @@ UNIT_NAMES = {"blind": "Blind corner base", "door1": "Base cabinet, one door", "
               "drawers3": "Three drawer base", "drawer_door": "Drawer over a door", "drawer_doors2": "Drawer over two doors", "dishwasher": "Dishwasher bay",
               "pullout": "Pullout base", "oven_tower": "Oven tower", "tall_pantry": "Tall pantry", "fridge": "Fridge bay with over fridge cabinet",
               "tray": "Tray divider base", "beverage": "Beverage fridge bay", "panel": "End panel", "drawer_tall": "Tall utensil drawer",
-              "pullout_drawer": "Drawer over a sheet pan pullout", "lazy_susan": "Lazy Susan corner base"}
+              "pullout_drawer": "Drawer over a sheet pan pullout", "lazy_susan": "Lazy Susan corner base",
+              "roomba": "Drawer over a robot vacuum bay"}
 PULL_NAME = K.get("pull_name", "Satin brass bar pulls")
 ISLAND_TOP = "Butcher Block" if K.get("island_top", "butcher") == "butcher" else "Counter"
 ISLAND_TOP_NAME = ("Edge grain butcher block, 1 1/2 in staves, oiled (species TBD)" if ISLAND_TOP == "Butcher Block"
@@ -1929,6 +1930,22 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         return
     if typ == "panel":
         run.box(mat, u0, u1, 0, d + FRONT_T, 0, zt); return
+    if typ == "roomba":
+        # Robot vacuum garage (owner 12/21/2026): one drawer on top, an open bay below it down to the floor with no toe kick, so the
+        # robot drives in and out on the slab. 3/4 in sides and back, 1-1/2 in face frame stiles, no bottom rail. The dock, robot and
+        # the outlet on the back panel are in equipment.json (robot_vacuum) and the Electrical layer.
+        bt = zt - 0.5                                                  # underside of the drawer case = top of the bay
+        run.box(mat, u0, u1, 0, d, bt, zt)
+        for (b0, b1) in ((u0, u0 + 0.0625), (u1 - 0.0625, u1)):
+            run.box(mat, b0, b1, 0, d, 0, bt)
+        run.box(mat, u0 + 0.0625, u1 - 0.0625, 0, 0.0625, 0, bt)
+        for (b0, b1) in ((u0 + REV, u0 + 0.125), (u1 - 0.125, u1 - REV)):
+            run.box(mat, b0, b1, d, d + FRONT_T, 0, bt)
+        run.box(mat, u0 + REV, u1 - REV, d, d + FRONT_T, bt - 0.1, bt)          # top rail under the drawer
+        if counter:
+            run.box("Counter", u0, u1, 0, d + 0.18, zt, CTR_Z)
+        stack(run, r, u0, u1, bt, zt, d, mat, [1])
+        return
     if typ not in ("beverage", "dishwasher"):        # an undercounter appliance stands in an open bay, floor to counter: no box or kick behind it
         run.box(mat, u0, u1, 0, d, KICK, zt)
         run.box(mat, u0, u1, 0, d - 0.25, 0, KICK)

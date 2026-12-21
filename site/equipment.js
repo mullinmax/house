@@ -1128,6 +1128,27 @@ const BUILD = {
     plate(g, w * 0.7, 3, labelMat('softener tag', 192, 64, word('SPACE RESERVED', '#2b2e31', 'bold 22px Helvetica, Arial, sans-serif')), 0, h * 0.6, d + 0.05);
     return g;
   },
+  robot_vacuum(s) {               // robot vacuum parked on a self emptying dock (Roomba Clean Base class): tall dark tower against the back,
+    const [w, h, d] = s, g = new THREE.Group();     // a low ramp in front of it, the round robot on the ramp with its bumper toward the tower,
+    const shell = mat('robot shell', 0x1c1d1f, 0.35, 0.15), top = mat('robot top', 0x2a2c2f, 0.22, 0.35);   // cord down the back to the outlet
+    const TD = 9.5;                                                                         // tower depth, the rest is the ramp
+    column(g, w, h - 1.2, TD, shell, 0, (h - 1.2) / 2, TD / 2, 2.2);                          // tower
+    column(g, w - 0.6, 1.2, TD - 0.6, top, 0, h - 0.6, TD / 2, 2.0);                          // lid
+    box(g, 3.2, 0.5, 0.2, darkPlastic(), 0, h - 0.6, TD - 0.25);                              // lid catch
+    box(g, w, 0.9, d - TD, darkPlastic(), 0, 0.45, TD + (d - TD) / 2);                        // ramp
+    box(g, 2.4, 0.3, 1.0, mat('dock contacts', 0xb8b9bb, 0.3, 0.9), -2.2, 0.95, TD + 1.6);
+    box(g, 2.4, 0.3, 1.0, mat('dock contacts', 0xb8b9bb, 0.3, 0.9), 2.2, 0.95, TD + 1.6);
+    const R = 6.65, RZ = TD + 0.4 + R;                                                      // the robot, its back edge just off the tower face
+    cyl(g, R, 2.7, shell, 0, 0.9 + 1.35, RZ, 'y', 48);                                        // body
+    cyl(g, R - 0.15, 0.25, top, 0, 3.7, RZ, 'y', 48);                                         // top plate
+    cyl(g, 1.0, 0.12, mat('robot button', 0x9fa3a8, 0.3, 0.7), 0, 3.85, RZ + 2.5, 'y', 24);   // button
+    ring(g, 1.0, 0.1, mat('robot ring', 0xffffff, 0.3, 0, { emissive: 0xffffff, emissiveIntensity: 0.6 }), 0, 3.87, RZ + 2.5, 'y', 24);
+    wrap(g, R + 0.12, 2 * R * 0.95, 2.3, greyPlastic(), 0, 2.2, RZ, Math.PI, 20);           // bumper on the tower side (it docks bumper first)
+    const cord = [[0, 1.0, 0.3], [2.5, 6, 0.3], [4.5, 21, 0.3]].map((p) => new THREE.Vector3(...p));
+    for (let i = 0; i < cord.length - 1; i++) tube(g, cord[i], cord[i + 1], 0.12, blackMolded(), 6);
+    box(g, 1.2, 1.6, 0.9, blackMolded(), 4.5, 22.0, 0.5);                                     // plug in the outlet's lower receptacle
+    return g;
+  },
   stick_vacuum(s) {               // Dyson V8 class stick vacuum hanging on its wall dock: purple wand down to the floor head, clear bin, nickel cyclone,
     const [w, , d] = s, g = new THREE.Group();     // motor and grip at the top, battery in the dock's cradle, two tools on the dock, charger in an outlet to its left
     const nickel = mat('vacuum nickel', 0xa9adb1, 0.32, 0.75), purple = mat('vacuum purple', 0x6a2c8e, 0.38, 0.35);
