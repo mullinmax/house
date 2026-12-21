@@ -816,7 +816,8 @@ def _ladder_options():
         td = gon + nos
         wn = LOFT.get("north_width_in", 37.0) / 12
         ships = bool(LOFT.get("north_ships", False))             # ships ladder rules: rails both sides
-        n_lo = int(LOFT.get("north_lower_risers", 11))
+        ledge = bool(LOFT.get("north_ledge", False))             # round 3 (owner 12/21/2026): a small ledge at LOFT level in the north east corner, one straight run down to the west
+        n_lo = nrn if ledge else int(LOFT.get("north_lower_risers", 11))
         n_up = nrn - n_lo
         YN = 22.866 + 0.04
         XL = EDGE_X - LOFT.get("north_landing_in", wn * 12) / 12
@@ -873,6 +874,16 @@ def _ladder_options():
                              (XL + 0.05, YN + 0.1, zp - 0.5), (XL + 0.17, YN + 0.1, zp - 0.5), (XL + 1.4, YN + 0.1, zp - 1.75), (XL + 1.28, YN + 0.1, zp - 1.75)])   # knee brace to the north wall
         hexa("Black Metal", [(EDGE_X, YN + wn - 0.05, zp - 0.5), (EDGE_X, YN + wn - 0.17, zp - 0.5), (EDGE_X, YN + wn - 1.4, zp - 1.75), (EDGE_X, YN + wn - 1.28, zp - 1.75),
                              (EDGE_X - 0.1, YN + wn - 0.05, zp - 0.5), (EDGE_X - 0.1, YN + wn - 0.17, zp - 0.5), (EDGE_X - 0.1, YN + wn - 1.4, zp - 1.75), (EDGE_X - 0.1, YN + wn - 1.28, zp - 1.75)])
+        if ledge:
+            guard(XL - nos, EDGE_X - 0.05, YN + wn - 0.08, YN + wn, FL)          # open south side of the ledge
+            RAIL_SPAN = [(YN + wn + 0.06, LY1 - 0.1)]
+            LADDER_CLIMBS = [dict(id="loft.ladder", rect=[rnd(ox), rnd(YN), rnd(XL), rnd(YN + wn)], axis="x", z0=0.0, z1=FL)]
+            r_lad["info"]["specs"] = [["Risers", f"{nrn} at {ftin(ri)}, one straight run along the north wall"], ["Treads", f"{ftin(td)} deep, {ftin(gon)} nosing to nosing"],
+                                      ["Angle", f"{math.degrees(ang):.0f}\u00b0"], ["Width", ftin(wn)],
+                                      ["Ledge", f"{ftin(EDGE_X - XL)} x {ftin(wn)} at loft level, roof {ftin(north_roof_z(YN) - FL)} above it at the wall, {ftin(north_roof_z(YN + wn) - FL)} at its open side"],
+                                      ["Foot", f"first nosing {ftin(ox - 16.664)} from the hall wall"]]
+            print("north_ledge: foot", round((ox - 16.664) * 12, 1), "in from hall wall; angle", round(math.degrees(ang), 1), "ledge x", round(XL, 2), "headroom", round((north_roof_z(YN) - FL) * 12, 1), round((north_roof_z(YN + wn / 2) - FL) * 12, 1), round((north_roof_z(YN + wn) - FL) * 12, 1))
+            return
         yo = YN + wn - nos
         T2 = lad_T(EDGE_X - 0.01, yo, (0, 1))
         mono_flight(T2, zp, n_up, FL - 0.5)
