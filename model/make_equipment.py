@@ -498,15 +498,18 @@ items += [
         notes=["Southeast corner, south of the hall door, so the door still opens fully. A cabinet unit (resin and salt in one box) fits; a twin tank one does not.",
                "Whether it is needed depends on the water test (hardness and iron). Piping to it is not drawn.", APPROX])),
  # ---- robot vacuum garage (owner, 12/21/2026): the base under the coffee counter (fridge wall, under the glass mug upper) is an open bay
- # with a drawer over it. The dock stands against the bay's back panel; the robot parks on it, its nose a few inches past the cabinet faces.
- dict(id="robot_vacuum", name="Robot vacuum on its self emptying dock", category="Cleaning", system="household", room="Kitchen", layer="appliances",
-      builder="robot_vacuum", size=[12.6, 19.2, 15.4], at=[RV_U, RV_BACK + 0.005, 0], facing=180,
-      info=dict(model="Robot vacuum with a self emptying (auto empty) dock, model not picked. Drawn as the Roomba j or Combo class: dock about 12.6 W x 15.4 D x 19.2 H in, robot about 13.3 in across and 3.4 in tall",
-        specs=[["Bay", f"About {RV_W * 12 - 1.5:.1f} in wide x {RV_H * 12:.1f} in tall inside, {RV_D * 12:.1f} in deep from the back panel to the cabinet faces, open to the floor (no toe kick, no bottom rail)"],
+ # with a drawer over it. The owner's Roborock S7+ dock stands against the bay's back panel with the robot backed onto its ramp.
+ dict(id="robot_vacuum", name="Roborock S7+ on its auto empty dock", category="Cleaning", system="household", room="Kitchen", layer="appliances",
+      builder="robot_vacuum", size=[11.8, 15.0, 18.5], at=[RV_U, RV_BACK + 0.005, 0], facing=180,
+      info=dict(model="Roborock S7+ robot vacuum and sonic mop with its auto empty dock (the owner's current robot, 12/21/2026). The owner may replace it later but wants a self emptying dock either way",
+        specs=[["Dock", "About 11.8 W x 18.5 D (with the ramp) x 15 H in (300 x 470 x 380 mm, owner reported figures; Roborock does not publish them)"],
+               ["Robot", "13.9 in across, 3.8 in tall to the top of the laser turret"],
+               ["Bay", f"About {RV_W * 12 - 1.5:.1f} in wide x {RV_H * 12:.1f} in tall inside, {RV_D * 12:.1f} in deep from the back panel to the cabinet faces, open to the floor (no toe kick, no bottom rail)"],
                ["Power", f"One 120 V duplex outlet on the bay's back panel, {RV_OZ} in up, just east of the dock (above the dock's top, so the plug is easy to reach)"],
-               ["Fit", "Dock plus a docked robot is about 26 in deep, so the robot's front sticks out about 3 in past the cabinet faces when parked. A dock without a bin (charge only) would park it fully inside."]],
+               ["Fit", "The dock and the docked robot fit inside the bay: the parked robot's bumper is about 2 in back from the cabinet faces. About 12 in over the dock to lift its lid and change the bag; the dock also slides out."]],
         notes=["Owner 12/21/2026: the cabinet under the coffee service counter becomes a robot vacuum station with an outlet. It replaces the drawer over two doors base there; the top drawer stays.",
-               "Model not picked, so the dock size is from the Roomba Clean Base class. Check the real dock's height against the bay and whether its makers want clear space above or beside it.", APPROX],
+               "Roborock's manual asks for 0.5 m clear each side, 1.5 m in front and 1 m above the dock. The bay gives about 7 in each side and the kitchen aisle in front, so docking in a bay this snug is a known risk: test it before the cabinet is ordered (a cardboard mock up works).",
+               "A replacement robot's dock may be bigger (mop washing docks are often 17 in wide and 18 to 20 in tall). The bay fits most self emptying docks; check before buying."],
         placement="Fridge wall, the 27 in base at the east end of the coffee counter, under the glass door mug upper. The robot drives out into the kitchen aisle toward the island.")),
  # ---- cleaning (owner, 11/19/2026): the stick vacuum lives in the hall closet on its wall charging dock
  dict(id="stick_vacuum", name="Dyson V8 stick vacuum on its wall dock", category="Cleaning", system="household", room="Hall closet", layer="appliances",
