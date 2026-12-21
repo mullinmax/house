@@ -184,7 +184,8 @@ def _loft_furniture():
         shelf_unit(X0 + 0.3, X0 + 3.8, Y0, Y0 + 1.17, 3.0, 2, "S", GAMES)
         swivel(36.0, 24.6, "N")
         return
-    loveseat(31.6, 36.8)
+    if LOFT.get("loveseat_x", [31.6, 36.8]):
+        loveseat(*LOFT.get("loveseat_x", [31.6, 36.8]))   # [] drops it (owner 12/21/2026 north wall stair mockup lands where it stood)
     bx = piano(X0 + 0.5)   # round 17: 6 in off the loft edge, clear of the loft railing's south end post and its flange
     bench(bx, 32.0)
     cy1 = Y1 - 0.02
