@@ -1870,6 +1870,7 @@ def lazy_susan(run, r, u0, u1, mat):
 
 
 def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
+    KK = run.run.get("kick_in", KICK * 12) / 12          # toe kick height: 4 in, 5 in on the fridge wall run for the robot vacuum (owner 12/21/2026)
     d = depth; zt = CTR_Z - CTR_T
     rid = f"cabinet.{rn}.{k}"
     nm = f"{UNIT_NAMES.get(typ, typ)}, {RUN_NAMES.get(rn, rn)}"
@@ -1881,16 +1882,16 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
     if typ in ("oven_tower", "tall_pantry"):
         if typ == "oven_tower":                                   # solid round the oven, an open cabinet above it
             ot_ = K.get("oven_face_bottom", 1.22) + K.get("oven_face_height_in", 50.75) / 12
-            run.box(mat, u0, u1, 0.03, BASE_D + 0.1, KICK, ot_ + 0.02)              # off the wall by 3/8 in, clear of the oven's back
+            run.box(mat, u0, u1, 0.03, BASE_D + 0.1, KK, ot_ + 0.02)              # off the wall by 3/8 in, clear of the oven's back
             hollow(run, u0, u1, BASE_D + 0.1, ot_ + 0.02, TALL - 0.25, mat)
         else:
-            run.box(mat, u0, u1, 0, BASE_D + 0.1, KICK, TALL - 0.25)
-        run.box(mat, u0 + 0.05, u1 - 0.05, 0, BASE_D - 0.15, 0, KICK)
+            run.box(mat, u0, u1, 0, BASE_D + 0.1, KK, TALL - 0.25)
+        run.box(mat, u0 + 0.05, u1 - 0.05, 0, BASE_D - 0.15, 0, KK)
         run.box(mat, u0 - 0.05, u1 + 0.05, 0, BASE_D + 0.22, TALL - 0.25, TALL)
         df = BASE_D + 0.1
         if typ == "oven_tower":
             ob = K.get("oven_face_bottom", 1.22); ot = ob + K.get("oven_face_height_in", 50.75) / 12     # the oven's face, floor to top
-            stack(run, r, u0, u1, KICK, ob - 0.02, df, mat, [1])
+            stack(run, r, u0, u1, KK, ob - 0.02, df, mat, [1])
             doors(run, r, u0, u1, ot + 0.02, TALL - 0.25, df, mat, 2)
             placeholder(run, rn, k, "oven", "Double wall oven (placeholder)")
             run.box("Stainless", u0 + 0.1, u1 - 0.1, df - 0.02, df + 0.05, ob, ot)
@@ -1898,7 +1899,7 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
                 run.box("Black Glass", u0 + 0.45, u1 - 0.45, df + 0.05, df + 0.06, zz + 0.25, zz + 1.05)
                 pull(run, (u0 + u1) / 2, zz + 1.35, u1 - u0 - 0.8, df + 0.06, mat="Brushed Nickel")
         else:
-            doors(run, r, u0, u1, KICK, 4.0, df, mat, 2)
+            doors(run, r, u0, u1, KK, 4.0, df, mat, 2)
             doors(run, r, u0, u1, 4.0, TALL - 0.25, df, mat, 2)
         return
     if typ == "fridge":
@@ -1931,61 +1932,63 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
     if typ == "panel":
         run.box(mat, u0, u1, 0, d + FRONT_T, 0, zt); return
     if typ == "roomba":
-        # Robot vacuum garage (owner 12/21/2026): one drawer on top, an open bay below it down to the floor with no toe kick, so the
-        # robot drives in and out on the slab. 3/4 in sides and back, 1-1/2 in face frame stiles, no bottom rail. The dock, robot and
-        # the outlet on the back panel are in equipment.json (robot_vacuum) and the Electrical layer.
+        # Robot vacuum garage (owner 12/21/2026): looks like a normal drawer over two doors base, but has no bottom. The dock stands on
+        # the slab inside and the robot slips in and out through a slot in the toe kick, under the doors. The fridge wall run's kick is
+        # 5 in (kick_in) so the 3.8 in tall robot clears the door bottoms by about an inch. Dock, robot and the outlet on the back
+        # panel are in equipment.json (robot_vacuum) and the Electrical layer.
         bt = zt - 0.5                                                  # underside of the drawer case = top of the bay
         run.box(mat, u0, u1, 0, d, bt, zt)
         for (b0, b1) in ((u0, u0 + 0.0625), (u1 - 0.0625, u1)):
             run.box(mat, b0, b1, 0, d, 0, bt)
         run.box(mat, u0 + 0.0625, u1 - 0.0625, 0, 0.0625, 0, bt)
-        for (b0, b1) in ((u0 + REV, u0 + 0.125), (u1 - 0.125, u1 - REV)):
-            run.box(mat, b0, b1, d, d + FRONT_T, 0, bt)
-        run.box(mat, u0 + REV, u1 - REV, d, d + FRONT_T, bt - 0.1, bt)          # top rail under the drawer
+        uc_, sw_ = (u0 + u1) / 2, run.run.get("robot_slot_in", 17) / 24    # slot centred, half its width
+        for (b0, b1) in ((u0 + 0.0625, uc_ - sw_), (uc_ + sw_, u1 - 0.0625)):
+            run.box(mat, b0, b1, d - 0.31, d - 0.25, 0, KK)                # toe kick board each side of the slot
         if counter:
             run.box("Counter", u0, u1, 0, d + 0.18, zt, CTR_Z)
         stack(run, r, u0, u1, bt, zt, d, mat, [1])
+        doors(run, r, u0, u1, KK, bt, d, mat, 2)
         return
     if typ not in ("beverage", "dishwasher"):        # an undercounter appliance stands in an open bay, floor to counter: no box or kick behind it
-        run.box(mat, u0, u1, 0, d, KICK, zt)
-        run.box(mat, u0, u1, 0, d - 0.25, 0, KICK)
+        run.box(mat, u0, u1, 0, d, KK, zt)
+        run.box(mat, u0, u1, 0, d - 0.25, 0, KK)
     if counter:
         run.box("Counter", u0, u1, 0, d + 0.18, zt, CTR_Z)
     if typ == "blind":
         return
     if typ == "dishwasher":
         placeholder(run, rn, k, "dishwasher", "Dishwasher (placeholder)")
-        run.box("Stainless", u0 + REV, u1 - REV, d, d + 0.05, KICK, zt - 0.02)
+        run.box("Stainless", u0 + REV, u1 - REV, d, d + 0.05, KK, zt - 0.02)
         pull(run, (u0 + u1) / 2, zt - 0.2, u1 - u0 - 0.4, d + 0.05, mat="Brushed Nickel"); return
     if typ == "beverage":
         placeholder(run, rn, k, "beverage", "Beverage fridge (placeholder)")
-        run.box("Stainless", u0 + REV, u1 - REV, d - 0.02, d + 0.03, KICK, zt - 0.02)
-        run.box("Black Glass", u0 + 0.12, u1 - 0.12, d + 0.03, d + 0.04, KICK + 0.25, zt - 0.15)
-        pull(run, u0 + 0.18, (KICK + zt) / 2, 1.4, d + 0.04, vertical=True, mat="Brushed Nickel"); return
+        run.box("Stainless", u0 + REV, u1 - REV, d - 0.02, d + 0.03, KK, zt - 0.02)
+        run.box("Black Glass", u0 + 0.12, u1 - 0.12, d + 0.03, d + 0.04, KK + 0.25, zt - 0.15)
+        pull(run, u0 + 0.18, (KK + zt) / 2, 1.4, d + 0.04, vertical=True, mat="Brushed Nickel"); return
     if typ == "tray":
         shaker(run, r, u0, u1, zt - 0.5, zt, d, mat, "drawer")
-        run.box("Appliance Interior", u0 + 0.06, u1 - 0.06, 0.1, 0.15, KICK, zt - 0.5)
+        run.box("Appliance Interior", u0 + 0.06, u1 - 0.06, 0.1, 0.15, KK, zt - 0.5)
         for j in range(1, 5):
             uu = u0 + (u1 - u0) * j / 5
-            run.box(mat, uu - 0.02, uu + 0.02, 0.15, d, KICK, zt - 0.52)
+            run.box(mat, uu - 0.02, uu + 0.02, 0.15, d, KK, zt - 0.52)
         for (b0, b1) in ((u0, u0 + 0.06), (u1 - 0.06, u1)):
-            run.box(mat, b0, b1, 0, d + FRONT_T, KICK, zt - 0.5)
+            run.box(mat, b0, b1, 0, d + FRONT_T, KK, zt - 0.5)
         return
     h = {"drawers3": [1, 2, 2], "drawers2": [1, 1]}
     if typ in ("drawers3", "drawers2"):
-        stack(run, r, u0, u1, KICK, zt, d, mat, h[typ])
+        stack(run, r, u0, u1, KK, zt, d, mat, h[typ])
     elif typ in ("drawer_door", "drawer_doors2"):
         stack(run, r, u0, u1, zt - 0.5, zt, d, mat, [1])
-        doors(run, r, u0, u1, KICK, zt - 0.5, d, mat, 1 if typ == "drawer_door" else 2)
+        doors(run, r, u0, u1, KK, zt - 0.5, d, mat, 1 if typ == "drawer_door" else 2)
     elif typ in ("door1", "pullout"):
-        doors(run, r, u0, u1, KICK, zt, d, mat, 1)
+        doors(run, r, u0, u1, KK, zt, d, mat, 1)
     elif typ == "drawer_tall":
-        stack(run, r, u0, u1, KICK, zt, d, mat, [1])
+        stack(run, r, u0, u1, KK, zt, d, mat, [1])
     elif typ == "pullout_drawer":
         stack(run, r, u0, u1, zt - 0.5, zt, d, mat, [1])
-        doors(run, r, u0, u1, KICK, zt - 0.5, d, mat, 1)
+        doors(run, r, u0, u1, KK, zt - 0.5, d, mat, 1)
     elif typ == "doors2":
-        doors(run, r, u0, u1, KICK, zt, d, mat, 2)
+        doors(run, r, u0, u1, KK, zt, d, mat, 2)
 
 
 for rn, run_ in RUNS.items():

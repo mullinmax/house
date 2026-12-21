@@ -1140,7 +1140,7 @@ const BUILD = {
     cyl(g, R - 0.15, 0.2, top, 0, 3.4, RZ, 'y', 48);                                          // top plate
     cyl(g, 1.7, 0.6, shell, 0, 3.8, RZ - 3.0, 'y', 32);                                       // laser turret, toward the dock
     for (const sx of [-1, 1]) box(g, 0.25, 0.12, 0.6, mat('robot button', 0x9fa3a8, 0.3, 0.7), sx * 0.6, 3.56, RZ + 3.2);   // buttons
-    wrap(g, R + 0.12, 2 * R * 0.95, 2.2, greyPlastic(), 0, 1.9, RZ, 0, 20);                // front bumper, facing out of the bay
+    wrap(g, R + 0.12, 2 * R * 0.95, 2.2, darkPlastic(), 0, 1.9, RZ, 0, 20);                // front bumper, facing out of the bay
     const cord = [[0, 1.0, 0.3], [2.5, 6, 0.3], [4.5, 21, 0.3]].map((p) => new THREE.Vector3(...p));
     for (let i = 0; i < cord.length - 1; i++) tube(g, cord[i], cord[i + 1], 0.12, blackMolded(), 6);
     box(g, 1.2, 1.6, 0.9, blackMolded(), 4.5, 22.0, 0.5);                                     // plug in the outlet's lower receptacle
