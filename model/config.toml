@@ -397,10 +397,14 @@ south_height = 6.3              # ASSUMED
 [kitchen]
 island = [6.0, 42.52, 14.0, 46.27]      # 96" top (A-11), deepened to 45" for a 15" seating overhang (redline)
 island_overhang = 1.25                   # 15" seating overhang on the north side (owners asked for 12" or more)
-island_color = "#7B8770"                 # Sherwin-Williams Dried Thyme SW 6186, the same sage as inside the sink window (owner 12/1/2026: island, window and guest bath walls all match). Was #56614A, the olive Carter rendered
-cabinet_wood = "#B29373"                 # white oak, same texture as the windows and trim (owner 11/19/2026: the kitchen designer's lighter tone read too bright). Plain sawn white oak, clear satin (owner 12/1/2026). Unused: the texture carries the colour
-cabinet_map = "white_oak_plain.jpg"      # white_oak_plain.jpg = plain sawn white oak, clear satin, same as the windows and trim (owner 12/1/2026, tools/make_white_oak.py) | white_oak.jpg = the old texture | cabinet_natural.jpg = the kitchen designer's 11/19/2026 rendering
-island_finish = "paint"                  # paint (Dried Thyme sage, island_color) | wood (same wood as the other cabinets)
+island_color = "#ABB198"                 # KraftMaid Muted Moss, read off the least glary of the owner's sample photos against white paper, a touch darker for the phone lifting highlights (owner 12/22/2026). Was Dried Thyme #7B8770
+island_rough = 0.36                          # the samples' sheen, from the width of the lamp's glare on them
+island_finish_name = "Painted shaker, KraftMaid Muted Moss"
+cabinet_map = "shortbread_oak.jpg"         # shortbread_oak.jpg = KraftMaid Short Bread oak from the owner's sample (owner 12/22/2026, tools/make_shortbread_oak.py) | white_oak_plain.jpg = the house white oak of the trim (until 12/22/2026)
+cabinet_normal = "shortbread_oak_normal.jpg" # goes with cabinet_map (white_oak_plain_normal.jpg for the house white oak)
+cabinet_tile_m = 0.5                         # metres the texture covers (0.8 for white_oak_plain.jpg)
+cabinet_finish_name = "KraftMaid oak shaker, Short Bread finish"
+island_finish = "paint"                  # paint (island_color) | wood (same wood as the other cabinets)
 counter_color = "#ECE8E0"                # ASSUMED light quartz
 hardware_color = "#B8B8B4"               # brushed nickel: faucet, lever handles and appliance handles
 pull_color = "#C9A465"                   # satin brass bar pulls on every kitchen cabinet (owner 11/20/2026; was matte black #1A1A1A from the kitchen designer's 11/19/2026 rendering)
@@ -483,7 +487,7 @@ facing = 1
 depth = 2.04
 units = [[43.71, 43.95, "panel"], [43.95, 45.95, "beverage"], [45.95, 46.22, "panel"]]
 
-[kitchen.shelves]                        # open white oak shelves on the sink wall, west of the window
+[kitchen.shelves]                        # open shelves on the sink wall, west of the window, in the cabinets' Short Bread oak (owner 12/22/2026)
 x = [0.54, 6.7]
 heights = [5.4, 6.7]
 depth = 0.9
@@ -763,7 +767,7 @@ items = [
   # quartz top), with fewer sections in the smaller rooms. back = drywall face, span = alcove along the wall (raycast in the
   # walkthrough), sections left to right as you face it. Each builds its own mirror; cull takes out the baked vanity and mirror.
   # Hall bath: 42 in (layout of the Ariel Hepburn 42 photo) from the south wall to 18 in off the toilet's centre.
-  { id = "vanity2", type = "vanity", web = true, x = 21.71, y = 8.86, back = 22.581, span = [7.106, 10.606], facing = 270, sections = ["drawers", "sink", "drawers"], widths_in = [11.0, 20.0, 11.0], color = "#93AAB2", color_name = "KraftMaid Caribbean", mirror = { w = 1.667, h = 2.75, bottom = 3.85 }, cull = [[20.75, 6.95, 0.02, 22.6, 10.6, 7.6]], notes = ["Same design as the master vanity with three sections (owner 11/26/2026). 42 in fits between the south wall and 18 in off the toilet's centre (15 in is the code minimum).", "Sink centre is about 1 in south of where the old 3 ft 6 in vanity had it.", "KraftMaid Caribbean, a soft grey blue (owner 12/12/2026 mockup; was navy #2B3A55). Colour sampled from the KraftMaid swatch photo."] },
+  { id = "vanity2", type = "vanity", web = true, x = 21.71, y = 8.86, back = 22.581, span = [7.106, 10.606], facing = 270, sections = ["drawers", "sink", "drawers"], widths_in = [11.0, 20.0, 11.0], color = "#8B9CA6", rough = 0.36, color_name = "KraftMaid Blue Tide", mirror = { w = 1.667, h = 2.75, bottom = 3.85 }, cull = [[20.75, 6.95, 0.02, 22.6, 10.6, 7.6]], notes = ["Same design as the master vanity with three sections (owner 11/26/2026). 42 in fits between the south wall and 18 in off the toilet's centre (15 in is the code minimum).", "Sink centre is about 1 in south of where the old 3 ft 6 in vanity had it.", "KraftMaid Blue Tide, from the owner's door sample (12/22/2026), read off the sample photos against white paper. Was KraftMaid Caribbean #93AAB2 from 12/12/2026."] },
   { id = "mirror2", type = "mirror", x = 22.56, y = 8.75, z = 3.9, w = 3.0, h = 3.0, facing = 270 },   # baked; the vanity builds its own now
   { id = "toilet2", type = "toilet", web = true, x = 21.4, y = 5.6, back = 22.581, facing = 270, cull = [[19.9, 4.5, 0.0, 22.58, 6.7, 3.2]] },   # elongated (owner 11/27/2026)
   { id = "towel2", type = "towel", x = 16.3, y = 6.4, z = 4.0, w = 2.0, facing = 90, color = "#E9E4DA" },
@@ -784,7 +788,7 @@ items = [
   # Powder: on the west wall facing east (owner 11/27/2026), north of the toilet. 30 in leaves 18 in from its side to the
   # toilet's centre (a 36 in would need the toilet drain moved; the owner picked 30 in 11/27/2026). Sink offset south (owner 11/27/2026) toward
   # the toilet with the drawer stack and open counter in the north corner. The door's swing no longer reaches it.
-  { id = "vanity_p", type = "vanity", web = true, x = 6.83, y = 29.835, back = 5.914, span = [28.595, 31.095], facing = 90, sections = ["sink", "drawers"], widths_in = [18.0, 12.0], finish = "white_oak", color_name = "white oak", mirror = { w = 1.5, h = 2.5, bottom = 3.85 }, cull = [[5.9, 28.55, 0.02, 9.05, 30.5, 7.6]], notes = ["Same Shaker design as the hall bath vanity with two sections, sink offset for counter space beside it (owner 11/26/2026). Turned to face east on the west wall (owner 11/27/2026).", "White oak, the same as the kitchen cabinets and trim, against Dried Thyme sage walls (owner 12/1/2026; it was the island's olive green).", "The sink drain and supplies move from the north wall to the west wall (check the rough-in)."] },
+  { id = "vanity_p", type = "vanity", web = true, x = 6.83, y = 29.835, back = 5.914, span = [28.595, 31.095], facing = 90, sections = ["sink", "drawers"], widths_in = [18.0, 12.0], color = "#ABB198", rough = 0.36, color_name = "KraftMaid Muted Moss", mirror = { w = 1.5, h = 2.5, bottom = 3.85 }, cull = [[5.9, 28.55, 0.02, 9.05, 30.5, 7.6]], notes = ["Same Shaker design as the hall bath vanity with two sections, sink offset for counter space beside it (owner 11/26/2026). Turned to face east on the west wall (owner 11/27/2026).", "KraftMaid Muted Moss, the same as the kitchen island (owner 12/22/2026; it was white oak), against Dried Thyme sage walls.", "The sink drain and supplies move from the north wall to the west wall (check the rough-in)."] },
   { id = "mirror_p", type = "mirror", x = 7.6, y = 28.57, z = 3.9, w = 2.2, h = 2.8, facing = 180 },   # baked; the vanity builds its own now
   { id = "toilet_p", type = "toilet", web = true, x = 7.1, y = 32.6, back = 5.914, facing = 90, cull = [[5.914, 31.5, 0.0, 8.6, 33.7, 3.2]] },   # elongated (owner 11/27/2026)
   { id = "towel_p", type = "towel", x = 9.6, y = 28.57, z = 4.2, w = 1.2, facing = 180, color = "#D9CFBF" },
@@ -1146,20 +1150,20 @@ pc_in_attic = true               # true: one study supply register, the high ret
 room = "Powder"
 name = "Sherwin-Williams Dried Thyme SW 6186"
 color = "#7B8770"
-note = "Guest bath walls in the same sage as the kitchen sink window and the island (owner 12/1/2026). Ceiling stays white."
+note = "Guest bath walls in the same sage as the kitchen sink window (owner 12/1/2026). Ceiling stays white."
 faces = [ ["x", 5.914, 1, 28.585, 34.616], ["y", 28.585, 1, 5.914, 11.612], ["x", 11.612, -1, 28.585, 34.616], ["y", 34.616, -1, 5.914, 11.612] ]
 z = [0.0, 9.0]
 holes = [ ["x", 11.612, 28.928, 32.22, 0.0, 6.802] ]
 
 # Hall bath mockup (owner 12/12/2026): Benjamin Moore Lemon Drops 2019-50 walls with a one colour rubber duck stamp
-# pattern, KraftMaid Caribbean vanity. The room sits under the vault, so slope = [y, z, rise per ft north to south] follows
+# pattern, KraftMaid Blue Tide vanity. The room sits under the vault, so slope = [y, z, rise per ft north to south] follows
 # the sloped ceiling (vault underside 9.1624 ft at the north wall y 0.5417, rising 0.31833 ft per ft south), less 1/8 in.
 # Tile around the tub sits in front of the paint skin, so the faces run full length behind it.
 [room_paint.hall_bath]
 room = "Bath 2"
 name = "Benjamin Moore Lemon Drops 2019-50"
 color = "#FFE89F"               # sampled from the owner's swatch screenshot
-note = "Hall bath walls in Lemon Drops with a rubber duck stamp pattern in KraftMaid Caribbean, the vanity colour (owner 12/12/2026 mockup). Ceiling stays white."
+note = "Hall bath walls in Lemon Drops with a rubber duck stamp pattern in KraftMaid Caribbean (owner 12/12/2026 mockup). Ceiling stays white."
 faces = [ ["x", 16.299, 1, 0.5417, 10.606], ["y", 10.606, -1, 16.299, 22.581], ["x", 22.581, -1, 3.335, 10.606],
           ["y", 3.335, 1, 21.779, 22.581], ["x", 21.779, -1, 0.5417, 3.335], ["y", 0.5417, 1, 16.299, 21.779] ]
 z = [0.0, 12.5]
