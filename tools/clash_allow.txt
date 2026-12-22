@@ -66,7 +66,7 @@
 # soft goods: the dining rug under the chair and table feet, clothes on the closet rods, the seated person in the couch cushion
 ^furniture\.dining_rug \[house furniture\] vs furniture\.(dchair_\w+|dining_table)
 ^closet1\.\S+ \[house furniture\] vs closet1\.\S+
-^furniture\.l_couch \[house furniture\] vs furniture\.sit_test
+^furniture\.couch \[house furniture\] vs furniture\.sit_test
 # exterior light fixtures and downspouts fastened through the siding
 ^wall\.ext\.[NSEW] \[house wall\] vs shell\.fixture\.\d
 ^shell\.fixture\.\d \[house fixture\] vs wall\.ext\.[NSEW]

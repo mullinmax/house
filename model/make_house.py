@@ -4754,6 +4754,67 @@ def web_l_couch(it):
         box(paint(c), px, px + 0.7, py, py + 0.35, SEAT + 0.02, SEAT + 0.72)
 
 
+def web_recliner_set(it):
+    """A real modular power reclining couch (owner 12/22/2026), drawn piece by piece from the maker's sizes. Each piece
+    gives the middle of its back (x, y in plan feet), the way it faces and its width w (inches).
+    kind = chair | corner | console, arms = "" | "L" | "R" | "LR" (the sitter's left and right), recline = it has a motor,
+    open = drawn with the footrest out. design holds the shared sizes: d depth, h back, seat, arm_h, arm_w, seat_d, open_d."""
+    ds = it["design"]
+    D, H, ST, AH, AW, SD, OD = (ds[k] / 12 for k in ("d", "h", "seat", "arm_h", "arm_w", "seat_d", "open_d"))
+    fab, dark = paint(it.get("color", "#6F7A64")), paint(it.get("color2", "#626C58"))
+    LEG, G, BB = 0.12, 0.012, D - SD - 0.12                                          # floor gap, cushion joint, front of the back cushion
+    BF = 0.42 * BB                                                                  # the back's frame
+
+    def soft(mat, fr, a0, a1, b0, b1, z0, z1, r=0.09):
+        """a cushion: a box with its long edges and corners eased by a stepped top"""
+        lbox(mat, fr, a0, a1, b0, b1, z0 + r * 0.6, z1 - r)
+        for k, (dz0, dz1) in enumerate(((z1 - r, z1 - r * 0.45), (z1 - r * 0.45, z1))):
+            e = (0.3, 0.75)[k] * r
+            lbox(mat, fr, a0 + e, a1 - e, b0 + e, b1 - e, dz0, dz1)
+        lbox(mat, fr, a0 + 0.3 * r, a1 - 0.3 * r, b0 + 0.3 * r, b1 - 0.3 * r, z0, z0 + r * 0.6)
+
+    for p in it["pieces"]:
+        w = p["w"] / 12
+        fr = frame_at(p["x"], p["y"], p["facing"])
+        a0, a1 = -w / 2 + 0.004, w / 2 - 0.004
+        kind, arms = p.get("kind", "chair"), p.get("arms", "")
+        if kind == "console":                                                       # table top console between two seats
+            lbox(dark, fr, a0, a1, 0.05, D - 0.08, LEG, AH - 0.1)
+            lbox("White Oak", fr, a0 + 0.02, a1 - 0.02, 0.35, D - 0.12, AH - 0.1, AH)
+            continue
+        if kind == "corner":                                                        # square corner: backs on both walls; the second wall is on the sitter's left
+            lbox(dark, fr, a0, a1, 0, D - 0.04, LEG, ST - 0.42)
+            lbox(dark, fr, a0, a1, 0, BF, ST - 0.42, H - 0.12)
+            lbox(dark, fr, a0, a0 + BF, BF, D - 0.04, ST - 0.42, H - 0.12)
+            soft(fab, fr, a0 + BB, a1 - G, BB, D, ST - 0.42, ST)
+            soft(fab, fr, a0 + BB, a1 - G, BF, BB, ST - 0.02, H)
+            soft(fab, fr, a0 + BF, a0 + BB, BB, D - G, ST - 0.02, H)
+            soft(fab, fr, a0 + BF, a0 + BB, BF, BB, ST - 0.02, H - 0.05)
+            continue
+        s0, s1 = a0 + (AW if "L" in arms else 0), a1 - (AW if "R" in arms else 0)     # seat between the arms
+        if "L" in arms:
+            soft(fab, fr, a0, s0 - 0.004, 0.02, D - 0.03, LEG, AH)
+        if "R" in arms:
+            soft(fab, fr, s1 + 0.004, a1, 0.02, D - 0.03, LEG, AH)
+        lbox(dark, fr, s0, s1, 0, D - 0.12, LEG, ST - 0.42)
+        lbox(dark, fr, s0, s1, 0, BF, ST - 0.42, H - 0.12)
+        if not p.get("open"):
+            soft(fab, fr, s0 + G, s1 - G, BB, D, ST - 0.42, ST)
+            soft(fab, fr, s0 + G, s1 - G, BF, BB, ST - 0.02, H)
+            if p.get("recline"):
+                soft(fab, fr, s0 + G, s1 - G, D - 0.11, D - 0.01, LEG + 0.08, ST - 0.45, 0.03)      # the folded footrest
+            continue
+        sh = 0.4                                                                    # wall saver: the seat slides forward as the back leans
+        soft(fab, fr, s0 + G, s1 - G, BB + sh, D + sh * 0.6, ST - 0.42, ST + 0.02)
+        q = lambda a, b, z: (*fr(a, b), z)
+        lo, hi = s0 + G, s1 - G
+        hexa(fab, [q(lo, BB + sh, ST - 0.3), q(hi, BB + sh, ST - 0.3), q(hi, BB + sh + 0.05, ST + 0.28), q(lo, BB + sh + 0.05, ST + 0.28),
+                   q(lo, BF, H - 0.32), q(hi, BF, H - 0.32), q(hi, BF + 0.5, H - 0.02), q(lo, BF + 0.5, H - 0.02)])   # the back, leaning
+        soft(fab, fr, lo, hi, D + sh * 0.6 + 0.05, OD, ST - 0.34, ST - 0.02)                     # the footrest, out
+        for a in (s0 + 0.3, s1 - 0.36):
+            lbox("Black Metal", fr, a, a + 0.06, D - 0.3, OD - 0.3, ST - 0.5, ST - 0.36)           # its linkage
+
+
 def web_seated_person(it):
     """A 6'-0" adult sitting upright, to check head clearance (owner 11/21/2026: someone on the couch as close to the
     ladder as they can sit). x, y = the middle of the back where it meets the seat back; facing = compass direction
@@ -5539,7 +5600,7 @@ for pk, pt in C.get("room_paint", {}).items():
 
 WEB_BUILD = {"bed": web_bed, "nightstand": web_nightstand, "table_lamp": web_table_lamp, "desk_lamp": web_desk_lamp,
              "l_desk": web_l_desk, "office_chair": web_office_chair, "towel_warmer": web_towel_warmer, "bench": web_bench,
-             "tv_console": web_tv_console, "l_couch": web_l_couch, "dining_table": web_dining_table, "dining_chair": web_dining_chair,
+             "tv_console": web_tv_console, "l_couch": web_l_couch, "recliner_set": web_recliner_set, "dining_table": web_dining_table, "dining_chair": web_dining_chair,
              "fruit_bowl": web_fruit_bowl, "jute_rug": web_jute_rug,
              "bar_stool": web_bar_stool, "seated_person": web_seated_person, "vanity": web_vanity, "toilet": web_toilet}
 WEB_INFO = {
@@ -5562,6 +5623,7 @@ WEB_INFO = {
                                      notes=["Sat as close to the ladder as the couch allows (owner 11/21/2026)."]),
     "l_couch": lambda it: dict(model=f"L sectional, {ftin(it.get('nl', 9.5))} along the north wall by {ftin(it.get('el', 7.5))} along the bath 1 wall, {ftin(it.get('d', 3.1))} deep, seat 17 in, back 33 in (size from the ladder mockup, model ASSUMED)",
                                notes=["The L couch from the corner landing ladder mockup (option E) that the owner picked 11/21/2026. Its short leg runs under the ladder's upper flight; the flight's underside is well above the couch back there."]),
+    "recliner_set": lambda it: dict(model=it["model"], specs=it["specs"], links=it["links"], notes=it["notes"]),
     "bed": lambda it: dict(model="Queen bed, 60 x 80 in mattress on a white oak platform (ASSUMED)", notes=["Queen, and placed so the side tables clear both doors (owner, 11/16/2026)."]),
     "nightstand": lambda it: dict(model=f"Nightstand, {ftin(it.get('w', 1.4))} wide (ASSUMED)"),
     "table_lamp": lambda it: dict(model="Table lamp (ASSUMED)"),
@@ -5591,7 +5653,7 @@ WEB_INFO = {
 # Bolted down pieces show with the cabinets and trim, not with Belongings (owner, 11/20/2026: anything bolted down is
 # not a belonging).
 BUILT_IN = {"bench", "towel_warmer", "vanity", "toilet"}
-WEB_NAMES = {"bench": "Hall tree bench", "bed": "Queen bed", "nightstand": "Nightstand", "table_lamp": "Table lamp", "desk_lamp": "Desk lamp", "l_desk": "L-shaped standing desk", "office_chair": "Office chair", "towel_warmer": "Towel warmer", "tv_console": "TV console", "l_couch": "L sectional couch",
+WEB_NAMES = {"bench": "Hall tree bench", "bed": "Queen bed", "nightstand": "Nightstand", "table_lamp": "Table lamp", "desk_lamp": "Desk lamp", "l_desk": "L-shaped standing desk", "office_chair": "Office chair", "towel_warmer": "Towel warmer", "tv_console": "TV console", "l_couch": "L sectional couch", "recliner_set": "Reclining couch",
              "dining_table": "Dining table", "dining_chair": "Dining chair", "fruit_bowl": "Fruit bowl", "jute_rug": "Dining rug", "bar_stool": "Counter stool", "seated_person": "Seated person, 6 ft (mockup)", "vanity": "Vanity", "toilet": "Toilet"}
 for it in FURN:
     if it.get("moved_from"):
