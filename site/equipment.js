@@ -844,6 +844,12 @@ const BUILD = {
     cyl(tilt, dia / 2 - 0.6, 0.12, lens, 0, 0.1 - t, 0, 'y', 40);                    // flat lens, 1/16 in proud of the trim so the faces never share a plane
     return g;
   },
+  ceiling_outlet(s) {              // a surface box under the garage trusses with a duplex outlet facing down
+    const [w, h, d] = s, g = new THREE.Group();
+    box(g, w, h, d, greyPlastic(), 0, -h / 2, 0);
+    for (const x of [-0.9, 0.9]) box(g, 1.2, 0.12, 1.3, whitePlastic(), x, -h - 0.06, 0);
+    return g;
+  },
   light_box(s, it = {}) {          // round box behind a light that another part of the model draws: over the ceiling, or in the wall (wall: true)
     const [dia, t] = s, g = new THREE.Group(), tilt = new THREE.Group(), m = mat('device box', 0x2f63b8, 0.6, 0);
     if (it.wall) { cyl(g, dia / 2, t, m, 0, 0, -0.7 - t / 2, 'z', 24); return g; }

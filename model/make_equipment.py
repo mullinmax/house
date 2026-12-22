@@ -2337,6 +2337,10 @@ _EP["devices"].append(dict(kind="outlet", x=round(RV_U + 4.5 / 12, 3), y=round(R
     note="Not on U-11. Added for the robot vacuum's dock in the open bay under the coffee counter (owner, 12/21/2026), on the bay's back panel above the dock's top. The box mounts in the wall and the cabinet back is cut round it."))
 _EP["devices"].append(dict(kind="outlet", x=31.07, y=32.55, z_in=16, facing=270, level="main", src="added #couch",
     note="Not on U-11. Added 12/22/2026 for the power recliners: this wall had no low outlet, only the one at 100 in. Behind the couch's south recliner, within 6 ft of the living room opening as wall outlet spacing asks. The north wall outlet by the corner (U-11 #62) moved about 5 in east so the two are within 12 ft along the wall."))
+for _k, (_x, _y, _f, _nm) in enumerate(((17.1, 35.158, 180, "north wall, west of the barn doors"), (31.1, 35.158, 180, "north wall, east of the barn doors"),
+                                        (17.063, 51.458, 0, "south wall, under the patio light switch"), (31.6, 51.458, 0, "south wall, east of the patio doors"))):
+    _EP["devices"].append(dict(kind="outlet", x=_x, y=_y, z_in=16, facing=_f, level="main", src=f"added #dining_{_k + 1}",
+        note=f"Not on U-11, which leaves the dining area without outlets. Added 12/22/2026 (owner): {_nm}. Clear of the barn doors' open leaves and the patio door trim. Spot ASSUMED."))
 _tagq = []
 def _tag(n0=None, src=None):                    # every electrical item carries its sheet symbol, for the snap tool
     if _tagq:
@@ -2764,7 +2768,7 @@ if SL.get("enabled"):
                    ["Line", f"{_bits} at {SL['bury_in']:g} in deep, conduit all the way. About {SL_LEN:.0f} ft of cable from dish to power supply, slack included; Starlink sells a 45 m (147 ft) one"]],
             notes=["PLANNED (owner, 12/22/2026: a post in the yard to the west with a buried line, instead of on the house). The exact spot and height are ASSUMED.",
                    "The buried line is Starlink's own cable, which carries the dish's power. It is not made to be buried bare, so it goes in conduit big enough to pull its plugs through, with a pull string.",
-                   "A second conduit or a spare Cat6 in the same trench costs little and would serve a cellular receiver on the same post.",
+                   "A spare outdoor rated Cat6 goes in the same conduit (owner, 12/22/2026), for a cellular receiver on the same post.",
                    "The conduit leaves room beside the geothermal trench (which leaves the house a few feet further north) and never crosses it. The traced loops and septic laterals are from drone photos, so have the lines marked before digging.",
                    "An outdoor metal post and its cable need grounding and surge protection where the line enters the house. Ask the electrician.",
                    "Scan the sky from the real spot with the Starlink app before digging: the trees in this model come from lidar and may have grown."],
@@ -2800,11 +2804,28 @@ for _k, _fx in enumerate(q for q in CFG["furnishings"]["exterior_fixtures"] if q
         builder="light_box", size=[4.0, 1.5], at=[round(q_, 3) for q_ in _at(_fx["u"])] + [_fx["z"]], facing=_f, wall=True,
         info=dict(model="Round weatherproof wall box for the light", specs=[["Height", f"{_fx['z']:g} ft"], ["Switch", _sw]],
                   notes=["U-11 note 28 wants the outside lights behind a photocell on the north side; a smart switch's sunset schedule can do the same job, so settle which with the electrician."])))
-items.append(dict(id="garage_switch", name="Garage light switch, 44 in", category="Electrical", system="electrical.lighting", room="Garage", layer="electrical",
-    builder="switch_plate", size=[2.75, 4.5, 0.3], gangs=1, surface=True, at=[63.73, 42.58, round(G_FLOOR + (44 - 2.25) / 12, 3)], facing=90,
-    info=dict(model="Plain switch in a surface box (PLANNED, spot ASSUMED)", specs=[["Height", "44 in to the centre"], ["Lights", "The four garage lights"],
-              ["Where", "On the corner post, on the latch side of the door to the breezeway"]],
-        notes=["Not on U-11, which leaves the garage to a separate design. Code wants a wall switch for the garage lights.", "A second switch by the overhead doors would need 14/3 cable between the two."])))
+for _id, _nm, _at, _f, _where in (
+        ("garage_switch", "by the breezeway door", [63.73, 42.58], 90, "On the corner post, on the latch side of the door to the breezeway"),
+        ("garage_switch_2", "by the overhead doors", [80.3, 42.35], 0, "Between the two overhead doors, on the post east of the car charger")):
+    items.append(dict(id=_id, name=f"Garage light switch, {_nm}", category="Electrical", system="electrical.lighting", room="Garage", layer="electrical",
+        builder="switch_plate", size=[2.75, 4.5, 0.3], gangs=1, surface=True, at=_at + [round(G_FLOOR + (44 - 2.25) / 12, 3)], facing=_f,
+        info=dict(model="Three way switch in a surface box (PLANNED, spot ASSUMED)", specs=[["Height", "44 in to the centre"], ["Lights", "The four garage lights, from either switch"], ["Where", _where]],
+            notes=["Not on U-11, which leaves the garage to a separate design. Code wants a wall switch for the garage lights.",
+                   "Two switches (owner, 12/22/2026): one by the breezeway door, one by the overhead doors, with 14/3 cable between them."])))
+# Garage outlets (owner, 12/22/2026; not on U-11): surface boxes on the pole barn's posts, plus one over each bay for a door opener.
+_GOZ = round(G_FLOOR + (48 - 2.25) / 12, 3)
+for _id, _nm, _at, _f in (("garage_outlet_w", "west wall", [63.73, 29.0], 90), ("garage_outlet_n1", "north wall, west", [71.29, 15.65], 180),
+                          ("garage_outlet_n2", "north wall, middle", [79.08, 15.65], 180), ("garage_outlet_n3", "north wall, east", [86.88, 15.65], 180),
+                          ("garage_outlet_e", "east wall", [94.44, 29.0], 270)):
+    items.append(dict(id=_id, name=f"Garage outlet, {_nm}", category="Electrical", system="electrical.power", room="Garage", layer="electrical",
+        builder="outlet", size=[2.75, 4.5, 0.3], gfi=True, wp=False, volts=120, surface=True, at=_at + [_GOZ], facing=_f,
+        info=dict(model="Duplex receptacle in a surface box, GFCI protected (PLANNED, spot ASSUMED)", specs=[["Height", "48 in to the centre"], ["On", "A wall post"]],
+            notes=["Added for the owner 12/22/2026. Not on U-11, which leaves the garage to a separate design."])))
+for _k, _gx in enumerate(CFG["garage"]["overhead_doors"]):
+    items.append(dict(id=f"garage_outlet_opener_{_k + 1}", name=f"Door opener outlet, {'west' if _k == 0 else 'east'} bay", category="Electrical", system="electrical.power", room="Garage", layer="electrical",
+        builder="ceiling_outlet", size=[4.0, 2.0, 4.0], at=[round(CFG["garage"]["rect"][0] + _gx[0] + _gx[1] / 2, 3), 31.5, 8.1], facing=0,
+        info=dict(model="Receptacle under the roof trusses for a garage door opener, GFCI protected (PLANNED, spot ASSUMED)", specs=[["Where", "Middle of the bay, about 11 ft in from the door"]],
+            notes=["Added for the owner 12/22/2026. Openers are not picked yet; move it to suit the opener's cord."])))
 
 # What the electrician needs at the switches, whichever switch brand is picked (12/22/2026).
 ROUGH_NOTE = "At rough in: a deep box and a neutral here, and 3 wire cable (14/3, or 12/3 on a 20 A circuit) to any other switch that shares these lights."

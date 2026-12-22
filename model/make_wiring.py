@@ -80,7 +80,7 @@ def plane(x, y):
 
 
 FRONT = {0: (0, -1), 90: (1, 0), 180: (0, 1), 270: (-1, 0)}
-CEILING_BUILDERS = {"can_light", "ceiling_fan", "smoke_alarm"}
+CEILING_BUILDERS = {"can_light", "ceiling_fan", "smoke_alarm", "ceiling_outlet"}
 in_ceiling = lambda it: it.get("builder") in CEILING_BUILDERS or (it.get("builder") == "light_box" and not it.get("wall"))
 
 
@@ -401,7 +401,7 @@ GSP = dict(id="garage_subpanel", name="Garage subpanel", category="Electrical", 
                      specs=[["Fed by", "G0, 100 A two pole in the house panel, through the breezeway roof"],
                             ["Feeds", "EV charger (60 A), garage outlets and lights, door openers"],
                             ["Off grid", "The owner plans the battery and inverter for the whole house in the garage (12/22/2026). Leave wall space here and run a spare large conduit to the house panel"]],
-                     notes=["PLANNED for the electrician walkthrough, not as built. Garage outlets and the door openers are not in the model yet."]))
+                     notes=["PLANNED for the electrician walkthrough, not as built."]))
 E["items"] = [i for i in E["items"] if i["id"] != "garage_subpanel"] + [GSP]
 items["garage_subpanel"] = GSP
 
@@ -539,7 +539,7 @@ for k_c, ci in enumerate(C):
         notes.append("Up from the panel into the truss space, east over the master closet, south into the loft floor trusses, out through the east wall "
                      "into the breezeway roof (about 11 ft 4 in, inside its 16 in depth, ASSUMED) and along it to the garage, down to the subpanel. "
                      "Run it in a 2 in conduit with a spare beside it for the future whole house inverter feeder.")
-    elif cid in ("GA", "GB"):
+    elif cid in ("GA", "GB", "GC", "GD"):
         g = GSP["at"]
         paths, order = tree([g[0] + 0.15, g[1], g[2] + 28 / 12], devs, plane)
     elif cid in SLAB:
@@ -612,7 +612,7 @@ PWR_PORTALS, PORTALS[:] = PORTALS[:], [BAYS[7], BAYS[30]]   # one bay over from 
 CLIMB[BAYS[7]] = 7.94                                # the kitchen's third register sits in the crossing's bay
 E["items"] = [i for i in E["items"] if not i["id"].startswith("net_")]
 if "starlink_psu" in items:
-    NET = NET + [dict(tag="SL", name="Starlink power supply", cables=1, item="starlink_psu", note="Only if Starlink wins over the cellular service.")]
+    NET = NET + [dict(tag="SL", name="Starlink power supply and the yard post's spare", cables=2, item="starlink_psu", note="One for Starlink, one carries the spare Cat6 from the yard post on to the rack.")]
 network, net_total = [], 0.0
 for k_n, dr in enumerate(NET):
     if "item" in dr:
@@ -660,6 +660,15 @@ if "starlink" in E:
         mat="nm8", dia=0.35, points=q[0], paths=q, circuit="SLC", devices=["starlink_dish", "starlink_psu"],
         info=dict(model="Starlink's own cable, in buried conduit (PLANNED)", specs=[["Length", f"About {E['starlink']['length_ft']} ft with slack, of the 45 m (147 ft) cable"], ["Power", "Carries the dish's power"]],
                   notes=["PLANNED route, not as built.", "Seal the conduit where it comes through the insulated wall panel, and slope it down toward the yard."])))
+    # A spare Cat6 in the same conduit for a cellular receiver on the post (owner, 12/22/2026), ending beside the power supply.
+    q2 = [[[round(p[0] + 0.04, 3), round(p[1] + 0.04, 3), p[2]] for p in r] for r in q]
+    end = q2[1][-1]
+    q2[1] = q2[1][:-1] + [[end[0], end[1], end[2] + 0.4], [end[0] - 0.4, end[1], end[2] + 0.4], [end[0] - 0.4, end[1], end[2]]]
+    net_total += E["starlink"]["length_ft"]
+    network.append(dict(id="wire_SLX", name="Spare Cat6: post in the yard to the utility room", category="Ethernet (planned)", system="low_voltage", layer="ethernet",
+        mat="cat6", dia=0.25, points=q2[0], paths=q2, circuit="SLX", devices=["starlink_dish", "starlink_psu"],
+        info=dict(model="1 x outdoor rated Cat6, in the Starlink conduit (PLANNED)", specs=[["Length", f"About {E['starlink']['length_ft']} ft with slack"], ["For", "A cellular receiver on the same post, if that wins over Starlink"]],
+                  notes=["PLANNED route, not as built.", "Use outdoor (wet rated) cable: buried conduit fills with water. Put a surge protector where it comes into the utility room; drop SL carries it on to the rack."])))
 PORTALS[:] = PWR_PORTALS
 CLIMB.clear()
 E["ethernet"] = network
