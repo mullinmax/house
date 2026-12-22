@@ -84,7 +84,7 @@ for ax, c, a, b in sorted(gaps, key=lambda g: (g[0], round(g[1], 2), g[2])):
     where = f"y {c:.2f}, x {a:.2f} to {b:.2f}" if ax == "x" else f"x {c:.2f}, y {a:.2f} to {b:.2f}"
     print(f"{(b - a) * 12:6.1f} in bare  wall face at {where}")
 print(f"{len(seen)} bare runs over {MIN * 12:g} in")
-crossed = [i for w, d0, d1, i in DOORS for b, rid in cover if rid.startswith("trim.baseboard")
-           and at_ext_door(*{"N": ((d0 + d1) / 2, b[2]), "S": ((d0 + d1) / 2, b[3]), "W": (b[0], (d0 + d1) / 2), "E": (b[1], (d0 + d1) / 2)}[w])
-           and (b[0] < d1 - 0.1 and b[1] > d0 + 0.1 if w in "NS" else b[2] < d1 - 0.1 and b[3] > d0 + 0.1)]
+off = lambda w, b: {"N": b[2] - T, "S": HD - T - b[3], "W": b[0] - T, "E": HW - T - b[1]}[w]        # how far off that wall a part stands
+crossed = [i for w, d0, d1, i in DOORS if any(rid.startswith("trim.baseboard") and abs(off(w, b)) < 0.1
+           and (b[0] < d1 - 0.1 and b[1] > d0 + 0.1 if w in "NS" else b[2] < d1 - 0.1 and b[3] > d0 + 0.1) for b, rid in cover)]
 print(f"{len(crossed)} exterior doors with baseboard across the threshold" + "".join(f"\n  {i}" for i in crossed))
