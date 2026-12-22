@@ -770,11 +770,12 @@
   },
   {
    "kind": "outlet",
-   "x": 8.424,
+   "x": 11.04,
    "y": 10.625,
    "z_in": 16,
    "facing": 0,
    "level": "main",
+   "note": "Moved 12/22/2026 about 2 ft 7 in east of U-11: that spot is squeezed between two duct stacks. Now on the next stud in an open bay, 15 in clear of the nearest duct stack. About 8 ft 2 in along the wall from the next outlet and 2 ft from the door, inside the 12 ft and 6 ft limits.",
    "src": "U-11 #87"
   },
   {
