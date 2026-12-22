@@ -5,10 +5,11 @@ and lighting item to one circuit. Fails if an item is left out or sits on two ci
 list stays in step with the model. Writes model/data/circuits.json.
 
 Sizes for the heat pump, its electric heat and the garage feeder are ASSUMED until the electrician
-reads the nameplates. Each circuit carries a backup tag for the future off grid system:
-  keep  = stays on the battery (fridge, well, network, heat pump compressor, a light per area)
-  later = can move to the battery panel if the system is big enough
-  shed  = large loads left off the battery (electric heat strips, ovens, EV)
+reads the nameplates. The owner plans a future battery and inverter in the garage that powers the WHOLE house (12/22/2026),
+so every circuit stays in this one panel. Each circuit carries a load shed hint for that day:
+  keep  = always on (fridge, well, network, heat pump compressor, main lights)
+  later = normal loads, on unless the battery runs low
+  shed  = big loads a load shed relay or the owner turns off on battery (strip heat, ovens, EV)
 """
 import json, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -45,7 +46,8 @@ c("M3", "Heat pump electric heat, stage 1", 60, 2, "-", "shed", [], "attic, besi
 c("M4", "Heat pump electric heat, stage 2", 30, 2, "-", "shed", [], "attic, beside M2")
 c("M5", "Well pump", 15, 2, "-", "keep", ["tank_tee"], "attic, down the utility room wall to the pressure switch", "1/2 HP 240 V submersible through the pressure switch (ASSUMED 15 A).")
 c("G0", "Garage subpanel feeder", 100, 2, "-", "later", [], "see the garage plan",
-  "Feeds the garage subpanel (EV charger, garage outlets and lights, door opener). 100 A ASSUMED; the EV charger set to share power.")
+  "Feeds the garage subpanel (EV charger, garage outlets and lights, door opener). 100 A ASSUMED; the EV charger set to share power. "
+  "The house to garage conduit should be sized for a future 200 A feeder in each direction (inverter in the garage feeding this panel), so run a spare large conduit now.")
 
 # ---- kitchen (two small appliance circuits minimum, NEC 210.11(C)(1))
 c("K3", "Kitchen counters, west and south walls", 20, 1, "GFCI + AFCI", "later", o(4, 5, 6, 7, 8), "slab conduit 2 into the cooktop base, then the wall behind the counters")
