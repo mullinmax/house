@@ -678,16 +678,17 @@ def drop(x, y0, ys, zt=ZT):      # leave the trunk's side, drop into the truss s
 # 10 x 6 in flat oval (about the same area as the 8 in round) where it crosses, so it has about 2 in of room under them.
 def ztop(d):                      # centre of a round d in duct strapped up to the underside of the attic deck
     return round(CEIL + TRUSS_IN / 12 - d / 24 - 0.01, 3)
-SVC_YX = 17.95                   # where the service feed crosses, along the bottom chords (first web opening south of the solid ends)
+SVC_YX = 17.75                   # where the service feed crosses, along the bottom chords, right past the solid ends. The study's cable conduit shares this web opening,
+                                  # just south of it (12/22/2026; the feed was at 17.95 before)
 OVAL = [10, 6]                    # flat oval drawn as a 10 x 6 in box
-YOV = round(SVC_YX + 0.65, 2)     # the oval runs from the trunk takeoff to here, then a transition back to 8 in round
+YOV = 18.6                         # the oval runs from the trunk takeoff to here, then a transition back to 8 in round
 ZOV = round(CEIL + TRUSS_IN / 12 - OVAL[1] / 24 - 0.01, 3)
 OVAL_NOTE = ("Service feed crossing (owner, 12/10/2026): from the trunk takeoff to about 2 ft south it is a 10 x 6 in flat oval strapped up to the attic deck, "
              "then a transition back to 8 in round, also strapped up to the deck. The 200 A service cable passes under the oval along the bottom chords. "
              "The oval has about the same area as the 8 in round; the balance check puts this register 1% lower than the plain 8 in.")
 def oval_drop(id, x, ys):         # the oval piece (drawn), and the round run's points from the transition on
     ducts.append(dict(id=id + "_drop", info_of=id, type="supply", shape="round", size=8,
-                      points=[[x, YE + 0.75, DECK + 0.45], [x, YE + 1.0, ztop(8)]]))
+                      points=[[x, YE + 0.75, DECK + 0.45], [x, YE + 1.0, ZOV]]))
     ducts.append(dict(id=id + "_oval", info_of=id, type="supply", shape="rect", size=list(OVAL),
                       points=[[x, YE + 1.0, ZOV], [x, YOV, ZOV]]))
     return [[x, YOV, ztop(8)], [x, ys, ztop(8)]]
@@ -1746,7 +1747,7 @@ SVC_YW = 15.262                                  # wall C centre line
 SVC_Z0 = 1.5                                     # enters 18 in up (ASSUMED)
 SVC_ZC = round(CEIL + 0.07 + 1.5 / 12 + SVC_D / 24 + 0.01, 3)   # resting on the bottom chords (tools/truss_clash.py's chord line)
 SVC_XE = round(stud_bay(41.2, 2) + 0.25, 3)       # in the first full stud bay from the east wall, east half (truss bay 40.76 to 41.89 above)
-SVC_XW = round(PNL_X + 0.15, 3)                  # down into the panel, in the truss bay east of the living room 2 supply
+SVC_XW = round(PNL_X + 0.02, 3)                  # down into the panel; far enough west that its bend is past the solid end of the truss beside it
 def _arc(c, r, a0, a1, plane, fixed, n=8):       # plane "xz" (y fixed) or "yz" (x fixed) or "xy" (z fixed)
     out = []
     for i in range(n + 1):
@@ -1771,7 +1772,7 @@ runs.append(dict(id="service_feed", name="Service feed, meter to panel", categor
                ["Bends", "About 9 in radius (5 x the cable)"]],
         notes=["The owner's route (12/10/2026). The master bedroom's east low supply stack moved one stud bay west so the cable has the first full bay to itself.",
                "Where it crosses, the ducts are strapped up tight to the attic deck, and the three 8 in runs (family 1 and 2, loft) have a short 10 x 6 in flat oval "
-               "over it. It passes beside the living room 2 supply in the truss bay over the panel.",
+               "over it.",
                "Through the top plates it needs a notch or bore at the south edge where it turns, with a strap like the duct stacks (framer to confirm), "
                "and nail plates where it passes studs.",
                "Cable type, entry height and the bend radius are ASSUMED until the electrician weighs in."])))
@@ -1797,7 +1798,7 @@ if PC_ATTIC:
     _tb = next((a + _cw, b - _cw) for a, b in zip(_t, _t[1:]) if a + _cw < _sb[1] and b - _cw > _sb[0])
     XC = round((max(_sb[0], _tb[0]) + min(_sb[1], _tb[1])) / 2, 3)             # in both the stud bay and the truss bay above it
     ZBOX = 1.5                                                                  # box centre 18 in up, behind the desk
-    XPC, YPC, ZPC = 28.875, round(SVC_YX + 0.22, 3), CEIL + 0.225                # the bay living 2 used before 12/22/2026; just south of the service feed, where the 8 in ducts are flat ovals; on the bottom chords
+    XPC, YPC, ZPC = 28.875, round(SVC_YX + 0.19, 3), CEIL + 0.297                # the bay living 2 used before 12/22/2026; just south of the service feed, where the 8 in ducts are flat ovals; on the bottom chords
     XUP = RACK_X - 0.4                                                          # up through the deck under the rack
     runs.append(dict(id="study_pc_conduit", name="Desktop cable conduit", category="Low voltage", system="lowvolt.av", dia=2.4, mat="ent",
         points=[[XC, 10.8, CEIL + 0.11], [XC, 10.8, ZPC],   # the drop inside the wall to the box is not drawn (the pipe check counts any run in a wall as a clash)

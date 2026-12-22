@@ -114,3 +114,15 @@
 # rock wool closes round the cables that follow the roof slope (the straight ones get a slit in the batt)
 ^wire_\S+ \[\?\] vs framing\.insulation
 ^framing\.insulation\S* \[[^\]]*\] vs wire_\S+ \[\?\]
+# boxes behind the plates (12/22/2026): the studs are drawn on a typical 16 in layout, so some land on a box. The electrician nails the box beside
+# the real stud. The two kitchen ones sit inside a cabinet, the wet room one in the hollow under the niche's ledge
+^elec_(outlet|switch|data)_\d+ \[equipment [^\]]*\] vs (framing\.|cabinet\.|furniture\.wetroom1\.niche)
+^(framing\.|cabinet\.|furniture\.wetroom1\.niche)\S* \[[^\]]*\] vs elec_(outlet|switch|data)_\d+
+^(net_d\d|server_rack_outlet) \[[^\]]*\] vs framing\.
+^framing\.\S+ \[[^\]]*\] vs (net_d\d|server_rack_outlet) 
+# two switches back to back in the study wall, and the entry bench against its outlet box: a few mm, offset on site
+^elec_switch_07 \[[^\]]*\] vs elec_switch_12
+^furniture\.entry_bench \[[^\]]*\] vs elec_outlet_24
+# the server rack's cable bundle and the study's conduit come up through the deck under it
+^(attic\.deck|ceiling\.flat\.\d+) \[[^\]]*\] vs server_rack
+^study_pc_conduit \[pipe\] vs server_rack

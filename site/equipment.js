@@ -1937,12 +1937,12 @@ function buildTrusses(t) {
 
 // The box in the wall behind an outlet, switch or jack plate (owner, 12/22/2026): blue nail on box for power, orange for low
 // voltage, seen with the drywall off, from the bare attic side of a wall, or in a slice. Local frame as the plate's: z 0 is
-// the finished wall face, and the box front sits behind the drywall (right behind the plate where the framing is bare).
+// the finished wall face, and the box front sits behind the drywall; its back is 2 3/4 in from the face, like the real box.
 // Sizes are common new work boxes, ASSUMED until the rough in.
 const BOXED = { outlet: 1, switch_plate: 1, data_jack: 1, boost_timer: 1 };
 function deviceBox(g, it) {
   const [w, h] = it.size, wide = Math.min(2.25 + ((it.gangs || 1) - 1) * 1.81, Math.max(w - 0.3, 2.2)), tall = Math.min(3.7, h - 0.3);
-  const front = it.room === 'Attic' ? -0.6 : -0.7, deep = 2.6, low = it.builder === 'data_jack';
+  const front = -0.7, deep = 2.0, low = it.builder === 'data_jack';
   box(g, wide, tall, deep, low ? mat('low voltage box', 0xd9772b, 0.6, 0) : mat('device box', 0x2f63b8, 0.6, 0), 0, h / 2, front - deep / 2);
 }
 
