@@ -549,7 +549,7 @@ function linkRoom(R, how) {
 //   v=o|w|n  mode     p=x,y,z  camera (plan feet, z up)     t=x,y,z  orbit centre     a=yaw,pitch  walk look (deg)
 //   room=    room     night    cut=ft  height slice         crouch   hide=,show=  layers   info=  equipment id
 const SHARE_KEYS = ['v', 'p', 't', 'a', 'night', 'cut', 'crouch', 'hide', 'show', 'info'];
-const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Airvent', 'Trusses', 'Util', 'Sipscrews'];
+const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Wiring', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Airvent', 'Trusses', 'Util', 'Sipscrews'];
 const LAYER_DEFAULT = {};
 for (const k of LAYERS_ALL()) LAYER_DEFAULT[k] = $('l' + k).checked;
 const r1 = (n) => String(Math.round(n * 10) / 10);
@@ -1147,6 +1147,7 @@ function applyToggles() {
     show(equip.layers.lighting, layerOn('Lighting'));
     show(equip.layers.electrical, layerOn('Electrical'));
     show(equip.layers.lowvolt, layerOn('Lowvolt'));
+    show(equip.layers.wiring, layerOn('Wiring'));
     show(equip.layers.plantings, layerOn('Trees'));        // the trees the owner planted go with every other tree
     show(equip.layers.ducts, layerOn('Ducts'));
     show(equip.layers.trusses, layerOn('Trusses'));

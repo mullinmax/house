@@ -1700,7 +1700,7 @@ function place(g, it) {
 // polyline runs (pipes): points in plan feet, radius in inches
 function buildRun(run) {
   const g = new THREE.Group();
-  const m = run.mat === 'pe' ? pe() : run.mat === 'foam' ? foam() : run.mat === 'copper' ? copper() : run.mat === 'condensate' ? greyPlastic() : run.mat === 'pvc' ? whitePlastic() : run.mat === 'pex_hot' ? mat('PEX red', 0xc0322b, 0.5, 0) : run.mat === 'pex_cold' ? mat('PEX blue', 0x2c62b0, 0.5, 0) : run.mat === 'ent' ? mat('ENT blue', 0x2f6fd6, 0.55, 0) : run.mat === 'ser' ? mat('SER cable', 0x3b3d40, 0.7, 0) : pe();
+  const m = run.mat === 'pe' ? pe() : run.mat === 'foam' ? foam() : run.mat === 'copper' ? copper() : run.mat === 'condensate' ? greyPlastic() : run.mat === 'pvc' ? whitePlastic() : run.mat === 'pex_hot' ? mat('PEX red', 0xc0322b, 0.5, 0) : run.mat === 'pex_cold' ? mat('PEX blue', 0x2c62b0, 0.5, 0) : run.mat === 'ent' ? mat('ENT blue', 0x2f6fd6, 0.55, 0) : run.mat === 'ser' ? mat('SER cable', 0x3b3d40, 0.7, 0) : run.mat === 'nm14' ? mat('NM 14 white', 0xe9e6dc, 0.6, 0) : run.mat === 'nm12' ? mat('NM 12 yellow', 0xe6c428, 0.6, 0) : run.mat === 'nm10' ? mat('NM 10 orange', 0xe2761c, 0.6, 0) : run.mat === 'nm8' ? mat('NM 8 black', 0x252628, 0.6, 0) : pe();
   const r = (run.dia || 1.66) / 2 * IN;
   const pts = run.points.map((p) => plan(p[0], p[1], p[2]));
   for (let i = 0; i < pts.length - 1; i++) tube(g, pts[i], pts[i + 1], r, m);
@@ -1896,7 +1896,7 @@ function buildTrusses(t) {
 // Returns one group per layer plus byId, the semantic record behind every clickable thing.
 export function buildEquipment(data) {
   const root = new THREE.Group(); root.name = 'Equipment';
-  const layers = { appliances: new THREE.Group(), vehicles: new THREE.Group(), storage: new THREE.Group(), mechanical: new THREE.Group(), ducts: new THREE.Group(), fans: new THREE.Group(), lighting: new THREE.Group(), electrical: new THREE.Group(), lowvolt: new THREE.Group(), plantings: new THREE.Group(), site: new THREE.Group(), trusses: buildTrusses(data.trusses) };
+  const layers = { appliances: new THREE.Group(), vehicles: new THREE.Group(), storage: new THREE.Group(), mechanical: new THREE.Group(), ducts: new THREE.Group(), fans: new THREE.Group(), lighting: new THREE.Group(), electrical: new THREE.Group(), lowvolt: new THREE.Group(), wiring: new THREE.Group(), plantings: new THREE.Group(), site: new THREE.Group(), trusses: buildTrusses(data.trusses) };
   for (const [k, g] of Object.entries(layers)) { g.name = g.name || k; root.add(g); }
   const byId = {};
   for (const it of data.items || []) {
@@ -1930,6 +1930,13 @@ export function buildEquipment(data) {
     g.traverse((o) => { o.userData.equipId = run.info_of || run.id; o.userData.pass = true; });
     layers.mechanical.add(g);
     if (!run.info_of) byId[run.id] = { ...run, obj: g };
+  }
+  // PLANNED branch circuit cables (model/make_wiring.py, 12/22/2026): their own Wiring layer, off by default
+  for (const run of data.wiring || []) {
+    const g = buildRun(run); g.name = run.id;
+    g.traverse((o) => { o.userData.equipId = run.id; o.userData.pass = true; });
+    layers.wiring.add(g);
+    byId[run.id] = { ...run, obj: g };
   }
   for (const dc of data.ducts || []) {
     const g = buildDuct(dc); g.name = dc.id;

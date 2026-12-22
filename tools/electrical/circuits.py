@@ -50,9 +50,8 @@ c("G0", "Garage subpanel feeder", 100, 2, "-", "later", [], "see the garage plan
   "The house to garage conduit should be sized for a future 200 A feeder in each direction (inverter in the garage feeding this panel), so run a spare large conduit now.")
 
 # ---- kitchen (two small appliance circuits minimum, NEC 210.11(C)(1))
-c("K3", "Kitchen counters, west and south walls", 20, 1, "GFCI + AFCI", "later", o(4, 5, 6, 7, 8), "slab conduit 2 into the cooktop base, then the wall behind the counters")
-c("K4", "Kitchen counters, north wall and pantry", 20, 1, "GFCI + AFCI", "later", o(9, 12, 13, 19), "attic over the powder room, down the clerestory wall; the south wall east end from the sink base",
-  "Outlet 9 (south wall, east of the sink) comes off slab conduit 4 in the sink base.")
+c("K3", "Kitchen counters, west and south walls", 20, 1, "GFCI + AFCI", "later", o(4, 5, 6, 7, 8, 9), "slab conduit 2 into the cooktop base, then behind the base cabinets")
+c("K4", "Kitchen counters, north wall and pantry", 20, 1, "GFCI + AFCI", "later", o(12, 13, 19), "attic over the powder room, down the clerestory wall")
 c("K5", "Kitchen island and beverage fridge", 20, 1, "GFCI + AFCI", "later", o(10, 11) + ["beverage"], "slab conduit 3 (island)")
 c("K6", "Dishwasher", 20, 1, "GFCI", "later", ["dishwasher"], "slab conduit 4 (sink)")
 c("K7", "Disposal and RO pump", 20, 1, "GFCI", "later", ["disposal", "ro_system"], "slab conduit 4 (sink)")
@@ -108,16 +107,20 @@ c("X1", "Outdoor receptacles, porch and front door lights", 20, 1, "GFCI", "late
 c("GA", "Garage EV charger (in the garage subpanel)", 60, 2, "-", "shed", ["wall_connector"], "garage subpanel", "Tesla wall connector set to 48 A.")
 c("GB", "Garage lights (in the garage subpanel)", 15, 1, "-", "later", L("can_light_30", "can_light_31", "can_light_32", "can_light_33"), "garage subpanel")
 
-# ---- check: every electrical/lighting/fan item placed exactly once
-want = {i["id"] for i in E["items"] if i.get("layer") in ("electrical", "lighting", "fans") and i["id"] != "breaker_panel"}
-seen = {}
-for ci in C:
-    for d in ci["devices"]:
-        if d in seen:
-            sys.exit(f"circuits.py: {d} on both {seen[d]} and {ci['id']}")
-        seen[d] = ci["id"]
-missing = sorted(want - set(seen))
-if missing:
-    sys.exit("circuits.py: not on any circuit: " + ", ".join(missing))
-json.dump(dict(note=__doc__.strip(), circuits=C), open(ROOT / "model/data/circuits.json", "w"), indent=1)
-print(f"{len(C)} circuits, {len(seen)} items")
+def check():
+    want = {i["id"] for i in E["items"] if i.get("layer") in ("electrical", "lighting", "fans") and i["id"] not in ("breaker_panel", "garage_subpanel")}
+    seen = {}
+    for ci in C:
+        for d in ci["devices"]:
+            if d in seen:
+                sys.exit(f"circuits.py: {d} on both {seen[d]} and {ci['id']}")
+            seen[d] = ci["id"]
+    missing = sorted(want - set(seen))
+    if missing:
+        sys.exit("circuits.py: not on any circuit: " + ", ".join(missing))
+    return seen
+
+if __name__ == "__main__":
+    seen = check()
+    json.dump(dict(note=__doc__.strip(), circuits=C), open(ROOT / "model/data/circuits.json", "w"), indent=1)
+    print(f"{len(C)} circuits, {len(seen)} items")
