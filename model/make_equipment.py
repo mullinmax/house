@@ -2708,13 +2708,54 @@ _strap_return_stacks()
 
 _follow_drywall()
 
+# ------------------------------------------------------------------ Starlink dish on a post in the west yard (PLANNED, owner 12/22/2026)
+SL = CFG.get("starlink", {})
+if SL.get("enabled"):
+    from grade import ground
+    (SLX, SLY), (SLE_Y, SLE_Z), (SLP_X, SLP_Z) = SL["post"], SL["entry"], SL["psu"]
+    _gz, _gw, _bury = ground(SLX, SLY), ground(-0.6, SLE_Y), SL["bury_in"] / 12
+    _n = 12                                                                    # the trench follows the ground
+    _trench = [[SLX + (-0.35 - SLX) * k / _n, SLY + (SLE_Y - SLY) * k / _n] for k in range(_n + 1)]
+    _trench = [[x, y, (ground(x, y) if k < _n else _gw) - _bury] for k, (x, y) in enumerate(_trench)]
+    SL_BURIED = [[SLX, SLY, _gz + SL["post_height_in"] / 12 - 0.1]] + _trench + [[-0.35, SLE_Y, SLE_Z]]
+    SL_INSIDE = [[-0.35, SLE_Y, SLE_Z], [0.58, SLE_Y, SLE_Z], [0.58, SLE_Y, 8.6], [SLP_X, SLE_Y, 8.6], [SLP_X, UN + 0.06, 8.6], [SLP_X, UN + 0.06, SLP_Z + 0.63]]
+    _len = lambda q: sum(math.dist(u, v) for u, v in zip(q, q[1:]))
+    SL_LEN = _len(SL_BURIED) + _len(SL_INSIDE) + 10
+    _bits = "Trench about %d ft" % round(_len(_trench))
+    items.append(dict(id="starlink_dish", name="Starlink dish on a post", category="Network", system="lowvolt.network", room="Yard", layer="mechanical",
+        builder="starlink", size=SL["size_in"], at=[SLX, SLY, round(_gz, 3)], facing=0, tilt=SL["tilt_deg"], post=[SL["post_height_in"], SL["post_dia_in"]],
+        info=dict(model="Starlink Standard 4 (PLANNED, only if Starlink wins over the cellular service)",
+            specs=[["Size", "23.4 x 15.1 x 1.6 in, 6.4 lb. The smaller V5 (15.1 x 12 x 1.3 in, 2.4 lb) fits the same post"],
+                   ["Aim", f"North, tilted about {SL['tilt_deg']:g} degrees; the Starlink app sets the exact aim"], ["View", "110 degree cone"],
+                   ["Post", f"1-1/2 in steel pipe, {SL['post_height_in'] / 12:g} ft above ground, in a concrete footing below frost (about 3 ft)"],
+                   ["Line", f"{_bits} at {SL['bury_in']:g} in deep, conduit all the way. About {SL_LEN:.0f} ft of cable from dish to power supply, slack included; Starlink sells a 45 m (147 ft) one"]],
+            notes=["PLANNED (owner, 12/22/2026: a post in the yard to the west with a buried line, instead of on the house). The exact spot and height are ASSUMED.",
+                   "The buried line is Starlink's own cable, which carries the dish's power. It is not made to be buried bare, so it goes in conduit big enough to pull its plugs through, with a pull string.",
+                   "A second conduit or a spare Cat6 in the same trench costs little and would serve a cellular receiver on the same post.",
+                   "The conduit leaves room beside the geothermal trench (which leaves the house a few feet further north) and never crosses it. The traced loops and septic laterals are from drone photos, so have the lines marked before digging.",
+                   "An outdoor metal post and its cable need grounding and surge protection where the line enters the house. Ask the electrician.",
+                   "Scan the sky from the real spot with the Starlink app before digging: the trees in this model come from lidar and may have grown."],
+            links=[["Standard 4 spec sheet", "https://www.speedcast.com/wp-content/uploads/2026/05/Speedcast-specification_sheet_standard4-minirouter-May2026.pdf"],
+                   ["V5 spec sheet", "https://starlink.com/public-files/specification_sheet_starlink_V5.pdf"]],
+            placement=f"West yard, about {round(-SLX)} ft west of the house and {round(SLY - 52)} ft south of its southwest corner.")))
+    items.append(dict(id="starlink_psu", name="Starlink power supply", category="Network", system="lowvolt.network", room="Utility", layer="mechanical",
+        builder="generic", size=[3.9, 7.6, 1.4], at=[SLP_X, UN, SLP_Z], facing=180,
+        info=dict(model="Starlink power supply (PLANNED)", specs=[["Size", "7.6 x 3.9 x 1.4 in"], ["Power", "120 V, from the utility room's north wall outlet"], ["Out", "Ethernet to the router in the attic rack"]],
+            notes=["PLANNED, only if Starlink wins over the cellular service. Spot ASSUMED.", "In the utility room so the dish's cable reaches wherever the rack stands."],
+            placement="Utility room north wall, above the litter box.")))
+    runs.append(dict(id="starlink_riser", info_of="starlink_dish", dia=1.9, mat="condensate",                     # conduit up the wall, where the line comes in
+        points=[[-0.35, SLE_Y, round(_gw - 0.3, 3)], [-0.35, SLE_Y, SLE_Z], [-0.08, SLE_Y, SLE_Z]]))
+    STARLINK = dict(buried=SL_BURIED, inside=SL_INSIDE, length_ft=round(SL_LEN))
+else:
+    STARLINK = None
+
 out = dict(
     meta=dict(units="plan feet for positions, inches for sizes", generated_by="model/make_equipment.py",
               sources=["M-10 mechanical plan 07/30/2026 (preliminary)", "U-11 and U-12 sealed utility plans", "Geo-Hydro quotes the supplier's quotes", "Appliance shortlist 11/15/2026"],
               **FAN_META),
     levels=[dict(id="main", name="Main floor", cut_ft=8.85), dict(id="truss", name="Floor trusses", cut_ft=round(CEIL + TRUSS_IN / 12 - 0.03, 2)),
             dict(id="upper", name="Loft and attic", cut_ft=16.0), dict(id="all", name="Whole house", cut_ft=None)],
-    items=items, runs=runs, ducts=ducts, trusses=trusses)
+    items=items, runs=runs, ducts=ducts, trusses=trusses, **(dict(starlink=STARLINK) if STARLINK else {}))
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "models", "equipment.json")
 with open(path, "w") as f:
     json.dump(out, f, indent=1)

@@ -805,6 +805,18 @@ const BUILD = {
     cyl(g, w * 0.24, 0.12, darkPlastic(), 0, h / 2, d + 0.04, 'z', 24);
     return g;
   },
+  starlink(s, it = {}) {           // Starlink dish on a steel post in the yard (PLANNED). Origin on the ground under it, tilted to the front
+    const [w, l, t] = s, g = new THREE.Group(), tilt = new THREE.Group(), [h, dia] = it.post;
+    const blk = mat('mount black', 0x1c1d1f, 0.55, 0.3);
+    cyl(g, 5, 4, mat('post footing', 0x9a9994, 0.95, 0), 0, -1, 0, 'y', 28);                         // top of the concrete footing, 1 in proud
+    cyl(g, dia / 2, h, blk, 0, h / 2, 0, 'y', 24);
+    cyl(g, dia / 2 + 0.35, 5, greyPlastic(), 0, h - 3.5, 0, 'y', 24);                                // Starlink's pipe adapter
+    tilt.position.y = h + 0.6; tilt.rotation.x = THREE.MathUtils.degToRad(it.tilt || 0); g.add(tilt);
+    box(tilt, 3.6, 1.2, 6, greyPlastic(), 0, -0.5, 0);
+    column(tilt, w, t - 0.5, l, greyPlastic(), 0, (t - 0.5) / 2, 0, 1.2);                               // body
+    column(tilt, w - 0.1, 0.5, l - 0.1, mat('dish face', 0xe6e7e6, 0.45, 0), 0, t - 0.25, 0, 1.2);      // white face
+    return g;
+  },
   doorbell(s) {                    // wired video doorbell (PLANNED): a dark slim body, a lens and a round button
     const [w, h, d] = s, g = new THREE.Group();
     slab(g, w, h, d, darkPlastic(), 0, h / 2, d / 2, 0.4);

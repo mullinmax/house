@@ -601,6 +601,8 @@ NET_Y = 19.95
 PWR_PORTALS, PORTALS[:] = PORTALS[:], [BAYS[7], BAYS[30]]   # one bay over from the power crossings
 CLIMB[BAYS[7]] = 7.94                                # the kitchen's third register sits in the crossing's bay
 E["items"] = [i for i in E["items"] if not i["id"].startswith("net_")]
+if "starlink_psu" in items:
+    NET = NET + [dict(tag="SL", name="Starlink power supply", cables=1, item="starlink_psu", note="Only if Starlink wins over the cellular service.")]
 network, net_total = [], 0.0
 for k_n, dr in enumerate(NET):
     if "item" in dr:
@@ -640,6 +642,14 @@ for k_n, dr in enumerate(NET):
         info=dict(model=f"{dr['cables']} x Cat6 to the attic rack",
                   specs=[["To", dr["name"]], ["Cables", str(dr["cables"])]] + ([["Power", "PoE from the switch in the rack"]] if dr.get("poe") else []) + [["Length", f"About {L:.0f} ft each"]],
                   notes=notes)))
+# Starlink's own cable (PLANNED, owner 12/22/2026): from the dish's post under the west yard to its power supply in the utility
+# room. The Cat6 from there to the rack is drop SL above, routed like every other one.
+if "starlink" in E:
+    q = [[[round(v, 3) for v in p] for p in E["starlink"][k]] for k in ("buried", "inside")]
+    network.append(dict(id="wire_SLC", name="Starlink cable: post in the yard to the utility room", category="Ethernet (planned)", system="low_voltage", layer="ethernet",
+        mat="nm8", dia=0.35, points=q[0], paths=q, circuit="SLC", devices=["starlink_dish", "starlink_psu"],
+        info=dict(model="Starlink's own cable, in buried conduit (PLANNED)", specs=[["Length", f"About {E['starlink']['length_ft']} ft with slack, of the 45 m (147 ft) cable"], ["Power", "Carries the dish's power"]],
+                  notes=["PLANNED route, not as built.", "Seal the conduit where it comes through the insulated wall panel, and slope it down toward the yard."])))
 PORTALS[:] = PWR_PORTALS
 CLIMB.clear()
 E["ethernet"] = network
