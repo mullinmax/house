@@ -826,7 +826,7 @@ two_by_six = [ { axis = "x", at = 22.637, from = 0.4, to = 42.6, note = "wall B:
                { axis = "y", at = 31.352, from = 22.8, to = 34.7, note = "the living room east wall (the master bath's west wall) (owner 11/30/2026)" },
                { axis = "y", at = 11.893, from = 22.8, to = 34.7, note = "the hall 1 west wall. North of wall B, between bedroom 3 and hall 2, it is 2x4 (owner 11/30/2026)" } ]
 # 2x4 per the owner 11/30/2026: the bedroom 3 / hall 2 wall and the utility / powder wall. Walls A-11 draws 5 1/2 in that he did not name keep 5 1/2 in
-clerestory_wall = { built = true, stud_d_in = 5.5, plate_in = 108.5, note = "Wall A: a stick framed wall stands on the clerestory line, top of its top plate 9 ft 0 1/2 in (owner 11/20/2026). The model's SIP clerestory wall is drawn around it until we know what goes on top. Stud size ASSUMED 2x6." }
+clerestory_wall = { built = true, stud_d_in = 5.5, plate_in = 108.5, upper = true, note = "Wall A: 2x6 studs from the slab up to the low roof; only the part above the low roof, with the clerestory windows, is a SIP (owner 12/21/2026). The lower lift's top plate is 9 ft 0 1/2 in (owner 11/20/2026). How the lift from there to the low roof is framed (its plates, studs over the truss ends) is ASSUMED: 16 in on centre like the wall below." }
 
 [[framing.headers]]             # A1, pantry door
 at = [2.09, 34.89]
