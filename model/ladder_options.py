@@ -559,6 +559,28 @@ def mono_ladder(WX, WY):
                 bolt(*hd_, ax_, 1, d=0.5, h=0.15)
 
 
+def ledge_stair(xe, YW):
+    """The straight stair along the living room north wall and its loft level corner ledge: draws every part and bolt that
+    tools/ladder_drawings/ledge_geom.py lists (check_ledge.py tests the same list)."""
+    sys.path.insert(0, os.path.join(HERE, "..", "tools", "ladder_drawings"))
+    import ledge_geom as G
+    P = lambda q: (xe + (q[0] - G.UW) / 12, YW + q[1] / 12, q[2] / 12)
+
+    def rod(mat, p0, p1, r, n, smooth):
+        prism(mat, [P(q) for q in G.ring3(p0, p1, r, n)], tuple((b - a) / 12 for a, b in zip(p0, p1)), smooth)
+    parts, bolts = G.build()
+    for p_ in parts:
+        for s_ in p_["solids"]:
+            if s_[0] == "prism":
+                prism(p_["mat"], [P(q) for q in s_[1]], tuple(c / 12 for c in s_[2]), s_[3])
+            else:
+                rod(p_["mat"], s_[1], s_[2], s_[3], min(48, max(16, round(2 * math.pi * s_[3] / 0.2))), True)
+    for b_ in bolts:
+        for p0, p1, r_, n in G.bolt_ends(b_):
+            rod(G.ZN, p0, p1, r_, n, n > 6)
+    return G
+
+
 def _ladder_options():
     global RAIL_SPAN, LADDER_CLIMBS
     W = ly1 - ly0
@@ -570,6 +592,10 @@ def _ladder_options():
         side=("Ships ladder along the east wall", "Climbs north along the bath 1 wall to a balcony landing at loft level in the north east corner."),
         corner=("Narrow ships ladder with a corner landing", "Five risers east along the south wall to a landing in the corner, eight more north along the bath 1 wall to a balcony at loft level. 20 in clear between the rails."),
     winder=("Narrow ships ladder with winder steps in the corner", "Four treads east along the south wall, three wedge treads turn the corner, then straight north along the bath 1 wall to a balcony at loft level. No landing below the loft."),
+    north=("Straight stair along the living room north wall", "MOCKUP (owner 12/21/2026): a normal stair, Ohio limits (8 1/4 in risers, 9 in treads), climbing east along the north wall from near the hall pocket door to the loft's north west corner."),
+    north_turn=("Stair along the north wall with a corner landing", "MOCKUP (owner 12/21/2026): a normal stair east along the north wall to a landing in the north east corner, then a short flight south along the bath 1 wall to a balcony at loft level, where the roof is high enough."),
+    north_mono=("Center stringer stair along the north wall with a corner landing", "MOCKUP round 2 (owner 12/21/2026): one square steel tube under the middle of the treads like the ships ladder, east along the north wall to a cantilevered landing in the north east corner, then south along the bath 1 wall to a balcony at loft level."),
+    north_ledge=("Stair along the living room north wall to a corner ledge", "The owner's pick 12/21/2026: one straight run on a center steel tube, from near the hall pocket door up to a small ledge at loft level in the north east corner. Built like the ships ladder: bolted, no welding."),
     alt=("Alternating tread stair, 68 degrees", "Paddle treads, one foot per tread. Steeper than R311.7.12 allows for a ships ladder."))
     r_lad = rec("loft.ladder", "stair", LAD_INFO[DESIGN][0], "interior", room="Loft", info=dict(model=LAD_INFO[DESIGN][0], notes=[LAD_INFO[DESIGN][1], "MOCKUP option, 11/21/2026."]))
 
@@ -726,6 +752,186 @@ def _ladder_options():
                                  (XL + 0.2, yb_ + 0.12, FL - 0.62), (XL + 0.45, yb_ + 0.12, FL - 0.5), (EDGE_X, yb_ + 0.12, FL - 2.2), (EDGE_X, yb_ + 0.12, FL - 2.5)])
         RAIL_SPAN = [(LY0 + 0.1, yt0 - 0.05), (yt1 + 0.06, LY1 - 0.1)]
         print("winder ladder: foot x", round(XL - (n_lo - 1) * GO, 3), "top landing y", round(yt0, 2), round(yt1, 2), "upper risers", n_up, "upper start", round(zu * 12, 1))
+    elif DESIGN in ("north", "north_turn"):
+        # Owner 12/21/2026: what would a normal rise and run stair along the living room north wall look like, climbing toward the hall
+        # pocket door, with an L couch wrapping under its high end? Ohio's residential code keeps 8 1/4 in risers and 9 in treads (the
+        # IRC's 7 3/4 / 10 would run 2 ft longer and put the foot at the pocket door). 36 in clear width, closed oak risers (4 in sphere),
+        # 3/8 in black steel plate stringers, the handrail on the open side's guard. MOCKUP only.
+        nrn = int(LOFT.get("north_risers", 15))
+        ri = FL / nrn
+        gon = LOFT.get("north_going_in", 9.0) / 12
+        nos = 1.0 / 12                                            # tread nosing past the riser below
+        wn = LOFT.get("north_width_in", 37.5) / 12                # overall: 36 3/4 in treads between the plates
+        YN = 22.866 + 0.04                                        # north wall drywall face, plus a hair
+        turn = DESIGN == "north_turn"
+        n_lo = int(LOFT.get("north_lower_risers", 11)) if turn else nrn
+        XL = EDGE_X - wn if turn else EDGE_X                      # riser face of the lower flight's top (the landing edge, or the loft edge)
+        ox = XL - (n_lo - 1) * gon - nos                          # first nosing
+        PK = 0.5 / 12
+
+        def risers(T, z0, nr, u_top):
+            """closed 3/4 in oak riser under each nosing, nos behind it"""
+            for k in range(1, nr + 1):
+                uk = (k - 1) * gon + nos
+                lbx("White Oak", T, uk, uk + 0.0625, SW + 0.005, wn - SW - 0.005, z0 + (k - 1) * ri, z0 + k * ri - 0.12)
+
+        def pickets(T, f, u0, u1, v):
+            n_ = max(2, int((u1 - u0) / 0.33))
+            for i_ in range(1, n_):
+                u_ = u0 + (u1 - u0) * i_ / n_
+                lbx("Black Metal", T, u_ - PK / 2, u_ + PK / 2, v - PK / 2, v + PK / 2, f["zt"](u_), f["zn"](u_) + HR - 0.13)
+
+        # lower flight (the whole stair when straight), east along the north wall
+        T1 = lad_T(ox, YN, (1, 0))
+        f1 = flight(T1, 0.0, n_lo, ri, gon, gon + nos, wn, smat="Black Metal", top_nosing=not turn, top_td=nos + 0.01, rail_v=(wn - SW / 2,), sdepth=1.0)
+        risers(T1, 0.0, n_lo, None)
+        pickets(T1, f1, 0.0, (n_lo - 1) * gon, wn - SW / 2)
+        info = [["Risers", f"{nrn} at {ftin(ri)} (Ohio max 8 1/4 in)"], ["Treads", f"{ftin(gon)} going plus a 1 in nosing (Ohio min 9 in)"],
+                ["Angle", f"{math.degrees(math.atan(ri / gon)):.0f}\u00b0"], ["Width", f"{ftin(wn)} overall, {ftin(wn - 2 * SW)} treads, 36 in min"],
+                ["Foot", f"first nosing {ftin(ox - 16.664)} from the hall wall (pocket door)"]]
+        if not turn:
+            RAIL_SPAN = [(YN + wn + 0.05, LY1 - 0.1)]
+            LADDER_CLIMBS = [dict(id="loft.ladder", rect=[rnd(ox), rnd(YN), rnd(EDGE_X), rnd(YN + wn)], axis="x", z0=0.0, z1=FL)]
+            hd = [north_roof_z(y_) - FL for y_ in (YN, YN + wn)]
+            info.append(["Headroom at the top", f"{ftin(hd[0])} at the wall to {ftin(hd[1])} at the open side (code 6' 8\")"])
+        else:
+            zp = n_lo * ri
+            n_up = nrn - n_lo
+            # corner landing at zp, hung on ledgers off the north and bath 1 walls (free corner: engineer to size, or a post)
+            box("White Oak", XL - nos, EDGE_X - 0.002, YN, YN + wn, zp - 0.12, zp)
+            box("Black Metal", XL - nos + 0.05, XL + 0.25, YN, YN + wn, zp - 0.62, zp - 0.12)          # west beam
+            box("Black Metal", XL, EDGE_X - 0.002, YN + wn - 0.25, YN + wn, zp - 0.62, zp - 0.12)       # south beam
+            box("Black Metal", XL - nos - 0.06, XL - nos + 0.06, YN + wn - 0.12, YN + wn, zp - 0.62, zp + HR)   # corner newel (stops at the landing)
+            # upper flight, south along the bath 1 wall: local v runs west from the wall
+            yo = YN + wn - nos
+            T2 = lad_T(EDGE_X - 0.04, yo, (0, 1))
+            f2 = flight(T2, zp, n_up, ri, gon, gon + nos, wn, smat="Black Metal", top_nosing=False, rail_v=(wn - SW / 2,), sdepth=1.0)
+            risers(T2, zp, n_up, None)
+            pickets(T2, f2, 0.0, (n_up - 1) * gon, wn - SW / 2)
+            yb0 = yo + (n_up - 1) * gon + nos
+            yb1 = yb0 + LOFT.get("north_balcony_in", 37.0) / 12
+            box("White Oak", XL - nos, EDGE_X - 0.002, yb0 - nos, yb1, FL - 0.12, FL)
+            box("Black Metal", XL, XL + 0.25, yb0, yb1, FL - 0.62, FL - 0.12)
+            box("Black Metal", XL, EDGE_X - 0.002, yb1 - 0.25, yb1, FL - 0.62, FL - 0.12)
+            guard(XL - nos, XL - nos + 0.08, yb0, yb1, FL)
+            guard(XL - nos, EDGE_X - 0.05, yb1 - 0.08, yb1, FL)
+            for yb_ in (yb0 + 0.3, yb1 - 0.3):                   # knee brackets to the bath 1 wall
+                hexa("Black Metal", [(XL + 0.2, yb_, FL - 0.74), (XL + 0.45, yb_, FL - 0.62), (EDGE_X, yb_, FL - 2.3), (EDGE_X, yb_, FL - 2.6),
+                                     (XL + 0.2, yb_ + 0.12, FL - 0.74), (XL + 0.45, yb_ + 0.12, FL - 0.62), (EDGE_X, yb_ + 0.12, FL - 2.3), (EDGE_X, yb_ + 0.12, FL - 2.6)])
+            RAIL_SPAN = [(LY0 + 0.1, yb0 - 0.05), (yb1 + 0.06, LY1 - 0.1)]
+            LADDER_CLIMBS = [dict(id="loft.ladder", rect=[rnd(ox), rnd(YN), rnd(XL), rnd(YN + wn)], axis="x", z0=0.0, z1=rnd(zp)),
+                             dict(id="loft.ladder", rect=[rnd(XL), rnd(YN + wn), rnd(EDGE_X), rnd(yb0)], axis="y", z0=rnd(zp), z1=FL, pad=0.7)]
+            info += [["Corner landing", f"{ftin(zp)} up, {ftin(zp - 0.62)} clear under it"], ["Upper flight", f"{n_up} risers south along the bath 1 wall"],
+                     ["Balcony", f"{ftin(yb1 - yb0)} deep at loft level, y {yb0:.2f} to {yb1:.2f}"],
+                     ["Headroom at the top", f"{ftin(north_roof_z(yb0) - FL)} at the balcony's north edge (code 6' 8\")"]]
+            print("north_turn: landing", round(zp * 12, 1), "in; balcony y", round(yb0, 2), round(yb1, 2))
+        r_lad["info"]["specs"] = info
+        print("north stair: foot (first nosing) x", round(ox, 3), "riser", round(ri * 12, 2), "in; EDGE_X", round(EDGE_X, 3))
+    elif DESIGN == "north_ledge":
+        YW = max(r_[3] for r_ in INT_RECTS if r_[0] < 20 < r_[1] and 22.5 < r_[3] < 23.2)      # the north wall's drywall face
+        G = ledge_stair(EDGE_X, YW)
+        ox = EDGE_X - G.UW / 12                                   # first nosing
+        RAIL_SPAN = []                                            # its loft railing is in the parts list
+        LADDER_CLIMBS = [dict(id="loft.ladder", rect=[rnd(ox), rnd(YW + G.N0 / 12), rnd(EDGE_X - G.LEN / 12), rnd(YW + G.N1 / 12)], axis="x", z0=0.0, z1=FL)]
+        hd = lambda n: ftin(north_roof_z(YW + n / 12) - FL)
+        r_lad["info"]["specs"] = [["Risers", f"{G.NR} at {ftin(G.RI / 12)}, one straight run"], ["Treads", f"{G.NR - 1}, {ftin(G.TD / 12)} deep, {ftin(G.GO / 12)} nosing to nosing"],
+                                  ["Angle", f"{math.degrees(G.ANG):.0f}\u00b0"], ["Width", f"{ftin(G.WN / 12)} treads, {ftin(G.GAP / 12)} off the wall"],
+                                  ["Foot", f"first nosing {ftin(ox - 16.664)} from the hall wall"], ["Ledge", f"{ftin(G.LEN / 12)} x {ftin(G.ND / 12)} at loft level"],
+                                  ["Headroom on the ledge", f"{hd(G.N0)} at the wall edge, {hd(G.NC)} at the middle, {hd(G.N1)} at the open side"], ["Handrails", f"both sides, {ftin(G.HR / 12)} above the nosings"]]
+        r_lad["info"]["notes"] = [LAD_INFO[DESIGN][1], "Steeper than a normal stair, so it follows the ships ladder rules (IRC R311.7.12: riser 9 1/2 in max, going 5 in min, handrails both sides, loft of 200 sq ft or less).",
+                                  "The ledge needs solid blocking behind its bolts in the north wall, the loft edge and the bath wall. PRELIMINARY: an engineer must check it before it is built."]
+        print("north ledge stair: foot x", round(ox, 3), "headroom in", [round((north_roof_z(YW + n / 12) - FL) * 12, 1) for n in (0, G.N0, G.NC, G.N1)])
+    elif DESIGN == "north_mono":
+        # Round 2 (owner 12/21/2026): keep the north east corner landing, keep the foot where the straight stair had it (not nearer the pocket
+        # door), steeper if needed, and build it like the ships ladder: ONE square tube under the middle of the treads, oak treads on bracket
+        # seats, an oak lip behind each tread so no 4 in sphere passes, pipe rail and pickets on the open side. The landing and the balcony
+        # are cantilevered off the walls (ledgers plus knee brackets), no posts to the floor. MOCKUP only.
+        nrn = int(LOFT.get("north_risers", 15))
+        ri = FL / nrn
+        gon = LOFT.get("north_going_in", 9.0) / 12
+        nos = LOFT.get("north_nosing_in", 1.0) / 12
+        td = gon + nos
+        wn = LOFT.get("north_width_in", 37.0) / 12
+        ships = bool(LOFT.get("north_ships", False))             # ships ladder rules: rails both sides
+        n_lo = int(LOFT.get("north_lower_risers", 11))
+        n_up = nrn - n_lo
+        YN = 22.866 + 0.04
+        XL = EDGE_X - LOFT.get("north_landing_in", wn * 12) / 12
+        ox = XL - (n_lo - 1) * gon - nos                          # first nosing
+        tt, MT = 1.75 / 12, 4.0 / 12                              # oak tread, 4 x 4 tube
+        sl = ri / gon
+        ang = math.atan(sl)
+        pl = MT / math.cos(ang)                                   # tube depth measured plumb
+
+        def mono_flight(T, z0, nr, head_z):
+            """treads 1..nr-1 on a centre tube; the tube runs from the floor (or landing) to under the platform at head_z"""
+            vc = wn / 2
+            zt = lambda u: z0 + ri - tt + (u - td / 2) * sl - 0.02      # tube top, just under the tread bottoms at mid tread
+            u0 = (z0 - zt(0) ) / sl                                    # where the tube top meets the floor plane z0
+            u0 = min(u0, -0.05)
+            u1 = (head_z - zt(0)) / sl                                 # tube top meets the platform underside
+            fl = lambda u: max(z0 + 0.003, zt(u) - pl)
+            ft = lambda u: max(fl(u) + 0.01, min(zt(u), head_z - 0.003))
+            cuts = [u0, u0 + pl / sl, u1, u1 + pl / sl]
+            for ua, uc in zip(cuts, cuts[1:]):
+                lhx("Black Metal", T, [(ua, vc - MT / 2, fl(ua)), (uc, vc - MT / 2, fl(uc)), (uc, vc - MT / 2, ft(uc)), (ua, vc - MT / 2, ft(ua)),
+                                       (ua, vc + MT / 2, fl(ua)), (uc, vc + MT / 2, fl(uc)), (uc, vc + MT / 2, ft(uc)), (ua, vc + MT / 2, ft(ua))])
+            lbx("Black Metal", T, u0 - 0.02, u0 + pl / sl + 0.15, vc - 0.3, vc + 0.3, z0, z0 + 0.03)              # base plate
+            for k in range(1, nr):
+                uk = (k - 1) * gon
+                zb = z0 + k * ri - tt
+                lbx("White Oak", T, uk, uk + td, 0.0, wn, zb, zb + tt)
+                for vb in (vc - MT / 2 - 0.021, vc + MT / 2):                                            # bracket pair, 1/4 in plates
+                    lhx("Black Metal", T, [(uk + 0.08, vb, zb - 0.002), (uk + td - 0.08, vb, zb - 0.002), (uk + td - 0.08, vb, zt(uk + td - 0.08) - 0.12), (uk + 0.08, vb, zt(uk + 0.08) - 0.12),
+                                           (uk + 0.08, vb + 0.021, zb - 0.002), (uk + td - 0.08, vb + 0.021, zb - 0.002), (uk + td - 0.08, vb + 0.021, zt(uk + td - 0.08) - 0.12), (uk + 0.08, vb + 0.021, zt(uk + 0.08) - 0.12)])
+                lbx("Black Metal", T, uk + 0.08, uk + td - 0.08, vc - MT / 2 - 0.4, vc + MT / 2 + 0.4, zb - 0.02, zb - 0.002)   # seat bar
+                lip = ri - tt - 3.75 / 12                                                                     # 4 in sphere: lip on the back of the tread
+                if lip > 0.02:
+                    lbx("White Oak", T, uk + td - 0.0625, uk + td, 0.0, wn, zb + tt, zb + tt + lip)
+            if z0 < 0.01:                                                                                     # lip on the slab under the first tread
+                lbx("White Oak", T, -gon + td - 0.0625, -gon + td, 0.0, wn, 0.0, max(0.02, ri - tt - 3.75 / 12))
+            # rails: open side on pipe posts with pickets, wall side on brackets for a ships ladder
+            fr = flight(T, z0, nr, ri, gon, td, wn, treads=(), stringers=False, top_nosing=False, rail_v=(wn - 0.06,), posts=())
+            for k in range(1, nr):
+                uk = (k - 1) * gon
+                for du in ((0.12, td / 2 + 0.06) if td > 0.6 else (td / 2,)):
+                    lbx("Black Metal", T, uk + du - 0.02, uk + du + 0.02, wn - 0.08, wn - 0.04, z0 + k * ri, fr["zn"](uk + du) + HR - 0.13)
+            if ships:
+                flight(T, z0, nr, ri, gon, td, wn, treads=(), stringers=False, top_nosing=False, rail_v=(0.2,), posts=())
+
+        T1 = lad_T(ox, YN, (1, 0))
+        zp = n_lo * ri
+        mono_flight(T1, 0.0, n_lo, zp - 0.5)
+        # corner landing: oak deck on a steel frame, ledgers on the north and bath 1 walls, cantilevered (owner 12/21/2026 "ledge, cantilever")
+        box("White Oak", XL - nos, EDGE_X - 0.002, YN, YN + wn, zp - tt, zp)
+        box("Black Metal", XL, XL + 0.25, YN, YN + wn, zp - 0.5, zp - tt)
+        box("Black Metal", XL, EDGE_X - 0.002, YN + wn - 0.25, YN + wn, zp - 0.5, zp - tt)
+        hexa("Black Metal", [(XL + 0.05, YN, zp - 0.5), (XL + 0.17, YN, zp - 0.5), (XL + 1.4, YN, zp - 1.75), (XL + 1.28, YN, zp - 1.75),
+                             (XL + 0.05, YN + 0.1, zp - 0.5), (XL + 0.17, YN + 0.1, zp - 0.5), (XL + 1.4, YN + 0.1, zp - 1.75), (XL + 1.28, YN + 0.1, zp - 1.75)])   # knee brace to the north wall
+        hexa("Black Metal", [(EDGE_X, YN + wn - 0.05, zp - 0.5), (EDGE_X, YN + wn - 0.17, zp - 0.5), (EDGE_X, YN + wn - 1.4, zp - 1.75), (EDGE_X, YN + wn - 1.28, zp - 1.75),
+                             (EDGE_X - 0.1, YN + wn - 0.05, zp - 0.5), (EDGE_X - 0.1, YN + wn - 0.17, zp - 0.5), (EDGE_X - 0.1, YN + wn - 1.4, zp - 1.75), (EDGE_X - 0.1, YN + wn - 1.28, zp - 1.75)])
+        yo = YN + wn - nos
+        T2 = lad_T(EDGE_X - 0.01, yo, (0, 1))
+        mono_flight(T2, zp, n_up, FL - 0.5)
+        yb0 = yo + (n_up - 1) * gon + nos
+        yb1 = yb0 + LOFT.get("north_balcony_in", 36.0) / 12
+        box("White Oak", XL - nos, EDGE_X - 0.002, yb0 - nos, yb1, FL - tt, FL)
+        box("Black Metal", XL, XL + 0.25, yb0, yb1, FL - 0.5, FL - tt)
+        box("Black Metal", XL, EDGE_X - 0.002, yb1 - 0.25, yb1, FL - 0.5, FL - tt)
+        guard(XL - nos, XL - nos + 0.08, yb0, yb1, FL)
+        guard(XL - nos, EDGE_X - 0.05, yb1 - 0.08, yb1, FL)
+        for yb_ in (yb0 + 0.3, yb1 - 0.3):
+            hexa("Black Metal", [(XL + 0.2, yb_, FL - 0.62), (XL + 0.45, yb_, FL - 0.5), (EDGE_X, yb_, FL - 2.3), (EDGE_X, yb_, FL - 2.6),
+                                 (XL + 0.2, yb_ + 0.1, FL - 0.62), (XL + 0.45, yb_ + 0.1, FL - 0.5), (EDGE_X, yb_ + 0.1, FL - 2.3), (EDGE_X, yb_ + 0.1, FL - 2.6)])
+        RAIL_SPAN = [(LY0 + 0.1, yb0 - 0.05), (yb1 + 0.06, LY1 - 0.1)]
+        LADDER_CLIMBS = [dict(id="loft.ladder", rect=[rnd(ox), rnd(YN), rnd(XL), rnd(YN + wn)], axis="x", z0=0.0, z1=rnd(zp)),
+                         dict(id="loft.ladder", rect=[rnd(XL), rnd(YN + wn), rnd(EDGE_X), rnd(yb0)], axis="y", z0=rnd(zp), z1=FL, pad=0.7)]
+        r_lad["info"]["specs"] = [["Risers", f"{nrn} at {ftin(ri)}: {n_lo} east along the north wall, {n_up} south along the bath 1 wall"],
+                                  ["Treads", f"{ftin(td)} deep, {ftin(gon)} nosing to nosing"], ["Angle", f"{math.degrees(ang):.0f}\u00b0"],
+                                  ["Width", ftin(wn)], ["Corner landing", f"{ftin(zp)} up"], ["Balcony", f"{ftin(yb1 - yb0)} deep, roof {ftin(north_roof_z(yb0) - FL)} above it"],
+                                  ["Foot", f"first nosing {ftin(ox - 16.664)} from the hall wall"]]
+        print("north_mono: foot x", round(ox, 3), "=", round((ox - 16.664) * 12, 1), "in from hall wall; angle", round(math.degrees(ang), 1),
+              "landing", round(zp * 12, 1), "in; balcony", round(yb0, 2), round(yb1, 2), "roof over balcony edge", round((north_roof_z(yb0) - FL) * 12, 1))
     elif DESIGN == "alt":
         ang = LOFT.get("ladder_alt_deg", 68.0)
         go_a = RI / math.tan(math.radians(ang))

@@ -830,6 +830,7 @@ YS = YE + 0.75
 XL, XLV = bay(28.0), bay(26.7)                     # laundry and living 1 in neighbouring bays: at 16 in on centre one bay is too narrow for both
 # The elbow moved east of this bay (owner, 11/19/2026), so these two leave the west face of the trunk's north to south leg, run about
 # a foot west on the deck and then drop into the bay as before.
+LEDGE = CFG["loft"].get("ladder_design") == "north_ledge"      # the loft stair's corner ledge (owner, 12/21/2026) hangs right over living 2's register, which drops 1 1/4 in to clear its frame
 def drop_w(x, y0, ys):
     return [[XJ - 0.6, y0, DECK + 0.45], [x, y0, DECK + 0.45], [x, y0 + 0.25, ZT], [x, ys, ZT]]
 supply("s_laundry", "Laundry", 40, 6, drop_w(XL, 15.9, 19.0), dict(at=[XL, 19.0, CEIL - 0.02], size=[10, 6]))
@@ -837,7 +838,7 @@ supply("s_living1", "Living", 70, 7, drop_w(XLV, 15.2, 21.4) + [[bay(23.7), 21.4
        "Drops in the bay west of the laundry supply, then crosses the trusses west under the study returns to keep the register near where M-10 has it. "
        "7 in (owner, 11/18/2026): at 6 in this was the weakest supply in the house. The owner measured the web openings (11/20/2026): a 7.4 in circle fits, so 7 in passes.")
 ducts[-1]["cross_ok"] = 7                          # tools/truss_clash.py: this run may cross the trusses at 7 in
-supply("s_living2", "Living", 70, 7, drop(bay(29.7), YS, 22.62), dict(at=[bay(29.7), 22.9, ZT], size=[12, 6], wall=S),
+supply("s_living2", "Living", 70, 7, drop(bay(29.7), YS, 22.62), dict(at=[bay(29.7), 22.9, ZT - (0.1 if LEDGE else 0)], size=[12, 6], wall=S),
        "Hall 1 has no supply of its own (owner, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening.")
 XC1 = bay(38.7)                                   # the closet's east bay (owner, 12/7/2026): it was over the west wall shelving; here it sits over the open floor of the
 supply("s_closet1", "Closet 1", 33, 6, drop(XC1, YS, 19.2, ztop(6)), dict(at=[XC1, 19.2, CEIL - 0.02], size=[6, 10]),   # east bay, next to the exterior wall, and its air crosses the closet on the way out
@@ -2155,8 +2156,9 @@ if "corner" in _HL:
 _sc = ("Wall sconce, black arm and linen drum shade, E26 socket (style to pick)", [["Bulb", "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"], ["Control", "Bound to the room switch with the wafers"]],
        ["Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall."])
 for _id, _rm, _x, _y, _z, _f, _note in (
-        ("sconce_living_w", "Living", 24.2, built_face(22.866, "y", 24.2), 5.25, 180, "Over the couch, west of the picture."),
-        ("sconce_living_e", "Living", 28.6, built_face(22.866, "y", 28.6), 5.25, 180, "Over the couch, east of the picture."),
+        ("sconce_living_w", "Living", *((18.55, built_face(22.866, "y", 18.55)) if LEDGE else (24.2, built_face(22.866, "y", 24.2))), 5.25, 180,
+         "Between the hall pocket door and the foot of the loft stair, lighting the first treads (moved from x 24.2, where the treads now pass, owner 12/21/2026)." if LEDGE else "Over the couch, west of the picture."),
+        ("sconce_living_e", "Living", 28.6, built_face(22.866, "y", 28.6), 5.25, 180, "Over the couch, under the loft stair's ledge." if LEDGE else "Over the couch, east of the picture."),
         ("sconce_bed1_n", "Bedroom 1", 42.542, 2.55, 4.75, 270, "Bedside, over the north nightstand, reading height."),
         ("sconce_bed1_s", "Bedroom 1", 42.542, 9.45, 4.75, 270, "Bedside, over the south nightstand, reading height."),
         ("sconce_bed2", "Bedroom 2", 15.904, 6.6, 4.75, 270, "Bedside, over the nightstand."),
