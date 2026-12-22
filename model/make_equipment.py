@@ -1608,7 +1608,7 @@ items.append(dict(id="server_rack", name="Server rack", category="Network", syst
                "Two side by side: a second one fits to the west, about 9 in further out to clear the master shower exhaust, and leaves about 2 ft to walk past between it and the loft wall.",
                "You kneel at it: the attic is about 3-1/2 ft high at its back and 4-1/2 ft at its front.",
                "Heat: a small home rack gives off roughly 200 to 600 W all the time, more with the desktop in it. This end of the attic is far from the heat pump water heater, which used to "
-               "draw the rack's warm air in, and it is beside the master bedroom and loft. A small transfer grille or fan may be wanted if it runs warm (ask the HVAC designer).",
+               "draw the rack's warm air in, and it is beside the master bedroom and loft. The owner is fine with the attic's temperature swinging near the rack (11/29/2026), so no return grille is planned.",
                "Noise: it stands over the master closet and beside the master bedroom's attic wall, so quiet fans matter more here than at the west end.",
                "Weight: a loaded 15U rack can reach 200 to 350 lb. The plywood pad spreads it over two trusses close to their bearing on the master bedroom wall; ask the truss maker what it takes.",
                "For Home Assistant later: a UPS with a network card or USB reports power and runtime, and a temperature sensor on the rack shows how warm the attic gets."],
