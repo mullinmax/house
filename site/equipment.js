@@ -1702,9 +1702,11 @@ function buildRun(run) {
   const g = new THREE.Group();
   const m = run.mat === 'pe' ? pe() : run.mat === 'foam' ? foam() : run.mat === 'copper' ? copper() : run.mat === 'condensate' ? greyPlastic() : run.mat === 'pvc' ? whitePlastic() : run.mat === 'pex_hot' ? mat('PEX red', 0xc0322b, 0.5, 0) : run.mat === 'pex_cold' ? mat('PEX blue', 0x2c62b0, 0.5, 0) : run.mat === 'ent' ? mat('ENT blue', 0x2f6fd6, 0.55, 0) : run.mat === 'ser' ? mat('SER cable', 0x3b3d40, 0.7, 0) : run.mat === 'nm14' ? mat('NM 14 white', 0xe9e6dc, 0.6, 0) : run.mat === 'nm12' ? mat('NM 12 yellow', 0xe6c428, 0.6, 0) : run.mat === 'nm10' ? mat('NM 10 orange', 0xe2761c, 0.6, 0) : run.mat === 'nm8' ? mat('NM 8 black', 0x252628, 0.6, 0) : pe();
   const r = (run.dia || 1.66) / 2 * IN;
-  const pts = run.points.map((p) => plan(p[0], p[1], p[2]));
-  for (let i = 0; i < pts.length - 1; i++) tube(g, pts[i], pts[i + 1], r, m);
-  for (let i = 1; i < pts.length - 1; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(r * 1.15, 12, 8), m); s.position.copy(pts[i]); g.add(s); }
+  for (const line of run.paths || [run.points]) {    // a planned circuit is a tree: one polyline per branch
+    const pts = line.map((p) => plan(p[0], p[1], p[2]));
+    for (let i = 0; i < pts.length - 1; i++) tube(g, pts[i], pts[i + 1], r, m);
+    for (let i = 1; i < pts.length - 1; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(r * 1.15, 12, 8), m); s.position.copy(pts[i]); g.add(s); }
+  }
   return g;
 }
 
