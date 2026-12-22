@@ -2120,6 +2120,7 @@ def lazy_susan(run, r, u0, u1, mat):
 def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
     KK = run.run.get("kick_in", KICK * 12) / 12          # toe kick height: 4 in, 5 in on the fridge wall run for the robot vacuum (owner 12/21/2026)
     d = depth; zt = CTR_Z - CTR_T
+    cd = run.run.get("counter_depth", d + 0.18)          # counter edge off the wall
     rid = f"cabinet.{rn}.{k}"
     nm = f"{UNIT_NAMES.get(typ, typ)}, {RUN_NAMES.get(rn, rn)}"
     r = rec(rid, "cabinet", nm, "interior", room="Kitchen",
@@ -2190,7 +2191,7 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
             run.box(mat, b0, b1, 0, d, 0, bt)
         run.box(mat, u0 + 0.0625, u1 - 0.0625, 0, 0.0625, 0, bt)
         if counter:
-            run.box("Counter", u0, u1, 0, d + 0.18, zt, CTR_Z)
+            run.box("Counter", u0, u1, 0, cd, zt, CTR_Z)
         stack(run, r, u0, u1, bt, zt, d, mat, [1])
         shaker(run, r, u0, u1, KK, bt, d, mat, "door", "R", moves="door")
         return
@@ -2198,7 +2199,7 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         run.box(mat, u0, u1, 0, d, KK, zt)
         run.box(mat, u0, u1, 0, d - 0.25, 0, KK)
     if counter:
-        run.box("Counter", u0, u1, 0, d + 0.18, zt, CTR_Z)
+        run.box("Counter", u0, u1, 0, cd, zt, CTR_Z)
     if typ == "blind":
         return
     if typ == "dishwasher":
