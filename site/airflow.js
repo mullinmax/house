@@ -247,6 +247,7 @@ export function createAirflow({ THREE, scene, base = 'models/airflow/', clip = (
 
   return {
     group,
+    get on() { return on; },
     get loaded() { return !!P; },
     get rooms() { return rooms; },
     async set(show, mode) {          // mode: 'heat', 'cool' or 'vent' (fan and ERV only)

@@ -984,6 +984,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
 
   // ---- per frame
   let wasSun = null, wasState = '';
+  let activeNow = false;
   function update(dt, { sunOn = !night, sunLevel = 1, outsideView = false } = {}) {
     if (!built) return;
     // fades (0.2 s), windows follow the sun
@@ -997,6 +998,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
       const t = s.obj.userData._op ? s.obj.userData._op.t : 0, k = 1 - t * (s.blackout ? 0.97 : 0.85);
       for (const w of s.wins) if (w.shadeK !== k) { w.shadeK = k; dirty = true; touch(w.zoneName); }
     }
+    activeNow = dirty;               // something about the lights changed since the last frame: the page must draw
     if (doorList && doorList.length !== doorN) { doorN = doorList.length; doorOps = new Map(doorList.filter((o) => o.obj && o.obj.name).map((o) => [o.obj.name, o])); }
     for (const p of portals) {
       if (!p.ops.length) continue;
@@ -1072,6 +1074,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     get exposure() { return exposure; }, get probeZone() { return envZone; }, get frameLum() { return frameLum; },
     // work still queued: rooms whose bounce is out of date, shadow maps not drawn yet
     get pending() { return queue.size + shQueue.length + (shAt ? 1 : 0); },
+    get fading() { return activeNow; },
     invalidate() { dirty = true; touchAll(); },
     // the walkthrough's doors (operables, by their pivot's name = the door op's id), for how far each opening passes light
     setDoors(ops) { doorList = ops; },

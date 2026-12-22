@@ -33,7 +33,9 @@ const page = await browser.newPage({ viewport: { width: w, height: h }, deviceSc
 page.on('console', (m) => { const t = m.text(); if (!/GPU stall|GL Driver/.test(t) && /error|warn|lights:/i.test(t)) console.log('[page]', t.slice(0, 300)); });
 page.on('pageerror', (e) => console.log('[pageerror]', e.message));
 const q = arg('quality', 'high');
-await page.goto(`http://localhost:${port}/?dpr=1${q === 'low' ? '&lite' : ''}`);
+// --query replaces the usual ?dpr=1 (a pinned render scale), e.g. --query noidle to let the scale adapt
+const query = arg('query', 'dpr=1');
+await page.goto(`http://localhost:${port}/?${query === true ? '' : query}${q === 'low' ? '&lite' : ''}`);
 await page.waitForFunction(() => window.__walk && window.__walk.lights.lights.length > 0 && document.getElementById('loading').hidden, null, { timeout: 600000 });
 await page.waitForTimeout(gpu ? 8000 : 20000);
 const helpers = fs.readFileSync(path.join(here, 'helpers.js'), 'utf8'), body = fs.readFileSync(path.resolve(arg('views', path.join(here, 'views.js'))), 'utf8');
