@@ -628,6 +628,28 @@ for k_n, dr in enumerate(NET):
         info=dict(model=f"{dr['cables']} x Cat6 to the attic rack",
                   specs=[["To", dr["name"]], ["Cables", str(dr["cables"])]] + ([["Power", "PoE from the switch in the rack"]] if dr.get("poe") else []) + [["Length", f"About {L:.0f} ft each"]],
                   notes=notes)))
+# Starlink (PLANNED, owner 12/22/2026): the dish's own 49 ft cable comes in through the west wall high in the attic and stops at
+# its power supply just inside, so it reaches wherever the rack stands. From there plain Cat6 follows the underside of the
+# roof, above every duct, to the rack (RACK above, so it moves with it).
+if "starlink_psu" in {i["id"] for i in E["items"]}:
+    lead, psu = next(r for r in E["runs"] if r["id"] == "starlink_lead")["points"], next(i for i in E["items"] if i["id"] == "starlink_psu")["at"]
+    under_roof = lambda y: _R["north_wall_height"] + y * _R["north_pitch"] / 12 - 0.25
+    hx, hy, hz = lead[-1]
+    rx, ry = RACK[0] - 0.45, min(RACK[1] + 0.4, 22.0)
+    inlet, outlet = [0.65, psu[1] - 0.05, psu[2] + 0.63], [0.65, psu[1] + 0.05, psu[2] + 0.63]
+    for tag, nm, mat, dia, pts, dev, notes in (
+        ("SL", "Starlink cable: dish to its power supply", "nm8", 0.3, [[hx, hy, hz], [0.65, hy, hz], [0.65, inlet[1], hz], inlet], ["starlink_dish", "starlink_psu"],
+         ["This is Starlink's own cable with its own plugs, not Cat6, so the hole has to pass the plug (measure it first, allow about 1 in).",
+          "Slope the hole down toward the outside, leave a drip loop, and seal both ends: it goes through a structural insulated panel."]),
+        ("SLN", "Ethernet: Starlink power supply to the rack", "cat6", 0.25, [outlet, [0.65, outlet[1], hz - 0.1], [0.65, 22.0, under_roof(22.0)], [rx, 22.0, under_roof(22.0)], [rx, ry, under_roof(ry)], [rx, ry, DECK + 2.5]],
+         ["starlink_psu"], ["The same Cat6 can serve a cellular receiver at the west wall instead.", "Clipped along the underside of the roof panels, above the ducts."])):
+        L = length(pts) * 1.1 + (length(lead) + 6 if tag == "SL" else 10)
+        if tag == "SLN":
+            net_total += L
+        network.append(dict(id="wire_" + tag, name=nm, category="Ethernet (planned)", system="low_voltage", layer="ethernet", mat=mat, dia=dia,
+            points=[[round(v, 3) for v in p] for p in pts], paths=[[[round(v, 3) for v in p] for p in pts]], circuit=tag, devices=dev,
+            info=dict(model="Starlink cable (PLANNED)" if tag == "SL" else "1 x Cat6 to the attic rack",
+                      specs=[["Length", f"About {L:.0f} ft" + (" with slack, of the 49 ft in the box" if tag == "SL" else "")]], notes=["PLANNED route, not as built. Pulled by the owner."] + notes)))
 PORTALS[:] = PWR_PORTALS
 CLIMB.clear()
 E["ethernet"] = network

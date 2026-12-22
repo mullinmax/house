@@ -539,6 +539,17 @@ geothermal_color = "#1E90FF"
 septic_color = "#C8551E"
 show_surface_markers = true     # paint the routes on the ground in renders
 
+# ---------------------------------------------------------------- STARLINK DISH (PLANNED, owner 12/22/2026)
+# Internet comes from either a cellular service or Starlink. The dish belongs at the west wall, hidden but with an open sky.
+[starlink]
+enabled = true
+spot = "roof"                   # "roof" = flat over the metal roof, one panel in from the west edge, clamped to two seams (no holes in the roof).
+                                # "wall" = on a bracket off the west wall, just outside the roof edge and level with the roof
+y = 24.0                        # centre of the dish, plan ft. Has to be over the attic (y 11 to 34.6) so the cable goes straight in
+size_in = [15.07, 23.4, 1.56]   # Starlink Standard 4: width, length up the slope, thickness (maker's spec sheet). The newer V5 is 12 x 15.1 x 1.3, so it fits too
+standoff_in = 3.0               # roof spot: gap under the dish for snow melt, leaves and the cable plug. ASSUMED
+seams = [1, 2]                  # roof spot: the two seams it clamps to, counted from the west edge (0 = first)
+
 # ---------------------------------------------------------------- PLANTINGS, TRANSFORMER, DRIVE (as built)
 # Traced from the owner's drone photo DJI_0218 (10/29/2026, straight down from about 400 ft), lined up on the four slab
 # corners (fit within about 2 in), so these are plan feet like everything else (x east, y south of the slab NW corner).
