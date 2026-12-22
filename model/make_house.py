@@ -2732,7 +2732,7 @@ elif HSTYLE == "shelf_wrap":
     #   3  deep part centred, straight 45ish degree tapers both sides; the box is a slim chase to the ceiling
     import math as _m
     WV = str(_os.environ.get("HOOD_WRAP") or HOOD.get("wrap_variant", 1))
-    K_WOOD = "White Oak"
+    K_WOOD = "Kitchen Oak"
     SB = CTR_Z + 0.035 + 30 / 12                   # shelf underside, 30 in over the cooktop glass
     ST = 0.15                                      # same thickness as the other open shelves
     D0, DD = K["shelves"]["depth"], HD_            # regular shelf depth, deep part (24 in)
@@ -2788,11 +2788,11 @@ elif HSTYLE == "shelf_wrap":
             #   deep   the upper shelf reaches 4 in past the box face instead of 1 in, so the face sits in its shadow
             #   draft  the face leans out: the top is 3 in further out than the bottom, so it faces a little down
             #   wide   the box runs full depth from the oven tower to the same distance south of the cooktop, then curves back
-            #   oak    the box is white oak like the shelves instead of drywall painted like the wall
+            #   oak    the box is Short Bread oak like the shelves instead of drywall painted like the wall
             BLEND = set(filter(None, (_os.environ.get("HOOD_BLEND") or HOOD.get("blend", "")).replace(" ", "").split(",")))
             BL = 0.75
             DR = 3 / 12 if "draft" in BLEND else 0.0
-            BMAT = "White Oak" if "oak" in BLEND else "Drywall"
+            BMAT = "Kitchen Oak" if "oak" in BLEND else "Drywall"
             hin = (B1 - B0) / 2 - q
             bL, bR = (_cc - hin, _cc + hin) if "wide" not in BLEND else (HU0 - 0.01, 2 * _cc - HU0)
             if "wide" in BLEND: BL = 0.5
@@ -2843,7 +2843,7 @@ elif HSTYLE == "shelf_wrap":
             "2": "deep part centred on the cooktop with S curves both sides; 3-1/4 x 10 in duct, so the box is a low bump with the upper shelf running right over it",
             "3": "deep part centred on the cooktop with straight tapers both sides; the box is a slim chase to the ceiling"}[WV]
     BYID["kitchen.hood"]["info"] = dict(
-        model=f"Wraparound shelf hood {WV}: the lower white oak shelf runs to the oven tower and gets deeper over the cooktop, a drywall box hugs a Broan PM600SSV power pack (suggested)",
+        model=f"Wraparound shelf hood {WV}: the lower Short Bread oak shelf runs to the oven tower and gets deeper over the cooktop, a drywall box hugs a Broan PM600SSV power pack (suggested)",
         specs=[["Shelf", f"{round(ST * 12, 1)} in thick like the other shelves, {round(D0 * 12, 1)} in deep, {round(DD * 12)} in over the cooktop"],
                ["Underside", f"30 in over the cooktop glass, {ftin(SB)} above the floor, stainless sheet over the cooktop (Broan: 24 to 30 in)"],
                ["Box", f"Drywall painted like the walls, {round((B1 - B0) * 12)} W x {round(BD * 12)} D in" + (f", up to {ftin(BT + (0 if UP else q))}" + (", sides curved back to the wall like the shelves, the upper shelf sits on it" if UP else "") if BT else ", up to the ceiling")],
@@ -3076,7 +3076,7 @@ box(ISLAND_MAT, ir["units"][0][0], RUNS["island_east"]["back"] if "island_east" 
 box(ISLAND_MAT, ir["units"][0][0] - 0.06, ir["units"][0][0], ir["back"] - 0.06, ir["back"] + ir.get("depth", BASE_D) + FRONT_T, 0, CTR_Z - CTR_T)
 box(ISLAND_TOP, ix0, ix1, iy0, iy1, CTR_Z - CTR_T, CTR_Z)
 SH = K["shelves"]
-rec("kitchen.shelves", "fixture", "Open shelves", "interior", room="Kitchen", info=dict(model="White oak open shelves", specs=[["Length", ftin(SH["x"][1] - SH["x"][0])], ["Heights", ", ".join(ftin(z) for z in SH["heights"])]]))
+rec("kitchen.shelves", "fixture", "Open shelves", "interior", room="Kitchen", info=dict(model="Short Bread oak open shelves", specs=[["Length", ftin(SH["x"][1] - SH["x"][0])], ["Heights", ", ".join(ftin(z) for z in SH["heights"])]]))
 SHZ = list(SH["heights"])
 if WRAP:                                           # the lower shelf is the hood's shelf (built with the hood); the upper one wraps to the oven tower too
     SHZ[0] = WRAP["lo"]
@@ -3084,20 +3084,20 @@ if WRAP:                                           # the lower shelf is the hood
 if FARM:                                           # the lower shelf lines up with the hood's beam
     SHZ[0] = FARM["lo"]
 for z in SHZ:
-    box("White Oak", SH["x"][0], SH["x"][1], HD - T - SH["depth"], HD - T, z, z + 0.15)
+    box("Kitchen Oak", SH["x"][0], SH["x"][1], HD - T - SH["depth"], HD - T, z, z + 0.15)
     if FARM:                                       # wrapped round the corner onto the cooktop wall, into the hood's south side
         fu0, fu1, fzb = FARM["beam"]
         hs = fu1 if z < fzb else FARM["side"](z + 0.15, 1)
         hn = fu0 if z < fzb else FARM["side"](z + 0.15, -1)
-        box("White Oak", WX0, WX0 + SH["depth"], hs, HD - T - SH["depth"], z, z + 0.15)
-        box("White Oak", WX0, WX0 + SH["depth"], HU0, hn, z, z + 0.15)   # short shelf from the oven tower to the hood's north side
+        box("Kitchen Oak", WX0, WX0 + SH["depth"], hs, HD - T - SH["depth"], z, z + 0.15)
+        box("Kitchen Oak", WX0, WX0 + SH["depth"], HU0, hn, z, z + 0.15)   # short shelf from the oven tower to the hood's north side
     if WRAP and z > WRAP["lo"] + 0.2 and not WRAP["up"]:              # upper shelf: from the oven tower to the box, and from the box to the corner
         wb0, wb1 = WRAP["box"]
-        box("White Oak", WX0, WX0 + SH["depth"], HU0, wb0, z, z + 0.15)
-        box("White Oak", WX0, WX0 + SH["depth"], wb1, WRAP["uc"], z, z + 0.15)
+        box("Kitchen Oak", WX0, WX0 + SH["depth"], HU0, wb0, z, z + 0.15)
+        box("Kitchen Oak", WX0, WX0 + SH["depth"], wb1, WRAP["uc"], z, z + 0.15)
 
 if WRAP:
-    # Curved white oak corbels under the shelves (owner, 11/21/2026: the curved supports from the farmhouse mockups). The two
+    # Curved Short Bread oak corbels under the shelves (owner, 11/21/2026: the curved supports from the farmhouse mockups). The two
     # biggest frame the hood's deep part, about 3-1/2 in clear of the cooktop's sides; smaller ones every 2 ft or so carry the rest.
     import math as _m
     CT = 1.75 / 12                                 # 1-3/4 in thick, like the farmhouse corbels
@@ -3108,7 +3108,7 @@ if WRAP:
         u0, u1 = uc - CT / 2, uc + CT / 2
         P = (lambda u, d, z: (WX0 + d, u, z)) if wall == "W" else (lambda u, d, z: (u, HD - T - d, z))
         for (d0_, z0_), (d1_, z1_) in zip(pts, pts[1:]):
-            hexa("White Oak", [P(u0, 0, z0_), P(u0, d0_, z0_), P(u0, d1_, z1_), P(u0, 0, z1_),
+            hexa("Kitchen Oak", [P(u0, 0, z0_), P(u0, d0_, z0_), P(u0, d1_, z1_), P(u0, 0, z1_),
                                P(u1, 0, z0_), P(u1, d0_, z0_), P(u1, d1_, z1_), P(u1, 0, z1_)])
     for (uc_, zt) in WRAP["big"]:                  # the big pair under the hood: 20 in out, 14 in tall
         corbel("W", uc_, 20 / 12, 14 / 12, zt)
@@ -3117,10 +3117,10 @@ if WRAP:
         for x in (2.0, 4.25, 6.45):                # sink wall run, x 0.54 to 6.7
             corbel("S", x, *small, z - 0.002)
         corbel("W", 50.15, *small, z - 0.002)      # cooktop wall, between the hood and the corner
-    BYID["kitchen.shelves"]["info"] = dict(model="White oak open shelves, wrapping round the kitchen from the sink wall to the oven tower",
+    BYID["kitchen.shelves"]["info"] = dict(model="Short Bread oak open shelves, wrapping round the kitchen from the sink wall to the oven tower",
         specs=[["Heights", ", ".join(ftin(z) for z in SHZ) + " (the lower one level with the hood's underside, the upper one on the hood box)"],
                ["Depth", f"{round(SH['depth'] * 12, 1)} in, deeper over the cooktop where the lower one is the hood"],
-               ["Supports", "Curved white oak corbels, 1-3/4 in thick: a 20 in pair frames the hood, 8 in ones about every 2 ft under the rest"]],
+               ["Supports", "Curved Short Bread oak corbels, 1-3/4 in thick: a 20 in pair frames the hood, 8 in ones about every 2 ft under the rest"]],
         notes=["The owner, 11/21/2026: the shelves wrap round to the ovens and line up with the hood, with the curved supports from the farmhouse mockups."])
 
 # Pantry shelves (owner 11/20/2026: "simple shelving"): 3/4 in white oak on 1x2 cleats, around a chest freezer on the back wall.
