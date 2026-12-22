@@ -834,13 +834,20 @@ LEDGE = CFG["loft"].get("ladder_design") == "north_ledge"      # the loft stair'
 def drop_w(x, y0, ys):
     return [[XJ - 0.6, y0, DECK + 0.45], [x, y0, DECK + 0.45], [x, y0 + 0.25, ZT], [x, ys, ZT]]
 supply("s_laundry", "Laundry", 40, 6, drop_w(XL, 15.9, 19.0), dict(at=[XL, 19.0, CEIL - 0.02], size=[10, 6]))
-supply("s_living1", "Living", 70, 7, drop_w(XLV, 15.2, 21.4) + [[bay(23.7), 21.4, ZT], [bay(23.7), 22.62, ZT]], dict(at=[bay(23.7), 22.9, ZT], size=[10, 6], wall=S),
+supply("s_living1", "Living", 70, 7, drop_w(bay(25.3) if LEDGE else XLV, 15.2, 21.4) + [[bay(23.7), 21.4, ZT], [bay(23.7), 22.62, ZT]], dict(at=[bay(23.7), 22.9, ZT], size=[10, 6], wall=S),
        "Drops in the bay west of the laundry supply, then crosses the trusses west under the study returns to keep the register near where M-10 has it. "
        "7 in (owner, 11/18/2026): at 6 in this was the weakest supply in the house. The owner measured the web openings (11/20/2026): a 7.4 in circle fits, so 7 in passes.")
 ducts[-1]["cross_ok"] = 7                          # tools/truss_clash.py: this run may cross the trusses at 7 in
-supply("s_living2", "Living", 70, 7, drop(bay(29.7), YS, 20.2, ztop(7)) + [[bay(29.7), 20.8, ZT], [bay(29.7), 22.62, ZT]], dict(at=[bay(29.7), 22.9, ZT - (0.1 if LEDGE else 0)], size=[12, 6], wall=S),
+# Living 2 (owner, 12/22/2026): with the loft stair on the north wall its register sat under the corner ledge and blew into the ledge's frame.
+# Its truss bay is the only one under the ledge it could use, and the truss east of the ledge's west edge has no opening a 7 in duct can thread,
+# so the two living runs trade places: living 2 now drops in the bay living 1 used (straight down to the wall, no crossing) and living 1
+# moves one bay west on the deck and crosses one truss to its old register. Living 2's register sits about 1 1/2 ft above the stair's upper
+# treads and blows across them into the room.
+L2_X = XLV if LEDGE else bay(29.7)
+supply("s_living2", "Living", 70, 7, drop_w(XLV, 14.5, 22.62) if LEDGE else drop(bay(29.7), YS, 20.2, ztop(7)) + [[bay(29.7), 20.8, ZT], [bay(29.7), 22.62, ZT]], dict(at=[L2_X, 22.9, ZT], size=[12, 6], wall=S),
        "Hall 1 has no supply of its own (owner, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening. "
-       "Strapped up to the attic deck for its first few feet so the study's cable conduit passes under it (12/22/2026).")
+       + ("Since 12/22/2026 (owner) it sits west of the loft stair's corner ledge instead of under it, about 1 1/2 ft above the upper treads, so it blows across the stair into the room. "
+          "It leaves the trunk's west face about 9 in north of living 1, runs about 2 ft west on the deck, and drops into its bay." if LEDGE else ""))
 XC1 = bay(38.7)                                   # the closet's east bay (owner, 12/7/2026): it was over the west wall shelving; here it sits over the open floor of the
 supply("s_closet1", "Closet 1", 33, 6, drop(XC1, YS, 19.2, ztop(6)), dict(at=[XC1, 19.2, CEIL - 0.02], size=[6, 10]),   # east bay, next to the exterior wall, and its air crosses the closet on the way out
        "Over the open middle of the closet's east bay, by the exterior wall, so the air sweeps the whole closet on its way out through the doors (owner, 12/7/2026). "
@@ -1523,6 +1530,18 @@ ducts.append(dict(id="erv_wall_1", info_of="erv", type="erv", shape="round", siz
                   points=[[ERV_P3[0], ERV_P3[1], ERV_TOP], [ERV_P3[0], ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1] - 0.9, ERV_Z3],
                           [OA_X, ERV_P3[1] - 0.9 - (ERV_Z3 - ERV_HOOD_Z), ERV_HOOD_Z],
                           [OA_X, ERV_EX_Y, ERV_HOOD_Z], [-0.05, ERV_EX_Y, ERV_HOOD_Z]]))
+# The stale air's own wall hood (owner, 12/22/2026: the run went through the wall with nothing on the outside).
+items.append(dict(id="erv_exhaust_hood", name="ERV exhaust hood", category="Ventilation", system="hvac.exhaust", room="Exterior", layer="mechanical",
+     builder="wall_cap", size=[12, 12, 6], at=[-0.07, ERV_EX_Y, round(ERV_HOOD_Z - 12 / 24, 3)], facing=270,
+     info=dict(model="8 in exhaust wall hood with a 1/4 in screen, black, to match the fresh air hood (ASSUMED: louvred hood, same family as the intake)",
+       price=PRICE_PRIVATE,
+       specs=[["Serves", "The ERV's stale air: the bath and toilet room exhaust, about 80 to 100 CFM all the time"],
+              ["Duct", "8 in round, level through about 6-1/2 in of SIP, the girts and the siding"],
+              ["Height", f"Centre {ftin_(ERV_HOOD_Z)} up"],
+              ["Distances", f"About {MUA_Y0 - ERV_EX_Y:.1f} ft north of the fresh air hood (10 ft required), well over 3 ft above any window"]],
+       notes=["No damper in the hood: the ERV runs all the time (Broan's instructions use plain hoods with a screen). A gravity damper can be added if the owner wants one for when the ERV is off.",
+              "About 1 ft north of wall B's roof beam framing (posts, jacks and header) so the hole misses it (owner, 12/11/2026). Seal the duct to the SIP skin and flash the hood like a window."],
+       placement="West wall, high, over the west bedroom's attic: the ERV's stale air outlet, 12.5 ft north of the fresh air hood.")))
 # Fresh air to building: up from the north east port, north over the heat pump beside the stale air main, onto the east half of the
 # trunk top and into the trunk about 2-1/2 ft past the plenum (clear of the heater, see the ERV notes).
 ducts.append(dict(id="erv_to_supply", info_of="erv", type="erv", shape="round", size=8,
@@ -1542,7 +1561,7 @@ def tote_row(x0, x1, y_back, facing, count):
     xs = [(x0 + x1) / 2 + (k - (n - 1) / 2) * pitch for k in range(n)]
     return [[round(x, 3), y_back, facing, count] for x in xs]
 TOTE_N_BACK = 14.3                                # back edge: south of the trunk, the bed 1 return and the hall takeoffs (y 13.25)
-STACKS = tote_row(5.8, 26.07, TOTE_N_BACK, 180, 2)
+STACKS = tote_row(5.8, 24.9 if LEDGE else 26.07, TOTE_N_BACK, 180, 2)   # east end clear of living 1's deck run to its bay (12/22/2026)
 TOTE_CX, TOTE_CY = 16.0, TOTE_N_BACK
 for x, y, f, k in STACKS:                         # every stack clears the underside of the roof at its low (north) edge
     assert roof_under(y) - DECK - k * TOTE[1] / 12 > 1.5 / 12, (x, y, k)
@@ -1778,7 +1797,7 @@ if PC_ATTIC:
     _tb = next((a + _cw, b - _cw) for a, b in zip(_t, _t[1:]) if a + _cw < _sb[1] and b - _cw > _sb[0])
     XC = round((max(_sb[0], _tb[0]) + min(_sb[1], _tb[1])) / 2, 3)             # in both the stud bay and the truss bay above it
     ZBOX = 1.5                                                                  # box centre 18 in up, behind the desk
-    XPC, YPC, ZPC = 28.875, round(SVC_YX + 0.22, 3), CEIL + 0.225                # west side of the living 2 supply's bay; just south of the service feed, where the 8 in ducts are flat ovals; on the bottom chords
+    XPC, YPC, ZPC = 28.875, round(SVC_YX + 0.22, 3), CEIL + 0.225                # the bay living 2 used before 12/22/2026; just south of the service feed, where the 8 in ducts are flat ovals; on the bottom chords
     XUP = RACK_X - 0.4                                                          # up through the deck under the rack
     runs.append(dict(id="study_pc_conduit", name="Desktop cable conduit", category="Low voltage", system="lowvolt.av", dia=2.4, mat="ent",
         points=[[XC, 10.8, CEIL + 0.11], [XC, 10.8, ZPC],   # the drop inside the wall to the box is not drawn (the pipe check counts any run in a wall as a clash)
