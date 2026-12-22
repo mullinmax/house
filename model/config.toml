@@ -49,6 +49,7 @@ flat_rooms = [
 ]
 attic_floor = true              # walkable attic deck on top of every flat ceiling; decks bridge over walls between flat rooms (one attic). ASSUMED
 walls_stop_at_attic = true      # interior walls with flat ceilings on both sides stop at the attic deck (owner 11/13)
+attic_side_drywall = false      # the attic side of the inside walls is bare studs, drywall on the room side only (owner 12/22/2026). Outside walls and roof as before
 
 [floor_trusses]                 # open web floor trusses under the attic deck and the loft (builder's choice, so returns can be ducted)
 depth_in = 11.875               # 11-7/8" (owner 11/16/2026)
