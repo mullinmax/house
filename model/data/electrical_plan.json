@@ -552,12 +552,13 @@
   },
   {
    "kind": "outlet",
-   "x": 21.487,
+   "x": 19.4,
    "y": 22.966,
    "z_in": 16,
    "facing": 180,
    "level": "main",
-   "src": "U-11 #63"
+   "src": "U-11 #63",
+   "note": "U-11 draws it at x 21.49, which is behind the second tread of the loft stair along this wall (12/21/2026). Moved 2 ft west, clear of the stair's foot."
   },
   {
    "kind": "outlet",

@@ -74,7 +74,14 @@ railing = true                  # 36" guard along the open loft edge. ASSUMED
 railing_height = 3.0625         # 36 3/4 in, level with the balcony guard (round 16b/17)
 railing_style = "steel_oak"     # black steel posts and balusters, white oak cap. ASSUMED
 ships_ladder = [25.828, 31.92, 31.12, 34.48]   # [x0, y0, x1, y1]: x0 is the first riser, x1 the bath 1 west wall it lands on. Steepest ships ladder the RCO / IRC R311.7.12 allows (owner 11/21/2026): 13 risers (9.5 in max), 5 in going (min), 8.5 in treads (tread + nosing min), so x1 - x0 = 12 x 5 in + 3.5 in landing nosing. Was [27.7, 32.0, 31.12, 34.56] on A-11 (11 treads, 10 in risers, 3.7 in going: not to code). Moved 1 in north so the wall side handrail clears the clerestory wall by 1.5 in
-ladder_design = "corner"          # The owner 11/21/2026: narrow ships ladder (24 in overall, 20 3/8 in clear) east along the south wall from just inside the living room opening's jamb, a landing in the south east corner, then north along the bath 1 wall to a balcony at loft level. "code" = the straight ladder above (its foot stood 13 in past the jamb). Other mockups in model/ladder_options.py: pullout, flip, lturn, side, winder, alt, north (straight code stair along the living room north wall, owner 12/21/2026), north_turn (same with a north east corner landing), north_mono (centre tube stringer, cantilevered corner landing; north_* keys in [loft] set risers, going, nosing, width, lower risers, ships; north_ledge = true puts a loft-level ledge in the north east corner with one straight run west)
+ladder_design = "north_ledge"     # The owner 12/21/2026: one straight run on a centre tube along the living room north wall, from near the hall pocket door up to a small ledge at loft level in the north east corner (tools/ladder_drawings/ledge_geom.py has every part, check_ledge.py tests the fit). "corner" = the 11/21/2026 pick: narrow ships ladder (24 in overall, 20 3/8 in clear) east along the south wall from just inside the living room opening's jamb, a landing in the south east corner, then north along the bath 1 wall to a balcony at loft level. "code" = the straight ladder above (its foot stood 13 in past the jamb). Other mockups in model/ladder_options.py: pullout, flip, lturn, side, winder, alt, north (straight code stair along the living room north wall, owner 12/21/2026), north_turn (same with a north east corner landing), north_mono (centre tube stringer, cantilevered corner landing; north_* keys in [loft] set risers, going, nosing, width, lower risers, ships)
+ledge_risers = 14                 # north_ledge: 8 5/8 in risers
+ledge_going_in = 7.45             # nosing to nosing, 49 degrees
+ledge_tread_in = 8.5
+ledge_width_in = 30.0             # tread length
+ledge_wall_gap_in = 1.75          # treads off the north wall: puts 6 ft 8 in of headroom over the middle of the ledge
+ledge_length_in = 30.0            # the ledge, east to west
+loveseat_x = []                   # no loft loveseat: the stair lands where it stood ([31.6, 36.8] with the corner ladder)
 furniture = "chest"               # loft furniture, placement ASSUMED (owner 11/21/2026): loveseat on the north wall, compact wood console piano on the south wall, swivel armchair, a full size cabinet bed (Arason Creden-ZzZ, 58 x 23 x 39 in, opens to 76 in) in the south east corner, and bookshelves along the east wall framing the window with a sit on top under it. No 6 ft table (it filled the room). "sleeper" is the alternative mockup: one IKEA FRIHETEN sleeper sofa under the east window instead of the loveseat and the cabinet bed. "none" leaves the loft empty; bed_open = true draws the bed down
 ladder_risers = 13
 ladder_lower_risers = 5           # corner design: risers up to the corner landing. 4 (three treads before the landing, the owner's 11/21/2026 mockup) lowers the landing to 3'-1 1/8" and frees 5 in, which widens the ladder
@@ -626,22 +633,22 @@ items = [
   # L couch from the corner landing ladder mockup (option E), which the owner picked 11/21/2026: 9'-6" along the north wall by 7'-6" along
   # the bath 1 wall, its south end under the ladder's upper flight. It replaces the 7 ft sofa; the rug and coffee table move west and
   # south into the L, the side table and lamp move to the couch's west arm, and the north lounge chair (where the long leg now is) goes.
-  { id = "l_couch", type = "l_couch", web = true, corner = [30.99, 23.0], nl = 9.5, el = 7.5, d = 3.1 },
-  # 6 ft person on the couch's south end, back against the back cushion and shoulder at the arm: as close to the ladder as
-  # anyone can sit (owner 11/21/2026, head clearance check). web = false hides it.
-  { id = "sit_test", type = "seated_person", web = true, x = 30.29, y = 29.12, facing = 270, seat = 1.45 },
-  { id = "living_rug", type = "rug", x = 24.0, y = 28.5, w = 7.5, l = 9.0, facing = 270, color = "#B9AE9A", moved_from = [26.4, 27.8, 270] },
+  { id = "l_couch", type = "l_couch", web = true, corner = [30.99, 23.0], nl = 6.2, el = 8.0, d = 3.1 },   # north_ledge stair (owner 12/21/2026): 8 ft along the bath wall, 6 ft 2 in wrapping under the stair. Was nl 9.5, el 7.5 with the corner ladder
+  # 6 ft person on the couch's west seat, under the stair: the head clearance check (owner 12/21/2026). web = false hides it.
+  # y 24.06 keeps his back on the cushion and his shins in front of the seat.
+  { id = "sit_test", type = "seated_person", web = true, x = 26.2, y = 24.06, facing = 180, seat = 1.45 },
+  { id = "living_rug", type = "rug", x = 24.6, y = 29.75, w = 7.5, l = 9.0, facing = 270, color = "#B9AE9A", moved_from = [26.4, 27.8, 270] },
   { id = "sofa", type = "model", model = "sofa_03", x = 29.7, y = 27.8, facing = 270, len = 7.0, removed = true },
-  { id = "coffee_table", type = "model", model = "modern_coffee_table_01", x = 25.0, y = 28.4, facing = 270, len = 4.0, moved_from = [26.4, 27.8, 270] },
+  { id = "coffee_table", type = "model", model = "modern_coffee_table_01", x = 25.4, y = 29.0, facing = 270, len = 4.0, moved_from = [26.4, 27.8, 270] },
   { id = "lounge_chair_n", type = "model", model = "mid_century_lounge_chair", x = 24.4, y = 24.9, facing = 120, len = 2.8, removed = true },
   { id = "lounge_chair_s", type = "model", model = "mid_century_lounge_chair", x = 26.2, y = 32.0, facing = 20, len = 2.8, removed = true },   # swivel chair taken out (owner 11/21/2026)
-  { id = "side_table_n", type = "model", model = "side_table_01", x = 20.85, y = 23.65, facing = 270, len = 1.3, moved_from = [30.3, 23.65, 270] },
-  { id = "living_lamp", type = "table_lamp", web = true, x = 20.85, y = 23.65, z = 1.3, on = "side_table_n", cull_old = [29.8, 23.1, 30.8, 24.2, 3.2] },
+  { id = "side_table_n", type = "model", model = "side_table_01", x = 30.35, y = 31.7, facing = 270, len = 1.3, moved_from = [30.3, 23.65, 270] },
+  { id = "living_lamp", type = "table_lamp", web = true, x = 30.35, y = 31.7, z = 1.3, on = "side_table_n", cull_old = [29.8, 23.1, 30.8, 24.2, 3.2] },
   { id = "pillows", type = "model", model = "throw_pillows_01", x = 29.9, y = 27.8, z = 1.45, facing = 270, len = 4.5, removed = true },
   { id = "floor_lamp", type = "floor_lamp", x = 17.6, y = 33.8 },
   { id = "plant_living", type = "model", model = "potted_plant_01", x = 19.3, y = 33.9, facing = 90, len = 2.0, moved_from = [17.5, 31.6, 90] },   # out from under the TV for the console (11/21/2026)
   { id = "tv_console", type = "tv_console", web = true, x = 17.502, y = 30.65, facing = 90, w = 5.5 },   # 5/8 in east with the living room face of the hall wall (2x4 plus drywall, 12/10/2026). Under the 70 in TV, centred on it (owner 11/21/2026). Size and style ASSUMED
-  { id = "art_living", type = "model", model = "hanging_picture_frame_01", x = 26.4, y = 23.0, z = 4.6, facing = 180, len = 3.0, wall = true },
+  { id = "art_living", type = "model", model = "hanging_picture_frame_01", x = 26.4, y = 23.0, z = 4.6, facing = 180, len = 3.0, wall = true, removed = true },
   # ---- dining: centred between the D120 bi-parting doors (south wall) and the barn doors (owner 11/13)
   # Shaker style set from the owner's reference photo (11/21/2026), replacing the Gallinera table and six chairs: honey maple
   # table 84 x 40 in, eight chairs (three a side, one at each end). Pulled out 2 ft, the west end chair still leaves about
