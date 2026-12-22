@@ -844,6 +844,13 @@ const BUILD = {
     cyl(tilt, dia / 2 - 0.6, 0.12, lens, 0, 0.1 - t, 0, 'y', 40);                    // flat lens, 1/16 in proud of the trim so the faces never share a plane
     return g;
   },
+  light_box(s, it = {}) {          // round box behind a light that another part of the model draws: over the ceiling, or in the wall (wall: true)
+    const [dia, t] = s, g = new THREE.Group(), tilt = new THREE.Group(), m = mat('device box', 0x2f63b8, 0.6, 0);
+    if (it.wall) { cyl(g, dia / 2, t, m, 0, 0, -0.7 - t / 2, 'z', 24); return g; }
+    tilt.rotation.x = Math.atan(-(it.slope || 0)); g.add(tilt);
+    cyl(tilt, dia / 2, t, m, 0, 0.7 + t / 2, 0, 'y', 24);
+    return g;
+  },
   floor_box(s) {                   // flush brass cover in the slab
     const [w, t, d] = s, g = new THREE.Group();
     box(g, w, t, d, brass(), 0, t / 2, 0);
@@ -1948,7 +1955,7 @@ function buildTrusses(t) {
 const BOXED = { outlet: 1, switch_plate: 1, data_jack: 1, boost_timer: 1 };
 function deviceBox(g, it) {
   const [w, h] = it.size, wide = Math.min(2.25 + ((it.gangs || 1) - 1) * 1.81, Math.max(w - 0.3, 2.2)), tall = Math.min(3.7, h - 0.3);
-  const front = -0.7, deep = 2.0, low = it.builder === 'data_jack';
+  const front = it.surface ? 2.0 : -0.7, deep = 2.0, low = it.builder === 'data_jack';
   box(g, wide, tall, deep, low ? mat('low voltage box', 0xd9772b, 0.6, 0) : mat('device box', 0x2f63b8, 0.6, 0), 0, h / 2, front - deep / 2);
 }
 
@@ -1962,6 +1969,7 @@ export function buildEquipment(data) {
   for (const it of data.items || []) {
     const fn = BUILD[it.builder] || BUILD.generic;
     const built = fn(it.size, it), rotor = built.userData.rotor;
+    if (it.surface) for (const c of built.children) c.position.z += 2.0;      // plate on a box that sits on the face of a post
     if (BOXED[it.builder]) deviceBox(built, it);
     const obj = place(bake(built), it);
     if (rotor) {                     // a ceiling fan's blades stay their own mesh so they can turn (E or a tap, like a door)

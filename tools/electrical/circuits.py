@@ -98,16 +98,18 @@ c("L4", "Halls, bath lights and smoke alarms", 15, 1, "AFCI", "keep",
   L("can_light_25", "can_light_26", "can_light_27", "can_light_hall_mid", "can_light_18", "sconce_bath2_n", "sconce_bath2_s", "can_light_19", "sconce_powder_n", "sconce_powder_s",
     "erv_boost_bath2", "erv_boost_powder", "can_light_22", "can_light_20", "can_light_21") + s(11, 12, 14, 19, 20, 30) + sm(1, 2, 3, 4, 5, 6, 7, 8, 9),
   "attic", "Smoke alarms ride on a lighting circuit so a tripped breaker gets noticed (common practice; NFPA 72 allows it).")
-c("G1", "Kitchen, dining and entry lights", 15, 1, "AFCI", "keep",
-  L("can_light_01", "can_light_02", "can_light_03", "kitchen_undercab", "can_light_04", "can_light_05", "can_light_06", "can_light_07", "can_light_08", "fan_family") + s(23, 24, 25, 26, 27, 28),
-  "attic over the powder room, down the clerestory wall; the vaulted ceiling by the furring strips (owner)")
+c("G1", "Kitchen, dining, entry and outside lights", 15, 1, "AFCI", "keep",
+  L("can_light_01", "can_light_02", "can_light_03", "kitchen_undercab", "can_light_04", "can_light_05", "can_light_06", "can_light_07", "can_light_08", "fan_family",
+    "light_box_pendant_w", "light_box_pendant_e", "light_box_outside_1", "light_box_outside_2", "light_box_outside_3", "porch_lantern", "porch_lantern_n", "can_light_34") + s(23, 24, 25, 26, 27, 28),
+  "attic over the powder room, down the clerestory wall; the vaulted ceiling by the furring strips (owner)",
+  "The outside lights are here because their switches are (a switch and its light share one circuit).")
 c("G2", "Entry and family receptacles", 20, 1, "AFCI", "later", o(2, 28, 29), "furring strips on the vaulted ceiling, down the east wall")
-c("X1", "Outdoor receptacles, porch and front door lights", 20, 1, "GFCI", "later",
-  o(57, 58, 59, 60) + L("porch_lantern", "porch_lantern_n", "can_light_34"), "from the nearest inside circuit's path, through the SIP wall")
+c("X1", "Outdoor receptacles", 20, 1, "GFCI", "later",
+  o(57, 58, 59, 60), "from the nearest inside circuit's path, through the SIP wall")
 
 # ---- garage subpanel (circuits under G0)
 c("GA", "Garage EV charger", 60, 2, "-", "shed", ["wall_connector"], "garage subpanel", "Tesla wall connector set to 48 A.")
-c("GB", "Garage lights", 15, 1, "-", "later", L("can_light_30", "can_light_31", "can_light_32", "can_light_33"), "garage subpanel")
+c("GB", "Garage lights", 15, 1, "-", "later", L("can_light_30", "can_light_31", "can_light_32", "can_light_33", "garage_switch"), "garage subpanel")
 
 # Plug in things that come after the build, not wired in: the study's wall light panels (owner, 12/22/2026)
 PLUG_IN = {"study_panel_key", "study_panel_fill"}

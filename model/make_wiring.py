@@ -81,6 +81,7 @@ def plane(x, y):
 
 FRONT = {0: (0, -1), 90: (1, 0), 180: (0, 1), 270: (-1, 0)}
 CEILING_BUILDERS = {"can_light", "ceiling_fan", "smoke_alarm"}
+in_ceiling = lambda it: it.get("builder") in CEILING_BUILDERS or (it.get("builder") == "light_box" and not it.get("wall"))
 
 
 # Lights on the attic's sloped ceiling: up the nearest wall that reaches the roof, then along the roof to the light.
@@ -100,12 +101,13 @@ def feed(it):
     b = it.get("builder", "")
     if it["id"].startswith("shade_clerestory"):
         return [x, round(YC - 0.03, 3), z]                # behind the shade's valance, from the ceiling just over it
-    if b in CEILING_BUILDERS or it.get("layer") == "fans":
+    if in_ceiling(it) or it.get("layer") == "fans":
         return [x, y, round(z + 0.15, 3)]                 # into the ceiling box above the fixture
     if it.get("layer") in ("electrical", "lighting", "lowvolt", "ethernet") and it.get("facing") in FRONT and b not in ("breaker_panel", "ceiling_ap"):
         fx, fy = FRONT[it["facing"]]
         zc = z + (it["size"][1] / 24 if b in ("outlet", "switch_plate", "data_jack") else 0)
-        return [round(x - fx * WALL_IN, 3), round(y - fy * WALL_IN, 3), round(zc, 3)]
+        wi = -0.05 if it.get("surface") else WALL_IN     # a surface box: its cable comes down the face of the post
+        return [round(x - fx * wi, 3), round(y - fy * wi, 3), round(zc, 3)]
     # equipment: floor standing gets its connection about 18 in up, the rest at its own height
     if abs(z - DECK) < 0.3:
         return [x, y, round(z + 0.6, 3)]                  # equipment standing on the attic deck: into its side
@@ -576,9 +578,13 @@ for k_c, ci in enumerate(C):
     sip = [d for d in order if H_LOW < items[d]["at"][2] < 18 and YC - 0.1 < items[d]["at"][1] < YC2 + 0.1 and items[d]["at"][0] < _HW]
     if sip:
         notes.append(f"{len(sip)} device(s) on the clerestory wall sit above the low roof (13 ft 10 in), where that wall is a SIP: come up the stud bay below, then a short chase or the back of the trim.")
-    ext = [items[d]["name"] for d in order if outside_wall(feed(items[d])) and items[d].get("builder") not in CEILING_BUILDERS]
+    ext = [items[d]["name"] for d in order if outside_wall(feed(items[d])) and not in_ceiling(items[d])]
     if ext:
         notes.append(f"{len(ext)} box(es) on a SIP outside wall need a vertical chase in the panel (not known yet whether Insulspan cut any; the owner checks 12/22/2026).")
+    if any(items[d]["builder"] == "switch_plate" for d in devs):
+        notes.append(f"Every switch on it: a deep box with a neutral, and {'14' if ci['amps'] == 15 else '12'}/3 cable between switches that share lights.")
+    if any(items[d]["builder"] == "ceiling_fan" for d in devs):
+        notes.append("The ceiling fan gets unswitched power (Bond radio control): no dimmer or wall switch in its feed.")
     if cid in MOVED:
         notes.append("One box on this circuit sits right against a duct (in the wall or over the ceiling), so its cable stops just beside the duct. Expect to shift that box or light a few inches.")
     L = sum(length(q) for q in paths) * 1.15 + 3                                    # slack, loops at boxes and the panel

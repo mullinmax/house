@@ -2782,6 +2782,43 @@ if SL.get("enabled"):
 else:
     STARLINK = None
 
+# ------------------------------------------------------------------ boxes for lights drawn elsewhere, and the garage switch (12/22/2026)
+# The island pendants come with the furniture and the barn style wall lights with the shell, so their electrical boxes are items here:
+# that puts them on a circuit and gives each a cable.
+for _k, _p in {"w": "west", "e": "east"}.items():
+    _pd = next(i for i in CFG["furnishings"]["items"] if i["id"] == f"island_pendant_{_k}")
+    _cz, _cs = ceiling_at(_pd["x"], _pd["y"])
+    items.append(dict(id=f"light_box_pendant_{_k}", name=f"Island pendant box, {_p}", category="Electrical", system="electrical.lighting", room="Kitchen", layer="electrical",
+        builder="light_box", size=[4.0, 1.5], at=[_pd["x"], _pd["y"], round(_cz, 3)], facing=0, slope=round(_cs, 4),
+        info=dict(model="Round ceiling box for a pendant", specs=[["Feeds", f"The {_p} island pendant"], ["Switch", "With the kitchen lights, the 2 gang plate by the west door (U-11)"]],
+                  notes=["U-11 draws three pendants over the island; the model hangs two (owner's furniture plan)."])))
+_WALLN = {"W": ("west door", lambda u: (0.0, u), 270, "One of the two switches in the 2 gang plate by the west door (U-11)"),
+          "S": ("patio", lambda u: (u, _HD), 180, "The switch at the west end of the patio doors (U-11)")}
+for _k, _fx in enumerate(q for q in CFG["furnishings"]["exterior_fixtures"] if q["type"] == "light"):
+    _nm, _at, _f, _sw = _WALLN[_fx["wall"]]
+    items.append(dict(id=f"light_box_outside_{_k + 1}", name=f"Outside wall light box, {_nm}", category="Electrical", system="electrical.lighting", room="Outside", layer="electrical",
+        builder="light_box", size=[4.0, 1.5], at=[round(q_, 3) for q_ in _at(_fx["u"])] + [_fx["z"]], facing=_f, wall=True,
+        info=dict(model="Round weatherproof wall box for the light", specs=[["Height", f"{_fx['z']:g} ft"], ["Switch", _sw]],
+                  notes=["U-11 note 28 wants the outside lights behind a photocell on the north side; a smart switch's sunset schedule can do the same job, so settle which with the electrician."])))
+items.append(dict(id="garage_switch", name="Garage light switch, 44 in", category="Electrical", system="electrical.lighting", room="Garage", layer="electrical",
+    builder="switch_plate", size=[2.75, 4.5, 0.3], gangs=1, surface=True, at=[63.73, 42.58, round(G_FLOOR + (44 - 2.25) / 12, 3)], facing=90,
+    info=dict(model="Plain switch in a surface box (PLANNED, spot ASSUMED)", specs=[["Height", "44 in to the centre"], ["Lights", "The four garage lights"],
+              ["Where", "On the corner post, on the latch side of the door to the breezeway"]],
+        notes=["Not on U-11, which leaves the garage to a separate design. Code wants a wall switch for the garage lights.", "A second switch by the overhead doors would need 14/3 cable between the two."])))
+
+# What the electrician needs at the switches, whichever switch brand is picked (12/22/2026).
+ROUGH_NOTE = "At rough in: a deep box and a neutral here, and 3 wire cable (14/3, or 12/3 on a 20 A circuit) to any other switch that shares these lights."
+FAN_NOTE = "The fan needs unswitched power: its speed and light run by radio (Bond), so never put a dimmer or a wall switch in its feed."
+FAN_SWITCH = {"elec_switch_02": "one of these two", "elec_switch_03": "one of these two", "elec_switch_04": "one of these two", "elec_switch_05": "one of these two",
+              "elec_switch_06": "one of these two", "elec_switch_07": "one of these two", "elec_switch_08": "one of the two", "elec_switch_01": "two of the four"}
+for _it in items:
+    if _it["builder"] == "switch_plate":
+        _it["info"]["notes"].append(ROUGH_NOTE)
+        if _it["id"] in FAN_SWITCH:
+            _it["info"]["notes"].append(f"U-11 gives the ceiling fan {FAN_SWITCH[_it['id']]} switches here. Join the fan's feed straight through in this box, hot all the time; that spot becomes a fan remote or a blank.")
+    elif _it["builder"] == "ceiling_fan":
+        _it["info"]["notes"].insert(0, FAN_NOTE)
+
 for _it in items:                                 # the closet lights' own switches (owner, 12/22/2026)
     if _it["id"] in CLOSET_SWITCH:
         _it["controls"] = CLOSET_SWITCH[_it["id"]]
