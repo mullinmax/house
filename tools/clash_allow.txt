@@ -13,7 +13,7 @@
 \[house ceiling\] vs \S+ \[(duct|pipe)\] @attic   # a riser through the ceiling block's top face into the attic
 \[(duct|pipe)\] vs \S+ \[house ceiling\] @attic
 ^wall\.ext\.W \[house wall\] vs (ex_hood|mua|erv) \[   # the hood exhaust, the makeup air intake and the ERV's outdoor ports go out through the west wall
-^(mua_intake|hood_cap) \[equipment ventilation\] vs wall\.ext\.W   # wall caps
+^(mua_intake|hood_cap|erv_exhaust_hood) \[equipment ventilation\] vs wall\.ext\.W   # wall caps
 ^wall\.ext\.C \[house wall\] vs s_(family1|family2|kitchen1|kitchen2|kitchen3) \[duct\]   # stubs through the clerestory wall into the vaulted rooms (PR 33)
 ^(loft\.floor) \[house floor\] vs \S+ \[(duct|floor trusses)\]  # the loft floor is drawn solid from the ceiling to the oak floor, its trusses and ducts inside
 ^\S+ \[(duct|floor trusses)\] vs loft\.floor   # same, other order

@@ -207,14 +207,24 @@ def west_bed(mode, lay):
 
 # ---------------------------------------------------------------- living room + loft
 # living x 16.66-31.12, loft over the master bath x 31.12-42.5 at floor 10.052, y 22.87-34.62 both, vault above.
-# Supplies on the living north wall at z 9.49 blowing south: 10x6 at x 23.99 (59 CFM), 12x6 at x 29.32 (63 CFM).
+# Supplies on the living north wall at z 9.49 blowing south: 10x6 at x 23.99 (58 CFM), 12x6 at x 26.66 (60 CFM; x 29.32 until the stair, 12/22/2026).
 # Loft: 12x4 floor register at (35.99, 24.6) blowing up, 80 CFM. No return today.
 # Barn doors (6 ft pair, clerestory wall y 34.62, x 21.17-27.17) and the hall 1 pocket door (west wall y 23.7-26.2).
 # Clerestory windows 4-6 (living) and 7-8 (loft) z 16.05-18.95 on the south wall; loft window east wall y 26.7-30, z 13.7-16.4.
+# Loft stair (12/21/2026, ledge_geom.py): 13 oak treads 30 in wide, 1 3/4 in off the north wall, first nosing x 20.499, 7.45 in going,
+# 8.616 in risers, 8.5 in deep; drawn one 3 in cell thick under each tread top. The corner ledge's deck and frame, x 28.57 to the loft edge.
+# The single centre tube stringer is left out (4 in, sloped). Soraya L couch (config.toml couch): seat block 21 in high, backs to 41 in.
+_SY0, _SY1 = 22.918 + 1.75 / 12, 22.918 + 31.75 / 12
+STAIR = [[20.499 + k * 7.45 / 12, _SY0, (k + 1) * 8.616 / 12 - 0.25, 20.499 + (k * 7.45 + 8.5) / 12, _SY1, (k + 1) * 8.616 / 12] for k in range(13)] + \
+        [[28.57, 22.918, 9.68, 31.12, 25.88, 10.052]]
+COUCH = [[24.45, 23.04, -1, 31.07, 26.37, 1.75], [27.74, 26.37, -1, 31.07, 33.6, 1.75],      # seats
+         [24.45, 23.04, 1.75, 31.07, 23.7, 3.42], [30.4, 23.7, 1.75, 31.07, 33.6, 3.42]]       # backs
 def living(mode, lay):
     x0, y0, x1, y1 = 16.66, 22.87, 42.5, 34.62
-    sup = [dict(name='sup_l1', wall='N', at=[23.99, y0, 9.49], size=[10, 6], cfm=59.0, ak=0.72),
-           dict(name='sup_l2', wall='N', at=[29.32, y0, 9.49], size=[12, 6], cfm=63.0, ak=0.72),
+    # 12/22/2026: the loft stair runs up the north wall to a corner ledge; living 2's register moved west of the ledge (make_equipment
+    # XLV), CFMs from duct_balance.py with the new runs.
+    sup = [dict(name='sup_l1', wall='N', at=[23.99, y0, 9.49], size=[10, 6], cfm=58.0, ak=0.72),
+           dict(name='sup_l2', wall='N', at=[26.66, y0, 9.49], size=[12, 6], cfm=60.0, ak=0.72),
            dict(name='sup_loft', wall='plane', at=[35.99, 24.6, 10.052], size=[12, 4], cfm=80.0, ak=0.72)]
     q = sum(s['cfm'] for s in sup)
     if lay == 'open':        # barn doors open: the whole opening is a pressure outlet to the dining room
@@ -234,11 +244,11 @@ def living(mode, lay):
     return room('living', [x0, y0, x1, y1], mode, lay, sup, r,
                 [('glass', '%s | %s' % (cl, lw), 0.40), ('roof', '(z > ROOF(y) - 0.4)', 0.40), ('upperwall', upper, 0.20)],
                 [('glass', '%s | %s' % (cl, lw), 0.35), ('roof', '(z > ROOF(y) - 0.4)', 0.20),
-                 ('people', 'B(22.0,30.9,23.1,26.2,1.2,3.0) | B(27.8,30.9,23.1,30.5,1.2,3.0)', 0.25),
+                 ('people', 'B(24.5,30.4,23.8,26.3,1.8,3.5) | B(27.8,30.4,26.3,33.5,1.8,3.5)', 0.25),
                  ('tv', 'B(16.7,17.3,28.6,32.7,3.0,6.0)', 0.10), ('loftpeople', 'B(33,41,27,33,10.3,12.5)', 0.10)],
-                remove=[[31.12, 22.0, -1, 43.0, 35.0, 10.052]], dx=3.0, iters=3000, np_=8,
+                remove=[[31.12, 22.0, -1, 43.0, 35.0, 10.052]] + STAIR + COUCH, dx=3.0, iters=3000, np_=8,
                 occ='B(17.66,30.62,23.87,33.62,0.33,5.6)',
-                zones={'living': 'B(17.66,30.62,23.87,33.62,0.33,5.6)', 'couch': 'B(21.5,31.0,23.0,30.5,1.0,4.0)',
+                zones={'living': 'B(17.66,30.62,23.87,33.62,0.33,5.6)', 'couch': 'B(24.5,30.4,23.8,26.3,1.8,4.0) | B(27.8,30.4,26.3,33.5,1.8,4.0)',
                        'loft': 'B(32.0,41.5,23.87,33.62,10.38,15.65)'})
 
 
