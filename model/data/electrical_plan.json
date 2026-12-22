@@ -995,7 +995,8 @@
    "facing": 0,
    "level": "upper",
    "src": "U-12 #0",
-   "note": "For the heat pump in the attic, per U-12. The equipment itself sits elsewhere in the attic now, so this moves to suit it."
+   "note": "Left out (owner, 12/22/2026: fewer outlets in the attic, mostly by the server). U-12's heat pump outlet stood across the attic from the heat pump, which has its own circuits.",
+   "left_out": true
   },
   {
    "kind": "special",
@@ -1005,7 +1006,8 @@
    "facing": 0,
    "level": "upper",
    "src": "U-12 #1",
-   "note": "For the ERV in the attic, per U-12. The equipment itself sits elsewhere in the attic now, so this moves to suit it."
+   "note": "Left out (owner, 12/22/2026: fewer outlets in the attic, mostly by the server). U-12's ERV outlet stood across the attic from the ERV, whose cable runs straight to it.",
+   "left_out": true
   },
   {
    "kind": "switch",
@@ -1076,12 +1078,13 @@
   },
   {
    "kind": "outlet",
-   "x": 29.644,
+   "x": 28.9,
    "y": 22.376,
    "z_in": 16,
    "facing": 0,
    "level": "upper",
-   "src": "U-12 #9"
+   "src": "U-12 #9",
+   "note": "Moved 12/22/2026 about 9 in west of U-12 (owner): power for a computer in the attic by the study, right over the bay the study's cable conduit runs in (x 28.9). On its own breaker. The spot is ASSUMED."
   },
   {
    "kind": "outlet",
@@ -1090,7 +1093,9 @@
    "z_in": 16,
    "facing": 0,
    "level": "upper",
-   "src": "U-12 #10"
+   "src": "U-12 #10",
+   "left_out": true,
+   "note": "Left out (owner, 12/22/2026: fewer outlets in the attic, mostly by the server). Ordinary attic outlet on U-12."
   },
   {
    "kind": "outlet",
@@ -1099,7 +1104,9 @@
    "z_in": 16,
    "facing": 180,
    "level": "upper",
-   "src": "U-12 #11"
+   "src": "U-12 #11",
+   "left_out": true,
+   "note": "Left out (owner, 12/22/2026: fewer outlets in the attic, mostly by the server). Ordinary attic outlet on U-12."
   },
   {
    "kind": "switch",
@@ -1139,7 +1146,9 @@
    "z_in": 16,
    "facing": 180,
    "level": "upper",
-   "src": "U-12 #16"
+   "src": "U-12 #16",
+   "left_out": true,
+   "note": "Left out (owner, 12/22/2026: fewer outlets in the attic, mostly by the server). Ordinary attic outlet on U-12."
   },
   {
    "kind": "outlet",
@@ -1148,7 +1157,9 @@
    "z_in": 16,
    "facing": 270,
    "level": "upper",
-   "src": "U-12 #17"
+   "src": "U-12 #17",
+   "gfi": true,
+   "note": "Kept as the service outlet for the attic heat pump and ERV: NEC 210.63 asks for one on the same level within 25 ft of equipment that needs servicing. It is about 8 ft from the heat pump, near the server rack, and GFCI protected (210.8(E))."
   }
  ],
  "removed": [

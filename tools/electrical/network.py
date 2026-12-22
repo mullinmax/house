@@ -32,5 +32,5 @@ DROPS = [
     dict(tag="C4", name="Camera, southeast corner", cables=1, poe=True, room="Outside", at=[43.173, 50.5, 9.6], facing=90, **CAM),
     dict(tag="C5", name="Camera, driveway", cables=1, poe=True, room="Outside", at=[94.4, 43.09, 7.6], facing=180, note="On the garage, pointed down the driveway (owner, 12/22/2026).", **CAM),
     dict(tag="DB", name="Wired doorbell", cables=1, poe=True, room="Porch", at=[43.173, 41.6, 3.8], facing=90, builder="doorbell", size=[2.0, 5.5, 1.0], note="By the front door, about 48 in up. PoE, so it needs no chime transformer."),
-    dict(tag="ZB", name="Zigbee coordinator", cables=1, poe=True, room="Attic", at=[8.6, 22.9183, 12.0], facing=180, builder="wall_box", size=[4.0, 4.0, 1.0], sensor=True, note="Network coordinator beside the rack."),
+    dict(tag="ZB", name="Zigbee coordinator", cables=1, poe=True, room="Attic", at=[22.0, 22.41, 12.0], facing=0, builder="wall_box", size=[4.0, 4.0, 1.0], sensor=True, note="Network coordinator beside the rack."),
 ]

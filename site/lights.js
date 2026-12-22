@@ -424,6 +424,8 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         const bath = it.style === 'bath' || it.style === 'alyssa';
         const up = it.style === 'alyssa' ? it.size[1] / 24 : bath ? 0.5 : 0.45;           // the Alyssa's collar is half way up its 20 1/2 in
         addLight({ id: it.id, kind: 'sconce', type: 'point', drum: bath ? 0 : 0.3, pos: P(x, y, z + up).addScaledVector(fr, (it.style === 'alyssa' ? 0.46 : 0.4) * F), lm: it.style === 'alyssa' ? 700 : bath ? 500 : 450, zone: zoneOf(Z, x + fr.x, y + fr.z, z), key: k, room: k, label: `${k} lights` });
+      } else if (it.builder === 'closet_light') {         // the lens glows into the closet from over the door
+        addLight({ id: it.id, kind: 'sconce', type: 'point', drum: 0, pos: P(x, y, z + it.size[1] / 24).addScaledVector(fr, 0.35 * F), lm: it.lumens || 1000, zone: zoneOf(Z, x + fr.x, y + fr.z, z), key: k, room: k, label: 'Closet light' });
       } else if (it.builder === 'porch_lantern') {
         addLight({ id: it.id, kind: 'lantern', type: 'point', pos: P(x, y, z + 0.45).addScaledVector(fr, 0.35 * F), lm: 450, zone: 'Outside', key: 'Porch', room: 'Porch', label: 'Front door lights', outside: true });
       }
@@ -584,7 +586,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     // wall switches: the room's lights (not its plug in lamps or the under cabinet strip)
     for (const it of Object.values(byId)) {
       if (it.builder !== 'switch_plate' || !it.obj) continue;
-      const room = it.room;
+      const room = it.controls || it.room;       // controls: a switch outside the room it lights (closets)
       const g = groups.get(room) || [...groups.values()].find((q) => q.room === room && !/lamp:|under cabinet|pendants/.test(q.key));
       const op = g ? lightOp(g) : { type: 'light', reach: 6 * F, group: null, get target() { return 0; }, set target(v) { toast(room === 'Attic' ? 'No light on this switch yet: the attic has no fixture in the plan' : 'No light on this switch in the model yet'); } };
       if (g) g.ops.push(op);

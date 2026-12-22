@@ -13,7 +13,7 @@
 \[house ceiling\] vs \S+ \[(duct|pipe)\] @attic   # a riser through the ceiling block's top face into the attic
 \[(duct|pipe)\] vs \S+ \[house ceiling\] @attic
 ^wall\.ext\.W \[house wall\] vs (ex_hood|mua|erv) \[   # the hood exhaust, the makeup air intake and the ERV's outdoor ports go out through the west wall
-^(mua_intake|hood_cap) \[equipment ventilation\] vs wall\.ext\.W   # wall caps
+^(mua_intake|hood_cap|erv_exhaust_hood) \[equipment ventilation\] vs wall\.ext\.W   # wall caps
 ^wall\.ext\.C \[house wall\] vs s_(family1|family2|kitchen1|kitchen2|kitchen3) \[duct\]   # stubs through the clerestory wall into the vaulted rooms (PR 33)
 ^(loft\.floor) \[house floor\] vs \S+ \[(duct|floor trusses)\]  # the loft floor is drawn solid from the ceiling to the oak floor, its trusses and ducts inside
 ^\S+ \[(duct|floor trusses)\] vs loft\.floor   # same, other order
@@ -111,3 +111,18 @@
 # robot vacuum garage (12/21/2026): the dock's plug is drawn pushed into its outlet on the bay's back panel, on purpose
 ^robot_vacuum \[equipment cleaning\] vs elec_outlet_\d+ \[equipment electrical\]
 ^elec_outlet_\d+ \[equipment electrical\] vs robot_vacuum \[equipment cleaning\]
+# rock wool closes round the cables that follow the roof slope (the straight ones get a slit in the batt)
+^wire_\S+ \[\?\] vs framing\.insulation
+^framing\.insulation\S* \[[^\]]*\] vs wire_\S+ \[\?\]
+# boxes behind the plates (12/22/2026): the studs are drawn on a typical 16 in layout, so some land on a box. The electrician nails the box beside
+# the real stud. The two kitchen ones sit inside a cabinet, the wet room one in the hollow under the niche's ledge
+^elec_(outlet|switch|data)_\d+ \[equipment [^\]]*\] vs (framing\.|cabinet\.|furniture\.wetroom1\.niche)
+^(framing\.|cabinet\.|furniture\.wetroom1\.niche)\S* \[[^\]]*\] vs elec_(outlet|switch|data)_\d+
+^(net_d\d|server_rack_outlet) \[[^\]]*\] vs framing\.
+^framing\.\S+ \[[^\]]*\] vs (net_d\d|server_rack_outlet) 
+# two switches back to back in the study wall, and the entry bench against its outlet box: a few mm, offset on site
+^elec_switch_07 \[[^\]]*\] vs elec_switch_12
+^furniture\.entry_bench \[[^\]]*\] vs elec_outlet_24
+# the server rack's cable bundle and the study's conduit come up through the deck under it
+^(attic\.deck|ceiling\.flat\.\d+) \[[^\]]*\] vs server_rack
+^study_pc_conduit \[pipe\] vs server_rack

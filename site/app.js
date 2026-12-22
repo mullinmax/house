@@ -14,6 +14,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { N8AOPass } from 'n8ao';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+import { createBreakers } from './breakers.js';
 import { buildEquipment, cullBaked, setDuctXray, wireXray, setWireClear, infoHTML, equipMaterials } from './equipment.js';
 import { buildHouse, houseRecordAt, fingerprint } from './house.js';
 import { createMeasure } from './measure.js';
@@ -547,8 +548,9 @@ function linkRoom(R, how) {
 // its default, and an open info card. Positions are in plan feet to one decimal (about an inch), angles in whole
 // degrees, so the link stays short. Opening the link puts the visitor in the same view.
 //   v=o|w|n  mode     p=x,y,z  camera (plan feet, z up)     t=x,y,z  orbit centre     a=yaw,pitch  walk look (deg)
+//   off=     breakers switched off (K3,R1)     breakers  the breaker panel is open
 //   room=    room     night    cut=ft  height slice         crouch   hide=,show=  layers   info=  equipment id
-const SHARE_KEYS = ['v', 'p', 't', 'a', 'night', 'cut', 'crouch', 'hide', 'show', 'info'];
+const SHARE_KEYS = ['v', 'p', 't', 'a', 'night', 'cut', 'crouch', 'hide', 'show', 'info', 'off', 'breakers'];
 const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Wiring', 'Wxray', 'Ethernet', 'Exray', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Airvent', 'Trusses', 'Util', 'Sipscrews'];
 const LAYER_DEFAULT = {};
 for (const k of LAYERS_ALL()) LAYER_DEFAULT[k] = $('l' + k).checked;
@@ -579,6 +581,8 @@ function shareURL() {
   if (hide.length) q.set('hide', hide.join(','));
   if (showL.length) q.set('show', showL.join(','));
   if (infoItem && !$('info').hidden && infoItem.id) q.set('info', infoItem.id);
+  if (breakers && breakers.off.size) q.set('off', [...breakers.off].join(','));
+  if (breakers && breakers.open) q.set('breakers', '');
   const s = q.toString().replace(/=(?=&|$)/g, '').replace(/%2C/gi, ',');
   return location.origin + location.pathname + (s ? '?' + s : '');
 }
@@ -592,6 +596,8 @@ function openSharedView() {
     if (hide.has('walls')) for (const k of WALL_PARTS) $('l' + k).checked = false;     // links from before 11/20/2026: Walls off
     applyToggles();
   }
+  if (breakers && q.has('off')) breakers.setOff(q.get('off').split(','));
+  if (breakers && q.has('breakers')) breakers.show();
   if (q.has('night')) setNight(true);
   if (q.has('cut')) { const c = parseFloat(q.get('cut')); if (Number.isFinite(c)) setSlice(c, false); }
   const pos = fromPlan(q.get('p'));
@@ -648,6 +654,7 @@ function syncAddress(now) {
 }
 function resetView() {
   hideInfo(); closeModal(); openSheet(null);
+  if (breakers) { breakers.close(); breakers.setOff([]); }
   for (const k of LAYERS_ALL()) $('l' + k).checked = LAYER_DEFAULT[k];
   applyToggles();
   if (night) setNight(false);
@@ -1114,7 +1121,7 @@ const show = (o, on) => o.traverse((m) => m.layers.set(on ? 0 : 1));
 const LAYERS = LAYERS_ALL();
 const layerOn = (k) => $('l' + k).checked;
 const WIRE_LAYERS = [['wiring', 'Wiring', 'Wxray'], ['ethernet', 'Ethernet', 'Exray']], wireX = {};      // equipment layer, its switch, its x-ray switch
-let sliced = false, airTold = false;
+let sliced = false, airTold = false, breakers = null;
 // Hidden parts: what conceal.json says is shut inside the layers that are on is not drawn at all (owner, 12/10/2026:
 // "if you can't see it, don't render it"). Indoor frames on a GTX 1070 were 10 to 15% faster without the studs, foam and
 // OSB, and plumbing and wiring will add more of them. Everything is drawn while a slice cuts the house open, while
@@ -1158,6 +1165,7 @@ function applyToggles() {
         for (const o of equip.layers[key].children) if (o.userData.cable) show(o, on && !xr);
         show(wireX[key], xr);
       }
+      if (key === 'wiring' && breakers && on) hideDead();
       wxray ||= xr;
     }
     setWireClear(equip, wxray);
@@ -1185,14 +1193,24 @@ function applyToggles() {
   shadowDirty = true;
   lights.bakeShadows();          // the room lights' shadow maps follow the layers too (a hidden table casts no shadow)
 }
+// Breakers switched off in the breaker panel (owner, 12/22/2026): their cables, boxes and tags are not drawn, in Electric or its x-ray
+function hideDead() {
+  const xr = layerOn('Wxray') && wireX.wiring;
+  for (const o of equip.layers.wiring.children) if (o.userData.cable) show(o, !xr && !breakers.dead(o.userData.circuit));
+  if (xr) for (const o of wireX.wiring.children) show(o, !breakers.dead(o.userData.circuit));
+}
 for (const k of LAYERS) $('l' + k).onchange = applyToggles;
 for (const [, layer, x] of WIRE_LAYERS) $('l' + x).onchange = () => { if (layerOn(x)) $('l' + layer).checked = true; applyToggles(); };     // an x-ray draws its layer, so it brings it on
-// Wiring is the parent of Electric and Ethernet, like Walls below
+// Wiring is the parent of Electric (outlets and switches, power cables) and Ethernet (jacks, Cat6 cables), like Walls below:
+// the devices belong with the cables that feed them (owner, 12/22/2026). The x-rays are ways to look, so a parent leaves them be.
+const WIRE_GROUPS = { Wires: ['Electrical', 'Wiring', 'Lowvolt', 'Ethernet'], Electric: ['Electrical', 'Wiring'], Network: ['Lowvolt', 'Ethernet'] };
 function syncWires() {
-  const on = WIRE_LAYERS.filter(([, k]) => layerOn(k)).length;
-  $('lWires').checked = on === WIRE_LAYERS.length; $('lWires').indeterminate = on > 0 && on < WIRE_LAYERS.length;
+  for (const [p, kids] of Object.entries(WIRE_GROUPS)) {
+    const on = kids.filter(layerOn).length;
+    $('l' + p).checked = on === kids.length; $('l' + p).indeterminate = on > 0 && on < kids.length;
+  }
 }
-$('lWires').onchange = () => { for (const [, k] of WIRE_LAYERS) $('l' + k).checked = $('lWires').checked; applyToggles(); };
+for (const [p, kids] of Object.entries(WIRE_GROUPS)) $('l' + p).onchange = () => { for (const k of kids) $('l' + k).checked = $('l' + p).checked; applyToggles(); };
 // Walls is the parent of Framing, Drywall and SIP panels: it turns all three on or off, and shows a dash when they differ.
 const roofCache = new WeakMap();
 function underRoof(o) {
@@ -1223,7 +1241,7 @@ const layerGroups = [];
       box.id = head.id + 'Kids'; btn.type = 'button'; btn.setAttribute('aria-controls', box.id);
       btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
       head.before(group); row.append(head, btn); box.append(...kids); group.append(row, box);
-      const g = { name, group, box, btn, open: false, keys: kids.map((r) => r.querySelector('input').id.slice(1)) };
+      const g = { name, group, box, btn, open: false, keys: kids.map((r) => r.querySelector('input').id.slice(1)).filter((k) => k in LAYER_DEFAULT) };
       btn.onclick = () => { g.open = !g.open; syncGroups(); };
       layerGroups.push(g);
       nest(kids);
@@ -1404,6 +1422,7 @@ const SHEETS = { layers: 'Layers', more: 'More' };
 function openSheet(name) {
   sheet = name && compact ? name : null;
   $('panel').dataset.sheet = sheet || '';
+  if (sheet && breakers) breakers.close();
   if (sheet) { $('sheetTitle').textContent = SHEETS[sheet]; $('panel').scrollTop = 0; hideInfo(); }
   for (const b of document.querySelectorAll('#bar [data-sheet]')) b.setAttribute('aria-pressed', b.dataset.sheet === sheet);
 }
@@ -1517,6 +1536,11 @@ function addEquipment() {
   });
   if (concealData) equip.root.traverse((o) => { const m = o.isMesh && concealData.items[o.userData.equipId]; if (m) { o.userData.conceal = m; concealed.push(o); } });
   batchDraw([equip.root]);
+  breakers = createBreakers({ data: equipData, equip, box: $('breakers'),
+    onChange: () => { if (layerOn('Wiring')) { hideDead(); syncBatches(); } },
+    onOpen: () => { openSheet(null); hideInfo(); if (!layerOn('Wxray') || !layerOn('Wiring')) { $('lWiring').checked = $('lWxray').checked = true; applyToggles(); } },
+    onDevice: (it) => { showInfo(it); goTo(it); } });
+  for (const b of document.querySelectorAll('[data-act="breakers"]')) { b.hidden = !breakers.any; b.onclick = () => breakers.toggle(); }
   for (const b of document.querySelectorAll('[data-act="equip"]')) b.hidden = false;
   applyToggles();
   console.log(`equipment: ${Object.keys(equip.byId).length} things with info`);
@@ -1526,6 +1550,7 @@ let selBox = null;
 function showInfo(it) {
   infoItem = it;
   $('infoBody').innerHTML = infoHTML(it);
+  if (breakers) breakers.addTo($('infoBody'), it);      // which breaker feeds it
   if (compact) openSheet(null);         // one sheet at a time above the toolbar
   $('info').hidden = false; $('info').scrollTop = 0;
   if (selBox) { scene.remove(selBox); selBox = null; }
@@ -1879,7 +1904,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape') {
     if (modalKind) closeModal(); else if (sheet) openSheet(null);
     else if (measure.on && !$('info').hidden) hideInfo();
-    else if (measure.on) { if (!measure.clear()) measure.setActive(false); } else hideInfo();
+    else if (measure.on) { if (!measure.clear()) measure.setActive(false); } else if (!$('info').hidden) hideInfo(); else if (breakers) breakers.close();
   }
   if (e.code === 'KeyM') measure.toggle();
   if (e.code === 'KeyP' && !e.ctrlKey && !e.metaKey) photo.open();

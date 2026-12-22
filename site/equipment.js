@@ -666,9 +666,11 @@ const BUILD = {
       box(g, 0.55, 0.22, 0.12, whitePlastic(), 0, h / 2 - 0.15, d + 0.27);
       return g;
     }
-    for (const y of [h / 2 + 0.75, h / 2 - 0.75]) {
-      box(g, 1.3, 1.05, 0.2, mat('receptacle face', 0xdedcd5, 0.5, 0), 0, y, d + 0.1);
-      for (const x of [-0.22, 0.22]) box(g, 0.08, 0.32, 0.1, darkPlastic(), x, y + 0.1, d + 0.22);
+    const n = it.gangs || 1;       // two gangs: a double duplex, four plugs
+    for (let k = 0; k < n; k++) for (const y of [h / 2 + 0.75, h / 2 - 0.75]) {
+      const cx = (k - (n - 1) / 2) * 1.81;
+      box(g, 1.3, 1.05, 0.2, mat('receptacle face', 0xdedcd5, 0.5, 0), cx, y, d + 0.1);
+      for (const x of [-0.22, 0.22]) box(g, 0.08, 0.32, 0.1, darkPlastic(), cx + x, y + 0.1, d + 0.22);
     }
     return g;
   },
@@ -701,6 +703,12 @@ const BUILD = {
     box(g, L, 0.75, 0.75, wht, 0, -0.375, 0.375);                                                  // cleat under the shelf, on the wall
     const ch = new THREE.Group(); ch.position.set(0, 0.75 + 0.3, 0.42); ch.rotation.x = Math.PI / 4; g.add(ch);
     box(ch, L - 1, 0.12, 0.6, led, 0, 0, 0);                                                       // strip in its corner channel, aimed up and out at 45 degrees
+    return g;
+  },
+  closet_light(s) {                // slim enclosed LED bar on the wall over a closet door: white base, opal lens over its front, top and bottom
+    const [w, h, d] = s, g = new THREE.Group();
+    box(g, w, h, 0.7, whitePlastic(), 0, h / 2, 0.35);
+    slab(g, w - 0.5, h - 0.5, d - 0.7, mat('closet light lens', 0xfbf8f1, 0.35, 0, { emissive: 0xfff3dc, emissiveIntensity: 0.4 }), 0, h / 2, 0.7 + (d - 0.7) / 2, 0.5);
     return g;
   },
   strip_light(s) {                 // under cabinet LED channel: aluminium with an opal lens on its underside
@@ -803,6 +811,18 @@ const BUILD = {
     cyl(g, w * 0.24, 0.12, darkPlastic(), 0, h / 2, d + 0.04, 'z', 24);
     return g;
   },
+  starlink(s, it = {}) {           // Starlink dish on a steel post in the yard (PLANNED). Origin on the ground under it, tilted to the front
+    const [w, l, t] = s, g = new THREE.Group(), tilt = new THREE.Group(), [h, dia] = it.post;
+    const blk = mat('mount black', 0x1c1d1f, 0.55, 0.3);
+    cyl(g, 5, 4, mat('post footing', 0x9a9994, 0.95, 0), 0, -1, 0, 'y', 28);                         // top of the concrete footing, 1 in proud
+    cyl(g, dia / 2, h, blk, 0, h / 2, 0, 'y', 24);
+    cyl(g, dia / 2 + 0.35, 5, greyPlastic(), 0, h - 3.5, 0, 'y', 24);                                // Starlink's pipe adapter
+    tilt.position.y = h + 0.6; tilt.rotation.x = THREE.MathUtils.degToRad(it.tilt || 0); g.add(tilt);
+    box(tilt, 3.6, 1.2, 6, greyPlastic(), 0, -0.5, 0);
+    column(tilt, w, t - 0.5, l, greyPlastic(), 0, (t - 0.5) / 2, 0, 1.2);                               // body
+    column(tilt, w - 0.1, 0.5, l - 0.1, mat('dish face', 0xe6e7e6, 0.45, 0), 0, t - 0.25, 0, 1.2);      // white face
+    return g;
+  },
   doorbell(s) {                    // wired video doorbell (PLANNED): a dark slim body, a lens and a round button
     const [w, h, d] = s, g = new THREE.Group();
     slab(g, w, h, d, darkPlastic(), 0, h / 2, d / 2, 0.4);
@@ -822,6 +842,13 @@ const BUILD = {
     const lens = mat('wafer lens', 0xfbf8f1, 0.35, 0, { emissive: 0xfff3dc, emissiveIntensity: 0.35 });
     cyl(tilt, dia / 2, t, whitePlastic(), 0, 0.1 - t / 2, 0, 'y', 40);                 // flat trim ring, its top tucked 0.1 in into the drywall
     cyl(tilt, dia / 2 - 0.6, 0.12, lens, 0, 0.1 - t, 0, 'y', 40);                    // flat lens, 1/16 in proud of the trim so the faces never share a plane
+    return g;
+  },
+  light_box(s, it = {}) {          // round box behind a light that another part of the model draws: over the ceiling, or in the wall (wall: true)
+    const [dia, t] = s, g = new THREE.Group(), tilt = new THREE.Group(), m = mat('device box', 0x2f63b8, 0.6, 0);
+    if (it.wall) { cyl(g, dia / 2, t, m, 0, 0, -0.7 - t / 2, 'z', 24); return g; }
+    tilt.rotation.x = Math.atan(-(it.slope || 0)); g.add(tilt);
+    cyl(tilt, dia / 2, t, m, 0, 0.7 + t / 2, 0, 'y', 24);
     return g;
   },
   floor_box(s) {                   // flush brass cover in the slab
@@ -1460,11 +1487,13 @@ const BUILD = {
       }
     }
     box(g, 1.8, 0.6, 0.8, darkPlastic(), 9.5, base + 1, 2.5);                                         // rear: PDU end and power cord out to the receptacle
-    // home run bundle: up the back right post, across, and down through the deck into the wall under the back edge
-    const bx = -3, bz = 1.5;                                                                        // 3 in off centre: at 6 in it dropped into the study return under the deck (clash_audit 11/27/2026)
-    cyl(g, 1.0, base + railH - 6 - z0 + 12, cable, bx, (base + railH - 6 + z0 - 12) / 2, bz, 'y', 12);
-    box(g, 13, 2.0, 2.0, cable, bx + 6.5, base + railH - 6, bz);
-    cyl(g, 1.3, 1.2, darkPlastic(), bx, z0 + 0.3, bz, 'y', 16);                                      // grommet in the deck
+    // home run bundle: down the back right post, forward under the bottom shelf and down through the deck (it.hole = [across, forward from the back edge], in)
+    const [hx, hz] = it.hole || [-3, 1.5], bx = w / 2 - 3.2, bz = 1.5, top = base + railH - 4, low = z0 + 1.6;
+    cyl(g, 0.9, top - low, cable, bx, (top + low) / 2, bz, 'y', 12);
+    box(g, 1.6, 1.6, hz - bz + 1.6, cable, bx, low, (hz + bz) / 2);
+    box(g, Math.abs(bx - hx) + 1.6, 1.58, 1.58, cable, (bx + hx) / 2, low, hz);
+    cyl(g, 1.0, low + 12, cable, hx, (low - 12) / 2, hz, 'y', 12);
+    cyl(g, 1.3, 0.5, darkPlastic(), hx, z0 + 0.25, hz, 'y', 16);                                      // grommet in the deck
     return g;
   },
   tote_stacks(s, it) {
@@ -1919,6 +1948,17 @@ function buildTrusses(t) {
   return g;
 }
 
+// The box in the wall behind an outlet, switch or jack plate (owner, 12/22/2026): blue nail on box for power, orange for low
+// voltage, seen with the drywall off, from the bare attic side of a wall, or in a slice. Local frame as the plate's: z 0 is
+// the finished wall face, and the box front sits behind the drywall; its back is 2 3/4 in from the face, like the real box.
+// Sizes are common new work boxes, ASSUMED until the rough in.
+const BOXED = { outlet: 1, switch_plate: 1, data_jack: 1, boost_timer: 1 };
+function deviceBox(g, it) {
+  const [w, h] = it.size, wide = Math.min(2.25 + ((it.gangs || 1) - 1) * 1.81, Math.max(w - 0.3, 2.2)), tall = Math.min(3.7, h - 0.3);
+  const front = it.surface ? 2.0 : -0.7, deep = 2.0, low = it.builder === 'data_jack';
+  box(g, wide, tall, deep, low ? mat('low voltage box', 0xd9772b, 0.6, 0) : mat('device box', 0x2f63b8, 0.6, 0), 0, h / 2, front - deep / 2);
+}
+
 // ---------------------------------------------------------------- build everything
 // Returns one group per layer plus byId, the semantic record behind every clickable thing.
 export function buildEquipment(data) {
@@ -1929,6 +1969,8 @@ export function buildEquipment(data) {
   for (const it of data.items || []) {
     const fn = BUILD[it.builder] || BUILD.generic;
     const built = fn(it.size, it), rotor = built.userData.rotor;
+    if (it.surface) for (const c of built.children) c.position.z += 2.0;      // plate on a box that sits on the face of a post
+    if (BOXED[it.builder]) deviceBox(built, it);
     const obj = place(bake(built), it);
     if (rotor) {                     // a ceiling fan's blades stay their own mesh so they can turn (E or a tap, like a door)
       const r = bake(rotor); r.name = it.id + ' blades'; r.position.set(...rotor.userData.hub);
@@ -1963,7 +2005,7 @@ export function buildEquipment(data) {
   for (const [key, runs] of [['wiring', data.wiring], ['ethernet', data.ethernet]]) for (const run of runs || []) {
     const g = buildRun(run); g.name = run.id;
     g.traverse((o) => { o.userData.equipId = run.id; o.userData.pass = true; });
-    g.userData.cable = true;         // steps aside for its x-ray copy
+    g.userData.cable = true; g.userData.circuit = run.circuit;         // steps aside for its x-ray copy
     layers[key].add(g);
     byId[run.id] = { ...run, obj: g };
   }
@@ -2034,14 +2076,14 @@ function buildWireXray(runs, byId, name) {
     const hex = circuitColour(i, runs.length);
     const m = new THREE.MeshStandardMaterial({ name: `${name} ${run.circuit}`, color: hex, emissive: hex, emissiveIntensity: 0.55, roughness: 0.6, transparent: true, opacity: 1, toneMapped: true });
     const r = Math.max(run.dia || 0.5, 1.1) / 2 * IN;
-    const add = (o) => { o.userData.equipId = run.id; o.userData.pass = true; o.userData.wireX = true; o.renderOrder = WIRE_ORDER; o.castShadow = false; g.add(o); };
+    const add = (o) => { o.userData.equipId = run.id; o.userData.pass = true; o.userData.wireX = true; o.userData.circuit = run.circuit; o.renderOrder = WIRE_ORDER; o.castShadow = false; g.add(o); };
     const sub = new THREE.Group(); buildRunInto(sub, run.paths || [run.points], r, m); for (const o of [...sub.children]) add(o);
     for (const d of run.devices || []) {
       const it = byId[d], at = it && (it.at || (it.x !== undefined && [it.x, it.y, it.z || 0])); if (!at) continue;
       const box = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), m);
-      box.position.copy(plan(at[0], at[1], at[2] || 0)); add(box);
+      box.position.copy(plan(at[0], at[1], (at[2] || 0) + (BOXED[it.builder] ? it.size[1] / 24 : 0))); add(box);      // an outlet's height is its plate's bottom edge
       const tag = tagSprite(run.circuit, hex); tag.position.copy(box.position).add(new THREE.Vector3(0, 0.14, 0));
-      tag.userData.pass = true; tag.raycast = () => {}; tag.renderOrder = WIRE_ORDER + 1; g.add(tag);
+      tag.userData.pass = true; tag.userData.circuit = run.circuit; tag.raycast = () => {}; tag.renderOrder = WIRE_ORDER + 1; g.add(tag);
     }
   });
   return g;

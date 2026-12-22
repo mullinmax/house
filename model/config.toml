@@ -424,6 +424,7 @@ style = "shelf_wrap"                     # shelf_wrap (owner 11/21/2026: the def
 lip_in = 3                               # doors_flush (owner 11/20/2026: prefers the 3 in lip): a level oak lip under the doors, in (3 brings the fan to 26.6 in over the cooktop)
 insert_setback_in = 6.25                 # doors_flush: back of the power pack off the wall. 6-1/4 in centres it front to back over the cooktop (owner 11/20/2026 asked; Broan leaves depth to local code)
 wrap_variant = 2                         # shelf_wrap: 1 deep to the oven tower, S curve south | 2 centred, S curves, low box on a 3-1/4 x 10 duct | 3 centred, straight tapers, chase to the ceiling. The owner 11/21/2026 picked 2, upper shelf raised onto the box
+furr_in = 0.75                           # north of the hood box, between the two shelves, the drywall comes back to this far off the normal wall face instead of all the way (owner 12/22/2026): a thin furring strip hides the hood's cable from the oven tower
 blend = "deep"                          # The owner 12/1/2026: upper shelf reaches 4 in past the hood box face so the box sits in its shadow (mockups: deep, draft, wide, oak; HOOD_BLEND overrides)
 [kitchen.runs.south]                     # sink wall, elevation 1
 axis = "x"
@@ -540,6 +541,20 @@ geothermal_color = "#1E90FF"
 septic_color = "#C8551E"
 show_surface_markers = true     # paint the routes on the ground in renders
 
+# ---------------------------------------------------------------- STARLINK DISH (PLANNED, owner 12/22/2026)
+# Internet comes from either a cellular service or Starlink. The dish stands on a low post in the yard to the west with a
+# buried line to the house (owner, 12/22/2026: instead of on the west wall or the roof edge).
+[starlink]
+enabled = true
+post = [-55.0, 60.0]            # plan ft. ASSUMED spot: clear of the geothermal trench and the septic laterals, nothing in the dish's view
+post_height_in = 48.0           # ground to the underside of the dish: over snow and grass, under eye level. ASSUMED
+post_dia_in = 1.9               # 1-1/2 in steel pipe; Starlink's pipe adapter takes 1.2 to 2.0 in
+tilt_deg = 20.0                 # to the north, what the dish's own stand gives. The app sets the exact aim
+size_in = [15.07, 23.4, 1.56]   # Starlink Standard 4: width, length, thickness (maker's spec sheet). The newer V5 is 12 x 15.1 x 1.3
+bury_in = 18.0                  # depth of the conduit. ASSUMED
+entry = [25.87, 1.3]            # where the line comes through the west wall into the utility room: y, z (between the loop manifolds and the flow center)
+psu = [7.6, 5.5]                # power supply on the utility room's north wall: x, z. ASSUMED
+
 # ---------------------------------------------------------------- PLANTINGS, TRANSFORMER, DRIVE (as built)
 # Traced from the owner's drone photo DJI_0218 (10/29/2026, straight down from about 400 ft), lined up on the four slab
 # corners (fit within about 2 in), so these are plan feet like everything else (x east, y south of the slab NW corner).
@@ -628,11 +643,11 @@ door_add = [ { axis = "x", g0 = 34.372, g1 = 37.039, t0 = 22.408, t1 = 22.866, h
              { axis = "y", g0 = 15.491, g1 = 18.158, t0 = 31.122, t1 = 31.581, head = 6.67, note = "laundry to Closet 1, A-11 D28-68" },   # ASSUMED leaf 2'-4"
              { axis = "x", g0 = 39.56, g1 = 42.167, t0 = "clerestory", head = 7.75, header = false, name = "Door, entry closet", note = "Entry closet, A-11 D20-68. 1'-6\" wide since the builder added the beam posts on its west side (11/19/2026); was 2'-6\" x 8'-0\" (owner 11/17/2026). Swing door hinged on the east jamb, opening out into the entry" } ]
 door_remove = [ [37.54, 18.95], [38.27, 25.45] ]   # 2nd: Bath 1 wet-room opening (x 38.12-38.41, y 23.95-26.95) is open, no leaf
-door_pocket = [ [14.16, 22.64, -1], [35.7, 22.64, -1], [22.08, 15.26, 1], [16.43, 24.97, 1], [35.7, 29.18, -1], [35.7, 15.26, -1], [31.35, 16.82, 1] ]   # first: the owner 11/13. The rest are drawn as pocket doors on A-11 (leaf in the opening, pocket in the wall): laundry, living, bath 1 water closet, closet 1 north and west (11/17/2026)
+door_pocket = [ [14.16, 22.64, 1], [35.7, 22.64, -1], [22.08, 15.26, 1], [16.43, 24.97, 1], [35.7, 29.18, -1], [35.7, 15.26, -1], [31.35, 16.82, 1] ]   # first: hall 1 pocket door (owner 11/13), slides EAST into the wall between the living room and the laundry (owner 12/22/2026; it was drawn sliding west), which is where its 79 in header already leaves the pocket. The rest are drawn as pocket doors on A-11 (leaf in the opening, pocket in the wall): laundry, living, bath 1 water closet, closet 1 north and west (11/17/2026)
 # hinge side and swing from the A-11 door arcs (11/17/2026): [x, y near the opening, hinge end N/S/E/W, swings toward N/S/E/W]
 # doors not listed keep the default: hinge at the west or north jamb, swinging south or east (closets 2 and 3 already match A-11)
 door_swing = [ [41.23, 34.9, "E", "S"], [14.14, 10.8, "E", "N"], [17.9, 10.8, "W", "N"], [24.7, 10.8, "W", "N"], [30.4, 13.0, "S", "E"], [16.43, 20.64, "S", "W"],
-               [11.97, 12.99, "N", "W"], [11.89, 25.1, "N", "E"], [11.89, 30.6, "N", "W"] ]   # utility door: still hinged on the north jamb but swings OUT into hall 1 (owner, 11/19/2026)   # door between the bedroom wing and the common space: pocket door sliding west into the wall (owner 11/13)   # opening inside Closet 1: left open, no door (owner 11/13)
+               [11.97, 12.99, "N", "W"], [11.89, 25.1, "N", "E"], [11.89, 30.6, "N", "W"] ]   # utility door: still hinged on the north jamb but swings OUT into hall 1 (owner, 11/19/2026)   # door between the bedroom wing and the common space: pocket door sliding east into the wall (owner 11/13, direction 12/22/2026)   # opening inside Closet 1: left open, no door (owner 11/13)
 cat_door = { at = [11.89, 25.1], frame_w_in = 9.5, frame_h_in = 11.75, open_w_in = 7.0, open_h_in = 9.25, bottom_in = 5.0 }   # flapped cat door in the utility room door, for the litter box (owner, 11/20/2026). Medium cat flap class, ASSUMED size; the flap blocks most of the room's sound
 items = [
   # ---- living room (vaulted, x 16.7-31.1, y 22.9-34.6)
@@ -831,6 +846,18 @@ two_by_six = [ { axis = "x", at = 22.637, from = 0.4, to = 42.6, note = "wall B:
 # 2x4 per the owner 11/30/2026: the bedroom 3 / hall 2 wall and the utility / powder wall. Walls A-11 draws 5 1/2 in that he did not name keep 5 1/2 in
 clerestory_wall = { built = true, stud_d_in = 5.5, plate_in = 108.5, upper = true, note = "Wall A: 2x6 studs from the slab up to the low roof; only the part above the low roof, with the clerestory windows, is a SIP (owner 12/21/2026). The lower lift's top plate is 9 ft 0 1/2 in (owner 11/20/2026). How the lift from there to the low roof is framed (its plates, studs over the truss ends) is ASSUMED: 16 in on centre like the wall below." }
 
+[[framing.insulation]]          # rock wool in an interior wall's stud bays (axis, at, from, to pick the wall as in `built`), on the Framing layer
+axis = "y"                      # the study / master bedroom wall (owner 12/22/2026)
+at = 31.268
+from = 0.5
+to = 10.75
+thick_in = 3                    # ASSUMED: the usual 3 in sound batt for 2x4 walls (15 1/4 x 47 in, for studs 16 in on centre)
+model = "Rock wool sound batts, 3 in thick, for 2x4 studs at 16 in o.c."
+purpose = "Quiets sound between the study and the master bedroom (ASSUMED)"
+notes = ["Rock wool between the study and the master bedroom (owner 12/22/2026). Batt thickness is ASSUMED.",
+         "Cut round the outlet and network boxes and slit over the cables in the wall.",
+         "Both rooms are vaulted, so it runs on past the 9 ft plates to the roof. The studs up there are not drawn: how that part is framed is not known yet."]
+
 [[framing.headers]]             # A1, pantry door
 at = [2.09, 34.89]
 ro = [0.5, 4.375]               # MEASURED 11/30/2026 (owner): 46 1/2 in clear, from the west SIP face (the header sits in a pocket in the SIP) to the east jacks
@@ -891,7 +918,8 @@ measured = "11/20/2026 by the owner: 83 in to the bottom of the header, 79 in wi
 pocket = true
 confidence = "low-medium"
 source = "Drone photos 11/19/2026: 5 to 6 1/2 ft opening, flat 2x and 3 to 6 in cripples above"
-notes = ["The photo puts this opening past the linen / laundry partition at x 16' 3\", which cannot be right for a pocket door. Check with a tape."]
+notes = ["The door is at the west end and its pocket runs east past the linen / laundry partition, between the living room and the laundry (owner 12/22/2026), which is why the header reaches x 19' 1\". The partition and the hall / living wall butt into the pocket's faces, so they fasten to the plates and the pocket frame's own studs, not to a full stud here.",
+         "Keep boxes, cables, pipes and long screws out of the wall from x 15' 8\" to 19' 1\" below the header."]
 
 [[framing.headers]]             # B2, bath 1 to closet 1
 new = true

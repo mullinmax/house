@@ -19,8 +19,8 @@ E = json.load(open(os.environ.get("EQ_JSON") or os.path.join(ROOT, "site", "mode
 H = json.load(open(os.path.join(ROOT, "site", "models", "house.json")))
 B = json.load(open(os.path.join(ROOT, "site", "models", "bom.json")))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out")
-DATE = os.environ.get("SET_DATE", "December 11, 2026")
-REV = os.environ.get("SET_REV", "O")
+DATE = os.environ.get("SET_DATE", "December 22, 2026")
+REV = os.environ.get("SET_REV", "P")
 
 DU = {d["id"]: d for d in E["ducts"]}
 IT = {i["id"]: i for i in E["items"]}
@@ -1356,9 +1356,12 @@ def sheet_changes():
               f"The three 8 in runs ({s_('s_family1')}, {s_('s_family2')}, {s_('s_loft')}) leave the trunk as a 10 x 6 in flat oval for about 1 1/2 ft, then transition back to 8 in round. Same airflow (within about 1%)."],
         ["N", "Master bedroom east supply stack", "M-1, M-2, M-5", f"{s_('s_bed1b')} moves one stud bay west (about 1 ft 4 in), next to {s_('s_bed1')}. Same takeoff, stack and register sizes. The first full stud bay by the east wall now carries the service cable."],
         ["O", "ERV exhaust hood moves north", "M-3, M-4, M-5, M-11", "WC-2 moves about 1 ft 8 in north on the west wall, from just south of the wall B line (where the roof beam's posts, jacks and header and the panel screws into them sit) to a clear stretch of panel about 1 ft north of that framing. "
-              "The 8 in insulated exhaust now drops at 45 degrees on the west wall and runs level about 13 ft 7 in above the slab, under the beam, to the hood. About 2 ft longer. It is now about 12 ft 6 in from the intake hood WC-1 (10 ft required)."]]
+              "The 8 in insulated exhaust now drops at 45 degrees on the west wall and runs level about 13 ft 7 in above the slab, under the beam, to the hood. About 2 ft longer. It is now about 12 ft 6 in from the intake hood WC-1 (10 ft required)."],
+        ["P", "Living room supplies clear the new loft stair", "M-1, M-2, M-7", f"A straight loft stair now climbs the living room's north wall to a small ledge in the north east corner. {s_('s_living2')} sat under that ledge, so it moves about 2 ft 8 in west, clear of it: "
+              f"it now leaves the trunk's west face about 9 in north of {s_('s_living1')}, runs about 2 ft west on the attic deck and drops straight down its truss bay to the same 12 x 6 high register, which now blows across the stair's upper treads. "
+              f"{s_('s_living1')} moves one truss bay west (about 1 ft 4 in) so the two keep a bay each, and crosses one truss to its unchanged register. Same sizes and airflow."]]
     sm = [[J.get(i, "new"), S_TAG[i], room(DU[i]["room"])] for i in S_TAG if J.get(i) != S_TAG[i]]
-    DATES = {"K": "Dec 6", "L": "Dec 7", "M": "Dec 7", "N": "Dec 10", "O": "Dec 11"}
+    DATES = {"K": "Dec 6", "L": "Dec 7", "M": "Dec 7", "N": "Dec 10", "O": "Dec 11", "P": "Dec 22"}
     allrows = [[f"<b>{r[0]}</b>", r[1], r[2], r[3]] for r in history_rows()] + \
               [[f"<b>{r[0]}</b>", DATES.get(r[0], ""), f"<b>{r[1]}.</b> " + r[3], r[2]] for r in rows]
     # two columns: split where the text is about half way, never inside a revision
