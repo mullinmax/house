@@ -1371,16 +1371,16 @@ if FR.get("enabled", True):
 
     # every opening: model door gaps, the clerestory wall's passages, and openings only a photo shows. A header entry in
     # config matches an opening by its plan point "at"; its "ro" = [u0, u1] is the rough opening seen in the photo
-    # (pocket doors run the header over the pocket too).
-    OPEN = []
+    # (pocket doors run the header over the pocket too). Not OPEN: that is the exterior windows and doors, still needed below.
+    FR_OPEN = []
     for (ax, g0, g1, a0, a1, h) in DOOR_GAPS:
-        OPEN.append(dict(axis=ax, g0=g0, g1=g1, t0=a0, t1=a1, head=h, wall="int"))
+        FR_OPEN.append(dict(axis=ax, g0=g0, g1=g1, t0=a0, t1=a1, head=h, wall="int"))
     for (px0, px1, phd) in CL["passages"]:
-        OPEN.append(dict(axis="x", g0=px0, g1=px1, t0=YC, t1=YC2, head=phd, wall="clerestory"))
+        FR_OPEN.append(dict(axis="x", g0=px0, g1=px1, t0=YC, t1=YC2, head=phd, wall="clerestory"))
     for o in HOVR:
         if o.get("new"):
-            OPEN.append(dict(axis=o["axis"], g0=o["ro"][0], g1=o["ro"][1], t0=o["band"][0], t1=o["band"][1], head=o.get("head", 6.67), wall=o.get("wall", "int"), only=o))
-    for op_ in OPEN:
+            FR_OPEN.append(dict(axis=o["axis"], g0=o["ro"][0], g1=o["ro"][1], t0=o["band"][0], t1=o["band"][1], head=o.get("head", 6.67), wall=o.get("wall", "int"), only=o))
+    for op_ in FR_OPEN:
         alongx = op_["axis"] == "x"
         cu, ct = (op_["g0"] + op_["g1"]) / 2, (op_["t0"] + op_["t1"]) / 2
         cx, cy = (cu, ct) if alongx else (ct, cu)
@@ -1548,11 +1548,11 @@ if FR.get("enabled", True):
         ztop = min(zt(a), zt(b)) - NTOP * SW
         # skip studs inside any rough opening (and its kings and jacks) on this wall line
         skip = []
-        for op_ in OPEN:
+        for op_ in FR_OPEN:
             if lines_up(op_, alongx, t0, t1):
                 kk = max(op_["spec"].get("jacks_ends", [op_["spec"].get("jacks", 1)] * 2)) + op_["spec"].get("kings", 1)
                 skip.append((op_["r0"] - kk * SW, op_["r1"] + kk * SW))
-        bottom_plate(alongx, a, b, v0, v1, [(op_["r0"] - FACE_IN, op_["r1"] + FACE_IN) for op_ in OPEN if lines_up(op_, alongx, t0, t1)])
+        bottom_plate(alongx, a, b, v0, v1, [(op_["r0"] - FACE_IN, op_["r1"] + FACE_IN) for op_ in FR_OPEN if lines_up(op_, alongx, t0, t1)])
         us = [a + OC * i for i in range(0, int((b - a) / OC) + 1)] + [b - SW]
         # where the owner taped the studs ([framing] stud_lines), draw them where they really are: the duct stacks sit in
         # the measured bays, so the typical 16 in layout put studs straight through them
@@ -1686,11 +1686,11 @@ if FR.get("enabled", True):
             info=dict(model=f"2x{'6' if CLB.get('stud_d_in', 5.5) > 4 else '4'} studs at {FR.get('stud_oc_in', 16):g} in o.c., bottom plate, {NTOP} top plates (stud size ASSUMED)",
                       specs=[["Top plate", ftin(CPT)], ["Length", ftin(b - a)], ["Status", "Top plate measured" if "plate_in" in CLB else "Needs measuring"]],
                       notes=([] if "plate_in" in CLB else ["NEEDS MEASURING: estimated from the 11/19/2026 drone photos only. Check with a tape before relying on it."]) + [CLB.get("note", "Framed to the top plate in the 11/19/2026 drone photos.")]))
-        bottom_plate(True, a, b, v0, v1, [(op_["r0"] - FACE_IN, op_["r1"] + FACE_IN) for op_ in OPEN if op_["wall"] == "clerestory"])
+        bottom_plate(True, a, b, v0, v1, [(op_["r0"] - FACE_IN, op_["r1"] + FACE_IN) for op_ in FR_OPEN if op_["wall"] == "clerestory"])
         for n in range(NTOP):
             fbox("Lumber", True, a, b, v0, v1, CPT - (n + 1) * SW, CPT - n * SW)
         skip = []
-        for op_ in OPEN:
+        for op_ in FR_OPEN:
             if op_["wall"] == "clerestory":
                 kk = max(op_["spec"].get("jacks_ends", [op_["spec"].get("jacks", 1)] * 2)) + op_["spec"].get("kings", 1)
                 skip.append((op_["r0"] - kk * SW, op_["r1"] + kk * SW))
@@ -1719,7 +1719,7 @@ if FR.get("enabled", True):
                 last = u
 
     # ---- headers, kings and jacks for each opening in a built wall; openings in walls not up yet are listed for the clash check
-    for op_ in OPEN:
+    for op_ in FR_OPEN:
         alongx = op_["axis"] == "x"
         spec, photo = op_["spec"], op_["photo"]
         t0, t1 = op_["t0"], op_["t1"]
@@ -3219,7 +3219,8 @@ if FU.get("enabled"):
             runs = nxt
         return [r for r in runs if r[1] - r[0] > 0.25]
 
-    door_u = {w_: [(o["start"], o["end"]) for o in OPEN if o["wall"] == w_ and o["sill"] < 0.2] for w_ in "NSEW"}
+    # the baseboard dies into the exterior doors' casing: it stops 1/4 in behind the casing's outer edge
+    door_u = {w_: [(o["start"] - CW + 0.02, o["end"] + CW - 0.02) for o in OPEN if o["wall"] == w_ and o["sill"] < 0.2] for w_ in "NSEW"}
     segs += [("x", T, T, HW - T, 1, door_u["N"]), ("x", HD - T, T, HW - T, -1, door_u["S"]),
              ("y", T, T, HD - T, 1, door_u["W"]), ("y", HW - T, T, HD - T, -1, door_u["E"])]
     pas = [(p_[0], p_[1]) for p_ in CL["passages"]]
