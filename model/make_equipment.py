@@ -1756,7 +1756,7 @@ runs.append(dict(id="service_feed", name="Service feed, meter to panel", categor
                "Cable type, entry height and the bend radius are ASSUMED until the electrician weighs in."])))
 
 items.append(dict(id="server_rack_outlet", name="Rack receptacle", category="Outlet", system="electrical", room="Attic", layer="electrical",
-    builder="wall_box", size=[2.75, 4.5, 0.3], at=[round(built_face(11.664, "x", 23.1) - 0.024, 4), 23.1, DECK + 1.5], facing=270,
+    builder="wall_box", size=[2.75, 4.5, 0.3], at=[round(built_face(11.664, "x", 23.1) + (-0.024 if CFG["ceilings"].get("attic_side_drywall", True) else 0.0485), 4), 23.1, DECK + 1.5], facing=270,
     info=dict(model="20 A duplex receptacle on its own circuit (ASSUMED)",
         specs=[["Height", "18 in above the attic deck"], ["Circuit", "Dedicated 20 A, 120 V"]],
         notes=["Not on U-12: added for the server rack (owner, 11/20/2026). On the attic side of the wall east of the rack, just north of the main return grille. "

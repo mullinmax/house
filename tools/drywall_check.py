@@ -22,9 +22,16 @@ for d in eq["ducts"]:
     for gr in d.get("grilles", []):
         if gr.get("wall"):
             pts.append((d["id"] + " grille", gr["at"]))
+def bare_attic_side(at, ax, sg):
+    """above the attic deck the attic side of the inside walls has no drywall to be buried in (owner, 12/22/2026)"""
+    if at[2] < g["_DECK"]:
+        return False
+    side, u = {(1, -1): "N", (1, 1): "S", (0, -1): "W", (0, 1): "E"}[(ax, sg)], at[1 - ax]
+    return any(g["_inside"](r, at[0], at[1]) and any(a <= u <= b and k == "attic" for a, b, k in g["attic_faces"](r)[side])
+               for r, *_ in g["BARE"])
 for i, at in pts:
     for ax, sg, sl, a in slabs:
-        if sl[0] + 0.002 < at[0] < sl[1] - 0.002 and sl[2] + 0.002 < at[1] < sl[3] - 0.002:
+        if sl[0] + 0.002 < at[0] < sl[1] - 0.002 and sl[2] + 0.002 < at[1] < sl[3] - 0.002 and not bare_attic_side(at, ax, sg):
             hits.append((i, "point", [round(at[0], 3), round(at[1], 3), round(at[2], 2)]))
 for h in hits:
     print(*h)

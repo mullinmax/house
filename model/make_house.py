@@ -907,7 +907,84 @@ def sealed(x0, x1, y0, y1, top):
 def sealed_box(rect, top, z0):
     """a drywall wall box run into the pieces it meets (see JOIN), its buried ends left open"""
     s_ = sealed(*rect, top)
-    box("Drywall", s_["a"], s_["b"], s_["c"], s_["d"], z0, 9, ztop=top, open_ends=s_["ends"])
+    wall_box(rect, (s_["a"], s_["b"], s_["c"], s_["d"]), top, z0, s_["ends"])
+
+
+# The attic side of the inside walls is left bare (owner, 12/22/2026): above the attic deck these walls keep the drywall on
+# the room side only, and the attic sees their studs and the back of that sheet. [ceilings] attic_side_drywall = true puts
+# it back. The outside walls and the roof are not touched. BARE collects what the Framing section studs out.
+_DECK = FH + FLOOR_T - DECK_T                                 # underside of the attic deck, where the walls between flat rooms stop
+ATTIC_BARE = C["ceilings"].get("attic_floor") and not C["ceilings"].get("attic_side_drywall", True)
+SHEET = DW + 0.003                                            # that sheet; a hair over 5/8 in, so its back never lies flush with a grille set in it (it flickered)
+BARE = []                                                     # (rect, top, z0, sides) of each piece with an attic side; sides: 'N', 'S', 'W', 'E' that face a room
+
+
+def _tall_rects():
+    """every wall rectangle that rises above the attic deck"""
+    mid = lambda r_, t_: t_((r_[0] + r_[1]) / 2, (r_[2] + r_[3]) / 2) > _DECK + 0.2
+    return ([r_ for (r_, t_) in WALL_PIECES if mid(r_, t_)] + [f_[1:5] for f_ in FIXES if mid(f_[1:5], f_[5])]
+            + LOFT_GAP_FILLS + ([ATTIC_ACCESS] if ATTIC_ACCESS else []))
+
+
+def _inside(r_, x, y):
+    return r_[0] <= x <= r_[1] and r_[2] <= y <= r_[3]
+
+
+def attic_faces(rect):
+    """what each side of a wall piece looks at above the attic deck: {side: [(from, to, 'attic' | 'room' | 'wall')]}, 'wall'
+    where another tall wall or the outside wall covers it. The deck bridges the walls that stop under it, so those count as attic."""
+    x0, x1, y0, y1 = rect
+    tall, e, out = _tall_rects(), 0.05, {}
+    low = [r_ for (r_, t_) in WALL_PIECES if abs(t_(r_[0], r_[2]) - _DECK) < 1e-6]      # stop under the deck
+
+    def kind(x, y):
+        if not (T < x < HW - T and T < y < HD - T) or any(_inside(r_, x, y) for r_ in tall):
+            return "wall"
+        return "attic" if in_flat(x, y) or any(_inside(r_, x, y) for r_ in low) else "room"
+    for side, a, b, at in (("N", x0, x1, lambda u: (u, y0 - e)), ("S", x0, x1, lambda u: (u, y1 + e)),
+                           ("W", y0, y1, lambda u: (x0 - e, u)), ("E", y0, y1, lambda u: (x1 + e, u))):
+        ends = (0, 1) if side in "NS" else (2, 3)
+        cuts = [a] + sorted({r_[i] for r_ in tall for i in ends if a + 0.01 < r_[i] < b - 0.01}) + [b]
+        runs = []
+        for u0, u1 in zip(cuts[:-1], cuts[1:]):
+            k_ = kind(*at((u0 + u1) / 2))
+            if runs and runs[-1][2] == k_:
+                runs[-1][1] = u1
+            else:
+                runs.append([u0, u1, k_])
+        # the room side's sheet runs on behind a wall that butts into it, but not out to a corner that sticks into the attic
+        for i, r_ in enumerate(runs):
+            nb = [q[2] for q in runs[max(i - 1, 0):i] + runs[i + 1:i + 2]]
+            if r_[2] == "wall" and "room" in nb and "attic" not in nb:
+                past = ([at(r_[0] - e)] if i == 0 else []) + ([at(r_[1] + e)] if i == len(runs) - 1 else [])
+                back = {"N": (0, 2 * e), "S": (0, -2 * e), "W": (2 * e, 0), "E": (-2 * e, 0)}[side]      # beside the sheet itself, past the wall's end
+                if not any(kind(px + back[0], py + back[1]) == "attic" for px, py in past):
+                    r_[2] = "behind"
+        out[side] = [(u0, u1, "room" if k_ == "behind" else k_) for u0, u1, k_ in runs]
+    return out
+
+
+def wall_box(rect, drawn, top, z0, ends):
+    """a drywall wall box from z0 up to top. Where a side of it looks into the attic, the solid box stops at the attic deck and
+    only the room side's sheet goes on up. rect is the wall piece, drawn the same box run into its neighbours (sealed)."""
+    x0, x1, y0, y1 = rect
+    faces = attic_faces(rect) if ATTIC_BARE and top((x0 + x1) / 2, (y0 + y1) / 2) > _DECK + 0.2 else {}
+    if not any(k_ == "attic" for runs in faces.values() for (_a, _b, k_) in runs):
+        box("Drywall", *drawn, z0, 9, ztop=top, open_ends=ends)
+        return
+    if z0 < _DECK - 0.01:
+        box("Drywall", *drawn, z0, 9, ztop=lambda x, y: _DECK, open_ends=ends)
+    zb = max(z0, _DECK - JOIN)                                # the sheet laps the box below, so no crack shows in the room
+    for side, runs in faces.items():
+        lo, hi = (0, 1) if side in "NS" else (2, 3)
+        for (u0, u1, k_) in runs:
+            if k_ != "room":
+                continue
+            a = drawn[lo] if abs(u0 - rect[lo]) < 1e-6 else u0
+            b = drawn[hi] if abs(u1 - rect[hi]) < 1e-6 else u1
+            r_ = {"N": (a, b, y0, y0 + SHEET), "S": (a, b, y1 - SHEET, y1), "W": (x0, x0 + SHEET, a, b), "E": (x1 - SHEET, x1, a, b)}[side]
+            box("Drywall", *r_, zb, 9, ztop=top)
+    BARE.append((rect, top, max(z0, _DECK), tuple(s_ for s_, runs in faces.items() if any(k_ == "room" for (_a, _b, k_) in runs))))
 
 
 DOOR_GAPS, FIXES = [], []
@@ -1024,7 +1101,7 @@ for k, ((x0, x1, y0, y1), top) in enumerate(WALL_PIECES):
     zt = top((x0 + x1) / 2, (y0 + y1) / 2)
     rec(f"wall.int.{k}", "wall", f"Interior wall {between(x0, x1, y0, y1)}".strip(), "interior",
         info=dict(model=f"{ftin(th)} interior partition", specs=[["Length", ftin(ln)], ["Height", ftin(zt) if abs(top(x0, y0) - top(x1, y1)) < 0.05 else "Up to the roof"],
-                                                                ["Finish", f"Drywall, {MM['wall_paint']}"]],
+                                                                ["Finish", f"Drywall, {MM['wall_paint']}"]] + ([["Attic side", "Bare studs above the attic deck"]] if ATTIC_BARE and any(k_ == "attic" for v_ in attic_faces((x0, x1, y0, y1)).values() for (_a, _b, k_) in v_) and zt > _DECK + 0.2 else []),
                   notes=["Traced from the A-11 floor plan vectors."]))
     s_ = sealed(x0, x1, y0, y1, top)
     # an end at a doorway with wall over it: the face above the door head would meet the header piece edge on and draw
@@ -1057,7 +1134,7 @@ for k, ((x0, x1, y0, y1), top) in enumerate(WALL_PIECES):
             else:
                 box("Drywall", a_, b_, by0, by1, bz0, bz1)
     else:
-        box("Drywall", s_["a"], s_["b"], s_["c"], s_["d"], 0, 9, ztop=top, open_ends=tuple(ends))
+        wall_box((x0, x1, y0, y1), (s_["a"], s_["b"], s_["c"], s_["d"]), top, 0, tuple(ends))
     for c_ in caps:
         quad("Drywall", c_)
 
@@ -1065,7 +1142,6 @@ for k, ((x0, x1, y0, y1), top) in enumerate(WALL_PIECES):
 # corner square they share has to be solid too. A wall that stops at the deck on one side of the corner (wall B west of
 # the hall 1 wall) can leave that square open above the deck, and the attic side then shows two corners a few inches
 # apart instead of one (owner 12/01/2026, by the server rack). Fill what the two pieces leave of it, from the deck up.
-_DECK = FH + FLOOR_T - DECK_T
 _hi = [(r_, t_) for (r_, t_) in WALL_PIECES if t_((r_[0] + r_[1]) / 2, (r_[2] + r_[3]) / 2) > _DECK + 0.2]
 _done = set()
 for i_, (ra, ta) in enumerate(_hi):
@@ -1098,6 +1174,8 @@ for f_ in FIXES:
         rec(f"wall.fill.{nh}", "wall", f"Interior wall {between(x0, x1, y0, y1)}".strip(), "interior",
             info=dict(model="Short wall piece", notes=["Fills a gap of under 1' 5\" between two traced wall ends" + (", above the attic deck." if z0 else ".")]))
         sealed_box((x0, x1, y0, y1), top, z0)
+        if not RECS[-1]["parts"]:                             # a corner of the attic with no room side: studs only (Framing section)
+            BYID.pop(RECS.pop()["id"])
     else:
         _, x0, x1, y0, y1, top, h = f_
         rec(f"wall.header.{nh}", "wall", "Wall over a doorway", "interior",
@@ -1141,7 +1219,7 @@ if ATTIC_ACCESS:
         if clear < 1.0 / 12:
             raise SystemExit(f"attic door: a {_ad['top_in']} in leaf hits the roof when open ({clear * 12:.1f} in clear)")
         door_max = (roof_under(reach) - FL_) * 12
-        box("Drywall", x0, x1, y0, y1, FL_ + head, 9, ztop=wall_top(x0, x1, y0, y1, True))    # wall over the short door
+        wall_box((x0, x1, y0, y1), (x0, x1, y0, y1), wall_top(x0, x1, y0, y1, True), FL_ + head, ())    # wall over the short door
         r_ = rec("door.attic", "door", "Attic door from the loft", "interior", room="Loft",
                  info=dict(model=f"Short white oak slab door, {ftin(lw)} x {ftin(top)}, swings into the attic",
                            specs=[["Leaf", f"{ftin(lw)} wide, {ftin(top)} high, 1 3/8 in solid core"], ["Opening", f"{ftin(x1 - x0)} wide, {ftin(head)} to the head jamb"],
@@ -1444,6 +1522,76 @@ if FR.get("enabled", True):
             else:
                 fbox("Lumber", alongx, u, u + SW, v0, v1, SW, ztop)
             last = u
+
+    # ---- inside walls above the attic deck, bare on the attic side (owner, 12/22/2026): a plate on the deck, studs, a plate
+    # under the roof. A stud a duct, register boot or line passes through is left out (it needs a header there).
+    CROSS = []                                            # plan boxes (x0, x1, y0, y1, z0, z1) of every duct and line above the deck
+    for _d in _eq.get("ducts", []) + _eq.get("runs", []):
+        _sz = _d.get("size", _d.get("dia", 0))
+        _w, _dd = (_sz / 24, _sz / 24) if isinstance(_sz, (int, float)) else (_sz[0] / 24, _sz[1] / 24)     # half sizes, ft
+        for _p, _q in zip(_d["points"], _d["points"][1:]):
+            lo_, hi_ = [min(u, v) for u, v in zip(_p, _q)], [max(u, v) for u, v in zip(_p, _q)]
+            run = max(range(3), key=lambda i: hi_[i] - lo_[i])              # which way the segment runs
+            h_ = {0: (0, _w, _dd), 1: (_w, 0, _dd), 2: (_w, _dd, 0)}[run]
+            CROSS.append(tuple(v for i in range(3) for v in (lo_[i] - h_[i] - PEN_CLR, hi_[i] + h_[i] + PEN_CLR)))
+    for k, ((x0, x1, y0, y1), top, z0, sides) in enumerate(BARE):
+        # which way the wall runs: a short block with room on one side only runs along that side
+        alongx = (x1 - x0) >= (y1 - y0) if max(x1 - x0, y1 - y0) > 0.7 or not sides else sides[0] in "NS"
+        a, b = (x0, x1) if alongx else (y0, y1)
+        t0, t1 = (y0, y1) if alongx else (x0, x1)
+        lo_room, hi_room = ("N", "S") if alongx else ("W", "E")
+        sd = min(stud_depth(t0, t1), t1 - t0 - SHEET - FACE_IN)
+        v0, v1 = band(t0, t1, sd)
+        if lo_room in sides:                              # tight to the back of the room side's sheet
+            v0, v1 = max(v0, t0 + SHEET), max(v0, t0 + SHEET) + sd
+        elif hi_room in sides:
+            v0, v1 = min(v1, t1 - SHEET) - sd, min(v1, t1 - SHEET)
+        a, b = a + (SHEET if {"W" if alongx else "N"} & set(sides) else FACE_IN), b - (SHEET if {"E" if alongx else "S"} & set(sides) else FACE_IN)
+        zb = max(z0, _DECK + DECK_T)
+        tp = top if alongx else (lambda u, v: top(v, u))
+        rec(f"framing.attic.{k}", "framing", f"Studs above the attic deck, interior wall {between(x0, x1, y0, y1)}".strip(), "framing",
+            info=dict(model=f"2x{'6' if sd > 4.5 * IN else '4'} studs at {FR.get('stud_oc_in', 16):g} in o.c. from the attic deck up to the roof, bare on the attic side",
+                      specs=[["Length", ftin(b - a)], ["Drywall", "Room side only"], ["Status", "Layout ASSUMED"]],
+                      notes=["The attic side of the inside walls is not drywalled (owner, 12/22/2026).",
+                             "Stud positions and plates are typical framing, ASSUMED. A stud in the way of a duct is left out here; the real wall needs a header or blocking around it."]))
+
+        def abox(u0, u1, zlo, drop0, drop1):              # from zlo (None: drop0 under the roof) up to drop1 under the roof
+            pts = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)] if alongx else [(v0, u0), (v1, u0), (v1, u1), (v0, u1)]
+            hexa("Lumber", [(x, y, zlo if zlo is not None else top(x, y) - drop0) for x, y in pts] + [(x, y, top(x, y) - drop1) for x, y in pts])
+
+        def hits(u0, u1, zlo, zhi):
+            r_ = (u0, u1, v0, v1) if alongx else (v0, v1, u0, u1)
+            return [c_ for c_ in CROSS if c_[0] < r_[1] and c_[1] > r_[0] and c_[2] < r_[3] and c_[3] > r_[2] and c_[4] < zhi and c_[5] > zlo]
+        if b - a < SW:
+            continue
+        gaps = sorted((c_[0], c_[1]) if alongx else (c_[2], c_[3]) for c_ in hits(a, b, zb, zb + SW))
+        u = a
+        for g0, g1 in gaps + [(b, b)]:                    # the bottom plate, cut where a stack comes up through it
+            fbox("Lumber", alongx, u, min(g0, b), v0, v1, zb, zb + SW)
+            u = max(u, g1)
+        abox(a, b, None, SW + 0.03, 0.03)
+        last, drawn = None, []
+        for u in sorted([a + OC * i for i in range(0, int((b - a) / OC) + 1)] + [b - SW]):
+            u = min(u, b - SW)
+            if (last is not None and u - last < SW + 0.01) or hits(u, u + SW, zb + SW, tp(u, (v0 + v1) / 2) - SW):
+                continue
+            abox(u, u + SW, zb + SW, 0, SW + 0.03)
+            last = u
+            drawn.append(u)
+        # flat blocking between the studs behind each outlet, switch and plate on the attic side, which has no drywall to sit on
+        for it_ in _eq.get("items", []):
+            if it_.get("builder") not in ("outlet", "switch_plate", "wall_box", "data_jack") or it_["at"][2] < zb:
+                continue
+            attic = {(True, 0): v0, (True, 180): v1, (False, 270): v0, (False, 90): v1}.get((alongx, it_.get("facing", 0)))
+            u, v = it_["at"][:2] if alongx else it_["at"][1::-1]
+            if attic is None or abs(v - attic) > 0.12 or not a <= u < b or {(True, 0): "N", (True, 180): "S", (False, 270): "W", (False, 90): "E"}[(alongx, it_.get("facing", 0))] in sides:
+                continue
+            hw = it_["size"][0] / 24
+            g0, g1 = max([q + SW for q in drawn if q + SW <= u + hw] + [a]), min([q for q in drawn if q >= u - hw] + [b])
+            if g0 > g1:                                   # the plate sits right on a stud
+                continue
+            zc = it_["at"][2] + it_["size"][1] / 24
+            fbox("Lumber", alongx, g0, g1, *((v0, v0 + SW) if attic == v0 else (v1 - SW, v1)), zc - 2.75 * IN, zc + 2.75 * IN)
 
     # ---- the clerestory line: stick framed to the top plate in the photos (shown inside the SIP wall's thickness)
     CLB = FR.get("clerestory_wall", {})
