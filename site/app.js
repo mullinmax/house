@@ -14,7 +14,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { N8AOPass } from 'n8ao';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
-import { buildEquipment, cullBaked, setDuctXray, wireXray, infoHTML, equipMaterials } from './equipment.js';
+import { buildEquipment, cullBaked, setDuctXray, wireXray, setWireClear, infoHTML, equipMaterials } from './equipment.js';
 import { buildHouse, houseRecordAt, fingerprint } from './house.js';
 import { createMeasure } from './measure.js';
 import { createPhoto } from './photo.js';
@@ -549,7 +549,7 @@ function linkRoom(R, how) {
 //   v=o|w|n  mode     p=x,y,z  camera (plan feet, z up)     t=x,y,z  orbit centre     a=yaw,pitch  walk look (deg)
 //   room=    room     night    cut=ft  height slice         crouch   hide=,show=  layers   info=  equipment id
 const SHARE_KEYS = ['v', 'p', 't', 'a', 'night', 'cut', 'crouch', 'hide', 'show', 'info'];
-const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Wiring', 'Wxray', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Airvent', 'Trusses', 'Util', 'Sipscrews'];
+const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Wiring', 'Wxray', 'Ethernet', 'Exray', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Airvent', 'Trusses', 'Util', 'Sipscrews'];
 const LAYER_DEFAULT = {};
 for (const k of LAYERS_ALL()) LAYER_DEFAULT[k] = $('l' + k).checked;
 const r1 = (n) => String(Math.round(n * 10) / 10);
@@ -1113,6 +1113,7 @@ const show = (o, on) => o.traverse((m) => m.layers.set(on ? 0 : 1));
 // shows them through everything, and Trees is every tree and shrub, near and far.
 const LAYERS = LAYERS_ALL();
 const layerOn = (k) => $('l' + k).checked;
+const WIRE_LAYERS = [['wiring', 'Wiring', 'Wxray'], ['ethernet', 'Ethernet', 'Exray']], wireX = {};      // equipment layer, its switch, its x-ray switch
 let sliced = false, airTold = false;
 // Hidden parts: what conceal.json says is shut inside the layers that are on is not drawn at all (owner, 12/10/2026:
 // "if you can't see it, don't render it"). Indoor frames on a GTX 1070 were 10 to 15% faster without the studs, foam and
@@ -1147,14 +1148,19 @@ function applyToggles() {
     show(equip.layers.lighting, layerOn('Lighting'));
     show(equip.layers.electrical, layerOn('Electrical'));
     show(equip.layers.lowvolt, layerOn('Lowvolt'));
-    show(equip.layers.wiring, layerOn('Wiring'));
-    // Wiring x-ray: each circuit in its own colour with its boxes and breaker tags, seen through the walls
-    wxray = layerOn('Wiring') && layerOn('Wxray');
-    if (wxray || wireX) {
-      if (!wireX) { wireX = wireXray(equip, equipData); wireX.traverse((o) => { if (o.material && !o.isSprite) { o.material.clippingPlanes = [upperPlane]; } }); }
-      for (const o of equip.layers.wiring.children) if (o !== wireX) show(o, layerOn('Wiring') && !wxray);
-      show(wireX, wxray);
+    // Electric and Ethernet cables, each with an x-ray: every circuit or drop in its own colour with its boxes and tags, seen through the walls
+    wxray = false;
+    for (const [key, layer, x] of WIRE_LAYERS) {
+      const on = layerOn(layer), xr = on && layerOn(x);
+      show(equip.layers[key], on);
+      if (xr && !wireX[key]) { wireX[key] = wireXray(equip, equipData, key); wireX[key].traverse((o) => { if (o.material && !o.isSprite) o.material.clippingPlanes = [upperPlane]; }); }
+      if (wireX[key]) {
+        for (const o of equip.layers[key].children) if (o.userData.cable) show(o, on && !xr);
+        show(wireX[key], xr);
+      }
+      wxray ||= xr;
     }
+    setWireClear(equip, wxray);
     show(equip.layers.plantings, layerOn('Trees'));        // the trees the owner planted go with every other tree
     show(equip.layers.ducts, layerOn('Ducts'));
     show(equip.layers.trusses, layerOn('Trusses'));
@@ -1162,10 +1168,10 @@ function applyToggles() {
   }
   const cc = concealWas = concealCombo();
   if (cc >= 0) for (const o of concealed) if ((o.userData.conceal >>> cc) & 1 && !(o.userData.duct && layerOn('Xray'))) show(o, false);
-  syncWalls();
+  syncWalls(); syncWires();
   if (xray !== layerOn('Xray')) { xray = layerOn('Xray'); setDuctXray(xray, equip.layers.ducts); }
   $('rowXray').classList.toggle('off', !layerOn('Ducts'));
-  $('rowWxray').classList.toggle('off', !layerOn('Wiring'));
+  for (const [, layer, x] of WIRE_LAYERS) $('row' + x).classList.toggle('off', !layerOn(layer));
   configurePost();
   // Air mixing sits under Ducts (owner, 12/6/2026): it shows only while Ducts is on
   const airOn = layerOn('Ducts') && layerOn('Air');
@@ -1180,7 +1186,13 @@ function applyToggles() {
   lights.bakeShadows();          // the room lights' shadow maps follow the layers too (a hidden table casts no shadow)
 }
 for (const k of LAYERS) $('l' + k).onchange = applyToggles;
-$('lWxray').onchange = () => { if ($('lWxray').checked) $('lWiring').checked = true; applyToggles(); };     // the x-ray draws the Wiring layer, so it brings it on
+for (const [, layer, x] of WIRE_LAYERS) $('l' + x).onchange = () => { if (layerOn(x)) $('l' + layer).checked = true; applyToggles(); };     // an x-ray draws its layer, so it brings it on
+// Wiring is the parent of Electric and Ethernet, like Walls below
+function syncWires() {
+  const on = WIRE_LAYERS.filter(([, k]) => layerOn(k)).length;
+  $('lWires').checked = on === WIRE_LAYERS.length; $('lWires').indeterminate = on > 0 && on < WIRE_LAYERS.length;
+}
+$('lWires').onchange = () => { for (const [, k] of WIRE_LAYERS) $('l' + k).checked = $('lWires').checked; applyToggles(); };
 // Walls is the parent of Framing, Drywall and SIP panels: it turns all three on or off, and shows a dash when they differ.
 const roofCache = new WeakMap();
 function underRoof(o) {
@@ -1194,7 +1206,7 @@ function syncWalls() {
 }
 $('lWalls').onchange = () => { for (const k of WALL_PARTS) $('l' + k).checked = $('lWalls').checked; applyToggles(); };
 
-// A row with .sub rows after it (.sub2 one level deeper) is a group: Walls, Electrical, Ducts and the ones inside them.
+// A row with .sub rows after it (.sub2 one level deeper) is a group: Walls, Wiring, Ducts and the ones inside them.
 // Groups start shut, with an arrow to open them (owner, 12/22/2026). A new .sub row in index.html joins its group by
 // itself. A dot on a shut group's arrow means a switch inside it is not at its default.
 const layerGroups = [];
@@ -1230,7 +1242,7 @@ function syncGroups() {
   }
 }
 
-let xray = false, wxray = false, wireX = null;
+let xray = false, wxray = false;
 
 
 // ---------------------------------------------------------------- modals: rooms, equipment, controls

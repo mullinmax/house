@@ -2,7 +2,7 @@
 """PLANNED electrical wiring: one cable path per branch circuit, from the breaker panel to every box on it.
 
 Reads site/models/equipment.json (after make_equipment.py) and the circuit list in tools/electrical/circuits.py,
-then writes the paths back into equipment.json under "wiring" (its own key, so make_house.py never cuts plate holes
+then writes the paths back into equipment.json under "wiring" and the Cat6 home runs under "ethernet" (their own keys, so make_house.py never cuts plate holes
 for them) plus a garage subpanel item. The walkthrough shows them in the Wiring layer.
 
 Everything here is a plan to walk through with the electrician, not as built (owner, 12/22/2026): field routes win.
@@ -45,7 +45,8 @@ YC2 = YC + CFG["house"]["ext_wall_thickness"]
 YM = round((YC + YC2) / 2, 3)              # middle of the clerestory wall's studs
 H_LOW = _R["south_wall_height"] + (_HD - YC2) * _PS    # where the low roof meets the clerestory wall
 DECK = CEIL + (E["trusses"]["depth_in"] + E["trusses"]["deck_in"]) / 12
-Z_TRUSS = round(CEIL + 5 / 12, 3)          # cables through the open web trusses, about 5 in over the ceiling
+Z_TRUSS = 9.165                            # cables lie on the trusses' bottom chords, so they pass under the round ducts in the same bays
+Z_CLER = 9.235                             # through the clerestory wall, just over the plates at 9 ft 2 in
 Z_LOW = round(14 / 12, 3)                  # behind the kitchen base cabinets
 Z_PORCH, Z_GARAGE = 9.4, 8.7               # porch ceiling and garage ceiling (ASSUMED)
 FURR = 0.06                                # in the furring strip space just under a vaulted ceiling
@@ -66,7 +67,7 @@ def in_cler(x, y):
 def plane(x, y):
     """Height a cable runs at over plan point x, y."""
     if in_cler(x, y):
-        return Z_TRUSS                               # bored through the studs, just over the 9 ft 0 1/2 in top plates
+        return Z_CLER                                # bored through the studs, just over the 9 ft 0 1/2 in top plates
     if x > GAR_X0:
         return Z_GARAGE
     if x > _HW:
@@ -89,7 +90,7 @@ def feed(it):
         return [x, round(YC - 0.03, 3), z]                # behind the shade's valance, from the ceiling just over it
     if b in CEILING_BUILDERS or it.get("layer") == "fans":
         return [x, y, round(z + 0.15, 3)]                 # into the ceiling box above the fixture
-    if it.get("layer") in ("electrical", "lighting", "lowvolt") and it.get("facing") in FRONT and b not in ("breaker_panel",):
+    if it.get("layer") in ("electrical", "lighting", "lowvolt", "ethernet") and it.get("facing") in FRONT and b not in ("breaker_panel", "ceiling_ap"):
         fx, fy = FRONT[it["facing"]]
         zc = z + (it["size"][1] / 24 if b in ("outlet", "switch_plate", "data_jack") else 0)
         return [round(x - fx * WALL_IN, 3), round(y - fy * WALL_IN, 3), round(zc, 3)]
@@ -110,6 +111,7 @@ def outside_wall(p):
 # over the 9 ft top plates; the cable then goes down the bay to a box, or up it to the great room ceiling's furring strips.
 CLER_N = YC - 0.35
 PORTALS = [9.2, 40.0]
+CLIMB = {}                                 # crossing x: the stud bay to climb instead, when a register fills the crossing's own bay
 
 
 def south_of(p):
@@ -131,14 +133,15 @@ def leg(a, b, zfun):
             path = leg1(n, s_, zfun)
         else:
             px = min(PORTALS, key=lambda x: abs(n[0] - x) + abs(s_[0] - x))
-            bay = [px, YM, Z_TRUSS]
-            path = leg1(n, [px, CLER_N, Z_TRUSS], zfun) if not in_cler(n[0], n[1]) else [n, [n[0], YM, n[2]], [n[0], YM, Z_TRUSS]]
-            path = path + [bay]
+            bay = [px, YM, Z_CLER]
+            path = leg1(n, [px, CLER_N, Z_TRUSS], zfun) if not in_cler(n[0], n[1]) else [n, [n[0], YM, n[2]], [n[0], YM, Z_CLER]]
+            path = path + [[path[-1][0], path[-1][1], Z_CLER], bay]
             if s_[1] < YC2 + 0.15:                                 # a box on the kitchen face: along the wall and down its bay
-                path += [[s_[0], YM, Z_TRUSS], [s_[0], YM, s_[2]], s_]
+                path += [[s_[0], YM, Z_CLER], [s_[0], YM, s_[2]], s_]
             else:                                                  # up the bay to the ceiling, then across it
                 zc = zfun(px, YC2 + 0.1)
-                path += [[px, YM, zc]] + leg1([px, YC2 + 0.1, zc], s_, zfun)
+                cx = CLIMB.get(px, px)
+                path += [[cx, YM, Z_CLER], [cx, YM, zc]] + leg1([cx, YC2 + 0.1, zc], s_, zfun)
         path = simplify([list(p) for p in path])
         return path[::-1] if south_of(a) else path
     return leg1(a, b, zfun)
@@ -203,10 +206,19 @@ OPENINGS += [(x0, x1, YC, YC2, 0.0, head) for x0, x1, head in CFG["clerestory"][
 ROOMS = {r["name"]: r["rect"] for r in HOUSE["meta"]["rooms"]}
 
 
+STACKS = []                                          # plan boxes of the duct stacks inside walls: they fill their stud bay
+for _d in E["ducts"]:
+    for _a, _b in zip(_d["points"], _d["points"][1:]):
+        if abs(_a[2] - _b[2]) > 1 and min(_a[2], _b[2]) < 8:
+            _s = _d.get("size")
+            _w = (max(_s) if isinstance(_s, (list, tuple)) else _s) / 24
+            STACKS.append((_a[0] - _w, _a[0] + _w, _a[1] - 0.25, _a[1] + 0.25, min(_a[2], _b[2]), max(_a[2], _b[2])))
+
+
 def blocked(p, q):
     """True when a level run from p to q passes through a door or window opening (with a little margin)."""
     x0, x1, y0, y1, z = min(p[0], q[0]), max(p[0], q[0]), min(p[1], q[1]), max(p[1], q[1]), p[2]
-    return any(x0 <= b[1] + 0.1 and x1 >= b[0] - 0.1 and y0 <= b[3] + 0.1 and y1 >= b[2] - 0.1 and b[4] - 0.2 <= z <= b[5] + 0.2 for b in OPENINGS)
+    return any(x0 <= b[1] + 0.1 and x1 >= b[0] - 0.1 and y0 <= b[3] + 0.1 and y1 >= b[2] - 0.1 and b[4] - 0.2 <= z <= b[5] + 0.2 for b in OPENINGS + STACKS)
 
 
 Z_STUD = 1.5                                         # bored through the studs about 18 in up, between boxes in one room
@@ -218,7 +230,7 @@ def wall_line(it):
 
 
 def stud_leg(da, db):
-    """A run through the studs between two low wall boxes in one room, or None if a door, window or SIP wall is in the way."""
+    """A run through the studs between two low wall boxes in one room, or None if a door, window, duct stack or SIP wall is in the way."""
     A, B = items[da], items[db]
     if A.get("room") != B.get("room") or A.get("room") not in ROOMS:
         return None
@@ -275,13 +287,13 @@ MAT = {"14 AWG": ("nm14", 0.42, "14/2 NM-B (white sheath)"), "12 AWG": ("nm12", 
 # ------------------------------------------------------------------ trunks
 # Home runs share trunks, the way an electrician bundles them (owner, 12/22/2026: bundle parallel runs, use the structure):
 #   riser   up out of the panel into the truss bay over it,
-#   trunk   east and west along the bottom chords at y 18, through the open webs. That line is south of every solid
+#   trunk   east and west along the bottom chords at y 18.35, through the open webs. That line is south of every solid
 #           truss end (they stop by y 17.5), like the service feed beside it,
 #   branch  north or south inside one truss bay (parallel to the trusses, nothing to cross) to the wall where the
 #           cable leaves the truss space.
 # Past the branch each circuit hops room to room through the ceiling and wires each room's boxes in order around
 # its walls.
-TRUNK_Y = 18.0
+TRUNK_Y = 18.35
 G0X = E["trusses"]["grid_x0"]
 BAYS = [round(G0X + (k + 0.5) * 16 / 12, 3) for k in range(32)]
 PNL_BAY = min(BAYS, key=lambda b: abs(b - PNL["at"][0]))
@@ -297,8 +309,13 @@ def y_span(x):
     return 11.3, 34.3
 
 
-def trunk(target):
-    """Panel top to the branch end nearest the target point."""
+WALL_B_Y = 22.637                                    # wall B, between the west bedroom and the utility room
+Z_WALL_B = 8.7                                       # in its studs, under the 9 ft plates
+
+
+def trunk(target, start=None, ty0=None, off=0.0):
+    """Start point (the panel, or the rack for ethernet) to the branch end nearest the target point."""
+    ty0 = ty0 or TRUNK_Y
     tx, ty = target[0], target[1]
     if tx > _HW:                                     # porch and garage loads leave through the east wall over the loft
         tx, ty = 41.9, 30.0
@@ -308,8 +325,24 @@ def trunk(target):
     bx = min(BAYS, key=lambda b: abs(b - tx))
     lo, hi = y_span(bx)
     by = min(max(ty, lo), hi)
-    top = [PNL["at"][0], PNL_WALL_Y, PNL_TOP]
-    pts = [top, [top[0], PNL_WALL_Y, Z_TRUSS], [PNL_BAY, PNL_WALL_Y, Z_TRUSS], [PNL_BAY, TRUNK_Y, Z_TRUSS], [bx, TRUNK_Y, Z_TRUSS], [bx, by, Z_TRUSS]]
+    if start is None:
+        top = [PNL["at"][0], PNL_WALL_Y, PNL_TOP]
+        pts = [top, [top[0], PNL_WALL_Y, Z_TRUSS], [PNL_BAY, PNL_WALL_Y, Z_TRUSS], [PNL_BAY, ty0, Z_TRUSS]]
+    else:
+        pts = [start, [start[0], start[1], Z_TRUSS]]
+        if bx > 11.3 or bx < 8.6:
+            pts.append([start[0], ty0 if bx > 11.3 else start[1], Z_TRUSS])
+    if tx < 8.6 and ty < YC - 0.5:
+        # The 10 in return at x 8 and the supply main at x 2.7 fill the truss depth, so nothing passes under or over them:
+        # cables for the west side drop into wall B's studs, go under both and come back up in their own bay.
+        if bx in (BAYS[1], BAYS[5]):                 # those two bays hold the ducts themselves
+            bx = BAYS[0] if bx == BAYS[1] else BAYS[4]
+        if start is None:
+            pts += [[BAYS[6], ty0, Z_TRUSS]]
+        x9 = pts[-1][0]
+        pts += [[x9, WALL_B_Y, Z_TRUSS], [x9, WALL_B_Y, Z_WALL_B], [bx, WALL_B_Y, Z_WALL_B], [bx, WALL_B_Y, Z_TRUSS], [bx, by, Z_TRUSS]]
+    else:
+        pts += [[bx + off, pts[-1][1], Z_TRUSS], [bx + off, by, Z_TRUSS]]
     return simplify(pts)
 
 
@@ -408,7 +441,7 @@ for k_c, ci in enumerate(C):
     # flicker. Spread them about an inch apart, the way a bundle really fans out (drawing only, under 1 1/2 in).
     # Each circuit keeps one slot in the bundle: a different offset across an east west run (oy), across a north south run
     # (ox) and in height (oz), so the cables lie side by side in the trunks instead of on top of each other.
-    ox, oy, oz = ((k_c % 13) - 6) * 0.035, (((k_c * 5) % 13) - 6) * 0.035, ((k_c // 13) - 1) * 0.04
+    ox, oy, oz = ((k_c % 13) - 6) * 0.035, (((k_c * 5) % 13) - 6) * 0.035, ((k_c // 13) - 1) * 0.03
     paths = [[[p[0] + ox, p[1] + oy, p[2] + oz] for p in q] for q in paths]
     crossings = {round(p[0], 1) for pts in paths for p in pts for q in pts if cid not in SLAB and abs(p[0] - q[0]) < 0.01 and p[1] <= CLER_N + 0.3 and YC < q[1] < YC2 and 9 < q[2] < 10}
     if crossings:
@@ -433,5 +466,60 @@ for k_c, ci in enumerate(C):
                    ["Route", ci["route"]], ["Length", f"About {L:.0f} ft of cable"]],
             notes=notes + ([ci["note"]] if ci["note"] else []))))
 E["wiring"] = wiring
+
+# ------------------------------------------------------------------ ethernet
+# Cat6 home runs from the attic rack, drawn like the power circuits but on their own trunk line and in other bays: low
+# voltage cable stays apart from power (NEC 800.133 wants 2 in; the trunks here are over a foot apart) and crosses it square.
+NET = runpy.run_path(os.path.join(ROOT, "tools", "electrical", "network.py"))["DROPS"]
+RACK = [10.45, 21.6, DECK + 0.9]                     # behind the rack, down through the deck
+NET_Y = 19.95
+PWR_PORTALS, PORTALS[:] = PORTALS[:], [BAYS[7], BAYS[30]]   # one bay over from the power crossings
+CLIMB[BAYS[7]] = 7.94                                # the kitchen's third register sits in the crossing's bay
+E["items"] = [i for i in E["items"] if not i["id"].startswith("net_")]
+network, net_total = [], 0.0
+for k_n, dr in enumerate(NET):
+    if "item" in dr:
+        did = dr["item"]
+    else:
+        did = "net_" + dr["tag"].lower()
+        it = dict(id=did, name=dr["name"], category="Ethernet (planned)", system="low_voltage", layer="ethernet",
+                  **{k: dr[k] for k in ("room", "builder", "size", "at", "facing", "sensor") if k in dr},
+                  info=dict(model="PLANNED", specs=[["Cable", f"{dr['tag']}, {dr['cables']} x Cat6"]] + ([["Power", "Over the network cable (PoE)"]] if dr.get("poe") else []),
+                            notes=[q for q in (dr.get("note"), "Spot, height and size are ASSUMED until the owner confirms them.") if q]))
+        E["items"].append(it)
+        items[did] = it
+    f, stub = feed(items[did]), []
+    if dr.get("room") in ("Outside", "Porch") and items[did]["at"][0] < _HW + 1:       # up inside the wall, then straight out to the device
+        f, stub = [min(max(f[0], 0.2), _HW - 0.2), f[1], f[2]], [[items[did]["at"][0], f[1], f[2]]]
+    if items[did]["builder"] == "ceiling_ap":
+        f = [f[0], f[1], f[2] + 0.15]
+    if dr["tag"] == "ZB":
+        paths = [[[RACK[0] - 0.4, 22.7, 12.17], [f[0], 22.7, 12.17], f]]
+    elif items[did]["at"][0] > _HW + 1:              # garage: the loft floor, out in the breezeway roof beside the feeder
+        ex = [GAR_X0 + 0.4, 28.6, 11.3]
+        tr = trunk([41.0, 28.6], RACK, NET_Y)
+        paths = [tr + [[tr[-1][0], 28.6, 11.3], ex, [ex[0], ex[1], Z_GARAGE]], leg([ex[0], ex[1], Z_GARAGE], f, plane)]
+    else:
+        tr = trunk(f, RACK, NET_Y, 0.4 if f[1] < YC else 0.0)
+        paths = [tr, leg(tr[-1], f, plane) + stub]
+    ox, oy, oz = ((k_n % 7) - 3) * 0.035, (((k_n * 3) % 7) - 3) * 0.035, ((k_n // 7) - 1) * 0.03
+    paths = [[[p[0] + ox, p[1] + oy, p[2] + oz] for p in simplify(q)] for q in paths]
+    L = sum(length(q) for q in paths) * 1.1 + 10                                     # slack at the rack and the box
+    net_total += L * dr["cables"]
+    notes = ["PLANNED route, not as built. Pulled by the owner, separate from the electrician's work.", "Keep it a couple of inches off power cables and cross them square."]
+    if outside_wall(f):
+        notes.append("Ends on a SIP outside wall: " + ("drill straight through from the attic." if f[2] > DECK and f[1] < YC else "needs a vertical chase in the panel."))
+    if L > 295:
+        notes.append("Close to or over the 328 ft limit for one ethernet run.")
+    network.append(dict(id="wire_" + dr["tag"], name=f"Ethernet {dr['tag']}: {dr['name']}", category="Ethernet (planned)", system="low_voltage", layer="ethernet",
+        mat="cat6", dia=0.25 if dr["cables"] == 1 else 0.36, points=[[round(v, 3) for v in p] for p in paths[0]],
+        paths=[[[round(v, 3) for v in p] for p in q] for q in paths], circuit=dr["tag"], devices=[did],
+        info=dict(model=f"{dr['cables']} x Cat6 to the attic rack",
+                  specs=[["To", dr["name"]], ["Cables", str(dr["cables"])]] + ([["Power", "PoE from the switch in the rack"]] if dr.get("poe") else []) + [["Length", f"About {L:.0f} ft each"]],
+                  notes=notes)))
+PORTALS[:] = PWR_PORTALS
+CLIMB.clear()
+E["ethernet"] = network
+E.setdefault("meta", {})["ethernet_total_ft"] = round(net_total)
 E.setdefault("meta", {})["wiring_totals_ft"] = {k: round(v) for k, v in sorted(totals.items())}
 json.dump(E, open(EQ, "w"), separators=(",", ":"))
