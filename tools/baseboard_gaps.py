@@ -45,6 +45,10 @@ if YC is not None:
 WET = [(i["x0"], i["x1"], i["y0"], i["y1"]) for i in C.get("furnishings", {}).get("items", []) if i.get("type") == "wetroom"]
 walls += [[-9, T, -9, HD + 9], [HW - T, HW + 9, -9, HD + 9], [-9, HW + 9, -9, T], [-9, HW + 9, HD - T, HD + 9]]
 inside = lambda x, y: T < x < HW - T and T < y < HD - T and not any(w[0] - 0.3 < x < w[1] + 0.3 and w[2] - 0.3 < y < w[3] + 0.3 for w in WET)
+# exterior door openings: the floor there is the threshold, so a bare run is right and a baseboard across it is wrong
+DOORS = [(o["wall"], o["start"], o["end"], o["id"]) for o in C["openings"] if o["sill"] < 0.2]
+def at_ext_door(x, y):
+    return any(d0 <= (x if w in "NS" else y) <= d1 and {"N": y - T, "S": HD - T - y, "W": x - T, "E": HW - T - x}[w] < 0.1 for w, d0, d1, _ in DOORS)
 def solid(x, y):
     return any(w[0] - 0.003 <= x <= w[1] + 0.003 and w[2] - 0.003 <= y <= w[3] + 0.003 for w in walls)
 def covered(x, y):
@@ -64,7 +68,7 @@ for w in walls:
         for k in range(n + 1):
             a = max(a0, -1) + k * STEP
             x, y = (a, c) if ax == "x" else (c, a)
-            bare = inside(x, y) and not solid(x, y) and not covered(x, y)
+            bare = inside(x, y) and not solid(x, y) and not at_ext_door(x, y) and not covered(x, y)
             if bare:
                 run.append(a)
             if (not bare or k == n) and run:
@@ -80,3 +84,7 @@ for ax, c, a, b in sorted(gaps, key=lambda g: (g[0], round(g[1], 2), g[2])):
     where = f"y {c:.2f}, x {a:.2f} to {b:.2f}" if ax == "x" else f"x {c:.2f}, y {a:.2f} to {b:.2f}"
     print(f"{(b - a) * 12:6.1f} in bare  wall face at {where}")
 print(f"{len(seen)} bare runs over {MIN * 12:g} in")
+off = lambda w, b: {"N": b[2] - T, "S": HD - T - b[3], "W": b[0] - T, "E": HW - T - b[1]}[w]        # how far off that wall a part stands
+crossed = [i for w, d0, d1, i in DOORS if any(rid.startswith("trim.baseboard") and abs(off(w, b)) < 0.1
+           and (b[0] < d1 - 0.1 and b[1] > d0 + 0.1 if w in "NS" else b[2] < d1 - 0.1 and b[3] > d0 + 0.1) for b, rid in cover)]
+print(f"{len(crossed)} exterior doors with baseboard across the threshold" + "".join(f"\n  {i}" for i in crossed))
