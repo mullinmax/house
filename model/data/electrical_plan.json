@@ -543,12 +543,13 @@
   },
   {
    "kind": "outlet",
-   "x": 28.31,
+   "x": 28.75,
    "y": 22.966,
    "z_in": 16,
    "facing": 180,
    "level": "main",
-   "src": "U-11 #62"
+   "src": "U-11 #62",
+   "note": "U-11 draws it at x 28.31. Moved about 5 in east (12/22/2026) so it is within 12 ft along the wall of the outlet added behind the couch on the bath wall."
   },
   {
    "kind": "outlet",
