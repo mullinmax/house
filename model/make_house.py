@@ -4273,7 +4273,7 @@ for it in FURN:
     zr = su.get("rim_z", 1.5)
     zt = zr + su.get("height_in", 76) / 12
     t = su.get("t_in", 0.25) / 12
-    g = 0.003                                          # off the drywall so the backs never touch it
+    g = 0.008                                          # off the drywall, and clear of the paint skins (0.6 to 1.4 mm off it), so neither flickers
     WEB_META["cull"].append(dict(box=[xw - 0.05, yb - 0.1, 0.0, xe + 0.05, yf + 0.1, 9.0], materials=["Tile Wall"]))
     rec(f"furniture.{it['id']}.surround", "furniture", "Tub surround", "furniture", tog="finish", room=room_at((xw + xe) / 2, (yb + yf) / 2),
         info=dict(model=su.get("model", "One piece thermoformed acrylic tub walls, 6 x 3 in subway relief, glossy white"),
@@ -4281,14 +4281,15 @@ for it in FURN:
                          ["Joints", "molded soft valleys in the sheet, no grout"]],
                   notes=["Mockup for the owners to sign off (12/12/2026). Tub length and rim height still to be taped on site; "
                          "in the wet zone the window needs a matching acrylic or PVC window trim kit instead of the oak stool and casing."]))
+    # the back panel stops g short of the end walls too: flush with them, its ends lay in the plane of the paint skin's back face and flickered
     win = su.get("window")                             # [x0, x1, z0]: the casing's outer edges and its bottom
     if win and win[2] < zt:
         wx0, wx1, wz0 = win
-        box("Subway Acrylic", xw, xe, yb + g, yb + g + t, zr, wz0)
-        box("Subway Acrylic", xw, wx0, yb + g, yb + g + t, wz0, zt)
-        box("Subway Acrylic", wx1, xe, yb + g, yb + g + t, wz0, zt)
+        box("Subway Acrylic", xw + g, xe - g, yb + g, yb + g + t, zr, wz0)
+        box("Subway Acrylic", xw + g, wx0, yb + g, yb + g + t, wz0, zt)
+        box("Subway Acrylic", wx1, xe - g, yb + g, yb + g + t, wz0, zt)
     else:
-        box("Subway Acrylic", xw, xe, yb + g, yb + g + t, zr, zt)
+        box("Subway Acrylic", xw + g, xe - g, yb + g, yb + g + t, zr, zt)
     for x0s, x1s in ((xw + g, xw + g + t), (xe - g - t, xe - g)):
         box("Subway Acrylic", x0s, x1s, yb + g + t, yf, zr, zt)
     # finished edges (owner 12/13/2026: "missing a trim kit"): a rounded 1 in acrylic edge cap on the top of every
@@ -4297,7 +4298,7 @@ for it in FURN:
     ew, ep = su.get("trim_in", [1.0, 0.375])
     ew, ep = ew / 12, ep / 12
     fx = yb + g + t                                    # back panel face
-    tops = [(xw, wx0), (wx1, xe)] if (win and win[2] < zt) else [(xw, xe)]
+    tops = [(xw + g, wx0), (wx1, xe - g)] if (win and win[2] < zt) else [(xw + g, xe - g)]
     for a, b in tops:                                  # back wall top, cap faces +y and up
         half_round("Acrylic Trim", (a, fx - t / 2, zt), (b - a, 0, 0), (0, 1, 0), t + 2 * ep, ep, (0, 0, 1))
     for xs, nx in ((xw + g + t, 1), (xe - g - t, -1)):

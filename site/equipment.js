@@ -1128,20 +1128,47 @@ const BUILD = {
     plate(g, w * 0.7, 3, labelMat('softener tag', 192, 64, word('SPACE RESERVED', '#2b2e31', 'bold 22px Helvetica, Arial, sans-serif')), 0, h * 0.6, d + 0.05);
     return g;
   },
-  robot_vacuum(s) {               // Roborock S7+ class robot parked on its auto empty dock: rounded dark tower against the back with a lid on top,
-    const [w, h, d] = s, g = new THREE.Group();     // a ramp in front, the round robot backed onto the ramp (bumper facing out, laser turret toward
-    const shell = mat('robot shell', 0x1c1d1f, 0.35, 0.15), top = mat('robot top', 0x2a2c2f, 0.22, 0.35);   // the tower), cord down the back to the outlet
-    const TD = 6.3;                                                                         // tower depth, the rest of the 18.5 in is the ramp
-    column(g, w, h - 1.0, TD, shell, 0, (h - 1.0) / 2, TD / 2, 2.0);                          // tower
-    column(g, w - 0.4, 1.0, TD - 0.4, top, 0, h - 0.5, TD / 2, 1.8);                          // lid over the dust bag
-    box(g, w - 1.0, 0.7, d - TD, darkPlastic(), 0, 0.35, TD + (d - TD) / 2);                  // ramp
-    const R = 6.95, RZ = TD + 0.3 + R;                                                      // the robot, 13.9 in across
-    cyl(g, R, 2.6, shell, 0, 0.7 + 1.3, RZ, 'y', 48);                                         // body
-    cyl(g, R - 0.15, 0.2, top, 0, 3.4, RZ, 'y', 48);                                          // top plate
-    cyl(g, 1.7, 0.6, shell, 0, 3.8, RZ - 3.0, 'y', 32);                                       // laser turret, toward the dock
-    for (const sx of [-1, 1]) box(g, 0.25, 0.12, 0.6, mat('robot button', 0x9fa3a8, 0.3, 0.7), sx * 0.6, 3.56, RZ + 3.2);   // buttons
-    wrap(g, R + 0.12, 2 * R * 0.95, 2.2, darkPlastic(), 0, 1.9, RZ, 0, 20);                // front bumper, facing out of the bay
-    const cord = [[0, 1.0, 0.3], [2.5, 6, 0.3], [4.5, 21, 0.3]].map((p) => new THREE.Vector3(...p));
+  robot_vacuum(s) {               // Roborock S7+ (black) on its auto empty dock, after the product photos: a flat base plate with chamfered front
+    const [w, h, d] = s, g = new THREE.Group();     // corners and the dust port in it, a low pedestal across the back, and on it the dust bag tower
+    const shell = mat('robot shell', 0x1e2022, 0.4, 0.15), top = mat('robot top', 0x2a2c2f, 0.25, 0.35);   // (back left) beside the clear cyclone
+    const matte = mat('dock matte', 0x26282b, 0.7, 0.05), port = mat('dock port', 0x0c0d0e, 0.8, 0);       // canister (front right). The robot backs on.
+    const clear = mat('dock canister', 0xb9c0c6, 0.08, 0, { transparent: true, opacity: 0.32, depthWrite: false });
+    const metal = mat('dock contacts', 0xb8b9bb, 0.3, 0.9);
+    // base plate, 0.7 in thick, its front corners cut off (shape y is minus local z, so it extrudes up after rotateX)
+    const PT = 0.7, ps = new THREE.Shape(), cf = 2.6;
+    [[-w / 2, 0], [w / 2, 0], [w / 2, -(d - cf)], [w / 2 - cf, -d], [-w / 2 + cf, -d], [-w / 2, -(d - cf)]].forEach(([x, y], k) => k ? ps.lineTo(x, y) : ps.moveTo(x, y));
+    const pg = new THREE.ExtrudeGeometry(ps, { depth: PT, bevelEnabled: false }); pg.rotateX(-Math.PI / 2);
+    add(g, pg, matte, 0, 0, 0);
+    box(g, w - 4, 0.12, 0.8, matte, 0, PT + 0.06, d - 1.2);                                   // ramp lip
+    box(g, 4.6, 0.06, 2.0, port, 0, PT + 0.03, 10.0);                                         // dust port the robot empties into
+    for (let k = -2; k <= 2; k++) box(g, 0.12, 0.08, 1.8, matte, k * 0.9, PT + 0.05, 10.0);   // its grille
+    for (const sx of [-1, 1]) box(g, 1.4, 0.1, 0.5, metal, sx * 3.4, PT + 0.05, 7.6);         // charging contacts
+    // pedestal across the back
+    const PD = 6.8, PH = 4.6;
+    column(g, w - 0.4, PH - PT, PD, shell, 0, PT + (PH - PT) / 2, PD / 2, 1.0);
+    box(g, w - 2.2, 1.4, 0.2, port, 0, PT + 1.4, PD + 0.02);                                  // dark band where the robot's back meets it
+    // dust bag tower, back left, a lid on top
+    const TW = 6.2, TDp = 6.0, tx = -(w / 2 - TW / 2 - 0.2), tz = TDp / 2 + 0.2;
+    column(g, TW, h - PH - 0.5, TDp, shell, tx, PH + (h - PH - 0.5) / 2, tz, 2.6);
+    column(g, TW - 0.3, 0.5, TDp - 0.3, top, tx, h - 0.25, tz, 2.4);
+    cyl(g, 1.1, 0.08, port, tx, h + 0.02, tz, 'y', 24);                                       // lid catch
+    // clear cyclone canister, front right, dark cap and collar, grey filter cone inside
+    const cr = 2.75, cx = w / 2 - cr - 0.35, cz = PD - cr - 0.15, c0 = PH + 0.5, c1 = h - 0.8;
+    cyl(g, cr + 0.1, 0.5, shell, cx, PH + 0.25, cz, 'y', 40);                                   // collar
+    cyl(g, cr, c1 - c0, clear, cx, (c0 + c1) / 2, cz, 'y', 40);
+    cyl(g, 1.3, (c1 - c0) * 0.7, mat('dock filter', 0x8a8e92, 0.6, 0.1), cx, c0 + (c1 - c0) * 0.55, cz, 'y', 24, 0.7);
+    cyl(g, cr + 0.05, 0.8, top, cx, c1 + 0.4, cz, 'y', 40);                                   // cap
+    // the robot, backed onto the plate: round body, top lid seam, laser turret toward the dock, bumper facing out
+    const R = 6.95, RZ = PD + 0.2 + R, RB = PT + 0.15;
+    cyl(g, R, 2.65, shell, 0, RB + 1.325, RZ, 'y', 56);
+    cyl(g, R - 0.2, 0.15, top, 0, RB + 2.72, RZ, 'y', 56);
+    ring(g, R - 2.0, 0.04, port, 0, RB + 2.8, RZ, 'y', 56);                                   // lid seam
+    cyl(g, 1.65, 0.55, shell, 0, RB + 3.07, RZ - 2.6, 'y', 32);                               // laser turret
+    cyl(g, 1.7, 0.08, top, 0, RB + 3.38, RZ - 2.6, 'y', 32);
+    for (let k = -1; k <= 1; k++) cyl(g, 0.22, 0.06, metal, k * 0.75, RB + 2.82, RZ + 4.4, 'y', 12);   // three buttons at the front
+    wrap(g, R + 0.1, 2 * R * 1.1, 1.9, port, 0, RB + 1.1, RZ, 0, 24);                        // front bumper
+    // power cord out the back of the pedestal, up to the outlet
+    const cord = [[2.5, 1.0, 0.3], [3.5, 6, 0.3], [4.5, 21, 0.3]].map((p) => new THREE.Vector3(...p));
     for (let i = 0; i < cord.length - 1; i++) tube(g, cord[i], cord[i + 1], 0.12, blackMolded(), 6);
     box(g, 1.2, 1.6, 0.9, blackMolded(), 4.5, 22.0, 0.5);                                     // plug in the outlet's lower receptacle
     return g;
