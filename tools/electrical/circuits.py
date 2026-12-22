@@ -86,7 +86,7 @@ c("R4", "Study", 20, 1, "AFCI", "keep", o(45, 46, 47, 48, 49) + s(6, 7) + L("can
   "attic, down the bedroom hall north wall, sideways through the studs")
 
 # ---- living, loft, halls, great room
-c("L1", "Living room receptacles and hall", 20, 1, "AFCI", "later", o(1, 20, 21, 22, 23, 30, 31, 32, 76), "attic over the laundry, down the living room north wall")
+c("L1", "Living room receptacles and hall", 20, 1, "AFCI", "later", o(1, 20, 21, 22, 23, 30, 31, 32, 76, 78), "attic over the laundry, down the living room north wall")
 c("L2", "Living room, hall and loft lights, clerestory shades", 15, 1, "AFCI", "keep",
   L("can_light_09", "can_light_10", "cove_living_clerestory", "cove_living_north", "sconce_living_e", "sconce_living_w", "fan_living", "can_light_28",
     "shade_clerestory_3", "shade_clerestory_4", "shade_clerestory_5", "shade_clerestory_6", "shade_clerestory_7", "shade_clerestory_8",

@@ -198,6 +198,8 @@ for r in HOUSE["records"]:
             bs += [q for q in op.get("parts", []) if q[0] == "b"]
         if bs:
             OPENINGS.append((min(q[2] for q in bs), max(q[3] for q in bs), min(q[4] for q in bs), max(q[5] for q in bs), min(q[6] for q in bs), max(q[7] for q in bs)))
+# the cased openings and the barn door opening in the clerestory wall have no door leaf in them, so they are not in the records above
+OPENINGS += [(x0, x1, YC, YC2, 0.0, head) for x0, x1, head in CFG["clerestory"]["passages"]]
 ROOMS = {r["name"]: r["rect"] for r in HOUSE["meta"]["rooms"]}
 
 

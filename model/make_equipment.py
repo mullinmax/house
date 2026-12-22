@@ -2292,6 +2292,8 @@ _EP["devices"].append(dict(kind="outlet", x=VAC_WALL, y=round(VAC_OY, 3), z_in=1
     note="Not on U-11. Added for the stick vacuum's charger in the hall closet, just north of its dock (owner, 11/19/2026: the vacuum moved here from the utility room)."))
 _EP["devices"].append(dict(kind="outlet", x=round(RV_U + 4.5 / 12, 3), y=round(RV_BACK, 3), z_in=RV_OZ, facing=180, level="main", src="added #robot_vacuum",
     note="Not on U-11. Added for the robot vacuum's dock in the open bay under the coffee counter (owner, 12/21/2026), on the bay's back panel above the dock's top. The box mounts in the wall and the cabinet back is cut round it."))
+_EP["devices"].append(dict(kind="outlet", x=31.07, y=32.55, z_in=16, facing=270, level="main", src="added #couch",
+    note="Not on U-11. Added 12/22/2026 for the power recliners: this wall had no low outlet, only the one at 100 in. Behind the couch's south recliner, within 6 ft of the living room opening as wall outlet spacing asks. It is about 12 ft 5 in along the wall from the north wall outlet by the corner; moving that one 5 in east would bring the gap to 12 ft."))
 _tagq = []
 def _tag(n0=None, src=None):                    # every electrical item carries its sheet symbol, for the snap tool
     if _tagq:
