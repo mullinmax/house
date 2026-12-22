@@ -1,0 +1,8 @@
+sup_l1     faces   4 area 0.0233 m2 (target 0.0279) cfm 61.4
+   dir [ 0.    -0.966  0.259] normal [-0. -1. -0.] speed 1.29 m/s
+sup_l2     faces   6 area 0.0350 m2 (target 0.0334) cfm 63.5
+   dir [ 0.    -0.966  0.259] normal [-0. -1. -0.] speed 0.89 m/s
+sup_loft   faces   4 area 0.0233 m2 (target 0.0223) cfm 84.6
+barn_gap   faces  24 area 0.1398 m2 (target 0.1394) cfm 0.0
+barn_mid   faces  32 area 0.1865 m2 (target 0.1742) cfm 0.0
+pocket_gap faces  10 area 0.0581 m2 (target 0.0581) cfm 0.0
