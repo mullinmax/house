@@ -221,10 +221,11 @@ MATERIALS = {
     "Window Frame": dict(color=MM["window_exterior_color"], rough=0.35, metal=0.3),
     # Plain sawn white oak under a water based clear satin (owner 12/1/2026, option C): tools/make_white_oak.py
     "White Oak": dict(color="#FFFFFF", rough=0.48, map="white_oak_plain.jpg", normal="white_oak_plain_normal.jpg", normal_scale=0.45, tile=0.8, grain="long"),
-    # light natural wood of the kitchen designer's 11/19/2026 north wall rendering (tools/make_cabinet_texture.py)
-    # The owner 11/19/2026: the cabinets use the same white oak as the windows and trim (cabinet_map = "cabinet_natural.jpg" is the kitchen designer's lighter tone)
-    "Cabinet Wood": dict(color="#FFFFFF", rough=0.48, map=K.get("cabinet_map", "white_oak_plain.jpg"), normal="white_oak_plain_normal.jpg", normal_scale=0.45, tile=0.8, grain="long"),
-    "Island": dict(color=K["island_color"], rough=0.5),
+    # vanity drawer boxes and the master closet shelves: the house white oak (the kitchen cabinets had it until 12/22/2026)
+    "Cabinet Wood": dict(color="#FFFFFF", rough=0.48, map="white_oak_plain.jpg", normal="white_oak_plain_normal.jpg", normal_scale=0.45, tile=0.8, grain="long"),
+    # kitchen cabinets: KraftMaid Short Bread oak, from the owner's sample photos of 12/22/2026 (tools/make_shortbread_oak.py)
+    "Kitchen Oak": dict(color="#FFFFFF", rough=0.38, map=K.get("cabinet_map", "shortbread_oak.jpg"), normal=K.get("cabinet_normal", "shortbread_oak_normal.jpg"), normal_scale=0.45, tile=K.get("cabinet_tile_m", 0.5), grain="long"),
+    "Island": dict(color=K["island_color"], rough=K.get("island_rough", 0.5)),
     "Counter": dict(color="#FFFFFF", rough=0.17, map="quartz.jpg", tile=1.6),
     "Glass": dict(color="#C8D4D6", rough=0.05, metal=0.2, opacity=0.14),
     "Cabinet Glass": dict(color="#B9C9CB", rough=0.04, metal=0.3, opacity=0.32),           # glass door uppers: tinted enough to read as glass
@@ -258,9 +259,9 @@ MATERIALS = {
 }
 
 
-def paint(hexc):
-    nm = "Paint " + hexc
-    MATERIALS.setdefault(nm, dict(color=hexc, rough=0.45))
+def paint(hexc, rough=0.45):
+    nm = "Paint " + hexc + ("" if rough == 0.45 else f" r{rough}")
+    MATERIALS.setdefault(nm, dict(color=hexc, rough=rough))
     return nm
 
 
@@ -1964,8 +1965,8 @@ PULL_NAME = K.get("pull_name", "Satin brass bar pulls")
 ISLAND_TOP = "Butcher Block" if K.get("island_top", "butcher") == "butcher" else "Counter"
 ISLAND_TOP_NAME = ("Edge grain butcher block, 1 1/2 in staves, oiled (species TBD)" if ISLAND_TOP == "Butcher Block"
                    else f"Quartz {K['counter_color']} (ASSUMED light quartz)")
-ISLAND_MAT = "Cabinet Wood" if K.get("island_finish", "paint") == "wood" else "Island"
-FINISH = lambda m: "Painted shaker, Sherwin-Williams Dried Thyme SW 6186 sage (matches the sink window)" if m == "Island" else f"KraftMaid natural wood shaker, same white oak as the windows and trim (species and stain TBD)"
+ISLAND_MAT = "Kitchen Oak" if K.get("island_finish", "paint") == "wood" else "Island"
+FINISH = lambda m: K["island_finish_name"] if m == "Island" else K["cabinet_finish_name"]
 RUN_NAMES = {"south": "sink wall", "west": "cooktop wall", "north": "fridge wall", "island": "island", "island_east": "island, dining side"}
 
 
@@ -2110,7 +2111,7 @@ def lazy_susan(run, r, u0, u1, mat):
                 a0 = math.radians(270 * i / n); a1 = math.radians(270 * (i + 1) / n)     # 0 east round to 270 north (plan y runs south)
                 p0 = (px + rad * math.cos(a0), py + rad * math.sin(a0)); p1 = (px + rad * math.cos(a1), py + rad * math.sin(a1))
                 ring = [(px, py), p0, p1, (px + 0.001 * math.cos((a0 + a1) / 2), py + 0.001 * math.sin((a0 + a1) / 2))]
-                hexa("Cabinet Wood", [(x, y, zz) for x, y in ring] + [(x, y, zz + 0.05) for x, y in ring])
+                hexa("Kitchen Oak", [(x, y, zz) for x, y in ring] + [(x, y, zz + 0.05) for x, y in ring])
             # pots and mixing bowls round the shelf
             for j, (ang, rr, h, m) in enumerate(((40, 0.3, 0.55, "Stainless"), (110, 0.3, 0.45, "Black Metal"), (175, 0.32, 0.4, "Mug Sage"), (235, 0.28, 0.5, "Stainless"))):
                 cx_, cy_ = px + 0.62 * math.cos(math.radians(ang)), py + 0.62 * math.sin(math.radians(ang))
@@ -2238,26 +2239,26 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
 
 for rn, run_ in RUNS.items():
     run = Run(rn, run_)
-    mat = ISLAND_MAT if rn.startswith("island") else "Cabinet Wood"
+    mat = ISLAND_MAT if rn.startswith("island") else "Kitchen Oak"
     for k, (u0, u1, typ) in enumerate(run_["units"]):
         base_unit(run, rn, k, u0, u1, typ, mat, run_.get("depth", BASE_D), counter=not rn.startswith("island"))
 nr = Run("north", RUNS["north"]); UB = K.get("upper_bottom", 4.6)
 for k, up in enumerate(RUNS["north"].get("uppers", [])):
     u0, u1, typ = up[:3]; ud = up[3] if len(up) > 3 else 1.1
     r = rec(f"cabinet.north.upper.{k}", "cabinet", "Glass door upper, fridge wall" if typ == "glass" else "Microwave upper, fridge wall", "interior", room="Kitchen",
-            info=dict(model=f"{'Glass door' if typ == 'glass' else 'Microwave'} upper, {ftin(u1 - u0)} wide, {ftin(ud)} deep", specs=[["Underside", ftin(UB)], ["Top", ftin(TALL)], ["Finish", FINISH("Cabinet Wood")]],
+            info=dict(model=f"{'Glass door' if typ == 'glass' else 'Microwave'} upper, {ftin(u1 - u0)} wide, {ftin(ud)} deep", specs=[["Underside", ftin(UB)], ["Top", ftin(TALL)], ["Finish", FINISH("Kitchen Oak")]],
                       notes=(["Microwave upper deepened per the owners' redline."] if typ != "glass" else []) + ["Order from the kitchen designer's 11/19/2026 rendering: microwave beside the fridge, glass doors at the east end."]))
     if typ == "glass":
         # a hollow case with two shelves of mugs, glasses and plates behind the glass (owner 11/19/2026, as in the kitchen designer's rendering)
         ct, zt_ = 0.06, TALL - 0.25
-        nr.box("Cabinet Wood", u0, u1, 0, ct, UB, zt_)                                   # back
+        nr.box("Kitchen Oak", u0, u1, 0, ct, UB, zt_)                                   # back
         for (b0, b1) in ((u0, u0 + ct), (u1 - ct, u1)):
-            nr.box("Cabinet Wood", b0, b1, ct, ud, UB, zt_)                               # sides
-        nr.box("Cabinet Wood", u0 + ct, u1 - ct, ct, ud, UB, UB + ct)                     # bottom
-        nr.box("Cabinet Wood", u0 + ct, u1 - ct, ct, ud, zt_ - ct, zt_)                   # top
+            nr.box("Kitchen Oak", b0, b1, ct, ud, UB, zt_)                               # sides
+        nr.box("Kitchen Oak", u0 + ct, u1 - ct, ct, ud, UB, UB + ct)                     # bottom
+        nr.box("Kitchen Oak", u0 + ct, u1 - ct, ct, ud, zt_ - ct, zt_)                   # top
         shelves = (5.7, 6.75)
         for zz in shelves:
-            nr.box("Cabinet Wood", u0 + ct, u1 - ct, ct, ud - 0.05, zz, zz + 0.06)
+            nr.box("Kitchen Oak", u0 + ct, u1 - ct, ct, ud - 0.05, zz, zz + 0.06)
         n_ = max(2, int((u1 - u0 - 2 * ct) / 0.42))
         MUGS = ["Mug Blue", "Mug Mustard", "Mug Sage", "Mug Terracotta", "Mug Cream"]
         for j in range(n_):                                                              # colored mugs on the bottom, glasses on the first shelf (owner 11/19/2026)
@@ -2272,14 +2273,14 @@ for k, up in enumerate(RUNS["north"].get("uppers", [])):
             cx, cy = nr.at(u0 + (u1 - u0) * (0.27 + 0.46 * j), ud / 2)
             for q in range(4):
                 cyl(mt, cx, cy, zs_ + q * 0.09, zs_ + q * 0.09 + 0.25, 0.14, 0.26)
-        doors(nr, r, u0, u1, UB, zt_, ud, "Cabinet Wood", 2, glass=True)
+        doors(nr, r, u0, u1, UB, zt_, ud, "Kitchen Oak", 2, glass=True)
     else:
-        nr.box("Cabinet Wood", u0, u1, 0, ud, UB, UB + 1.55)                               # microwave cubby
-        hollow(nr, u0, u1, ud, UB + 1.55, TALL - 0.25, "Cabinet Wood")                      # open cabinet over it
+        nr.box("Kitchen Oak", u0, u1, 0, ud, UB, UB + 1.55)                               # microwave cubby
+        hollow(nr, u0, u1, ud, UB + 1.55, TALL - 0.25, "Kitchen Oak")                      # open cabinet over it
         nr.box("Stainless", u0 + 0.15, u1 - 0.15, ud - 0.05, ud + 0.02, UB + 0.05, UB + 1.45)
         nr.box("Black Glass", u0 + 0.3, u1 - 0.9, ud + 0.02, ud + 0.03, UB + 0.25, UB + 1.25)
-        doors(nr, r, u0, u1, UB + 1.55, TALL - 0.25, ud, "Cabinet Wood", 2)
-    nr.box("Cabinet Wood", u0 - 0.03, u1 + 0.03, 0, ud + 0.12, TALL - 0.25, TALL)
+        doors(nr, r, u0, u1, UB + 1.55, TALL - 0.25, ud, "Kitchen Oak", 2)
+    nr.box("Kitchen Oak", u0 - 0.03, u1 + 0.03, 0, ud + 0.12, TALL - 0.25, TALL)
 
 PANTRY_STYLE = RUNS["north"].get("pantry_style", "door")
 if RUNS["north"].get("pantry_door") and PANTRY_STYLE == "murphy":
@@ -2293,7 +2294,7 @@ if RUNS["north"].get("pantry_door") and PANTRY_STYLE == "murphy":
     msplit = RUNS["north"].get("murphy_split", UB)            # door line in line with the underside of the uppers
     r = rec("door.pantry", "door", "Pantry Murphy door", "interior", room="Kitchen",
             info=dict(model=f"Murphy door made as a tall pantry cabinet, {ftin(mx1 - mx0)} wide x {ftin(mdf)} deep x {ftin(TALL)} tall",
-                      specs=[["Opening behind it", f"{ftin(px1 - px0)} x {ftin(phd)} passage into the pantry"], ["Finish", FINISH("Cabinet Wood")],
+                      specs=[["Opening behind it", f"{ftin(px1 - px0)} x {ftin(phd)} passage into the pantry"], ["Finish", FINISH("Kitchen Oak")],
                              ["Hardware", f"{PULL_NAME}, heavy duty pivot hinge at the west front corner (ASSUMED)"]],
                       notes=["The kitchen designer's 11/19/2026 north wall rendering shows a tall pantry cabinet here; the owner: it is a Murphy door.",
                              "The whole cabinet swings into the kitchen and parks along the west wall. Which side it hinges on and which way it swings is ASSUMED. "
@@ -2303,13 +2304,13 @@ if RUNS["north"].get("pantry_door") and PANTRY_STYLE == "murphy":
     pv = nr_.at(mx0, mdf + FRONT_T)
     lf = op(r, "door.pantry.leaf", "Pantry Murphy door", "swing", pv + (0,), angle=-RUNS["north"].get("murphy_swing", 92))
     with into(lf["parts"]):
-        nr_.box("Cabinet Wood", mx0, mx1, 0.02, mdf, KICK, TALL - 0.25)                       # case, 1/4 in off the wall
-        nr_.box("Cabinet Wood", mx0 + 0.05, mx1 - 0.05, 0.02, mdf - 0.15, 0.02, KICK)          # toe kick
-        nr_.box("Cabinet Wood", mx0, mx1, 0.02, mdf + 0.12, TALL - 0.25, TALL)                 # crown, flush with the fridge bay crown
+        nr_.box("Kitchen Oak", mx0, mx1, 0.02, mdf, KICK, TALL - 0.25)                       # case, 1/4 in off the wall
+        nr_.box("Kitchen Oak", mx0 + 0.05, mx1 - 0.05, 0.02, mdf - 0.15, 0.02, KICK)          # toe kick
+        nr_.box("Kitchen Oak", mx0, mx1, 0.02, mdf + 0.12, TALL - 0.25, TALL)                 # crown, flush with the fridge bay crown
         for (z0_, z1_) in ((KICK, msplit), (msplit, TALL - 0.25)):
             um = (mx0 + mx1) / 2
-            shaker(nr_, r, mx0, um, z0_, z1_, mdf, "Cabinet Wood", "door", "L")
-            shaker(nr_, r, um, mx1, z0_, z1_, mdf, "Cabinet Wood", "door", "R")
+            shaker(nr_, r, mx0, um, z0_, z1_, mdf, "Kitchen Oak", "door", "L")
+            shaker(nr_, r, um, mx1, z0_, z1_, mdf, "Kitchen Oak", "door", "R")
     for (a0, a1) in ((px0, px0 + 0.06), (px1 - 0.06, px1)):                                    # oak jambs and head in the wall opening
         box("White Oak", a0, a1, YC, YC2, 0, phd)
     box("White Oak", px0, px1, YC, YC2, phd - 0.06, phd)
@@ -2337,33 +2338,33 @@ elif RUNS["north"].get("pantry_door") and PANTRY_STYLE in ("flush", "pocket", "s
                ["Rockler Secret Book Latch for InvisiDoor", "https://rockler.com/secret-book-latch-for-invisidoortrade-pivot-bookcase-hinge-kit"]]
               if PANTRY_STYLE == "shelf" else [])
     r = rec("door.pantry", "door", nm_, "interior", room="Kitchen",
-            info=dict(model=nm_, specs=[["Opening", f"{ftin(px1 - px0)} x {ftin(phd)} passage into the pantry"], ["Finish", FINISH("Cabinet Wood")], ["Hardware", HW_]], links=LINKS_,
+            info=dict(model=nm_, specs=[["Opening", f"{ftin(px1 - px0)} x {ftin(phd)} passage into the pantry"], ["Finish", FINISH("Kitchen Oak")], ["Hardware", HW_]], links=LINKS_,
                       notes=[note_, "One of three pantry doorway options (config [kitchen.runs.north] pantry_style = flush | pocket | shelf), the owner 11/19/2026."]))
     # fixed surround: west end panel, upper cabinet over the doorway, crown
-    nr_.box("Cabinet Wood", mx0, mx0 + 0.06, 0, mdf + FRONT_T, 0, TALL - 0.25)
-    hollow(nr_, mx0 + 0.06, mx1, mdf, ah, TALL - 0.25, "Cabinet Wood")
+    nr_.box("Kitchen Oak", mx0, mx0 + 0.06, 0, mdf + FRONT_T, 0, TALL - 0.25)
+    hollow(nr_, mx0 + 0.06, mx1, mdf, ah, TALL - 0.25, "Kitchen Oak")
     rr_ = rec("cabinet.north.over_pantry", "cabinet", "Upper cabinet over the pantry doorway", "interior", room="Kitchen",
-              info=dict(model=f"{ftin(mx1 - mx0)} wide, {ftin(mdf)} deep", specs=[["Finish", FINISH("Cabinet Wood")]]))
-    doors(nr_, rr_, mx0 + 0.06, mx1, ah, TALL - 0.25, mdf, "Cabinet Wood", 2)
-    nr_.box("Cabinet Wood", mx0, mx1, 0, mdf + 0.12, TALL - 0.25, TALL)
+              info=dict(model=f"{ftin(mx1 - mx0)} wide, {ftin(mdf)} deep", specs=[["Finish", FINISH("Kitchen Oak")]]))
+    doors(nr_, rr_, mx0 + 0.06, mx1, ah, TALL - 0.25, mdf, "Kitchen Oak", 2)
+    nr_.box("Kitchen Oak", mx0, mx1, 0, mdf + 0.12, TALL - 0.25, TALL)
     for (a0, a1) in ((px0, px0 + 0.06), (px1 - 0.06, px1)):                                    # wood jambs and head in the wall opening
-        box("Cabinet Wood", a0, a1, YC, YC2, 0, phd)
-    box("Cabinet Wood", px0, px1, YC, YC2, phd - 0.06, phd)
+        box("Kitchen Oak", a0, a1, YC, YC2, 0, phd)
+    box("Kitchen Oak", px0, px1, YC, YC2, phd - 0.06, phd)
     if PANTRY_STYLE == "flush":
         lx0, lx1 = mx0 + 0.07, mx1 - 0.01
         lf = op(r, "door.pantry.leaf", nm_, "swing", nr_.at(lx0, mdf + FRONT_T) + (0,), angle=-95)
         with into(lf["parts"]):
-            nr_.box("Cabinet Wood", lx0, lx1, mdf - 0.09, mdf, KICK, ah - 0.02)                 # door core
-            nr_.box("Cabinet Wood", lx0 + 0.05, lx1 - 0.05, mdf - 0.09, mdf - 0.06, 0.03, KICK)  # toe kick strip
+            nr_.box("Kitchen Oak", lx0, lx1, mdf - 0.09, mdf, KICK, ah - 0.02)                 # door core
+            nr_.box("Kitchen Oak", lx0 + 0.05, lx1 - 0.05, mdf - 0.09, mdf - 0.06, 0.03, KICK)  # toe kick strip
             um = (lx0 + lx1) / 2
-            shaker(nr_, r, lx0, um, KICK, ah - 0.02, mdf, "Cabinet Wood", "door", "L")
-            shaker(nr_, r, um, lx1, KICK, ah - 0.02, mdf, "Cabinet Wood", "door", "R")
+            shaker(nr_, r, lx0, um, KICK, ah - 0.02, mdf, "Kitchen Oak", "door", "L")
+            shaker(nr_, r, um, lx1, KICK, ah - 0.02, mdf, "Kitchen Oak", "door", "R")
     elif PANTRY_STYLE == "pocket":
         lx0, lx1 = px0 + 0.06, px1 - 0.04
         lf = op(r, "door.pantry.leaf", nm_, "slide", ((lx0 + lx1) / 2, YC + 0.27, 0), slide=(lx1 - lx0 - 0.3, 0, 0))
         with into(lf["parts"]):
-            nr_.box("Cabinet Wood", lx0, lx1, -0.34, -0.26, 0.03, phd - 0.07)
-            shaker(nr_, r, lx0, lx1, 0.03, phd - 0.07, -0.26, "Cabinet Wood", "door", "R")
+            nr_.box("Kitchen Oak", lx0, lx1, -0.34, -0.26, 0.03, phd - 0.07)
+            shaker(nr_, r, lx0, lx1, 0.03, phd - 0.07, -0.26, "Kitchen Oak", "door", "R")
     else:
         # spice rack Murphy door (owner 11/19/2026): 5 in deep, its face nearly flush with the fridge cabinet. shelf_swing = "out"
         # (owner's pick): hinged at its front west corner, it swings out into the kitchen and parks along the west end panel;
@@ -2377,16 +2378,16 @@ elif RUNS["north"].get("pantry_door") and PANTRY_STYLE in ("flush", "pocket", "s
         out_ = RUNS["north"].get("shelf_swing", "out") == "out"     # The owner 11/19/2026: out into the kitchen, simpler hinges
         lf = op(r, "door.pantry.leaf", nm_, "swing", nr_.at(lx0, f1 if out_ else f0) + (0,), angle=-100 if out_ else 90)
         with into(lf["parts"]):
-            nr_.box("Cabinet Wood", lx0, lx1, f0, f0 + 0.06, 0.03, lt)                           # back
+            nr_.box("Kitchen Oak", lx0, lx1, f0, f0 + 0.06, 0.03, lt)                           # back
             for (b0, b1) in ((lx0, lx0 + 0.06), (lx1 - 0.06, lx1)):
-                nr_.box("Cabinet Wood", b0, b1, f0, f1, 0.03, lt)                                # stiles
-            nr_.box("Cabinet Wood", lx0 + 0.06, lx1 - 0.06, f0, f1, lt - 0.25, lt)              # top rail
-            nr_.box("Cabinet Wood", lx0 + 0.06, lx1 - 0.06, f0, f1, 0.03, KICK)                 # bottom rail, like a toe kick line
+                nr_.box("Kitchen Oak", b0, b1, f0, f1, 0.03, lt)                                # stiles
+            nr_.box("Kitchen Oak", lx0 + 0.06, lx1 - 0.06, f0, f1, lt - 0.25, lt)              # top rail
+            nr_.box("Kitchen Oak", lx0 + 0.06, lx1 - 0.06, f0, f1, 0.03, KICK)                 # bottom rail, like a toe kick line
             zs = [KICK + i_ * 0.62 for i_ in range(10) if KICK + i_ * 0.62 < lt - 0.5]
             cols = ["Spice Red", "Spice Yellow", "Spice Green", "Spice Brown", "Spice Orange", "Spice Green", "Spice Brown"]
             zkey = min(range(len(zs)), key=lambda i_: abs(zs[i_] - 4.0))                                 # the Open Sesame jar's shelf, about hand height
             for k_, zz in enumerate(zs):
-                nr_.box("Cabinet Wood", lx0 + 0.06, lx1 - 0.06, f0 + 0.06, f1 - 0.03, zz, zz + 0.05)            # shelf
+                nr_.box("Kitchen Oak", lx0 + 0.06, lx1 - 0.06, f0 + 0.06, f1 - 0.03, zz, zz + 0.05)            # shelf
                 nr_.box("Cabinet Pull", lx0 + 0.06, lx1 - 0.06, f1 - 0.04, f1 - 0.02, zz + 0.16, zz + 0.18)    # brass rail that keeps the jars in
                 n_ = 8
                 for j in range(n_):
@@ -2429,10 +2430,10 @@ if _pd and _pd[0] in BYID and len(BYID[_pd[0]].get("ops", [])) > _pd[1]:
     _zb = KICK + (_zt - KICK) * 2 / 5 + 0.06; _ztop = KICK + (_zt - KICK) * 4 / 5 - 0.12
     _r["name"] += ", plates in the middle drawer"
     with into(_o["parts"]):
-        _rs.box("Cabinet Wood", _u0 + 0.1, _u1 - 0.1, 0.2, BASE_D - 0.02, _zb, _zb + 0.04)               # drawer bottom
+        _rs.box("Kitchen Oak", _u0 + 0.1, _u1 - 0.1, 0.2, BASE_D - 0.02, _zb, _zb + 0.04)               # drawer bottom
         for (_b0, _b1) in ((_u0 + 0.1, _u0 + 0.14), (_u1 - 0.14, _u1 - 0.1)):
-            _rs.box("Cabinet Wood", _b0, _b1, 0.2, BASE_D - 0.02, _zb, _ztop)                            # sides
-        _rs.box("Cabinet Wood", _u0 + 0.14, _u1 - 0.14, 0.2, 0.24, _zb, _ztop)                           # back
+            _rs.box("Kitchen Oak", _b0, _b1, 0.2, BASE_D - 0.02, _zb, _ztop)                            # sides
+        _rs.box("Kitchen Oak", _u0 + 0.14, _u1 - 0.14, 0.2, 0.24, _zb, _ztop)                           # back
         for _j, (_rr, _n) in enumerate(((0.43, 12), (0.36, 10))):
             _cx, _cy = _rs.at(_u0 + (_u1 - _u0) * (0.3 + 0.42 * _j), 1.05)
             for _q in range(_n):
@@ -2441,7 +2442,7 @@ if _pd and _pd[0] in BYID and len(BYID[_pd[0]].get("ops", [])) > _pd[1]:
             for _a in range(4):                                                                            # pegs round the stack
                 _px, _py = _rs.at(_u0 + (_u1 - _u0) * (0.3 + 0.42 * _j) + (_rr + 0.05) * math.cos(_a * math.pi / 2 + 0.6),
                                   1.05 + (_rr + 0.05) * math.sin(_a * math.pi / 2 + 0.6))
-                cyl("Cabinet Wood", _px, _py, _zb + 0.04, _zb + 0.5, 0.035)
+                cyl("Kitchen Oak", _px, _py, _zb + 0.04, _zb + 0.5, 0.035)
 
 
 def disc_u(mat, run, u0, u1, dc, zc, R, n=14):
@@ -2472,14 +2473,14 @@ if _pn and _pn[0] in BYID and len(BYID[_pn[0]].get("ops", [])) > _pn[1]:
     _o["slide"] = [rnd(v) for v in _rw.outward(1.6) + (0,)]                                  # full extension slides, so every pan clears the counter
     _r.setdefault("info", {}).setdefault("notes", []).append("Lower drawer: wood pan dividers with skillets and pans on edge and lids at the end (owner 11/20/2026).")
     with into(_o["parts"]):
-        _rw.box("Cabinet Wood", _u0 + 0.1, _u1 - 0.1, 0.2, BASE_D - 0.02, _zb, _zb + 0.04)               # drawer bottom
+        _rw.box("Kitchen Oak", _u0 + 0.1, _u1 - 0.1, 0.2, BASE_D - 0.02, _zb, _zb + 0.04)               # drawer bottom
         for (_b0, _b1) in ((_u0 + 0.1, _u0 + 0.14), (_u1 - 0.14, _u1 - 0.1)):
-            _rw.box("Cabinet Wood", _b0, _b1, 0.2, BASE_D - 0.02, _zb, _ztop)                            # sides
-        _rw.box("Cabinet Wood", _u0 + 0.14, _u1 - 0.14, 0.2, 0.24, _zb, _ztop)                           # back
+            _rw.box("Kitchen Oak", _b0, _b1, 0.2, BASE_D - 0.02, _zb, _ztop)                            # sides
+        _rw.box("Kitchen Oak", _u0 + 0.14, _u1 - 0.14, 0.2, 0.24, _zb, _ztop)                           # back
         _ns = 8; _a, _b = _u0 + 0.14, _u1 - 0.14; _sw = (_b - _a) / _ns
         for _j in range(1, _ns):
             _uu = _a + _sw * _j
-            _rw.box("Cabinet Wood", _uu - 0.02, _uu + 0.02, 0.24, BASE_D - 0.25, _zb + 0.04, _ztop - 0.12)   # dividers
+            _rw.box("Kitchen Oak", _uu - 0.02, _uu + 0.02, 0.24, BASE_D - 0.25, _zb + 0.04, _ztop - 0.12)   # dividers
         _fl = _zb + 0.04
         _pans = [(0.5, "Black Metal", 0.15), (0.47, "Stainless", 0.17), (0.44, "Black Metal", 0.14), (0.42, "Stainless", 0.2),
                  (0.38, "Black Metal", 0.13), (0.35, "Stainless", 0.16)]
@@ -2579,7 +2580,7 @@ if HSTYLE == "doors":
     # Above the crown the duct rises in a plain drywall chase, painted like the wall, to the exit high in the west wall.
     rdoor = BYID["kitchen.hood"]
     CRN0, CRN1 = TALL - 0.25, TALL                 # the crown band, level with the oven tower's
-    wr.box(K_WOOD := "Cabinet Wood", HU0, HU1, 0, HD_, CRN0 - WT, CRN0)                                 # top of the box
+    wr.box(K_WOOD := "Kitchen Oak", HU0, HU1, 0, HD_, CRN0 - WT, CRN0)                                 # top of the box
     wr.box(K_WOOD, HU0, HU1 - WT, HD_ - WT, HD_, HB, CRN0 - WT)                                         # face frame behind the doors
     wr.box(K_WOOD, HU1 - WT, HU1, 0, HD_ + FRONT_T, HB - CHK, CRN0)                                      # south end panel
     wr.box(K_WOOD, HU0, HU1 - WT, HD_ - WT, HD_ + FRONT_T, HB - CHK, HB)                                  # valance: one level band under the doors, flush with them, the same depth as the end panel (owner, 11/20/2026)
@@ -2604,7 +2605,7 @@ elif HSTYLE == "plaster":
     liner(d_top=d_on(HT_ - WT, (HD_ - WT, SL0), (DT - WT, SL1)) - 0.02, z_front=SL0); pucks(HT_ - WT - 0.02, d=0.8)
 elif HSTYLE == "oak":
     CH = 0.5                                       # 6 in chamfer along the top front edge
-    K_WOOD = "Cabinet Wood"
+    K_WOOD = "Kitchen Oak"
     wr.box(K_WOOD, HU0, HU1 - WT, HD_ - WT, HD_, HB, HT_ - CH)                          # front
     slab(K_WOOD, HU0, HU1, [(HD_ - WT, HT_ - CH), (HD_, HT_ - CH), (HD_ - CH, HT_), (HD_ - CH - WT * 1.4, HT_)])   # chamfer
     wr.box(K_WOOD, HU0, HU1, 0, HD_ - CH, HT_ - WT, HT_)                                                  # top
@@ -2634,14 +2635,14 @@ elif HSTYLE == "cabinets":
                          notes=["Above the capture box, so smoke never reaches them. Keep the dishes you use most out of here anyway, it is still the warmest spot in the kitchen."]))
     CD, CZ0, CZ1 = 13 / 12, HT_, 9.0
     for (a0, a1) in ((HU0, _cc - 0.6), (_cc + 0.6, HU1)):
-        hollow(wr, a0, a1, CD, CZ0, CZ1, "Cabinet Wood", shelves=[(CZ0 + CZ1) / 2])
+        hollow(wr, a0, a1, CD, CZ0, CZ1, "Kitchen Oak", shelves=[(CZ0 + CZ1) / 2])
         wr.box("Lamp Glass", a0 + 0.1, a1 - 0.1, CD - 0.2, CD - 0.12, CZ1 - 0.1, CZ1 - 0.07)                # LED strip at the top of each
         wr.box("Lamp Glass", a0 + 0.1, a1 - 0.1, CD - 0.2, CD - 0.12, (CZ0 + CZ1) / 2 - 0.04, (CZ0 + CZ1) / 2 - 0.01)
-        doors(wr, rcab, a0, a1, CZ0, CZ1, CD, "Cabinet Wood", 1, glass=True)
-    wr.box("Cabinet Wood", _cc - 0.6, _cc + 0.6, 0, CD + FRONT_T, CZ0, CZ1)                               # fixed panel over the duct
-    wr.box("Cabinet Wood", HU0 - 0.0, HU1 + 0.05, 0, CD + 0.15, CZ1, CZ1 + 0.25)                         # crown
+        doors(wr, rcab, a0, a1, CZ0, CZ1, CD, "Kitchen Oak", 1, glass=True)
+    wr.box("Kitchen Oak", _cc - 0.6, _cc + 0.6, 0, CD + FRONT_T, CZ0, CZ1)                               # fixed panel over the duct
+    wr.box("Kitchen Oak", HU0 - 0.0, HU1 + 0.05, 0, CD + 0.15, CZ1, CZ1 + 0.25)                         # crown
     CUR[0] = BYID["kitchen.hood"]["parts"]
-    to_ceiling("Cabinet Wood", _cc - 0.6, _cc + 0.6, 0, 1.2, CZ1 + 0.25)                                   # chase for the duct to the wall exit
+    to_ceiling("Kitchen Oak", _cc - 0.6, _cc + 0.6, 0, 1.2, CZ1 + 0.25)                                   # chase for the duct to the wall exit
 elif HSTYLE == "doors_func":
     # Working cabinet over a slim hood (owner, 11/20/2026: the door version again, but with cabinets you can use, the hood
     # mostly in the band at the bottom and the duct straight out the wall). The power pack fills a 12 in oak band whose
@@ -2649,7 +2650,7 @@ elif HSTYLE == "doors_func":
     # doors that open: the 8 in duct rises off the back of the power pack at the back centre of the cabinet floor, turns once
     # and goes straight through the wall, left bare so it is plain how much room is left. Everything else in the cabinet is storage.
     rdoor = BYID["kitchen.hood"]
-    K_WOOD = "Cabinet Wood"
+    K_WOOD = "Kitchen Oak"
     LB = CTR_Z + 24 / 12                           # underside of the band: 24 in over the cooktop
     CB = LB + 1.0                                  # 12 in band, then the cabinet floor
     CRN0, CRN1 = TALL - 0.25, TALL
@@ -2685,7 +2686,7 @@ elif HSTYLE == "shelf_box":
     # the oven tower. A white oak box against the wall sits on the shelf and holds the power pack (against the wall, its
     # faceplate flush with the shelf's stainless underside) and the 8 in duct, which turns inside and goes out the west wall.
     # The front of the shelf in front of the box is a real shelf.
-    K_WOOD = "Cabinet Wood"
+    K_WOOD = "Kitchen Oak"
     SW = (30.6875 + 2 * 6) / 12                    # LG CBIH3013BE is 30-11/16 in wide; 6 in past it each side
     S0, S1 = _cc - SW / 2, _cc + SW / 2
     SB = CTR_Z + 0.035 + 30 / 12                   # underside: 30 in over the cooktop glass (Broan: 24 to 30 in)
@@ -2862,7 +2863,7 @@ elif HSTYLE == "doors_flush":
     # drops into the cabinet floor (the way Broan's cabinet install works) inside a stainless liner box at the back centre;
     # the rest of the cabinet is storage. HOOD_LIP (in) adds a level oak lip under the doors to bring the fan lower.
     rdoor = BYID["kitchen.hood"]
-    K_WOOD = "Cabinet Wood"
+    K_WOOD = "Kitchen Oak"
     DB = K.get("oven_face_bottom", 1.22) + K.get("oven_face_height_in", 50.75) / 12 + 0.02   # the tower's upper door line
     LIP = float(_os.environ.get("HOOD_LIP", HOOD.get("lip_in", 0))) / 12
     LB = DB - LIP                                  # underside of the hood
@@ -3060,7 +3061,7 @@ elif HSTYLE == "steel":
     to_ceiling("Hood Steel", _cc - 0.55, _cc + 0.55, 0, 1.1, SL1)                                         # slim chimney
     liner(d_top=d_on(HT_ - WT, (HD_ - WT, SL0), (1.25 - WT, SL1)) - 0.02, z_front=SL0); pucks(HT_ - WT - 0.02, d=0.8)
 else:
-    K_WOOD = "Cabinet Wood"
+    K_WOOD = "Kitchen Oak"
     wr.box(K_WOOD, HU0, HU1, 0, HD_, HT_ - WT, HT_)        # top
     wr.box(K_WOOD, HU0, HU1 - WT, HD_ - WT, HD_, HB, HT_ - WT)                                          # front
     wr.box(K_WOOD, HU1 - WT, HU1, 0, HD_, HB - CHK, HT_ - WT)                                           # south cheek
@@ -5440,7 +5441,7 @@ def web_vanity(it):
     secs, wid = it["sections"], [w * I for w in it["widths_in"]]
     W = sum(wid)
     gap = ((s1 - s0) - W) / 2                     # side splashes fill what is left of the alcove, if anything
-    paintc = "Cabinet Wood" if it.get("finish") == "white_oak" else paint(it.get("color", "#2B3A55"))
+    paintc = "Cabinet Wood" if it.get("finish") == "white_oak" else paint(it.get("color", "#2B3A55"), it.get("rough", 0.45))
     PULL, TOP = "Cabinet Pull", "Counter"        # satin brass pulls (bath hardware is brass, the owner 12/1/2026)
     FAU = "Brushed Nickel"                       # faucets brushed nickel (owner 12/1/2026)
 
