@@ -5442,7 +5442,7 @@ def web_vanity(it):
     secs, wid = it["sections"], [w * I for w in it["widths_in"]]
     W = sum(wid)
     gap = ((s1 - s0) - W) / 2                     # side splashes fill what is left of the alcove, if anything
-    paintc = "Cabinet Wood" if it.get("finish") == "white_oak" else paint(it.get("color", "#2B3A55"), it.get("rough", 0.45))
+    paintc = {"white_oak": "Cabinet Wood", "short_bread": "Kitchen Oak"}.get(it.get("finish")) or paint(it.get("color", "#2B3A55"), it.get("rough", 0.45))
     PULL, TOP = "Cabinet Pull", "Counter"        # satin brass pulls (bath hardware is brass, the owner 12/1/2026)
     FAU = "Brushed Nickel"                       # faucets brushed nickel (owner 12/1/2026)
 
