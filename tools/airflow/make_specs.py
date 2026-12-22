@@ -223,9 +223,13 @@ def living(mode, lay):
     x0, y0, x1, y1 = 16.66, 22.87, 42.5, 34.62
     # 12/22/2026: the loft stair runs up the north wall to a corner ledge; living 2's register moved west of the ledge (make_equipment
     # XLV), CFMs from duct_balance.py with the new runs.
+    # lay ending in 'U' (owner, 12/22/2026, cooling drafts): both north wall registers' blades tipped up 15 degrees
+    tip = lay.endswith('U'); lay = lay[:-1] if tip else lay
     sup = [dict(name='sup_l1', wall='N', at=[23.99, y0, 9.49], size=[10, 6], cfm=58.0, ak=0.72),
            dict(name='sup_l2', wall='N', at=[26.66, y0, 9.49], size=[12, 6], cfm=60.0, ak=0.72),
            dict(name='sup_loft', wall='plane', at=[35.99, 24.6, 10.052], size=[12, 4], cfm=80.0, ak=0.72)]
+    if tip:
+        for g in sup[:2]: g['dir'] = [0, 1, 0.268]
     q = sum(s['cfm'] for s in sup)
     if lay == 'open':        # barn doors open: the whole opening is a pressure outlet to the dining room
         r = [dict(name='barn', wall='S', at=[24.17, y1, 3.85], size=[72, 92], pressure=True, cfm=0.0)]
@@ -482,6 +486,8 @@ for mode in ('heat', 'cool', 'vent'):
     for fn in (north_bed, study, master):
         FINAL += [erv(fn, mode, 'B', tag='B'), with_fan(fn, mode, 'B', tag='B')]
     FINAL += [with_fan(west_bed, mode, 'V'), with_fan(living, mode, 'closed'), with_fan(great, mode)]
+# registers tipped up 15 degrees in the living room, cooling only (owner, 12/22/2026)
+specs += [erv(living, 'cool', 'closedU', tag='U'), with_fan(living, 'cool', 'closedU', tag='U')]
 specs += FINAL
 
 if __name__ == '__main__':
