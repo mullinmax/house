@@ -1911,6 +1911,7 @@ _CL_ROOM = {"Bath1": "Bath 1", "Bath1 shower": "Bath 1 shower", "Bath1 toilet": 
 # lights moved off things the clash audit found them on (11/27/2026), plan ft [dx, dy]: the shower light sat on the rain
 # head's ceiling arm, the closet 1 light lapped over the closet supply grille
 LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 0.0],
+               "Light Pantry 19": [0.67, 0.0],     # out from under the south supply trunk, which left no room for its box (12/22/2026)
                # bedroom and study wafers, clear of the fan blades by about 1-1/2 ft so the blades do not strobe them (12/11/2026, fans without light kits)
                "Light Bed1 10": [-3.0, 0.0], "Light Bed2 11": [0.0, 3.4], "Light Bed3 12": [2.2, 4.1], "Light Study 13": [0.4, 3.4]}
 # Hood box mockup (owner, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
