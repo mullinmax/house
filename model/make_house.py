@@ -5662,6 +5662,103 @@ def web_toilet(it):
         WEB_META["cull"].append(dict(box=cb, materials=["Porcelain", "Brushed Nickel", "Plastic Grey", "Enamel White", "Black Glass"]))
 
 
+# Cabinet over the toilet (owner 12/22/2026, from a photo of his own): face framed oak box, two flat panel Shaker doors on
+# top, an open shelf under them whose front edge steps back between two ogee curves, sides running a little past the shelf.
+# finish = "stained" (quarter sawn oak in the photo's brown) or "white_oak" (the house's clear white oak); pulls = "bronze" or "brass".
+MATERIALS.update({
+    "Stained Oak": dict(color="#FFFFFF", rough=0.45, map="oak_quarter_brown.jpg", normal="oak_quarter_brown_normal.jpg", normal_scale=0.6, tile=0.8, grain="long"),
+    "Dark Bronze": dict(color="#2E2621", rough=0.45, metal=0.7),
+})
+
+
+def web_wall_cabinet(it):
+    """Hung on `back` (the drywall face), centred on `at` along the wall, bottom of the sides at bottom_in. Sizes in inches."""
+    I = 1 / 12
+    back, fc, W, H, D = it["back"], it["facing"], it["w_in"] * I, it["h_in"] * I, it["d_in"] * I
+    B = it["bottom_in"] * I
+    s0, s1 = it["at"] - W / 2, it["at"] + W / 2
+    M = "Cabinet Wood" if it.get("finish") == "white_oak" else "Stained Oak"
+    PULL = "Cabinet Pull" if it.get("pulls") == "brass" else "Dark Bronze"
+    r = RECS[-1]
+
+    def P(u, v):                                  # u from your left as you face it, v out from the wall
+        if fc == 90: return back + v, s1 - u
+        if fc == 270: return back - v, s0 + u
+        if fc == 180: return s0 + u, back + v
+        return s1 - u, back - v
+
+    def cb(mat, u0, u1, v0, v1, z0, z1):
+        a, b = P(u0, v0), P(u1, v1)
+        box(mat, a[0], b[0], a[1], b[1], B + z0, B + z1)
+
+    def pr(mat, pts, d):                          # a prism from (u, v, z) points and a (du, dv, dz) push, wound to face outward
+        q = [(*P(u, v), B + z) for u, v, z in pts]
+        o, e = P(0, 0), P(d[0], d[1])
+        dd = (e[0] - o[0], e[1] - o[1], d[2])
+        n = [sum(a[(k + 1) % 3] * b[(k + 2) % 3] - a[(k + 2) % 3] * b[(k + 1) % 3] for a, b in zip(q, q[1:] + q[:1])) for k in range(3)]
+        prism(mat, q if sum(a * b for a, b in zip(n, dd)) > 0 else q[::-1], dd)
+
+    T, FT = 0.75 * I, 0.75 * I                    # panels and frame stock
+    VC = D - FT                                   # case front, behind the face frame
+    ST, TR, MR = 1.5 * I, 1.75 * I, 2.0 * I       # stiles, top rail, the rail under the doors
+    SH, ST_ = 1.75 * I, 0.85 * I                  # underside of the open shelf, its thickness
+    ZR = SH + ST_ + it.get("open_in", 11.4) * I   # underside of the rail over the open shelf
+    ZF = ZR + MR - T                              # floor of the closed part
+    cb(M, 0, T, 0, VC, 0, H); cb(M, W - T, W, 0, VC, 0, H)                       # sides
+    cb(M, T, W - T, 0, 0.25 * I, SH + ST_, H - T)                                # back
+    cb(M, T, W - T, 0, VC, H - T, H)                                             # top
+    cb(M, T, W - T, 0.25 * I, VC, ZF, ZF + T)                                    # floor behind the doors
+    n = it.get("shelves", 2)
+    for k in range(n):                                                           # adjustable shelves inside
+        z = ZF + T + (k + 1) * (H - T - ZF - T) / (n + 1)
+        cb(M, T, W - T, 0.25 * I, VC - 0.5 * I, z - 0.375 * I, z + 0.375 * I)
+    # face frame. The stiles run past the shelf and end in a small clipped inside corner, as in the photo
+    for e in (0, 1):
+        u = lambda a: W - a if e else a
+        pr(M, [(u(0), VC, 0), (u(ST * 0.55), VC, 0), (u(ST), VC, 1.1 * I), (u(ST), VC, H), (u(0), VC, H)], (0, FT, 0))
+    cb(M, ST, W - ST, VC, D, H - TR, H)
+    cb(M, ST, W - ST, VC, D, ZR, ZR + MR)
+    # the open shelf: full depth at both ends, an ogee back to a front edge set in between them
+    f0, f1, SB, OG = T, W - T, 1.0 * I, 3.0 * I
+    u0, u1 = ST, W - ST
+    ez = lambda t: t * t * (3 - 2 * t)
+    cv = [(u0 + 1.0 * I + OG * k / 10, D - SB * ez(k / 10)) for k in range(11)]
+    front = [(u0, D)] + cv + [(W - a, b) for a, b in reversed(cv)] + [(u1, D)]
+    pr(M, [(u0, VC - SB - 0.5 * I, SH)] + [(a, b, SH) for a, b in front] + [(u1, VC - SB - 0.5 * I, SH)], (0, 0, ST_))
+    cb(M, f0, f1, 0, VC - SB - 0.5 * I, SH, SH + ST_)
+    # two overlay doors, each hinged on its outer edge
+    a0, a1, o1 = P(0, 0), P(1, 0), P(0, 1)
+    axv, outv = (a1[0] - a0[0], -(a1[1] - a0[1])), (o1[0] - a0[0], -(o1[1] - a0[1]))
+    sgn = 1 if axv[0] * outv[1] - axv[1] * outv[0] > 0 else -1
+    VD, R, GAP = D + 0.75 * I, 2.25 * I, 0.0625 * I
+    z0, z1 = ZR + MR - 0.5 * I, H - TR + 0.5 * I
+    for d0, d1, side in ((0.5 * I, W / 2 - GAP, 1), (W / 2 + GAP, W - 0.5 * I, -1)):
+        hx, hy = P(d0 if side == 1 else d1, VD)
+        o_ = op(r, f"{r['id']}.door{len(r.get('ops', []))}", "Cabinet door", "swing", (hx, hy, 0), angle=(105 if side == 1 else -105) * sgn)
+        with into(o_["parts"]):
+            VB = D + 0.03 * I                                                    # bumper gap, so the door never lies in the frame's face
+            cb(M, d0 + R, d1 - R, VB, VD - 0.3 * I, z0 + R, z1 - R)              # flat panel
+            cb(M, d0, d0 + R, VB, VD, z0, z1); cb(M, d1 - R, d1, VB, VD, z0, z1)
+            cb(M, d0 + R, d1 - R, VB, VD, z1 - R, z1); cb(M, d0 + R, d1 - R, VB, VD, z0, z0 + R)
+            pu, pz, PL = (d1 - 1.1 * I) if side == 1 else (d0 + 1.1 * I), z0 + 4.0 * I, 5.0 * I
+            for zp in (pz - PL / 2, pz + PL / 2):                                # round feet of an arched pull
+                cb(PULL, pu - 0.3 * I, pu + 0.3 * I, VD, VD + 0.12 * I, zp - 0.35 * I, zp + 0.35 * I)
+            arc = [(PL * (k / 8 - 0.5), 0.1 * I + 0.95 * I * math.sin(math.pi * k / 8) ** 0.7) for k in range(9)]
+            for (y0, b0), (y1, b1) in zip(arc, arc[1:]):
+                h_ = 0.2 * I
+                pr(PULL, [(pu - h_, VD + b0, pz + y0), (pu - h_, VD + b0 + 0.22 * I, pz + y0), (pu - h_, VD + b1 + 0.22 * I, pz + y1), (pu - h_, VD + b1, pz + y1)], (2 * h_, 0, 0))
+
+
+def wall_cabinet_info(it):
+    wo = it.get("finish") == "white_oak"
+    return dict(model=f"Wall cabinet over the toilet, {'clear white oak like the trim' if wo else 'quarter sawn oak in a medium brown stain'}, two Shaker doors over an open shelf (built to match the owner's photo)",
+                specs=[["Size", f"{it['w_in']:g} in wide, {it['h_in']:g} in high, {it['d_in']:g} in deep plus 3/4 in doors"],
+                       ["Hung at", f"bottom {it['bottom_in']:g} in, top {it['bottom_in'] + it['h_in']:g} in off the floor"],
+                       ["Open shelf", f"{it.get('open_in', 11.4):g} in clear, enough for a paper towel roll"],
+                       ["Pulls", "satin brass" if it.get("pulls") == "brass" else "dark bronze, arched"]],
+                notes=list(it.get("notes", [])))
+
+
 def vanity_info(it):
     if it.get("style") == "carla":
         fin_ = it.get("color_name", "painted") if it.get("finish") == "paint" else "White Oak"
@@ -5835,9 +5932,10 @@ WEB_BUILD = {"bed": web_bed, "nightstand": web_nightstand, "table_lamp": web_tab
              "l_desk": web_l_desk, "office_chair": web_office_chair, "towel_warmer": web_towel_warmer, "bench": web_bench,
              "tv_console": web_tv_console, "l_couch": web_l_couch, "recliner_set": web_recliner_set, "dining_table": web_dining_table, "dining_chair": web_dining_chair,
              "fruit_bowl": web_fruit_bowl, "jute_rug": web_jute_rug,
-             "bar_stool": web_bar_stool, "seated_person": web_seated_person, "vanity": web_vanity, "toilet": web_toilet}
+             "bar_stool": web_bar_stool, "seated_person": web_seated_person, "vanity": web_vanity, "toilet": web_toilet, "wall_cabinet": web_wall_cabinet}
 WEB_INFO = {
     "vanity": vanity_info,
+    "wall_cabinet": wall_cabinet_info,
     "toilet": lambda it: dict(model="Two piece toilet, elongated bowl, comfort height (model ASSUMED)", specs=[["Bowl", "elongated, about 30 in from the wall to the front"], ["Seat", "about 17 in high"], ["Rough-in", "12 in (ASSUMED)"]], notes=["Every toilet in the house has an elongated bowl (owner 11/27/2026)."]),
     "dining_table": lambda it: dict(model=f"Shaker style solid maple dining table, honey finish, {round(it.get('l', 7.0) * 12)} x {round(it.get('w', 40 / 12) * 12)} in, {round(it.get('h', 2.5) * 12)} in high (style from the owner's reference photo; maker and size ASSUMED)",
                                     specs=[["Seats", "8: three on each side and one at each end"], ["Legs", "square, tapered on the inside faces"], ["Clearance", "about 3 ft or more behind every chair pulled out"]],
@@ -5885,9 +5983,9 @@ WEB_INFO = {
 }
 # Bolted down pieces show with the cabinets and trim, not with Belongings (owner, 11/20/2026: anything bolted down is
 # not a belonging).
-BUILT_IN = {"bench", "towel_warmer", "vanity", "toilet"}
+BUILT_IN = {"bench", "towel_warmer", "vanity", "toilet", "wall_cabinet"}
 WEB_NAMES = {"bench": "Hall tree bench", "bed": "Queen bed", "nightstand": "Nightstand", "table_lamp": "Table lamp", "desk_lamp": "Desk lamp", "l_desk": "L-shaped standing desk", "office_chair": "Office chair", "towel_warmer": "Towel warmer", "tv_console": "TV console", "l_couch": "L sectional couch", "recliner_set": "Reclining couch",
-             "dining_table": "Dining table", "dining_chair": "Dining chair", "fruit_bowl": "Fruit bowl", "jute_rug": "Dining rug", "bar_stool": "Counter stool", "seated_person": "Seated person, 6 ft (mockup)", "vanity": "Vanity", "toilet": "Toilet"}
+             "dining_table": "Dining table", "dining_chair": "Dining chair", "fruit_bowl": "Fruit bowl", "jute_rug": "Dining rug", "bar_stool": "Counter stool", "seated_person": "Seated person, 6 ft (mockup)", "vanity": "Vanity", "toilet": "Toilet", "wall_cabinet": "Cabinet over the toilet"}
 for it in FURN:
     if it.get("moved_from"):
         ox, oy, of = it["moved_from"]
