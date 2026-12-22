@@ -1775,7 +1775,11 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
         if h < 0.62 and kind == "drawer":
             run.box(mat, u0, u1, d, d + FRONT_T, z0, z1)
         else:
-            run.box("Cabinet Glass" if glass else mat, u0 + st, u1 - st, d, d + FRONT_T * 0.6, z0 + st, z1 - st)
+            # the grain runs along a box's long side: a door panel wider than it is tall is drawn as two boards, so it stays vertical
+            n_ = 2 if kind == "door" and not glass and w > h else 1
+            for i_ in range(n_):
+                pw_ = (w - 2 * st) / n_
+                run.box("Cabinet Glass" if glass else mat, u0 + st + i_ * pw_, u0 + st + (i_ + 1) * pw_, d, d + FRONT_T * 0.6, z0 + st, z1 - st)
             run.box(mat, u0, u0 + st, d, d + FRONT_T, z0, z1)
             run.box(mat, u1 - st, u1, d, d + FRONT_T, z0, z1)
             run.box(mat, u0 + st, u1 - st, d, d + FRONT_T, z1 - st, z1)
@@ -1932,22 +1936,19 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
     if typ == "panel":
         run.box(mat, u0, u1, 0, d + FRONT_T, 0, zt); return
     if typ == "roomba":
-        # Robot vacuum garage (owner 12/21/2026): looks like a normal drawer over two doors base, but has no bottom. The dock stands on
-        # the slab inside and the robot slips in and out through a slot in the toe kick, under the doors. The fridge wall run's kick is
-        # 5 in (kick_in) so the 3.8 in tall robot clears the door bottoms by about an inch. Dock, robot and the outlet on the back
-        # panel are in equipment.json (robot_vacuum) and the Electrical layer.
+        # Robot vacuum garage (owner 12/21/2026): a drawer over one full width door, with no toe kick and no cabinet bottom, so the slab
+        # runs straight into the bay and the robot drives in and out under the closed door. The door's bottom lines up with the drawers
+        # beside it (kick_in, 5 in up). It hinges on the east end, so it opens away from those drawers. Dock, robot and the outlet on
+        # the back panel are in equipment.json (robot_vacuum) and the Electrical layer.
         bt = zt - 0.5                                                  # underside of the drawer case = top of the bay
         run.box(mat, u0, u1, 0, d, bt, zt)
         for (b0, b1) in ((u0, u0 + 0.0625), (u1 - 0.0625, u1)):
             run.box(mat, b0, b1, 0, d, 0, bt)
         run.box(mat, u0 + 0.0625, u1 - 0.0625, 0, 0.0625, 0, bt)
-        uc_, sw_ = (u0 + u1) / 2, run.run.get("robot_slot_in", 17) / 24    # slot centred, half its width
-        for (b0, b1) in ((u0 + 0.0625, uc_ - sw_), (uc_ + sw_, u1 - 0.0625)):
-            run.box(mat, b0, b1, d - 0.31, d - 0.25, 0, KK)                # toe kick board each side of the slot
         if counter:
             run.box("Counter", u0, u1, 0, d + 0.18, zt, CTR_Z)
         stack(run, r, u0, u1, bt, zt, d, mat, [1])
-        doors(run, r, u0, u1, KK, bt, d, mat, 2)
+        shaker(run, r, u0, u1, KK, bt, d, mat, "door", "R", moves="door")
         return
     if typ not in ("beverage", "dishwasher"):        # an undercounter appliance stands in an open bay, floor to counter: no box or kick behind it
         run.box(mat, u0, u1, 0, d, KK, zt)
