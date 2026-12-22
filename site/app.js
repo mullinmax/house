@@ -14,7 +14,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { N8AOPass } from 'n8ao';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
-import { buildEquipment, cullBaked, setDuctXray, infoHTML, equipMaterials } from './equipment.js';
+import { buildEquipment, cullBaked, setDuctXray, wireXray, infoHTML, equipMaterials } from './equipment.js';
 import { buildHouse, houseRecordAt, fingerprint } from './house.js';
 import { createMeasure } from './measure.js';
 import { createPhoto } from './photo.js';
@@ -131,7 +131,7 @@ function makeAO() {
   return ao;
 }
 function configurePost() {
-  const Q = QUALITY[quality], ao = Q.ao && !xray, key = `${quality} ${ao}`;
+  const Q = QUALITY[quality], ao = Q.ao && !xray && !wxray, key = `${quality} ${ao}`;
   if (key === post.key) return;
   post.key = key;
   const samples = ao ? 0 : Q.msaa;             // with AO the scene goes into N8AO's own MSAA target; these only take flat passes
@@ -549,7 +549,7 @@ function linkRoom(R, how) {
 //   v=o|w|n  mode     p=x,y,z  camera (plan feet, z up)     t=x,y,z  orbit centre     a=yaw,pitch  walk look (deg)
 //   room=    room     night    cut=ft  height slice         crouch   hide=,show=  layers   info=  equipment id
 const SHARE_KEYS = ['v', 'p', 't', 'a', 'night', 'cut', 'crouch', 'hide', 'show', 'info'];
-const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Wiring', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Airvent', 'Trusses', 'Util', 'Sipscrews'];
+const LAYERS_ALL = () => ['Roof', 'Framing', 'Drywall', 'Extwalls', 'Openings', 'Finish', 'Furniture', 'Fans', 'Lighting', 'Electrical', 'Wiring', 'Wxray', 'Lowvolt', 'Trees', 'Appliances', 'Mechanical', 'Ducts', 'Xray', 'Air', 'Aircool', 'Airvent', 'Trusses', 'Util', 'Sipscrews'];
 const LAYER_DEFAULT = {};
 for (const k of LAYERS_ALL()) LAYER_DEFAULT[k] = $('l' + k).checked;
 const r1 = (n) => String(Math.round(n * 10) / 10);
@@ -1002,9 +1002,9 @@ function targetAt(ndc, info = false) {
       const rec = (house && (houseRecordAt(h, house) || house.byId[u.equipId])) || (equip && equip.byId[u.equipId]);     // press and hold on a door: its card
       return rec ? { equip: rec, house: !!u.house } : null;
     }
-    if (u.equipId && equip && equip.byId[u.equipId] && (!solid || (xray && u.duct))) return { equip: equip.byId[u.equipId] };
+    if (u.equipId && equip && equip.byId[u.equipId] && (!solid || (xray && u.duct) || (wxray && u.wireX))) return { equip: equip.byId[u.equipId] };
     if (!u.pass) {
-      if (!xray) { const rec = houseRecordAt(h, house); return rec ? { equip: rec, house: true } : null; }
+      if (!xray && !wxray) { const rec = houseRecordAt(h, house); return rec ? { equip: rec, house: true } : null; }
       solid = true;
     }
   }
@@ -1148,6 +1148,13 @@ function applyToggles() {
     show(equip.layers.electrical, layerOn('Electrical'));
     show(equip.layers.lowvolt, layerOn('Lowvolt'));
     show(equip.layers.wiring, layerOn('Wiring'));
+    // Wiring x-ray: each circuit in its own colour with its boxes and breaker tags, seen through the walls
+    wxray = layerOn('Wiring') && layerOn('Wxray');
+    if (wxray || wireX) {
+      if (!wireX) { wireX = wireXray(equip, equipData); wireX.traverse((o) => { if (o.material && !o.isSprite) { o.material.clippingPlanes = [upperPlane]; } }); }
+      for (const o of equip.layers.wiring.children) if (o !== wireX) show(o, layerOn('Wiring') && !wxray);
+      show(wireX, wxray);
+    }
     show(equip.layers.plantings, layerOn('Trees'));        // the trees the owner planted go with every other tree
     show(equip.layers.ducts, layerOn('Ducts'));
     show(equip.layers.trusses, layerOn('Trusses'));
@@ -1158,6 +1165,8 @@ function applyToggles() {
   syncWalls();
   if (xray !== layerOn('Xray')) { xray = layerOn('Xray'); setDuctXray(xray, equip.layers.ducts); }
   $('rowXray').classList.toggle('off', !layerOn('Ducts'));
+  $('rowWxray').classList.toggle('off', !layerOn('Wiring'));
+  configurePost();
   // Air mixing sits under Ducts (owner, 12/6/2026): it shows only while Ducts is on
   const airOn = layerOn('Ducts') && layerOn('Air');
   $('rowAir').classList.toggle('off', !layerOn('Ducts'));
@@ -1183,7 +1192,7 @@ function syncWalls() {
 }
 $('lWalls').onchange = () => { for (const k of WALL_PARTS) $('l' + k).checked = $('lWalls').checked; applyToggles(); };
 
-let xray = false;
+let xray = false, wxray = false, wireX = null;
 
 
 // ---------------------------------------------------------------- modals: rooms, equipment, controls

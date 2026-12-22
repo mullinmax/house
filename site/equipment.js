@@ -1979,6 +1979,60 @@ export function setDuctXray(on, ducts) {
   if (ducts) ducts.traverse((o) => { if (o !== xrayMarker && o !== ducts) o.renderOrder = on ? XRAY_ORDER : 5; });
 }
 
+// Wiring x-ray (owner, 12/22/2026: "an electric x-ray view"). Each circuit gets its own colour, and its cable, every box it
+// feeds and a tag with the breaker name show through the walls, the same way Duct x-ray does: a second depth clear after
+// the ducts, then the circuits test depth only against each other. The x-ray parts are built the first time it is
+// switched on, as their own meshes (the batching merges the normal cables by sheath colour, which can't be recoloured
+// one circuit at a time), and the normal cables step aside while it is on.
+const WIRE_ORDER = XRAY_ORDER + 10;
+const wireMarker = xrayMarker.clone(); wireMarker.name = 'Wiring x-ray depth clear'; wireMarker.renderOrder = WIRE_ORDER - 1;
+wireMarker.onBeforeRender = xrayMarker.onBeforeRender; wireMarker.raycast = () => {}; wireMarker.visible = true;
+let wireX = null;
+export function circuitColour(i, n) {       // evenly spread hues, alternating light and deep so neighbours differ
+  return new THREE.Color().setHSL(((i * 0.618034) % 1), 0.85, i % 2 ? 0.45 : 0.6).getHex();
+}
+function tagSprite(text, hex) {
+  const c = document.createElement('canvas'); c.width = 96; c.height = 48;
+  const g = c.getContext('2d');
+  g.fillStyle = '#' + new THREE.Color(hex).getHexString(); g.beginPath(); g.roundRect(2, 2, 92, 44, 10); g.fill();
+  g.fillStyle = new THREE.Color(hex).getHSL({}).l > 0.5 ? '#111' : '#fff'; g.font = 'bold 30px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, 48, 26);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: true, depthWrite: false, toneMapped: false }));
+  s.scale.set(0.3, 0.15, 1); return s;
+}
+function buildWireXray(data, byId) {
+  const g = new THREE.Group(); g.name = 'Wiring x-ray'; g.add(wireMarker);
+  const runs = data.wiring || [];
+  runs.forEach((run, i) => {
+    const hex = circuitColour(i, runs.length);
+    const m = new THREE.MeshStandardMaterial({ name: 'Wiring x-ray ' + run.circuit, color: hex, emissive: hex, emissiveIntensity: 0.55, roughness: 0.6, transparent: true, opacity: 1, toneMapped: true });
+    const r = Math.max(run.dia || 0.5, 1.1) / 2 * IN;
+    const add = (o) => { o.userData.equipId = run.id; o.userData.pass = true; o.userData.wireX = true; o.renderOrder = WIRE_ORDER; o.castShadow = false; g.add(o); };
+    const sub = new THREE.Group(); buildRunInto(sub, run.paths || [run.points], r, m); for (const o of [...sub.children]) add(o);
+    for (const d of run.devices || []) {
+      const it = byId[d], at = it && (it.at || (it.x !== undefined && [it.x, it.y, it.z || 0])); if (!at) continue;
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), m);
+      box.position.copy(plan(at[0], at[1], at[2] || 0)); add(box);
+      const tag = tagSprite(run.circuit, hex); tag.position.copy(box.position).add(new THREE.Vector3(0, 0.14, 0));
+      tag.userData.pass = true; tag.raycast = () => {}; tag.renderOrder = WIRE_ORDER + 1; g.add(tag);
+    }
+  });
+  return g;
+}
+function buildRunInto(g, lines, r, m) {
+  for (const line of lines) {
+    const pts = line.map((p) => plan(p[0], p[1], p[2]));
+    for (let i = 0; i < pts.length - 1; i++) tube(g, pts[i], pts[i + 1], r, m);
+    for (let i = 1; i < pts.length - 1; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(r * 1.15, 12, 8), m); s.position.copy(pts[i]); g.add(s); }
+  }
+}
+// Returns the x-ray group (built on first use) so the viewer can show or hide it with the Wiring layer.
+export function wireXray(equip, data) {
+  if (!wireX) { wireX = buildWireXray(data, equip.byId); equip.layers.wiring.add(wireX); }
+  return wireX;
+}
+
 // ---------------------------------------------------------------- info card
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // The card leads with what matters day to day: what it is, the model, the price, sizes and specs, and a way to the
