@@ -2180,8 +2180,8 @@ if "corner" in _HL:
 _sc = ("Wall sconce, black arm and linen drum shade, E26 socket (style to pick)", [["Bulb", "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"], ["Control", "Bound to the room switch with the wafers"]],
        ["Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall."])
 for _id, _rm, _x, _y, _z, _f, _note in (
-        ("sconce_living_w", "Living", *((18.55, built_face(22.866, "y", 18.55)) if LEDGE else (24.2, built_face(22.866, "y", 24.2))), 5.25, 180,
-         "Between the hall pocket door and the foot of the loft stair, lighting the first treads (moved from x 24.2, where the treads now pass, owner 12/21/2026)." if LEDGE else "Over the couch, west of the picture."),
+        ("sconce_living_w", "Living", *((19.6, built_face(22.866, "y", 19.6)) if LEDGE else (24.2, built_face(22.866, "y", 24.2))), 5.25, 180,
+         "Between the hall pocket door and the foot of the loft stair, lighting the first treads (moved from x 24.2, where the treads now pass, owner 12/21/2026). Moved about 1 ft east 12/22/2026: the hall pocket door slides into the wall where its box was." if LEDGE else "Over the couch, west of the picture."),
         ("sconce_living_e", "Living", 28.6, built_face(22.866, "y", 28.6), 5.25, 180, "Over the couch, under the loft stair's ledge." if LEDGE else "Over the couch, east of the picture."),
         ("sconce_bed1_n", "Bedroom 1", 42.542, 2.55, 4.75, 270, "Bedside, over the north nightstand, reading height."),
         ("sconce_bed1_s", "Bedroom 1", 42.542, 9.45, 4.75, 270, "Bedside, over the south nightstand, reading height."),
@@ -2190,6 +2190,19 @@ for _id, _rm, _x, _y, _z, _f, _note in (
     _fx, _fy = {180: (0, 0.5), 270: (-0.5, 0)}[_f]
     light(_id, "Wall sconce", _rm, "sconce", [6, 10, 7], [_x, _y, _z], _f, _sc[0], _sc[1], [_note] + _sc[2],
           glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.5, 2)]], lm=400, price=PRICE_PRIVATE, links=[HUE_A19])
+
+# Closet lights (owner, 12/22/2026): one on the wall over the door, inside the closets of the north and west bedrooms. Each uses the
+# switch U-11 already shows beside that closet's door, which had no light on it. The box sits over the door header, under the top plates.
+_CLZ = 8.15
+for _id, _rm, _nm, _x, _y, _f, _sw in (
+        ("closet_light_north", "Closet 2", "north bedroom", 5.5286, 3.02, 270, "elec_switch_10"),
+        ("closet_light_west", "Closet 3", "west bedroom", 3.03, 10.6056, 0, "elec_switch_09")):
+    light(_id, f"Closet light, {_nm}", _rm, "closet_light", [12, 4.5, 2.5], [_x, _y, _CLZ], _f,
+          "Slim LED closet light with an enclosed lens, wall mounted (style to pick)",
+          [["Light", "About 1,000 lm, 3000 K, CRI 90 (ASSUMED)"], ["Height", "8 ft 2 in to its bottom, over the door"], ["Control", "The switch beside the closet door, as on U-11"]],
+          ["Asked for by the owner 12/22/2026. Size, height and style ASSUMED. Electrical code wants an enclosed LED here at least 12 in from the space shelves and clothes take up, so keep the top shelf back from it."],
+          lumens=1000)
+CLOSET_SWITCH = {"elec_switch_10": "Closet 2", "elec_switch_09": "Closet 3"}
 
 # bathroom vanity lights (owner 12/1/2026: sconces at every vanity, brass hardware in the bathrooms). Satin brass with an opal
 # glass cylinder, same family in all three, flanking the mirrors (owner 12/1/2026: on the sides, not a bar over the top).
@@ -2769,6 +2782,10 @@ if SL.get("enabled"):
 else:
     STARLINK = None
 
+for _it in items:                                 # the closet lights' own switches (owner, 12/22/2026)
+    if _it["id"] in CLOSET_SWITCH:
+        _it["controls"] = CLOSET_SWITCH[_it["id"]]
+        _it["info"]["specs"] = [q if q[0] != "Mode" else ["Mode", "Normal mode: it cuts real power to a plain light"] for q in _it["info"]["specs"]] + [["Lights", "The light inside this closet"]]
 out = dict(
     meta=dict(units="plan feet for positions, inches for sizes", generated_by="model/make_equipment.py",
               sources=["M-10 mechanical plan 07/30/2026 (preliminary)", "U-11 and U-12 sealed utility plans", "Geo-Hydro quotes the supplier's quotes", "Appliance shortlist 11/15/2026"],

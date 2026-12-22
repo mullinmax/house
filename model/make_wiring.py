@@ -279,6 +279,10 @@ from wire_clash import Space
 from wire_router import route
 SPACE = Space(E)
 IWALLS = [w["rect"] for w in HOUSE["meta"]["framing"]["walls"]]        # drywall face to drywall face
+for _it in E["items"]:                               # the short wall over a door, where a closet light hangs: a cable drops into it from the attic
+    if _it["builder"] == "closet_light":
+        _x, _y = _it["at"][:2]
+        IWALLS.append({0: (_x - 0.3, _x + 0.3, _y, _y + 0.396), 270: (_x, _x + 0.396, _y - 0.3, _y + 0.3)}[_it["facing"]])
 CORES = [(a + 0.095 * (b - a < 0.7), b - 0.095 * (b - a < 0.7), c + 0.095 * (d - c < 0.7), d - 0.095 * (d - c < 0.7)) for a, b, c, d in IWALLS]
 
 

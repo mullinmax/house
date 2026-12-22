@@ -643,11 +643,11 @@ door_add = [ { axis = "x", g0 = 34.372, g1 = 37.039, t0 = 22.408, t1 = 22.866, h
              { axis = "y", g0 = 15.491, g1 = 18.158, t0 = 31.122, t1 = 31.581, head = 6.67, note = "laundry to Closet 1, A-11 D28-68" },   # ASSUMED leaf 2'-4"
              { axis = "x", g0 = 39.56, g1 = 42.167, t0 = "clerestory", head = 7.75, header = false, name = "Door, entry closet", note = "Entry closet, A-11 D20-68. 1'-6\" wide since the builder added the beam posts on its west side (11/19/2026); was 2'-6\" x 8'-0\" (owner 11/17/2026). Swing door hinged on the east jamb, opening out into the entry" } ]
 door_remove = [ [37.54, 18.95], [38.27, 25.45] ]   # 2nd: Bath 1 wet-room opening (x 38.12-38.41, y 23.95-26.95) is open, no leaf
-door_pocket = [ [14.16, 22.64, -1], [35.7, 22.64, -1], [22.08, 15.26, 1], [16.43, 24.97, 1], [35.7, 29.18, -1], [35.7, 15.26, -1], [31.35, 16.82, 1] ]   # first: the owner 11/13. The rest are drawn as pocket doors on A-11 (leaf in the opening, pocket in the wall): laundry, living, bath 1 water closet, closet 1 north and west (11/17/2026)
+door_pocket = [ [14.16, 22.64, 1], [35.7, 22.64, -1], [22.08, 15.26, 1], [16.43, 24.97, 1], [35.7, 29.18, -1], [35.7, 15.26, -1], [31.35, 16.82, 1] ]   # first: hall 1 pocket door (owner 11/13), slides EAST into the wall between the living room and the laundry (owner 12/22/2026; it was drawn sliding west), which is where its 79 in header already leaves the pocket. The rest are drawn as pocket doors on A-11 (leaf in the opening, pocket in the wall): laundry, living, bath 1 water closet, closet 1 north and west (11/17/2026)
 # hinge side and swing from the A-11 door arcs (11/17/2026): [x, y near the opening, hinge end N/S/E/W, swings toward N/S/E/W]
 # doors not listed keep the default: hinge at the west or north jamb, swinging south or east (closets 2 and 3 already match A-11)
 door_swing = [ [41.23, 34.9, "E", "S"], [14.14, 10.8, "E", "N"], [17.9, 10.8, "W", "N"], [24.7, 10.8, "W", "N"], [30.4, 13.0, "S", "E"], [16.43, 20.64, "S", "W"],
-               [11.97, 12.99, "N", "W"], [11.89, 25.1, "N", "E"], [11.89, 30.6, "N", "W"] ]   # utility door: still hinged on the north jamb but swings OUT into hall 1 (owner, 11/19/2026)   # door between the bedroom wing and the common space: pocket door sliding west into the wall (owner 11/13)   # opening inside Closet 1: left open, no door (owner 11/13)
+               [11.97, 12.99, "N", "W"], [11.89, 25.1, "N", "E"], [11.89, 30.6, "N", "W"] ]   # utility door: still hinged on the north jamb but swings OUT into hall 1 (owner, 11/19/2026)   # door between the bedroom wing and the common space: pocket door sliding east into the wall (owner 11/13, direction 12/22/2026)   # opening inside Closet 1: left open, no door (owner 11/13)
 cat_door = { at = [11.89, 25.1], frame_w_in = 9.5, frame_h_in = 11.75, open_w_in = 7.0, open_h_in = 9.25, bottom_in = 5.0 }   # flapped cat door in the utility room door, for the litter box (owner, 11/20/2026). Medium cat flap class, ASSUMED size; the flap blocks most of the room's sound
 items = [
   # ---- living room (vaulted, x 16.7-31.1, y 22.9-34.6)
@@ -918,7 +918,8 @@ measured = "11/20/2026 by the owner: 83 in to the bottom of the header, 79 in wi
 pocket = true
 confidence = "low-medium"
 source = "Drone photos 11/19/2026: 5 to 6 1/2 ft opening, flat 2x and 3 to 6 in cripples above"
-notes = ["The photo puts this opening past the linen / laundry partition at x 16' 3\", which cannot be right for a pocket door. Check with a tape."]
+notes = ["The door is at the west end and its pocket runs east past the linen / laundry partition, between the living room and the laundry (owner 12/22/2026), which is why the header reaches x 19' 1\". The partition and the hall / living wall butt into the pocket's faces, so they fasten to the plates and the pocket frame's own studs, not to a full stud here.",
+         "Keep boxes, cables, pipes and long screws out of the wall from x 15' 8\" to 19' 1\" below the header."]
 
 [[framing.headers]]             # B2, bath 1 to closet 1
 new = true

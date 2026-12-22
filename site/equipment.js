@@ -705,6 +705,12 @@ const BUILD = {
     box(ch, L - 1, 0.12, 0.6, led, 0, 0, 0);                                                       // strip in its corner channel, aimed up and out at 45 degrees
     return g;
   },
+  closet_light(s) {                // slim enclosed LED bar on the wall over a closet door: white base, opal lens over its front, top and bottom
+    const [w, h, d] = s, g = new THREE.Group();
+    box(g, w, h, 0.7, whitePlastic(), 0, h / 2, 0.35);
+    slab(g, w - 0.5, h - 0.5, d - 0.7, mat('closet light lens', 0xfbf8f1, 0.35, 0, { emissive: 0xfff3dc, emissiveIntensity: 0.4 }), 0, h / 2, 0.7 + (d - 0.7) / 2, 0.5);
+    return g;
+  },
   strip_light(s) {                 // under cabinet LED channel: aluminium with an opal lens on its underside
     const [L, h, d] = s, g = new THREE.Group();
     box(g, L, h, d, mat('channel aluminium', 0xc4c7ca, 0.4, 0.7), 0, h / 2, d / 2);
