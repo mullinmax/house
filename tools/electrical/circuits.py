@@ -60,6 +60,9 @@ c("K9", "Range hood", 15, 1, "-", "later", ["hood_insert"], "slab conduit 1 into
 c("K10", "Robot vacuum dock and coffee counter", 20, 1, "GFCI + AFCI", "later", o(77), "attic over the powder room, down the clerestory wall")
 c("P1", "Chest freezer", 20, 1, "GFCI", "keep", ["chest_freezer"] + o(18), "attic over the pantry, down its back wall")
 
+c("K11", "Dining area receptacles", 20, 1, "AFCI", "later", o(79, 80, 81, 82), "attic over the loft, down the clerestory wall; the vaulted ceiling by the furring strips",
+  "Added for the owner 12/22/2026. A 20 A circuit, as code asks for dining outlets.")
+
 # ---- laundry, utility, attic
 c("U1", "Combo washer dryer", 20, 1, "GFCI + AFCI", "later", ["washer_dryer"] + o(35), "attic, down the laundry south wall", "The maker asks for its own circuit.")
 c("U2", "Laundry receptacles", 20, 1, "GFCI + AFCI", "later", o(33, 34, 62), "attic, down the laundry walls")
@@ -109,7 +112,9 @@ c("X1", "Outdoor receptacles", 20, 1, "GFCI", "later",
 
 # ---- garage subpanel (circuits under G0)
 c("GA", "Garage EV charger", 60, 2, "-", "shed", ["wall_connector"], "garage subpanel", "Tesla wall connector set to 48 A.")
-c("GB", "Garage lights", 15, 1, "-", "later", L("can_light_30", "can_light_31", "can_light_32", "can_light_33", "garage_switch"), "garage subpanel")
+c("GB", "Garage lights", 15, 1, "-", "later", L("can_light_30", "can_light_31", "can_light_32", "can_light_33", "garage_switch", "garage_switch_2"), "garage subpanel")
+c("GC", "Garage outlets", 20, 1, "GFCI", "later", L("garage_outlet_w", "garage_outlet_n1", "garage_outlet_n2", "garage_outlet_n3", "garage_outlet_e"), "garage subpanel, along the walls and roof trusses")
+c("GD", "Garage door openers", 20, 1, "GFCI", "keep", L("garage_outlet_opener_1", "garage_outlet_opener_2"), "garage subpanel, along the roof trusses")
 
 # Plug in things that come after the build, not wired in: the study's wall light panels (owner, 12/22/2026)
 PLUG_IN = {"study_panel_key", "study_panel_fill"}
@@ -119,7 +124,7 @@ PLUG_IN = {"study_panel_key", "study_panel_fill"}
 PANELS = dict(house=dict(name="House panel", main=200, spaces=60, item="breaker_panel", feed=None),
               garage=dict(name="Garage subpanel", main=100, spaces=12, item="garage_subpanel", feed="G0"))
 for ci in C:
-    ci["panel"] = "garage" if ci["id"] in ("GA", "GB") else "house"
+    ci["panel"] = "garage" if ci["id"] in ("GA", "GB", "GC", "GD") else "house"
 for key, p in PANELS.items():
     free = list(range(1, p["spaces"] + 1))
     for ci in sorted((x for x in C if x["panel"] == key), key=lambda x: (x["poles"] == 1, x["id"] != "G0")):
