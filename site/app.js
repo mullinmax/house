@@ -1179,6 +1179,7 @@ function applyToggles() {
   lights.bakeShadows();          // the room lights' shadow maps follow the layers too (a hidden table casts no shadow)
 }
 for (const k of LAYERS) $('l' + k).onchange = applyToggles;
+$('lWxray').onchange = () => { if ($('lWxray').checked) $('lWiring').checked = true; applyToggles(); };     // the x-ray draws the Wiring layer, so it brings it on
 // Walls is the parent of Framing, Drywall and SIP panels: it turns all three on or off, and shows a dash when they differ.
 const roofCache = new WeakMap();
 function underRoof(o) {

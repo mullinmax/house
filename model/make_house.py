@@ -1472,6 +1472,20 @@ if FR.get("enabled", True):
             fbox("Lumber", True, u, u + SW, v0, v1, SW, CPT - NTOP * SW)
             last = u
         FRAMING_META["walls"].append(dict(rect=[a, b, YC, YC2], built=True, top=CPT))
+        if CLB.get("upper"):          # studs on up to the low roof, where the SIP starts (owner 12/21/2026)
+            rec("framing.wall.clerestory_upper", "framing", "Studs over the 9 ft plates, bearing wall on the clerestory line", "framing",
+                info=dict(model=f"2x6 studs at {FR.get('stud_oc_in', 16):g} in o.c. from the 9 ft plates to the low roof",
+                          specs=[["From", ftin(CPT)], ["To", f"{ftin(H_CL)}, the underside of the low roof, where the SIP starts"], ["Status", "Stud wall confirmed by the owner 12/21/2026; layout ASSUMED"]],
+                          notes=[CLB["note"]]))
+            fbox("Lumber", True, a, b, v0, v1, CPT, CPT + SW)
+            for n in range(NTOP):
+                fbox("Lumber", True, a, b, v0, v1, H_CL - (n + 1) * SW, H_CL - n * SW)
+            last = None
+            for u in sorted([a + OC * i for i in range(0, int((b - a) / OC) + 1)] + [b - SW]):
+                if last is not None and u - last < SW + 0.01:
+                    continue
+                fbox("Lumber", True, u, u + SW, v0, v1, CPT + SW, H_CL - NTOP * SW)
+                last = u
 
     # ---- headers, kings and jacks for each opening in a built wall; openings in walls not up yet are listed for the clash check
     for op_ in OPEN:
