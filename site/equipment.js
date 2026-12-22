@@ -1700,11 +1700,13 @@ function place(g, it) {
 // polyline runs (pipes): points in plan feet, radius in inches
 function buildRun(run) {
   const g = new THREE.Group();
-  const m = run.mat === 'pe' ? pe() : run.mat === 'foam' ? foam() : run.mat === 'copper' ? copper() : run.mat === 'condensate' ? greyPlastic() : run.mat === 'pvc' ? whitePlastic() : run.mat === 'pex_hot' ? mat('PEX red', 0xc0322b, 0.5, 0) : run.mat === 'pex_cold' ? mat('PEX blue', 0x2c62b0, 0.5, 0) : run.mat === 'ent' ? mat('ENT blue', 0x2f6fd6, 0.55, 0) : run.mat === 'ser' ? mat('SER cable', 0x3b3d40, 0.7, 0) : pe();
+  const m = run.mat === 'pe' ? pe() : run.mat === 'foam' ? foam() : run.mat === 'copper' ? copper() : run.mat === 'condensate' ? greyPlastic() : run.mat === 'pvc' ? whitePlastic() : run.mat === 'pex_hot' ? mat('PEX red', 0xc0322b, 0.5, 0) : run.mat === 'pex_cold' ? mat('PEX blue', 0x2c62b0, 0.5, 0) : run.mat === 'ent' ? mat('ENT blue', 0x2f6fd6, 0.55, 0) : run.mat === 'ser' ? mat('SER cable', 0x3b3d40, 0.7, 0) : run.mat === 'nm14' ? mat('NM 14 white', 0xe9e6dc, 0.6, 0) : run.mat === 'nm12' ? mat('NM 12 yellow', 0xe6c428, 0.6, 0) : run.mat === 'nm10' ? mat('NM 10 orange', 0xe2761c, 0.6, 0) : run.mat === 'nm8' ? mat('NM 8 black', 0x252628, 0.6, 0) : pe();
   const r = (run.dia || 1.66) / 2 * IN;
-  const pts = run.points.map((p) => plan(p[0], p[1], p[2]));
-  for (let i = 0; i < pts.length - 1; i++) tube(g, pts[i], pts[i + 1], r, m);
-  for (let i = 1; i < pts.length - 1; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(r * 1.15, 12, 8), m); s.position.copy(pts[i]); g.add(s); }
+  for (const line of run.paths || [run.points]) {    // a planned circuit is a tree: one polyline per branch
+    const pts = line.map((p) => plan(p[0], p[1], p[2]));
+    for (let i = 0; i < pts.length - 1; i++) tube(g, pts[i], pts[i + 1], r, m);
+    for (let i = 1; i < pts.length - 1; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(r * 1.15, 12, 8), m); s.position.copy(pts[i]); g.add(s); }
+  }
   return g;
 }
 
@@ -1896,7 +1898,7 @@ function buildTrusses(t) {
 // Returns one group per layer plus byId, the semantic record behind every clickable thing.
 export function buildEquipment(data) {
   const root = new THREE.Group(); root.name = 'Equipment';
-  const layers = { appliances: new THREE.Group(), vehicles: new THREE.Group(), storage: new THREE.Group(), mechanical: new THREE.Group(), ducts: new THREE.Group(), fans: new THREE.Group(), lighting: new THREE.Group(), electrical: new THREE.Group(), lowvolt: new THREE.Group(), plantings: new THREE.Group(), site: new THREE.Group(), trusses: buildTrusses(data.trusses) };
+  const layers = { appliances: new THREE.Group(), vehicles: new THREE.Group(), storage: new THREE.Group(), mechanical: new THREE.Group(), ducts: new THREE.Group(), fans: new THREE.Group(), lighting: new THREE.Group(), electrical: new THREE.Group(), lowvolt: new THREE.Group(), wiring: new THREE.Group(), plantings: new THREE.Group(), site: new THREE.Group(), trusses: buildTrusses(data.trusses) };
   for (const [k, g] of Object.entries(layers)) { g.name = g.name || k; root.add(g); }
   const byId = {};
   for (const it of data.items || []) {
@@ -1930,6 +1932,13 @@ export function buildEquipment(data) {
     g.traverse((o) => { o.userData.equipId = run.info_of || run.id; o.userData.pass = true; });
     layers.mechanical.add(g);
     if (!run.info_of) byId[run.id] = { ...run, obj: g };
+  }
+  // PLANNED branch circuit cables (model/make_wiring.py, 12/22/2026): their own Wiring layer, off by default
+  for (const run of data.wiring || []) {
+    const g = buildRun(run); g.name = run.id;
+    g.traverse((o) => { o.userData.equipId = run.id; o.userData.pass = true; });
+    layers.wiring.add(g);
+    byId[run.id] = { ...run, obj: g };
   }
   for (const dc of data.ducts || []) {
     const g = buildDuct(dc); g.name = dc.id;
@@ -1968,6 +1977,60 @@ export function setDuctXray(on, ducts) {
     m.needsUpdate = true;
   }
   if (ducts) ducts.traverse((o) => { if (o !== xrayMarker && o !== ducts) o.renderOrder = on ? XRAY_ORDER : 5; });
+}
+
+// Wiring x-ray (owner, 12/22/2026: "an electric x-ray view"). Each circuit gets its own colour, and its cable, every box it
+// feeds and a tag with the breaker name show through the walls, the same way Duct x-ray does: a second depth clear after
+// the ducts, then the circuits test depth only against each other. The x-ray parts are built the first time it is
+// switched on, as their own meshes (the batching merges the normal cables by sheath colour, which can't be recoloured
+// one circuit at a time), and the normal cables step aside while it is on.
+const WIRE_ORDER = XRAY_ORDER + 10;
+const wireMarker = xrayMarker.clone(); wireMarker.name = 'Wiring x-ray depth clear'; wireMarker.renderOrder = WIRE_ORDER - 1;
+wireMarker.onBeforeRender = xrayMarker.onBeforeRender; wireMarker.raycast = () => {}; wireMarker.visible = true;
+let wireX = null;
+export function circuitColour(i, n) {       // evenly spread hues, alternating light and deep so neighbours differ
+  return new THREE.Color().setHSL(((i * 0.618034) % 1), 0.85, i % 2 ? 0.45 : 0.6).getHex();
+}
+function tagSprite(text, hex) {
+  const c = document.createElement('canvas'); c.width = 96; c.height = 48;
+  const g = c.getContext('2d');
+  g.fillStyle = '#' + new THREE.Color(hex).getHexString(); g.beginPath(); g.roundRect(2, 2, 92, 44, 10); g.fill();
+  g.fillStyle = new THREE.Color(hex).getHSL({}).l > 0.5 ? '#111' : '#fff'; g.font = 'bold 30px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, 48, 26);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: true, depthWrite: false, toneMapped: false }));
+  s.scale.set(0.3, 0.15, 1); return s;
+}
+function buildWireXray(data, byId) {
+  const g = new THREE.Group(); g.name = 'Wiring x-ray'; g.add(wireMarker);
+  const runs = data.wiring || [];
+  runs.forEach((run, i) => {
+    const hex = circuitColour(i, runs.length);
+    const m = new THREE.MeshStandardMaterial({ name: 'Wiring x-ray ' + run.circuit, color: hex, emissive: hex, emissiveIntensity: 0.55, roughness: 0.6, transparent: true, opacity: 1, toneMapped: true });
+    const r = Math.max(run.dia || 0.5, 1.1) / 2 * IN;
+    const add = (o) => { o.userData.equipId = run.id; o.userData.pass = true; o.userData.wireX = true; o.renderOrder = WIRE_ORDER; o.castShadow = false; g.add(o); };
+    const sub = new THREE.Group(); buildRunInto(sub, run.paths || [run.points], r, m); for (const o of [...sub.children]) add(o);
+    for (const d of run.devices || []) {
+      const it = byId[d], at = it && (it.at || (it.x !== undefined && [it.x, it.y, it.z || 0])); if (!at) continue;
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), m);
+      box.position.copy(plan(at[0], at[1], at[2] || 0)); add(box);
+      const tag = tagSprite(run.circuit, hex); tag.position.copy(box.position).add(new THREE.Vector3(0, 0.14, 0));
+      tag.userData.pass = true; tag.raycast = () => {}; tag.renderOrder = WIRE_ORDER + 1; g.add(tag);
+    }
+  });
+  return g;
+}
+function buildRunInto(g, lines, r, m) {
+  for (const line of lines) {
+    const pts = line.map((p) => plan(p[0], p[1], p[2]));
+    for (let i = 0; i < pts.length - 1; i++) tube(g, pts[i], pts[i + 1], r, m);
+    for (let i = 1; i < pts.length - 1; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(r * 1.15, 12, 8), m); s.position.copy(pts[i]); g.add(s); }
+  }
+}
+// Returns the x-ray group (built on first use) so the viewer can show or hide it with the Wiring layer.
+export function wireXray(equip, data) {
+  if (!wireX) { wireX = buildWireXray(data, equip.byId); equip.layers.wiring.add(wireX); }
+  return wireX;
 }
 
 // ---------------------------------------------------------------- info card

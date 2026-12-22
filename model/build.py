@@ -34,10 +34,12 @@ def digest():
 for _ in range(2):
     run("make_house.py")
     run("make_equipment.py")
+    run("make_wiring.py")       # planned branch circuit cables, added to equipment.json under "wiring"
 if "--check" in sys.argv:
     before = digest()
     run("make_house.py")
     run("make_equipment.py")
+    run("make_wiring.py")
     if digest() != before:
         sys.exit("model/build.py: house.json and equipment.json did not settle after two passes")
 run("make_bom.py")

@@ -20,3 +20,4 @@ site/models/equipment.json
 site/models/bom.json
 docs/hvac-bom.md
 docs/hvac-bom.csv
+model/data/circuits.json
