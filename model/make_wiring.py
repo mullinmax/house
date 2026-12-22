@@ -14,6 +14,8 @@ How a path is drawn:
   - Kitchen loads on the four slab conduits follow the conduit, then run behind the base cabinets (14 in up).
   - The range hood comes up the back of the oven tower and south between the shelves behind a furred drywall strip
     (owner, 12/21/2026).
+  - The clerestory wall is 2x6 studs up to the low roof and a SIP only above it (owner, 12/21/2026): cables enter it over
+    the powder room or the loft, run along it through the studs and climb or drop in its bays.
   - Boxes on the SIP outside walls need a vertical chase in the panel; whether Insulspan cut any is not known yet.
 Boxes on one circuit are chained nearest first, each leg turning once in plan (whichever way keeps more of it
 in the truss space).
@@ -38,7 +40,10 @@ _R = CFG["roof"]
 _PN, _PS = _R["north_pitch"] / 12, _R["south_pitch"] / 12
 _HD = CFG["house"]["depth_y"]
 _HW = 43.083
-YC2 = _R["clerestory_wall_y"] + CFG["house"]["ext_wall_thickness"]
+YC = _R["clerestory_wall_y"]
+YC2 = YC + CFG["house"]["ext_wall_thickness"]
+YM = round((YC + YC2) / 2, 3)              # middle of the clerestory wall's studs
+H_LOW = _R["south_wall_height"] + (_HD - YC2) * _PS    # where the low roof meets the clerestory wall
 DECK = CEIL + (E["trusses"]["depth_in"] + E["trusses"]["deck_in"]) / 12
 Z_TRUSS = round(CEIL + 5 / 12, 3)          # cables through the open web trusses, about 5 in over the ceiling
 Z_LOW = round(14 / 12, 3)                  # behind the kitchen base cabinets
@@ -52,8 +57,16 @@ def inside(rects, x, y):
     return any(a - 0.02 <= x <= c + 0.02 and b - 0.02 <= y <= d + 0.02 for a, b, c, d in rects)
 
 
+def in_cler(x, y):
+    """Inside the clerestory wall. It is a 2x6 stud wall up to the low roof and a SIP only above it (owner, 12/21/2026),
+    so cables can cross it, climb in its bays and run along it through the studs."""
+    return x < _HW and YC - 0.01 <= y <= YC2 + 0.01
+
+
 def plane(x, y):
     """Height a cable runs at over plan point x, y."""
+    if in_cler(x, y):
+        return Z_TRUSS                               # bored through the studs, just over the 9 ft 0 1/2 in top plates
     if x > GAR_X0:
         return Z_GARAGE
     if x > _HW:
@@ -72,6 +85,8 @@ def feed(it):
     """Where the cable reaches an item: [x, y, z]."""
     x, y, z = it["at"]
     b = it.get("builder", "")
+    if it["id"].startswith("shade_clerestory"):
+        return [x, round(YC - 0.03, 3), z]                # behind the shade's valance, from the ceiling just over it
     if b in CEILING_BUILDERS or it.get("layer") == "fans":
         return [x, y, round(z + 0.15, 3)]                 # into the ceiling box above the fixture
     if it.get("layer") in ("electrical", "lighting", "lowvolt") and it.get("facing") in FRONT and b not in ("breaker_panel",):
@@ -89,22 +104,43 @@ def outside_wall(p):
     return x < 0.75 or y < 0.75 or y > _HD - 0.75 or (_HW - 0.85 < x < _HW + 0.3)
 
 
-# The only ways from the attic and loft truss space into the vaulted great room (kitchen, dining, entry) are through the
-# clerestory wall where truss space touches it: over the powder room / pantry on the west and over the loft on the east.
-# Above 9 ft 1 in that wall is SIP, so each crossing needs a hole cut through it (PLANNED, confirm with the builder).
-CLER_N, CLER_S = _R["clerestory_wall_y"] - 0.35, YC2 + 0.35
+# Ways from the attic and loft truss space into the great room (kitchen, dining, entry): through the clerestory wall where
+# truss space touches it, over the powder room / pantry on the west and over the loft on the east. That wall is 2x6 studs
+# up to the low roof (13 ft 10 in) and SIP only above it (owner, 12/21/2026). So a crossing is a hole into a stud bay just
+# over the 9 ft top plates; the cable then goes down the bay to a box, or up it to the great room ceiling's furring strips.
+CLER_N = YC - 0.35
 PORTALS = [9.2, 40.0]
 
 
+def south_of(p):
+    return p[1] > YM
+
+
+def on_top(p):
+    """A clerestory shade: on the living room face, just under the high roof."""
+    return p[0] < _HW and abs(p[1] - YC) < 0.1 and p[2] > 18
+
+
 def leg(a, b, zfun):
-    north = lambda p: p[1] < (_R["clerestory_wall_y"] + YC2) / 2
-    if zfun is plane and a[0] < _HW and b[0] < _HW and north(a) != north(b):
-        n, s_ = (a, b) if north(a) else (b, a)
-        px = min(PORTALS, key=lambda x: abs(n[0] - x) + abs(s_[0] - x))
-        pn, ps = [px, CLER_N, Z_TRUSS], [px, CLER_S, Z_TRUSS]
-        if north(a):
-            return simplify(leg1(a, pn, zfun) + [ps] + leg1(ps, b, zfun)[1:])
-        return simplify(leg1(a, ps, zfun) + [pn] + leg1(pn, b, zfun)[1:])
+    if on_top(a) and on_top(b):                                    # shade to shade along the top of the wall
+        zr = round(_R["north_wall_height"] + YC * _PN - FURR - 0.08, 3)
+        return simplify([list(a), [a[0], a[1], zr], [b[0], b[1], zr], list(b)])
+    if zfun is plane and a[0] < _HW and b[0] < _HW and south_of(a) != south_of(b):
+        n, s_ = (b, a) if south_of(a) else (a, b)
+        if in_cler(n[0], n[1]) and in_cler(s_[0], s_[1]):          # boxes on both faces of the wall: along it, through the studs
+            path = leg1(n, s_, zfun)
+        else:
+            px = min(PORTALS, key=lambda x: abs(n[0] - x) + abs(s_[0] - x))
+            bay = [px, YM, Z_TRUSS]
+            path = leg1(n, [px, CLER_N, Z_TRUSS], zfun) if not in_cler(n[0], n[1]) else [n, [n[0], YM, n[2]], [n[0], YM, Z_TRUSS]]
+            path = path + [bay]
+            if s_[1] < YC2 + 0.15:                                 # a box on the kitchen face: along the wall and down its bay
+                path += [[s_[0], YM, Z_TRUSS], [s_[0], YM, s_[2]], s_]
+            else:                                                  # up the bay to the ceiling, then across it
+                zc = zfun(px, YC2 + 0.1)
+                path += [[px, YM, zc]] + leg1([px, YC2 + 0.1, zc], s_, zfun)
+        path = simplify([list(p) for p in path])
+        return path[::-1] if south_of(a) else path
     return leg1(a, b, zfun)
 
 
@@ -264,7 +300,7 @@ def trunk(target):
     tx, ty = target[0], target[1]
     if tx > _HW:                                     # porch and garage loads leave through the east wall over the loft
         tx, ty = 41.9, 30.0
-    if ty > (_R["clerestory_wall_y"] + YC2) / 2:     # great room: branch to the nearer clerestory crossing
+    if ty > YM:                                      # great room: branch to the nearer clerestory crossing
         tx = min(PORTALS, key=lambda x: abs(x - target[0]))
         ty = 34.3
     bx = min(BAYS, key=lambda b: abs(b - tx))
@@ -277,13 +313,23 @@ def trunk(target):
 
 def est(p, q, zfun):
     """Quick cable length estimate for a ceiling (or behind the cabinet) leg, used to pick the tree."""
-    north = lambda r: r[1] < (_R["clerestory_wall_y"] + YC2) / 2
-    if zfun is plane and p[0] < _HW and q[0] < _HW and north(p) != north(q):
+    if on_top(p) and on_top(q):
+        return abs(p[0] - q[0]) + 1
+    if (on_top(p) and in_cler(q[0], q[1])) or (on_top(q) and in_cler(p[0], p[1])):
+        return 60 + abs(p[0] - q[0])                  # from the shades down to the studs is all SIP
+    if zfun is plane and p[0] < _HW and q[0] < _HW and south_of(p) != south_of(q):
         px = min(PORTALS, key=lambda x: abs(p[0] - x) + abs(q[0] - x))
         h = abs(p[0] - px) + abs(q[0] - px) + abs(p[1] - q[1])
     else:
         h = abs(p[0] - q[0]) + abs(p[1] - q[1])
-    return h + abs(zfun(p[0], p[1]) - p[2]) + abs(zfun(q[0], q[1]) - q[2])
+    zp, zq = zfun(p[0], p[1]), zfun(q[0], q[1])
+    if zfun is plane and in_cler(p[0], p[1]) != in_cler(q[0], q[1]):
+        w = p if in_cler(p[0], p[1]) else q
+        o = q if w is p else p
+        side = YC2 + 0.6 if south_of(o) else YC - 0.6
+        up = min(plane(w[0], side), plane(o[0], side) if plane(o[0], o[1]) == Z_TRUSS else 99)      # the ceiling beside the wall where the cable meets it
+        h += abs(up - Z_TRUSS) * (1 if south_of(o) else 2)            # climbing out to a vaulted ceiling; to the high one it is a chase through the SIP, so avoid it
+    return h + abs(zp - p[2]) + abs(zq - q[2])
 
 
 def tree(root, devs, zfun):
@@ -362,10 +408,13 @@ for k_c, ci in enumerate(C):
     # (ox) and in height (oz), so the cables lie side by side in the trunks instead of on top of each other.
     ox, oy, oz = ((k_c % 13) - 6) * 0.035, (((k_c * 5) % 13) - 6) * 0.035, ((k_c // 13) - 1) * 0.04
     paths = [[[p[0] + ox, p[1] + oy, p[2] + oz] for p in q] for q in paths]
-    holes = sum(1 for pts in paths for p, q in zip(pts, pts[1:]) if p[0] < _HW and q[0] < _HW and min(p[1], q[1]) <= CLER_N + 0.01 and max(p[1], q[1]) >= CLER_S - 0.01
-                and any(abs(p[0] - x) < 0.01 and abs(q[0] - x) < 0.01 for x in PORTALS))
-    if holes:
-        notes.append("Crosses the clerestory wall from the attic truss space into the great room ceiling: above 9 ft 1 in that wall is SIP, so the hole or chase has to be planned with the builder.")
+    crossings = {round(p[0], 1) for pts in paths for p in pts for q in pts if cid not in SLAB and abs(p[0] - q[0]) < 0.01 and p[1] <= CLER_N + 0.3 and YC < q[1] < YC2 and 9 < q[2] < 10}
+    if crossings:
+        notes.append("Passes from the attic truss space into the clerestory wall just over its 9 ft top plates. That wall is 2x6 studs up to the low roof (owner, 12/21/2026), "
+                     "so this is a hole into an open stud bay, not a cut through a SIP. What closes the truss ends there (rim board or blocking) is not known yet.")
+    sip = [d for d in order if H_LOW < items[d]["at"][2] < 18 and YC - 0.1 < items[d]["at"][1] < YC2 + 0.1 and items[d]["at"][0] < _HW]
+    if sip:
+        notes.append(f"{len(sip)} device(s) on the clerestory wall sit above the low roof (13 ft 10 in), where that wall is a SIP: come up the stud bay below, then a short chase or the back of the trim.")
     ext = [items[d]["name"] for d in order if outside_wall(feed(items[d])) and items[d].get("builder") not in CEILING_BUILDERS]
     if ext:
         notes.append(f"{len(ext)} box(es) on a SIP outside wall need a vertical chase in the panel (not known yet whether Insulspan cut any; the owner checks 12/22/2026).")

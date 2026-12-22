@@ -1174,11 +1174,13 @@ function applyToggles() {
   $('rowAirvent').classList.toggle('off', !airOn);
   if (airOn && !airTold) { airTold = true; toast('Air mixing: dots follow the simulated air at 2x speed. Grey is 70 F, blue cooler, red warmer (full colour 6 F off). Each room is simulated on its own with its doors shut. Turn a ceiling fan on to see that room with its fan running.', 7000); }
   if (airOn || airflow.loaded) airflow.set(airOn, layerOn('Airvent') ? 'vent' : layerOn('Aircool') ? 'cool' : 'heat').catch((e) => { console.error(e); toast('The air mixing data could not be loaded.'); });
+  syncGroups();
   syncBatches();
   shadowDirty = true;
   lights.bakeShadows();          // the room lights' shadow maps follow the layers too (a hidden table casts no shadow)
 }
 for (const k of LAYERS) $('l' + k).onchange = applyToggles;
+$('lWxray').onchange = () => { if ($('lWxray').checked) $('lWiring').checked = true; applyToggles(); };     // the x-ray draws the Wiring layer, so it brings it on
 // Walls is the parent of Framing, Drywall and SIP panels: it turns all three on or off, and shows a dash when they differ.
 const roofCache = new WeakMap();
 function underRoof(o) {
@@ -1191,6 +1193,42 @@ function syncWalls() {
   $('lWalls').checked = on === WALL_PARTS.length; $('lWalls').indeterminate = on > 0 && on < WALL_PARTS.length;
 }
 $('lWalls').onchange = () => { for (const k of WALL_PARTS) $('l' + k).checked = $('lWalls').checked; applyToggles(); };
+
+// A row with .sub rows after it (.sub2 one level deeper) is a group: Walls, Electrical, Ducts and the ones inside them.
+// Groups start shut, with an arrow to open them (owner, 12/22/2026). A new .sub row in index.html joins its group by
+// itself. A dot on a shut group's arrow means a switch inside it is not at its default.
+const layerGroups = [];
+{
+  const depth = (r) => r.classList.contains('sub2') ? 2 : r.classList.contains('sub') ? 1 : 0;
+  const nest = (rows) => {
+    for (let i = 0; i < rows.length;) {
+      const head = rows[i], kids = [];
+      for (i++; i < rows.length && depth(rows[i]) > depth(head); i++) kids.push(rows[i]);
+      if (!kids.length) continue;
+      const name = head.querySelector('span').textContent;
+      const group = document.createElement('div'), row = document.createElement('div'), box = document.createElement('div'), btn = document.createElement('button');
+      group.className = 'lgroup'; row.className = 'lrow'; box.className = 'lkids'; btn.className = 'lexp';
+      box.id = head.id + 'Kids'; btn.type = 'button'; btn.setAttribute('aria-controls', box.id);
+      btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
+      head.before(group); row.append(head, btn); box.append(...kids); group.append(row, box);
+      const g = { name, group, box, btn, open: false, keys: kids.map((r) => r.querySelector('input').id.slice(1)) };
+      btn.onclick = () => { g.open = !g.open; syncGroups(); };
+      layerGroups.push(g);
+      nest(kids);
+    }
+  };
+  nest([...document.querySelectorAll('#layers .layer')]);
+  syncGroups();
+}
+function syncGroups() {
+  for (const g of layerGroups) {
+    const changed = !g.open && g.keys.some((k) => layerOn(k) !== LAYER_DEFAULT[k]);
+    const label = `${g.open ? 'Hide' : 'Show'} the options under ${g.name}${changed ? ' (some are changed)' : ''}`;
+    g.box.hidden = !g.open; g.group.classList.toggle('open', g.open);
+    g.btn.setAttribute('aria-expanded', g.open); g.btn.classList.toggle('changed', changed);
+    g.btn.title = label; g.btn.setAttribute('aria-label', label);
+  }
+}
 
 let xray = false, wxray = false, wireX = null;
 
