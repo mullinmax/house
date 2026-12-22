@@ -111,3 +111,6 @@
 # robot vacuum garage (12/21/2026): the dock's plug is drawn pushed into its outlet on the bay's back panel, on purpose
 ^robot_vacuum \[equipment cleaning\] vs elec_outlet_\d+ \[equipment electrical\]
 ^elec_outlet_\d+ \[equipment electrical\] vs robot_vacuum \[equipment cleaning\]
+# rock wool closes round the cables that follow the roof slope (the straight ones get a slit in the batt)
+^wire_\S+ \[\?\] vs framing\.insulation
+^framing\.insulation\S* \[[^\]]*\] vs wire_\S+ \[\?\]

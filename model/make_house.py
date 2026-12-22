@@ -207,6 +207,7 @@ MATERIALS = {
     "Concrete": dict(color="#FFFFFF", rough=0.8, map="concrete.jpg", tile=2.0),
     "OSB": dict(color="#C9A46A", rough=0.85),
     "EPS Foam": dict(color="#EEECE2", rough=0.95),
+    "Rock Wool": dict(color="#A0967A", rough=1.0),                       # stone wool batts, greenish brown
     "Siding": dict(color=MM.get("siding_albedo", MM["siding_color"]), rough=0.735, normal="siding_normal.jpg", normal_scale=0.5, tile=0.9, grain="vertical"),
     "Drywall": dict(color="#FFFFFF", rough=0.84, map="plaster.jpg", tile=1.5),
     "Tile Wall": dict(color="#FFFFFF", rough=0.17, map="tile_wall.jpg", tile=1.0),   # same texture as the baked wet room tile
@@ -1440,6 +1441,80 @@ if FR.get("enabled", True):
     def lines_up(op_, alongx, t0, t1):
         return (op_["axis"] == "x") == alongx and abs((op_["t0"] + op_["t1"]) / 2 - (t0 + t1) / 2) < 0.3
 
+    INSUL = FR.get("insulation", [])
+    INSUL_USED = set()
+
+    def fill_bays(ln, k, nm, alongx, a, b, t0, t1, vc, solid, top):
+        """rock wool batts in every bay of wall k: solid = the (u0, u1) of its studs and door framing, a to b its ends,
+        vc the middle of its studs, top(x, y) the wall's own top. Notched round the device boxes and slit for the cables."""
+        th = ln["thick_in"] * IN
+        v0, v1 = vc - th / 2, vc + th / 2
+        holes = []                                        # (u0, u1, v0, v1, z0, z1)
+        for it_ in _eq.get("items", []):                  # a device box: 2 1/4 x 3 3/4 in a gang, 2 3/4 in deep from the drywall face
+            if it_.get("builder") not in ("outlet", "switch_plate", "wall_box", "data_jack"):
+                continue
+            u, v = it_["at"][:2] if alongx else it_["at"][1::-1]
+            lo = {(True, 0): False, (True, 180): True, (False, 270): True, (False, 90): False}.get((alongx, it_.get("facing", 0)))   # which face it is on
+            if lo is None or not a < u < b or abs(v - (t0 if lo else t1)) > 0.05:
+                continue
+            hw, zc = max(it_["size"][0] - 0.5, 2.25) * IN / 2, it_["at"][2] + it_["size"][1] * IN / 2
+            holes.append((u - hw, u + hw) + ((t0, t0 + 2.75 * IN) if lo else (t1 - 2.75 * IN, t1)) + (zc - 1.875 * IN, zc + 1.875 * IN))
+        for d_ in _eq.get("wiring", []) + _eq.get("ethernet", []) + _eq.get("runs", []) + _eq.get("ducts", []):
+            sz = d_.get("size", d_.get("dia", 0))
+            r_ = (sz if isinstance(sz, (int, float)) else max(sz)) * IN / 2 + PEN_CLR
+            for path in d_.get("paths") or [d_["points"]]:
+                for p_, q_ in zip(path, path[1:]):
+                    if sum(abs(m - n) > 0.01 for m, n in zip(p_, q_)) != 1:
+                        continue                          # a cable on the slope under the roof: the batt just closes round it
+                    x_, y_, z_ = [(min(m, n) - r_, max(m, n) + r_) for m, n in zip(p_, q_)]
+                    hu, hv = (x_, y_) if alongx else (y_, x_)
+                    if hv[1] <= v0 or hv[0] >= v1 or hu[1] <= a or hu[0] >= b:
+                        continue
+                    # slit in from the nearer face, the way a batt is split over a cable
+                    hv = (v0, hv[1]) if (hv[0] + hv[1]) / 2 < vc else (hv[0], v1)
+                    holes.append(hu + hv + z_)
+
+        def batt(u0, u1, z0, z1):                         # z1 None: up to the slope under the roof
+            zz = lambda u: (top(u, vc) if alongx else top(vc, u)) - 0.03
+            zlow = z1 if z1 is not None else min(zz(u0), zz(u1))
+            hs = [h for h in holes if h[0] < u1 and h[1] > u0 and h[4] < zlow and h[5] > z0]
+            cuts = lambda lo, hi, i: sorted({lo, hi} | {c for h in hs for c in h[i:i + 2] if lo < c < hi})
+            gs, ws = cuts(u0, u1, 0), cuts(v0, v1, 2)
+            for w0, w1 in zip(ws, ws[1:]):
+                strips = []                               # [g0, g1, solid z ranges], neighbours that match joined so no seams show
+                for g0, g1 in zip(gs, gs[1:]):
+                    z, zr = z0, []
+                    for h0, h1 in sorted((h[4], h[5]) for h in hs if h[0] < (g0 + g1) / 2 < h[1] and h[2] < (w0 + w1) / 2 < h[3]):
+                        if h0 > z + 1e-3:
+                            zr.append((z, h0))
+                        z = max(z, h1)
+                    if z < zlow - 1e-3:
+                        zr.append((z, z1))                # z1 None: open to the slope
+                    if strips and strips[-1][2] == zr:
+                        strips[-1][1] = g1
+                    else:
+                        strips.append([g0, g1, zr])
+                for g0, g1, zr in strips:
+                    for za, zb in zr:
+                        if zb is not None:
+                            fbox("Rock Wool", alongx, g0, g1, w0, w1, za, zb)
+                            continue
+                        pts = [(g0, w0), (g1, w0), (g1, w1), (g0, w1)] if alongx else [(w0, g0), (w1, g0), (w1, g1), (w0, g1)]
+                        hexa("Rock Wool", [(x, y, za) for x, y in pts] + [(x, y, top(x, y) - 0.03) for x, y in pts])
+
+        rec(f"framing.insulation.{k}", "framing", f"Rock wool insulation, interior wall {nm}".strip(), "framing",
+            info=dict(model=ln.get("model", "Rock wool batts"),
+                      specs=[["Thickness", f'{ln["thick_in"]:g}"'], ["Where", "Every stud bay, slab to roof"], ["Purpose", ln.get("purpose", "Sound")]],
+                      notes=ln.get("notes", [])))
+        u = a
+        for s0, s1 in sorted(solid) + [(b, b)]:
+            if s0 - u > SW:
+                zp = min(top(u, vc) if alongx else top(vc, u), top(s0, vc) if alongx else top(vc, s0))
+                batt(u, s0, SW, min(zp, PLATE_TOP) - NTOP * SW)
+                if zp > PLATE_TOP + 0.1:                  # a vaulted wall: on up from the 9 ft plates
+                    batt(u, s0, PLATE_TOP, None)
+            u = max(u, s1)
+
     # ---- interior walls
     PIECES = list(WALL_PIECES)
     if ATTIC_ACCESS:                                      # below the loft floor the attic access is solid wall
@@ -1506,7 +1581,7 @@ if FR.get("enabled", True):
                 continue
             fbox("Lumber", alongx, max(nx0, a), min(nx1, b), v0, v1, nz0 - 0.1667 - SW, nz0 - 0.1667)
             fbox("Lumber", alongx, max(nx0, a), min(nx1, b), v0, v1, nz1 + 0.02, nz1 + 0.02 + 2 * SW)
-        last = None
+        last, members = None, list(skip)
         for u in sorted(us):
             u = min(max(u, a), b - SW)
             if last is not None and u - last < SW + 0.01:
@@ -1522,6 +1597,13 @@ if FR.get("enabled", True):
             else:
                 fbox("Lumber", alongx, u, u + SW, v0, v1, SW, ztop)
             last = u
+            members.append((u, u + SW))
+        for i_, il in enumerate(INSUL):
+            if on_line(il, alongx, x0, x1, y0, y1):
+                INSUL_USED.add(i_)
+                fill_bays(il, k, nm, alongx, a, b, t0, t1, (v0 + v1) / 2, members, top)
+    if len(INSUL_USED) < len(INSUL):
+        raise SystemExit(f"[[framing.insulation]] entries matched no wall: {[il for i_, il in enumerate(INSUL) if i_ not in INSUL_USED]}")
 
     # ---- inside walls above the attic deck, bare on the attic side (owner, 12/22/2026): a plate on the deck, studs, a plate
     # under the roof. A stud a duct, register boot or line passes through is left out (it needs a header there).
