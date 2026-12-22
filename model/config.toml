@@ -445,7 +445,13 @@ facing = 1
 # The kitchen designer's 11/24/2026 design plan (HEILMAN_MULLINS DESIGN PLAN 11.24.pdf), read off the plan at 14.8 px/in, inches east of the
 # west wall's inside face: 1 in filler, WTP362490 hidden pantry 1 to 37, REP 1-1/2 37 to 38.5, 36 in fridge opening 38.5 to 74.5,
 # REP 1-1/2 74.5 to 76, 1 in filler, base + WMC272136 microwave cabinet 77 to 104.3, B27 + W2736 104.3 to 131.4. Was fridge [3.9, 7.05].
-units = [[3.625, 6.875, "fridge"], [6.958, 9.233, "drawers3"], [9.233, 11.492, "drawer_doors2"]]
+# The east base under the glass mug upper (the coffee counter) is a robot vacuum garage (owner 12/21/2026). It looks like a normal
+# drawer over two doors base (it was "drawer_doors2"), but has no bottom: the dock stands on the slab inside and the robot slips out
+# through a slot in the toe kick. This run's kick is 5 in (the others 4 in) so the 3.8 in tall Roborock S7+ clears the door bottoms.
+# The fridge separates this run from the others, so the taller kick never lines up against a 4 in one.
+kick_in = 5
+robot_slot_in = 17                       # opening in the toe kick, centred on the cabinet (robot 13.9 in across)
+units = [[3.625, 6.875, "fridge"], [6.958, 9.233, "drawers3"], [9.233, 11.492, "roomba"]]
 uppers = [[6.958, 9.233, "microwave", 1.75], [9.233, 11.492, "glass", 1.1]]   # [start, end, type, depth ft]; microwave cabinet 21 in deep (the kitchen designer 11/19/2026 and 11/24/2026 plan). Order from the kitchen designer's 11/19/2026 rendering: microwave by the fridge, glass at the east end
 pantry_style = "shelf"                   # The owner 11/19/2026 picked shelf, as a spice rack. The deep Murphy cabinet can't swing past the fridge and wall. Options: flush (thin door dressed as tall pantry doors, swings out) | pocket (slides into the wall behind the fridge) | shelf (shallow Murphy shelf door, swings into the pantry) | murphy (the deep one, PR 53) | door (owners' redline oak slab)
 shelf_swing = "out"                      # spice rack door: out into the kitchen, hinged at its front west corner (owner 11/19/2026) | in (into the pantry)

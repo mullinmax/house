@@ -108,3 +108,6 @@
 # service feed (12/10/2026): bored through the studs and the cripples over the closet pocket door header in wall C, on purpose
 ^service_feed \[pipe\] vs framing\.(wall|header)\.\d+ \[house framing\]
 ^framing\.(wall|header)\.\d+ \[house framing\] vs service_feed \[pipe\]
+# robot vacuum garage (12/21/2026): the dock's plug is drawn pushed into its outlet on the bay's back panel, on purpose
+^robot_vacuum \[equipment cleaning\] vs elec_outlet_\d+ \[equipment electrical\]
+^elec_outlet_\d+ \[equipment electrical\] vs robot_vacuum \[equipment cleaning\]
