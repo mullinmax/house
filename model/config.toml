@@ -846,6 +846,18 @@ two_by_six = [ { axis = "x", at = 22.637, from = 0.4, to = 42.6, note = "wall B:
 # 2x4 per the owner 11/30/2026: the bedroom 3 / hall 2 wall and the utility / powder wall. Walls A-11 draws 5 1/2 in that he did not name keep 5 1/2 in
 clerestory_wall = { built = true, stud_d_in = 5.5, plate_in = 108.5, upper = true, note = "Wall A: 2x6 studs from the slab up to the low roof; only the part above the low roof, with the clerestory windows, is a SIP (owner 12/21/2026). The lower lift's top plate is 9 ft 0 1/2 in (owner 11/20/2026). How the lift from there to the low roof is framed (its plates, studs over the truss ends) is ASSUMED: 16 in on centre like the wall below." }
 
+[[framing.insulation]]          # rock wool in an interior wall's stud bays (axis, at, from, to pick the wall as in `built`), on the Framing layer
+axis = "y"                      # the study / master bedroom wall (owner 12/22/2026)
+at = 31.268
+from = 0.5
+to = 10.75
+thick_in = 3                    # ASSUMED: the usual 3 in sound batt for 2x4 walls (15 1/4 x 47 in, for studs 16 in on centre)
+model = "Rock wool sound batts, 3 in thick, for 2x4 studs at 16 in o.c."
+purpose = "Quiets sound between the study and the master bedroom (ASSUMED)"
+notes = ["Rock wool between the study and the master bedroom (owner 12/22/2026). Batt thickness is ASSUMED.",
+         "Cut round the outlet and network boxes and slit over the cables in the wall.",
+         "Both rooms are vaulted, so it runs on past the 9 ft plates to the roof. The studs up there are not drawn: how that part is framed is not known yet."]
+
 [[framing.headers]]             # A1, pantry door
 at = [2.09, 34.89]
 ro = [0.5, 4.375]               # MEASURED 11/30/2026 (owner): 46 1/2 in clear, from the west SIP face (the header sits in a pocket in the SIP) to the east jacks
