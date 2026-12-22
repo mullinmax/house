@@ -666,9 +666,11 @@ const BUILD = {
       box(g, 0.55, 0.22, 0.12, whitePlastic(), 0, h / 2 - 0.15, d + 0.27);
       return g;
     }
-    for (const y of [h / 2 + 0.75, h / 2 - 0.75]) {
-      box(g, 1.3, 1.05, 0.2, mat('receptacle face', 0xdedcd5, 0.5, 0), 0, y, d + 0.1);
-      for (const x of [-0.22, 0.22]) box(g, 0.08, 0.32, 0.1, darkPlastic(), x, y + 0.1, d + 0.22);
+    const n = it.gangs || 1;       // two gangs: a double duplex, four plugs
+    for (let k = 0; k < n; k++) for (const y of [h / 2 + 0.75, h / 2 - 0.75]) {
+      const cx = (k - (n - 1) / 2) * 1.81;
+      box(g, 1.3, 1.05, 0.2, mat('receptacle face', 0xdedcd5, 0.5, 0), cx, y, d + 0.1);
+      for (const x of [-0.22, 0.22]) box(g, 0.08, 0.32, 0.1, darkPlastic(), cx + x, y + 0.1, d + 0.22);
     }
     return g;
   },
@@ -1963,7 +1965,7 @@ export function buildEquipment(data) {
   for (const [key, runs] of [['wiring', data.wiring], ['ethernet', data.ethernet]]) for (const run of runs || []) {
     const g = buildRun(run); g.name = run.id;
     g.traverse((o) => { o.userData.equipId = run.id; o.userData.pass = true; });
-    g.userData.cable = true;         // steps aside for its x-ray copy
+    g.userData.cable = true; g.userData.circuit = run.circuit;         // steps aside for its x-ray copy
     layers[key].add(g);
     byId[run.id] = { ...run, obj: g };
   }
@@ -2034,14 +2036,14 @@ function buildWireXray(runs, byId, name) {
     const hex = circuitColour(i, runs.length);
     const m = new THREE.MeshStandardMaterial({ name: `${name} ${run.circuit}`, color: hex, emissive: hex, emissiveIntensity: 0.55, roughness: 0.6, transparent: true, opacity: 1, toneMapped: true });
     const r = Math.max(run.dia || 0.5, 1.1) / 2 * IN;
-    const add = (o) => { o.userData.equipId = run.id; o.userData.pass = true; o.userData.wireX = true; o.renderOrder = WIRE_ORDER; o.castShadow = false; g.add(o); };
+    const add = (o) => { o.userData.equipId = run.id; o.userData.pass = true; o.userData.wireX = true; o.userData.circuit = run.circuit; o.renderOrder = WIRE_ORDER; o.castShadow = false; g.add(o); };
     const sub = new THREE.Group(); buildRunInto(sub, run.paths || [run.points], r, m); for (const o of [...sub.children]) add(o);
     for (const d of run.devices || []) {
       const it = byId[d], at = it && (it.at || (it.x !== undefined && [it.x, it.y, it.z || 0])); if (!at) continue;
       const box = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), m);
       box.position.copy(plan(at[0], at[1], at[2] || 0)); add(box);
       const tag = tagSprite(run.circuit, hex); tag.position.copy(box.position).add(new THREE.Vector3(0, 0.14, 0));
-      tag.userData.pass = true; tag.raycast = () => {}; tag.renderOrder = WIRE_ORDER + 1; g.add(tag);
+      tag.userData.pass = true; tag.userData.circuit = run.circuit; tag.raycast = () => {}; tag.renderOrder = WIRE_ORDER + 1; g.add(tag);
     }
   });
   return g;

@@ -2570,14 +2570,17 @@ elif HSTYLE == "shelf_wrap":
                 x = (a - u) if u < a else (u - b) if u > b else 0
                 if x <= 0: return full
                 t = min(1.0, x / bl); return max(0.002, full * (1 + _m.cos(_m.pi * t)) / 2)
-            depb = lambda u: flare(u, BD)
-            dept = lambda u: flare(u, BD + DR)
+            FUR = HOOD.get("furr_in", 0) / 12      # the north side stops this far off the wall face and runs on to the oven tower, over the hood's cable
+            depb = lambda u: max(flare(u, BD), FUR if u < bL else 0)
+            dept = lambda u: max(flare(u, BD + DR), FUR if u < bL else 0)
             def segt(mat, ua, ub, d0, z0, z1, db, dt, shell=0):    # like seg, but the front can lean: depth db at z0, dt at z1; shell: only that thick a skin
                 b0, t0 = (lambda u: db(u) - shell, lambda u: dt(u) - shell) if shell else (lambda u: d0, lambda u: d0)
                 hexa(mat, [_P(ua, b0(ua), z0), _P(ua, db(ua), z0), _P(ua, dt(ua), z1), _P(ua, t0(ua), z1),
                            _P(ub, b0(ub), z0), _P(ub, db(ub), z0), _P(ub, dt(ub), z1), _P(ub, t0(ub), z1)])
             us = sorted(set([round(bL - BL * k / 10, 4) for k in range(11)] + [round(bL, 4), round(bR, 4)] + [round(bR + BL * k / 10, 4) for k in range(11)]))
             us = [u for u in us if u >= HU0 - 0.011]
+            if FUR and us[0] > HU0 + 0.01:
+                us = [HU0] + us
             for ua, ub in zip(us, us[1:]):
                 segt(BMAT, ua, ub, 0, SB + ST, BT, depb, dept, shell=q if bL - 1e-4 <= ua and ub <= bR + 1e-4 else 0)
             # The owner, 11/21/2026: the upper shelf comes down onto the box and runs right over it, so the box hides between the two

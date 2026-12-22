@@ -1755,12 +1755,12 @@ runs.append(dict(id="service_feed", name="Service feed, meter to panel", categor
                "and nail plates where it passes studs.",
                "Cable type, entry height and the bend radius are ASSUMED until the electrician weighs in."])))
 
-items.append(dict(id="server_rack_outlet", name="Rack receptacle", category="Outlet", system="electrical", room="Attic", layer="electrical",
-    builder="wall_box", size=[2.75, 4.5, 0.3], at=[round(built_face(11.664, "x", 23.1) - 0.024, 4), 23.1, DECK + 1.5], facing=270,
-    info=dict(model="20 A duplex receptacle on its own circuit (ASSUMED)",
-        specs=[["Height", "18 in above the attic deck"], ["Circuit", "Dedicated 20 A, 120 V"]],
+items.append(dict(id="server_rack_outlet", name="Server rack outlet, four plugs", category="Outlet", system="electrical", room="Attic", layer="electrical",
+    builder="outlet", gangs=2, size=[4.56, 4.5, 0.3], at=[round(built_face(11.664, "x", 23.1) - 0.024, 4), 23.1, DECK + 1.5], facing=270,
+    info=dict(model="Two 20 A duplex receptacles in one box (four plugs), on the rack's own circuit (ASSUMED)",
+        specs=[["Height", "18 in above the attic deck"], ["Circuit", "Dedicated 20 A, 120 V: nothing but the rack on this breaker (owner, 12/22/2026)"]],
         notes=["Not on U-12: added for the server rack (owner, 11/20/2026). On the attic side of the wall east of the rack, just north of the main return grille. "
-               "The UPS plugs in here and everything in the rack plugs into the UPS."],
+               "The UPS plugs in here and everything in the rack plugs into the UPS. Four plugs instead of two (owner, 12/22/2026)."],
         placement="Attic, wall east of the server rack.")))
 
 # ------------------------------------------------------------------ study desktop in the attic rack (owner, 11/29/2026)
@@ -2080,9 +2080,9 @@ if SHOWER_TWO:
 # study camera panels: east wall either side of the monitor, north one the key (window side), south one the fill
 for _id, _y, _role in (("study_panel_key", 1.6, "Key"), ("study_panel_fill", 5.4, "Fill")):
     light(_id, f"Camera soft panel, {_role.lower()}", "Bedroom 4 / study", "soft_panel", [12, 40, 2.5], [31.07, _y, 3.33], 270,
-          "Built in soft panel: about 2.5 m of CRI 95 strip in rows behind a deep opal diffuser, oak frame",
+          "Plug in soft panel, hung on the wall after the build: about 2.5 m of CRI 95 strip in rows behind a deep opal diffuser, oak frame",
           [["Role", f"{_role} light" + (", window side, about twice the fill" if _role == "Key" else ", south side, about half the key")], ["Size", "12 in wide, 40 in tall, centre 5 ft up for sitting or standing"],
-           ["Light", "About 2,800 lm of white, 2700 to 6500 K"], ["CRI", "95+, R9 90, TLCI 97 (Yuji datasheet)"], ["Driver", "BTF-Lighting LM052 Zigbee, no camera banding in testing"]],
+           ["Light", "About 2,800 lm of white, 2700 to 6500 K"], ["CRI", "95+, R9 90, TLCI 97 (Yuji datasheet)"], ["Driver", "BTF-Lighting LM052 Zigbee, no camera banding in testing"], ["Power", "Plugs into a wall outlet, not on the wiring plan (owner 12/22/2026)"]],
           ["You face east at the desk; the camera looks west. Each panel sits about 2 ft to the side of your face line at about 3 ft, roughly 35 degrees off camera, "
            "which is where a face key belongs. The 10.8 ft sloped ceiling is too steep for that.", "Bound to the study switch; a double tap runs the On camera scene in HA. "
            "About 4500 to 5000 K for calls, 3500 K or warmer in the evening.", "The LM052 was the only Zigbee controller in The Smart Home Hookup's 15 controller camera test with "
@@ -2279,6 +2279,12 @@ def _room(x, y, level):
     return "Outside"
 def _roof_under(y):
     return (_R["north_wall_height"] + y * _PN) if y <= YC2 else (_R["south_wall_height"] + (_HD - y) * _PS)
+# Attic lights (owner, 12/22/2026: a couple of lights along the ceiling): two over the deck where the roof is high, one by the heat
+# pump and ERV so they can be serviced. On the attic switch beside the loft's attic door. Positions ASSUMED.
+for _k, (_x, _y, _what) in enumerate([(21.0, 20.4, "middle of the attic"), (33.5, 20.4, "east end, by the attic door"), (8.2, 27.3, "by the heat pump and the server rack")]):
+    light(f"attic_light_{_k + 1}", "Attic light", "Attic", "can_light", [7.9, 0.5], [_x, _y, round(_roof_under(_y) - 0.02, 3)], 0,
+          "Plain LED shop or wafer fixture, 4000 K, about 2,000 lm (ASSUMED)", [["Light", "About 2,000 lm, 4000 K"], ["Where", f"Underside of the roof, {_what}"], ["Control", "Attic switch by the loft's attic door"]],
+          ["Not on U-12. Added because the attic had a switch but no light (owner, 12/22/2026)."], slope=round(-_PN, 4), lumens=2000)
 _SHEET = "The architect's sealed utility plans, 06/14/2026: "
 _FIELD = "The sheet says outlet locations get confirmed with the owner in the field, so the electrician's rough in wins over this."
 _FACE = {0: "north", 90: "east", 180: "south", 270: "west"}
@@ -2304,6 +2310,9 @@ def _tag(n0=None, src=None):                    # every electrical item carries 
     if n0 is not None:
         _tagq.append((n0, src))
 for dv in _EP["devices"]:
+    if dv.get("left_out"):                      # on the sheet but not wanted: skipped, its number stays used so the others keep theirs
+        _eid("outlet" if dv["kind"] == "special" else dv["kind"])
+        continue
     _tag(len(items), dv["src"])
     k, x, y, lvl = dv["kind"], dv["x"], dv["y"], dv["level"]
     _s = _SNAP.get(dv["src"], 0.0)
