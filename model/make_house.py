@@ -5666,9 +5666,8 @@ def web_toilet(it):
 
 # Cabinet over the toilet (owner 12/22/2026, from a photo of his own): face framed oak box, two flat panel Shaker doors on
 # top, an open shelf under them whose front edge steps back between two ogee curves, sides running a little past the shelf.
-# finish = "stained" (quarter sawn oak in the photo's brown) or "white_oak" (the house's clear white oak); pulls = "bronze" or "brass".
+# Painted in color / rough like the vanity (owner 12/22/2026: Blue Tide), or finish = "white_oak"; pulls = "brass" or "bronze".
 MATERIALS.update({
-    "Stained Oak": dict(color="#FFFFFF", rough=0.45, map="oak_quarter_brown.jpg", normal="oak_quarter_brown_normal.jpg", normal_scale=0.6, tile=0.8, grain="long"),
     "Dark Bronze": dict(color="#2E2621", rough=0.45, metal=0.7),
 })
 
@@ -5679,7 +5678,7 @@ def web_wall_cabinet(it):
     back, fc, W, H, D = it["back"], it["facing"], it["w_in"] * I, it["h_in"] * I, it["d_in"] * I
     B = it["bottom_in"] * I
     s0, s1 = it["at"] - W / 2, it["at"] + W / 2
-    M = "Cabinet Wood" if it.get("finish") == "white_oak" else "Stained Oak"
+    M = "Cabinet Wood" if it.get("finish") == "white_oak" else paint(it.get("color", "#8B9CA6"), it.get("rough", 0.45))
     PULL = "Cabinet Pull" if it.get("pulls") == "brass" else "Dark Bronze"
     r = RECS[-1]
 
@@ -5753,7 +5752,7 @@ def web_wall_cabinet(it):
 
 def wall_cabinet_info(it):
     wo = it.get("finish") == "white_oak"
-    return dict(model=f"Wall cabinet over the toilet, {'clear white oak like the trim' if wo else 'quarter sawn oak in a medium brown stain'}, two Shaker doors over an open shelf (built to match the owner's photo)",
+    return dict(model=f"Wall cabinet over the toilet, {'clear white oak like the trim' if wo else it.get('color_name', 'painted')}, two Shaker doors over an open shelf (style of the owner's photo)",
                 specs=[["Size", f"{it['w_in']:g} in wide, {it['h_in']:g} in high, {it['d_in']:g} in deep plus 3/4 in doors"],
                        ["Hung at", f"bottom {it['bottom_in']:g} in, top {it['bottom_in'] + it['h_in']:g} in off the floor"],
                        ["Open shelf", f"{it.get('open_in', 11.4):g} in clear, enough for a paper towel roll"],

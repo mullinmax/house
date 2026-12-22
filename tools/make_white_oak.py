@@ -2,8 +2,7 @@
 """Procedural white oak (Quercus alba) textures for the walkthrough: albedo + normal map, seamless both ways.
 
     python tools/make_white_oak.py                            the live texture: site/models/textures/white_oak_plain.jpg
-                                                              (2048 px) and white_oak_plain_normal.jpg (1024 px),
-                                                              and oak_quarter_brown.jpg + _normal.jpg (1024 px)
+                                                              (2048 px) and white_oak_plain_normal.jpg (1024 px)
     python tools/make_white_oak.py OUT_DIR [variant ...]      the mockups, wo_<variant>.jpg (no variant = all of them)
 
 The owner picked C, plain sawn under a water based clear satin (12/1/2026), for the trim, windows, doors, kitchen
@@ -41,9 +40,6 @@ FINISH = {
     "natural": dict(rgb=(214, 190, 157), rough=0.62),
     "clear":   dict(rgb=(203, 172, 132), rough=0.48),
     "amber":   dict(rgb=(196, 151, 100), rough=0.45),
-    # medium brown wiping stain under satin, as on the owner's own bathroom cabinet (photo, 12/22/2026): the stain sits in the
-    # open pores and hardly takes on the ray flecks, so both read much stronger. ring / fleck / dash = how strong each is
-    "brown":   dict(rgb=(134, 96, 65), rough=0.45, ring=0.12, fleck=0.20, dash=0.1, stained=True),
 }
 VARIANTS = {                   # name: (cut, finish)
     "rift_natural": ("rift", "natural"),
@@ -51,7 +47,6 @@ VARIANTS = {                   # name: (cut, finish)
     "plain_clear": ("plain", "clear"),
     "quarter_natural": ("quarter", "natural"),
     "plain_amber": ("plain", "amber"),
-    "quarter_brown": ("quarter", "brown"),
 }
 
 
@@ -87,7 +82,6 @@ def splat(field, rng, count, cx_range, half_u, half_v, value, tilt=0.0, rough=No
 
 def make(cut, finish, seed=7):
     rng = np.random.default_rng(seed)
-    FN = FINISH[finish]
     Y = np.arange(N)[:, None] * MMPX * np.ones((1, N))
     ring = np.zeros((N, N)); fleck = np.zeros((N, N)); dash = np.zeros((N, N)); tone = np.ones((N, N))
     wob = pnoise(rng, 3, 140)                                   # rings wander a little (fine, mostly along the grain)
@@ -140,21 +134,9 @@ def make(cut, finish, seed=7):
     pores = np.clip(porefield * 0.9 + 0.3, 0, 1.5)                              # pores show in the earlywood band
     mineral = pnoise(rng, 4, 160)                                             # faint grey olive streaks along the grain
 
-    stain = 1.0
-    if FN.get("stained"):
-        # ray flecks as ribbons that wander up the board (contour bands of a slow field, broken up along their length), and
-        # stain filled pores as short dark dashes along the grain that stop at the flecks
-        r2 = np.random.default_rng(seed + 1)
-        slow = pnoise(r2, 32, 75) * 1.9 + 0.05 * pnoise(r2, 4, 6)
-        band = np.abs(slow * 1.7 - np.round(slow * 1.7))                      # 0 on a ribbon's centre line
-        width = 0.15 + 0.08 * pnoise(r2, 12, 24)
-        ribbon = np.clip((width - band) / 0.07, 0, 1) * np.clip(1.6 * pnoise(r2, 6, 14) + 0.5, 0, 1)
-        fleck = np.maximum(0.35 * fleck, ribbon)
-        dashes = np.clip((pnoise(r2, 0.3, 3) - 0.0) / 1.1, 0, 1)
-        stain = 1 - 0.5 * dashes * (1 - 0.85 * ribbon)
     # albedo as a multiplier on the finish colour
-    lum = tone * (1 - FN.get("ring", 0.17) * ring * (0.55 + 0.45 * pores)) * (1 - FN.get("dash", 0.13) * dash) * (1 + FN.get("fleck", 0.10) * fleck) \
-        * (1 + 0.012 * mineral) * (1 + 0.035 * fib) * stain
+    lum = tone * (1 - 0.17 * ring * (0.55 + 0.45 * pores)) * (1 - 0.13 * dash) * (1 + 0.10 * fleck) \
+        * (1 + 0.012 * mineral) * (1 + 0.035 * fib)
     lum = lum / lum.mean()
     base = np.array(FINISH[finish]["rgb"], float)
     # the darker parts of oak are also a little more saturated and toward olive brown; flecks go creamier
@@ -187,9 +169,6 @@ if __name__ == "__main__":
         Image.fromarray(a).save(os.path.join(T, "white_oak_plain.jpg"), quality=88)
         Image.fromarray(nm).resize((N // 2, N // 2), Image.LANCZOS).save(os.path.join(T, "white_oak_plain_normal.jpg"), quality=90)
         print("white_oak_plain", a.reshape(-1, 3).mean(0).round(), "rough", FINISH["clear"]["rough"])
-        a, nm = make(*VARIANTS["quarter_brown"], seed=seed_of("quarter_brown"))     # the cabinet over the hall bath toilet
-        for im, nme, q in ((a, "oak_quarter_brown", 86), (nm, "oak_quarter_brown_normal", 88)):
-            Image.fromarray(im).resize((N // 2, N // 2), Image.LANCZOS).save(os.path.join(T, nme + ".jpg"), quality=q)
         sys.exit()
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     names = sys.argv[2:] or list(VARIANTS)
