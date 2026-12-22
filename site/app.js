@@ -1201,12 +1201,16 @@ function hideDead() {
 }
 for (const k of LAYERS) $('l' + k).onchange = applyToggles;
 for (const [, layer, x] of WIRE_LAYERS) $('l' + x).onchange = () => { if (layerOn(x)) $('l' + layer).checked = true; applyToggles(); };     // an x-ray draws its layer, so it brings it on
-// Wiring is the parent of Electric and Ethernet, like Walls below
+// Wiring is the parent of Electric (outlets and switches, power cables) and Ethernet (jacks, Cat6 cables), like Walls below:
+// the devices belong with the cables that feed them (owner, 12/22/2026). The x-rays are ways to look, so a parent leaves them be.
+const WIRE_GROUPS = { Wires: ['Electrical', 'Wiring', 'Lowvolt', 'Ethernet'], Electric: ['Electrical', 'Wiring'], Network: ['Lowvolt', 'Ethernet'] };
 function syncWires() {
-  const on = WIRE_LAYERS.filter(([, k]) => layerOn(k)).length;
-  $('lWires').checked = on === WIRE_LAYERS.length; $('lWires').indeterminate = on > 0 && on < WIRE_LAYERS.length;
+  for (const [p, kids] of Object.entries(WIRE_GROUPS)) {
+    const on = kids.filter(layerOn).length;
+    $('l' + p).checked = on === kids.length; $('l' + p).indeterminate = on > 0 && on < kids.length;
+  }
 }
-$('lWires').onchange = () => { for (const [, k] of WIRE_LAYERS) $('l' + k).checked = $('lWires').checked; applyToggles(); };
+for (const [p, kids] of Object.entries(WIRE_GROUPS)) $('l' + p).onchange = () => { for (const k of kids) $('l' + k).checked = $('l' + p).checked; applyToggles(); };
 // Walls is the parent of Framing, Drywall and SIP panels: it turns all three on or off, and shows a dash when they differ.
 const roofCache = new WeakMap();
 function underRoof(o) {
@@ -1237,7 +1241,7 @@ const layerGroups = [];
       box.id = head.id + 'Kids'; btn.type = 'button'; btn.setAttribute('aria-controls', box.id);
       btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
       head.before(group); row.append(head, btn); box.append(...kids); group.append(row, box);
-      const g = { name, group, box, btn, open: false, keys: kids.map((r) => r.querySelector('input').id.slice(1)) };
+      const g = { name, group, box, btn, open: false, keys: kids.map((r) => r.querySelector('input').id.slice(1)).filter((k) => k in LAYER_DEFAULT) };
       btn.onclick = () => { g.open = !g.open; syncGroups(); };
       layerGroups.push(g);
       nest(kids);

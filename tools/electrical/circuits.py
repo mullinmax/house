@@ -64,7 +64,7 @@ c("P1", "Chest freezer", 20, 1, "GFCI", "keep", ["chest_freezer"] + o(18), "atti
 c("U1", "Combo washer dryer", 20, 1, "GFCI + AFCI", "later", ["washer_dryer"] + o(35), "attic, down the laundry south wall", "The maker asks for its own circuit.")
 c("U2", "Laundry receptacles", 20, 1, "GFCI + AFCI", "later", o(33, 34, 62), "attic, down the laundry walls")
 c("U3", "Utility room equipment (UV, softener, recirculation pump)", 20, 1, "GFCI", "keep", o(61) + ["uv_sterilizer", "softener_space", "recirc_pump"], "attic, down the utility room walls")
-c("A1", "Server rack", 20, 1, "-", "keep", ["server_rack_outlet"], "attic deck, a few feet from the panel bay", "Dedicated to the server rack (owner, 12/22/2026): one outlet with four plugs beside it; the rack's UPS plugs in there.")
+c("A1", "Server rack", 20, 1, "-", "keep", ["server_rack_outlet"], "attic truss space, east to the wall by the attic door", "Dedicated to the server rack (owner, 12/22/2026): one outlet with four plugs near it; the rack's UPS plugs in there.")
 c("A2", "Attic mechanical (ERV, condensate pump, makeup air fan and damper)", 20, 1, "-", "keep", ["erv", "condensate_pump"], "attic deck")
 c("A3", "Attic lights and service outlets", 15, 1, "GFCI", "later", o(70, 75) + s(32) + L("attic_light_1", "attic_light_2", "attic_light_3"), "attic deck, up the walls to the lights",
   "Outlet 75, near the heat pump, is the service receptacle NEC 210.63 asks for within 25 ft of the equipment.")

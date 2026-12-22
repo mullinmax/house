@@ -1462,11 +1462,13 @@ const BUILD = {
       }
     }
     box(g, 1.8, 0.6, 0.8, darkPlastic(), 9.5, base + 1, 2.5);                                         // rear: PDU end and power cord out to the receptacle
-    // home run bundle: up the back right post, across, and down through the deck into the wall under the back edge
-    const bx = -3, bz = 1.5;                                                                        // 3 in off centre: at 6 in it dropped into the study return under the deck (clash_audit 11/27/2026)
-    cyl(g, 1.0, base + railH - 6 - z0 + 12, cable, bx, (base + railH - 6 + z0 - 12) / 2, bz, 'y', 12);
-    box(g, 13, 2.0, 2.0, cable, bx + 6.5, base + railH - 6, bz);
-    cyl(g, 1.3, 1.2, darkPlastic(), bx, z0 + 0.3, bz, 'y', 16);                                      // grommet in the deck
+    // home run bundle: down the back right post, forward under the bottom shelf and down through the deck (it.hole = [across, forward from the back edge], in)
+    const [hx, hz] = it.hole || [-3, 1.5], bx = w / 2 - 3.2, bz = 1.5, top = base + railH - 4, low = z0 + 1.6;
+    cyl(g, 0.9, top - low, cable, bx, (top + low) / 2, bz, 'y', 12);
+    box(g, 1.6, 1.6, hz - bz + 1.6, cable, bx, low, (hz + bz) / 2);
+    box(g, Math.abs(bx - hx) + 1.6, 1.58, 1.58, cable, (bx + hx) / 2, low, hz);
+    cyl(g, 1.0, low + 12, cable, hx, (low - 12) / 2, hz, 'y', 12);
+    cyl(g, 1.3, 0.5, darkPlastic(), hx, z0 + 0.25, hz, 'y', 16);                                      // grommet in the deck
     return g;
   },
   tote_stacks(s, it) {
@@ -1921,6 +1923,17 @@ function buildTrusses(t) {
   return g;
 }
 
+// The box in the wall behind an outlet, switch or jack plate (owner, 12/22/2026): blue nail on box for power, orange for low
+// voltage, seen with the drywall off, from the bare attic side of a wall, or in a slice. Local frame as the plate's: z 0 is
+// the finished wall face, and the box front sits behind the drywall (right behind the plate where the framing is bare).
+// Sizes are common new work boxes, ASSUMED until the rough in.
+const BOXED = { outlet: 1, switch_plate: 1, data_jack: 1, boost_timer: 1 };
+function deviceBox(g, it) {
+  const [w, h] = it.size, wide = Math.min(2.25 + ((it.gangs || 1) - 1) * 1.81, Math.max(w - 0.3, 2.2)), tall = Math.min(3.7, h - 0.3);
+  const front = it.room === 'Attic' ? -0.6 : -0.7, deep = 2.6, low = it.builder === 'data_jack';
+  box(g, wide, tall, deep, low ? mat('low voltage box', 0xd9772b, 0.6, 0) : mat('device box', 0x2f63b8, 0.6, 0), 0, h / 2, front - deep / 2);
+}
+
 // ---------------------------------------------------------------- build everything
 // Returns one group per layer plus byId, the semantic record behind every clickable thing.
 export function buildEquipment(data) {
@@ -1931,6 +1944,7 @@ export function buildEquipment(data) {
   for (const it of data.items || []) {
     const fn = BUILD[it.builder] || BUILD.generic;
     const built = fn(it.size, it), rotor = built.userData.rotor;
+    if (BOXED[it.builder]) deviceBox(built, it);
     const obj = place(bake(built), it);
     if (rotor) {                     // a ceiling fan's blades stay their own mesh so they can turn (E or a tap, like a door)
       const r = bake(rotor); r.name = it.id + ' blades'; r.position.set(...rotor.userData.hub);
@@ -2041,7 +2055,7 @@ function buildWireXray(runs, byId, name) {
     for (const d of run.devices || []) {
       const it = byId[d], at = it && (it.at || (it.x !== undefined && [it.x, it.y, it.z || 0])); if (!at) continue;
       const box = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), m);
-      box.position.copy(plan(at[0], at[1], at[2] || 0)); add(box);
+      box.position.copy(plan(at[0], at[1], (at[2] || 0) + (BOXED[it.builder] ? it.size[1] / 24 : 0))); add(box);      // an outlet's height is its plate's bottom edge
       const tag = tagSprite(run.circuit, hex); tag.position.copy(box.position).add(new THREE.Vector3(0, 0.14, 0));
       tag.userData.pass = true; tag.userData.circuit = run.circuit; tag.raycast = () => {}; tag.renderOrder = WIRE_ORDER + 1; g.add(tag);
     }

@@ -1310,9 +1310,9 @@ def deck_box(mat, x0, x1, y0, y1, z0, z1):
             pts.append((p_[0] + (q_[0] - p_[0]) * t, p_[1] + (q_[1] - p_[1]) * t))
         r_ = max(w_, d_) / 2 + PEN_CLR
         holes.append((min(u[0] for u in pts) - r_, max(u[0] for u in pts) + r_, min(u[1] for u in pts) - r_, max(u[1] for u in pts) + r_))
-    for it_ in _eq.get("items", []):              # the server rack's home run bundle drops through the deck 3 in off its centre (site/equipment.js)
-        if it_.get("builder") == "server_rack" and it_.get("facing", 0) == 0:
-            hx, hy, hr = it_["at"][0] + 3 / 12, it_["at"][1] - 1.5 / 12, 1.3 / 12
+    for it_ in _eq.get("items", []):              # the server rack's home run bundle drops through the deck under it (site/equipment.js)
+        if it_.get("builder") == "server_rack" and it_.get("facing") == 180:
+            hx, hy, hr = it_["at"][0] + it_["hole"][0] / 12, it_["at"][1] + it_["hole"][1] / 12, 1.3 / 12
             holes.append((hx - hr, hx + hr, hy - hr, hy + hr))
     for h in holes:
         if h[1] > x0 and h[0] < x1 and h[3] > y0 and h[2] < y1:

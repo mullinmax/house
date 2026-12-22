@@ -838,8 +838,9 @@ supply("s_living1", "Living", 70, 7, drop_w(XLV, 15.2, 21.4) + [[bay(23.7), 21.4
        "Drops in the bay west of the laundry supply, then crosses the trusses west under the study returns to keep the register near where M-10 has it. "
        "7 in (owner, 11/18/2026): at 6 in this was the weakest supply in the house. The owner measured the web openings (11/20/2026): a 7.4 in circle fits, so 7 in passes.")
 ducts[-1]["cross_ok"] = 7                          # tools/truss_clash.py: this run may cross the trusses at 7 in
-supply("s_living2", "Living", 70, 7, drop(bay(29.7), YS, 22.62), dict(at=[bay(29.7), 22.9, ZT - (0.1 if LEDGE else 0)], size=[12, 6], wall=S),
-       "Hall 1 has no supply of its own (owner, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening.")
+supply("s_living2", "Living", 70, 7, drop(bay(29.7), YS, 20.2, ztop(7)) + [[bay(29.7), 20.8, ZT], [bay(29.7), 22.62, ZT]], dict(at=[bay(29.7), 22.9, ZT - (0.1 if LEDGE else 0)], size=[12, 6], wall=S),
+       "Hall 1 has no supply of its own (owner, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening. "
+       "Strapped up to the attic deck for its first few feet so the study's cable conduit passes under it (12/22/2026).")
 XC1 = bay(38.7)                                   # the closet's east bay (owner, 12/7/2026): it was over the west wall shelving; here it sits over the open floor of the
 supply("s_closet1", "Closet 1", 33, 6, drop(XC1, YS, 19.2, ztop(6)), dict(at=[XC1, 19.2, CEIL - 0.02], size=[6, 10]),   # east bay, next to the exterior wall, and its air crosses the closet on the way out
        "Over the open middle of the closet's east bay, by the exterior wall, so the air sweeps the whole closet on its way out through the doors (owner, 12/7/2026). "
@@ -1545,75 +1546,76 @@ STACKS = tote_row(5.8, 26.07, TOTE_N_BACK, 180, 2)
 TOTE_CX, TOTE_CY = 16.0, TOTE_N_BACK
 for x, y, f, k in STACKS:                         # every stack clears the underside of the roof at its low (north) edge
     assert roof_under(y) - DECK - k * TOTE[1] / 12 > 1.5 / 12, (x, y, k)
+# The attic's west end filled up to the living room side, over the spot the server rack left (owner, 12/22/2026: "the west side of
+# the attic can kind of be filled with totes", blocking the way to the heat pump is fine with him): two more rows behind the first
+# five stacks, three high where the roof allows it.
+WEST = [[x, y, 180, k] for y, k in ((TOTE_N_BACK + 2.65, 2), (TOTE_N_BACK + 5.35, 3)) for x, *_ in STACKS[:5]]
+for x, y, f, k in WEST:
+    assert roof_under(y) - DECK - k * TOTE[1] / 12 > 1.5 / 12, (x, y, k)
+ROW, STACKS = STACKS, STACKS + WEST
+WEST_X1 = max(s[0] for s in WEST) + TOTE[0] / 24                               # the filled part's east edge
 N_TOTES = sum(s[3] for s in STACKS)
 WALK_N = TOTE_N_BACK + TOTE[2] / 12               # front of the row
 WALK_S = CFG["ceilings"]["flat_rooms"][4][3]      # attic wall over the living room
-CLR_N = min(roof_under(s[1]) - DECK - s[3] * TOTE[1] / 12 for s in STACKS) * 12
+CLR_N = min(roof_under(s[1]) - DECK - s[3] * TOTE[1] / 12 for s in ROW) * 12
 def ftin(v): return f"{int(v)} ft {round((v - int(v)) * 12)} in"
 items.append(dict(id="attic_totes", name="Storage totes", category="Storage", system="storage", room="Attic", layer="storage",
     builder="tote_stacks", size=TOTE, at=[TOTE_CX, TOTE_CY, DECK], facing=180,
     stacks=[[round(x - TOTE_CX, 3), round(y - TOTE_CY, 3), f, k] for x, y, f, k in STACKS],
     info=dict(model=f"{N_TOTES} black and yellow 27 gal tough totes, for scale", price=PRICE_PRIVATE,
         specs=[["Tote", "About 30 x 20 x 14-1/2 in with the lid on, 27 gal"],
-               ["Row", f"{len(STACKS)} stacks, 2 high, clearing the roof by about {CLR_N:.0f} in at the back"],
-               ["Walkway", f"About {ftin(WALK_S - WALK_N)} wide south of the row, {ftin(roof_under(WALK_N) - DECK)} of headroom at the totes rising to {ftin(roof_under(WALK_S) - DECK)} at the south wall"],
+               ["Row", f"{len(ROW)} stacks along the north side, 2 high, clearing the roof by about {CLR_N:.0f} in at the back"],
+               ["West end", f"{len(WEST)} more stacks in two rows, 2 and 3 high, filling the attic from the living room side to the first row"],
+               ["Walkway", f"East of the filled part, about {ftin(WALK_S - WALK_N)} wide south of the row, {ftin(roof_under(WALK_N) - DECK)} of headroom at the totes rising to {ftin(roof_under(WALK_S) - DECK)} at the south wall"],
                ["Spacing", "4 in between stacks so any one can be pulled out"]],
         notes=["Shows how much fits along the north side of the open deck north of the laundry that the ducts leave free (owner, 11/19/2026). Not packed tight. "
                "The row is held to 2 high because the roof comes down to about 2-1/2 ft over the deck there.",
-               "North row only for now, so the walkway takes the south side, the tallest part of the attic (owner, 11/19/2026). A second row may be added later.",
-               "The walkway runs east to west and opens at the west end by the heat pump, so the totes never block its service aisle or a duct. "
-               "Getting from the walkway to the heat pump's west side still means stepping over the bedroom 1 return, which lies on the deck there.",
-               "Weight: a full tote of household things is roughly 30 to 50 lb. The deck is on 24 in open web trusses; ask the truss maker for the attic storage load they were designed for."],
-        placement="On the attic deck over hall 2 and the laundry, against the supply trunk along the north side.")))
+               "The west end is filled, over the spot the server rack left (owner, 12/22/2026). It closes the walkway to the heat pump, which the owner accepts: "
+               "to service the heat pump, ERV or condensate pump, the stacks along the south side have to come out first. Codes ask for a clear path to attic "
+               "equipment (IRC M1305), so expect to leave this part empty for inspections. ASSUMED layout.",
+               "Weight: a full tote of household things is roughly 30 to 50 lb. The deck is on 24 in open web trusses; ask the truss maker for the attic storage load they were designed for: the filled west end comes to roughly 20 lb per square foot at 40 lb a tote."],
+        placement="On the attic deck, along the supply trunk on the north side and filling the west end.")))
 
-# ------------------------------------------------------------------ server rack (owner, 11/20/2026: a 19 in rack in the attic, floor standing, about half height)
-# A 22U four post open frame rack (half of a full 42U) on casters, standing on a plywood pad at the west end of the attic walkway, its back
-# to the main return's deck duct and its front facing north into the walkway. RACK_SPOT picks one of the spots looked at, for renders.
-RACK = [23.6, 46.5, 31.5]                         # W x H x D in: 600 x 800 mm frame, 22U of rails, about 43-1/2 in of frame on 3 in casters
-RACK_PAD = [38.0, 0.75, 36.0]                     # 3/4 in plywood pad under it, W x T x D in
-RACK_SPOTS = {
-    "west_walkway": dict(at=[10.0, 22.75], facing=0, room="Attic, west end of the walkway",
-        where="At the west end of the attic walkway, over the bedroom 3 and utility room wall, back to the main return duct, front facing north into the walkway."),
-    "utility_attic": dict(at=[10.3, 32.7], facing=0, room="Attic over the utility room",
-        where="In the tall attic over the utility room and pantry, east of the water heater ducts, front facing north."),
-}
-_rs = RACK_SPOTS[os.environ.get("RACK_SPOT", "west_walkway")]
-RACK_X, RACK_YB = _rs["at"]
-RACK_YF = RACK_YB - RACK[2] / 12 if _rs["facing"] == 0 else RACK_YB + RACK[2] / 12
+# ------------------------------------------------------------------ server rack (owner, 12/22/2026: the northeast corner of the attic, and a smaller rack)
+# A 15U four post open frame rack on casters, just inside the loft's attic door, in the corner by the east wall. The corner itself is
+# taken by the supply trunk along the north wall, so the rack stands right south of it, facing south to the door. It is as deep as
+# the open attic door allows (the leaf parks along the east side, its free edge at y 19.5). The owner's rack is adjustable and he may
+# put two side by side: the second would stand west of this one, 9 in further out because of the master shower exhaust's drop.
+# It stood at the west end of the walkway from 11/20 to 12/22/2026.
+RACK = [23.6, 32.5, 26.0]                         # W x H x D in: 15U of rails, 26-1/4 in, plus the frame and 3 in casters
+RACK_PAD = [26.0, 0.75, 27.0]                     # 3/4 in plywood pad under it, W x T x D in
+RACK_X, RACK_YB = 41.33, 17.15                    # centre, back edge (the trunk's south side is at y 17.06)
+RACK_YF = RACK_YB + RACK[2] / 12
+RACK_HOLE = [0.0, 17.0]                           # its cable hole through the deck, in from the centre and the back edge: under the rack, south of the solid truss ends
 _rack_top = RACK_PAD[1] + RACK[1]
 RACK_HEAD = min(roof_under(RACK_YB), roof_under(RACK_YF)) - DECK - _rack_top / 12      # clearance over the top at its low edge
 assert RACK_HEAD > 4 / 12, RACK_HEAD
-items.append(dict(id="server_rack", name="Server rack", category="Network", system="lowvolt.network", room=_rs["room"].split(",")[0], layer="mechanical",
-    builder="server_rack", size=RACK, pad=RACK_PAD, at=[RACK_X, RACK_YB, DECK], facing=_rs["facing"], units=22,
-    gear=[[22, 1, "patch", "24 port Cat 6 patch panel"], [21, 1, "switch", "24 port network switch"], [20, 1, "manager", "Cable manager"],
-          [18, 1, "router", "Router or firewall"], [16, 1, "shelf", "Shelf: modem or ONT, mini PCs"], [13, 2, "server", "2U server"],
-          [10, 4, "nas", "4U storage server"], [2, 2, "ups", "2U UPS"]],
-    info=dict(model="22U four post open frame rack on casters, 19 in rails, about 24 W x 32 D x 46-1/2 H in (ASSUMED, any 12U to 22U fits here)",
+items.append(dict(id="server_rack", name="Server rack", category="Network", system="lowvolt.network", room="Attic", layer="mechanical",
+    builder="server_rack", size=RACK, pad=RACK_PAD, at=[RACK_X, RACK_YB, DECK], facing=180, units=15, hole=RACK_HOLE,
+    gear=[[15, 1, "patch", "24 port Cat 6 patch panel"], [14, 1, "switch", "24 port network switch"], [13, 1, "router", "Router or firewall"],
+          [11, 4, "nas", "4U storage server"], [2, 2, "ups", "2U UPS"]],
+    info=dict(model="15U four post open frame rack on casters, 19 in rails, about 24 W x 26 D x 32-1/2 H in (ASSUMED, the owner's own rack is adjustable)",
         price=PRICE_PRIVATE,
-        specs=[["Size", "22U, half of a full 42U rack. Rails adjust for gear 22 to 40 in deep"],
-               ["Headroom", f"About {RACK_HEAD * 12:.0f} in over the top at its low (north) edge, {(roof_under(RACK_YB) - DECK) * 12 - _rack_top:.0f} in at the back"],
-               ["Service", "About 3 ft clear in front (the walkway); casters let it roll out to reach the back"],
-               ["Power", "Its own 20 A circuit to a receptacle on the wall beside it, through a 2U UPS"],
-               ["Cables", "Home runs drop straight down into the wall under its back, then to every data jack"],
-               ["Gear shown", "Example only, for scale: patch panel, switch, router, servers, shelf, UPS"]],
-        notes=["Why here: it is the tallest part of the walkway's floor that nothing else needs, so it blocks no path (the heat pump aisle is about 4 ft west of it) and "
-               "the walkway in front of it is its service space. You reach it from the loft access by walking the length of the walkway, never stepping over a duct.",
-               "Cables: the wall between bedroom 3 and the utility room runs right under its back edge, so the home runs go down through that wall's top plate "
-               "(a 2 in grommet or a short sleeve) and the utility room, where the internet service and the electrical panel are most likely to land, is one wall away. "
-               "Leave a pull string and a spare sleeve for later.",
-               "Heat: a small home rack gives off roughly 200 to 600 W all the time. The attic is inside the conditioned envelope but has no return of its own, so "
-               "that heat mostly sits up here. The heat pump water heater's intake is about 4 ft south, over the return duct, and it pulls attic air whenever it "
-               "runs, which turns some of the rack's heat into hot water. If the gear grows, the easy fix is a small return grille in the side of the main return's "
-               "drop box right behind the rack (a question for the architect, it changes the duct balance).",
-               "Weight: a loaded 22U rack can reach 300 to 500 lb on about 4 sq ft. The plywood pad spreads it across the trusses at x 8.7 and 10.7; ask the truss maker "
-               "what concentrated load the attic deck takes before loading it heavily.",
-               "Headroom is crouching height (about 4-1/2 ft at the front rising to 5-1/2 ft at the back), fine for a rack you work on kneeling. The other spot looked at, "
-               "over the utility room, has standing room but means climbing over the 14 in tall main return duct to reach it.",
+        specs=[["Size", "15U, 26 in deep. The final size is still open"],
+               ["What fits", f"Up to about {(roof_under(RACK_YB) - DECK) * 12 - 4:.0f} in tall in all (18U) and 26 in deep with the attic door open"],
+               ["Headroom", f"About {RACK_HEAD * 12:.0f} in over the top at its low (north) edge, {(roof_under(RACK_YF) - DECK) * 12 - _rack_top:.0f} in at the front"],
+               ["Service", "About 3 ft clear in front, to the loft wall. Shut the attic door behind you, or its open leaf stands in front of the rack's east half"],
+               ["Power", "Its own 20 A circuit (A1) to an outlet with four plugs, through a 2U UPS"],
+               ["Cables", "Home runs drop through the deck under it and run west along the truss space"],
+               ["Gear shown", "Example only, for scale: patch panel, switch, router, server, desktop, UPS"]],
+        notes=["Moved here from the west end of the walkway (owner, 12/22/2026: the northeast corner of the attic). The supply trunk fills the corner itself, "
+               "so the rack stands just south of it by the east wall.",
+               "Two side by side: a second one fits to the west, about 9 in further out to clear the master shower exhaust, and leaves about 2 ft to walk past between it and the loft wall.",
+               "You kneel at it: the attic is about 3-1/2 ft high at its back and 4-1/2 ft at its front.",
+               "Heat: a small home rack gives off roughly 200 to 600 W all the time, more with the desktop in it. This end of the attic is far from the heat pump water heater, which used to "
+               "draw the rack's warm air in, and it is beside the master bedroom and loft. A small transfer grille or fan may be wanted if it runs warm (ask the HVAC designer).",
+               "Noise: it stands over the master closet and beside the master bedroom's attic wall, so quiet fans matter more here than at the west end.",
+               "Weight: a loaded 15U rack can reach 200 to 350 lb. The plywood pad spreads it over two trusses close to their bearing on the master bedroom wall; ask the truss maker what it takes.",
                "For Home Assistant later: a UPS with a network card or USB reports power and runtime, and a temperature sensor on the rack shows how warm the attic gets."],
-        placement=_rs["where"])))
+        placement="Attic, northeast corner: beside the east wall, just inside the attic door from the loft, facing south.")))
 # ------------------------------------------------------------------ heat pump condensate to the washer drain (owner, 12/3 and 12/6/2026)
 # The owner wants the condensate in the laundry's washer drain. It cannot fall there by gravity: under the unit the truss space
-# is full of the south supply main and the bedroom return, and on the deck the return plenum, the main return and the rack
+# is full of the south supply main and the bedroom return, and on the deck the return plenum and the main return
 # are in the way. So a mini condensate pump sits on the deck beside the EZ-Trap at the unit's drain end, and a 3/8 in tube
 # rises over the unit, runs east along the attic side of the clerestory wall just under the roof, and drops in that wall
 # (it is one 2x6 wall from the slab up through the attic) to a recessed washer outlet box behind the combo washer dryer.
@@ -1622,7 +1624,7 @@ CD = 0.5                                           # 3/8 in tube, in (drawn a li
 CT_X = HP_X - 21.7 / 12 - 0.5                      # the drain stub's end, 6 in west of the cabinet
 CT_Z = HP_Z + 1.5 / 12
 CL_Z1, CL_Z2 = HP_Z + 23.5 / 12, round(roof_under(22.15) - 0.2, 3)   # over the unit, then just under the roof
-CL_X1, CL_Y1, CL_Y2 = 8.3, 22.9, 22.15            # up west of the rack's pad, then north of the clerestory wall's attic face (y 22.36)
+CL_X1, CL_Y1, CL_Y2 = 8.3, 22.9, 22.15            # up west of the main return, then north of the clerestory wall's attic face (y 22.36)
 WB_X = bay(28.0)                                   # washer box: the truss bay over the washer's right half
 WB_Y = built_face(22.408, "y", WB_X)               # laundry face of the wall
 WB_Z = 42 / 12                                     # box centre
@@ -1637,7 +1639,7 @@ items += [
                ["Safety", "High water switch wired to the heat pump's thermostat circuit, so the unit stops cooling if the pump fails"],
                ["Tube", "3/8 in vinyl or PE tube, about 40 ft"]],
         notes=["Why a pump: the owner asked for the condensate to go to the washer drain in the laundry (12/3/2026), and no gravity route reaches it. "
-               "The truss space under the unit holds the 12 x 10 south supply main and the 10 in bedroom return, and on the deck the return plenum, the main return and the rack block a sloped line.",
+               "The truss space under the unit holds the 12 x 10 south supply main and the 10 in bedroom return, and on the deck the return plenum and the main return block a sloped line.",
                "The unit sits on a 6-1/2 in pad for the EZ-Trap. A mini pump's reservoir is only about 2 in tall, so the trap's outlet still falls into it; a tank style pump's inlet would be too high.",
                "No pump option: the utility room floor drain is right below the unit, so a 3/4 in line straight down the wall would drain by gravity.",
                "Over a finished ceiling a secondary drain pan under the unit, with its own float switch, is still the usual code answer."],
@@ -1665,10 +1667,10 @@ runs.append(dict(id="hp_cond_line", name="Condensate line", category="HVAC", sys
     points=[CP_OUT, [CP_OUT[0], CP_OUT[1], CL_Z1], [CP_OUT[0], CL_Y1, CL_Z1], [CL_X1, CL_Y1, CL_Z1], [CL_X1, CL_Y1, CL_Z2], [CL_X1, CL_Y2, CL_Z2],
             [WB_X, CL_Y2, CL_Z2], [WB_X, CL_Y2, DECK + 0.5], [WB_X, round(WB_WALL, 3), DECK + 0.5]],
     info=dict(model="3/8 in condensate tube from the pump to the washer box",
-        specs=[["Route", "Up beside the unit, over its north end, east to the rack, up under the roof, east about 20 ft along the attic side of the clerestory wall, "
+        specs=[["Route", "Up beside the unit, over its north end, east past it, up under the roof, east about 20 ft along the attic side of the clerestory wall, "
                          "down to the deck and into the wall, then down the stud bay to the washer box"],
                ["Length", "About 40 ft"], ["Ends", "Over the washer standpipe with an air gap, so the drain can never back up into the tube"]],
-        notes=["Held up under the roof so it never crosses the walkway or the front of the rack. Insulate the part on the deck if the attic gets cold enough to freeze it; "
+        notes=["Held up under the roof so it never crosses the walkway or the totes. Insulate the part on the deck if the attic gets cold enough to freeze it; "
                "the attic sits inside the insulated roof, so it should not.", "Route is ASSUMED; the duct installer or plumber may pick a shorter one."])))
 runs.append(dict(id="hp_cond_drop", info_of="hp_cond_line", dia=CD, mat="condensate", in_wall=True,
     points=[[WB_X, round(WB_WALL, 3), DECK + 0.5], [WB_X, round(WB_WALL, 3), round(WB_Z + 3 / 12, 3)]]))
@@ -1756,18 +1758,19 @@ runs.append(dict(id="service_feed", name="Service feed, meter to panel", categor
                "Cable type, entry height and the bend radius are ASSUMED until the electrician weighs in."])))
 
 items.append(dict(id="server_rack_outlet", name="Server rack outlet, four plugs", category="Outlet", system="electrical", room="Attic", layer="electrical",
-    builder="outlet", gangs=2, size=[4.56, 4.5, 0.3], at=[round(built_face(11.664, "x", 23.1) + (-0.024 if CFG["ceilings"].get("attic_side_drywall", True) else 0.0485), 4), 23.1, DECK + 1.5], facing=270,
+    builder="outlet", gangs=2, size=[4.56, 4.5, 0.3], at=[42.02, round(built_face(22.41, "y", 42.02) - (0.0485 if not CFG["ceilings"].get("attic_side_drywall", True) else 0), 4), DECK + 1.5], facing=0,
     info=dict(model="Two 20 A duplex receptacles in one box (four plugs), on the rack's own circuit (ASSUMED)",
         specs=[["Height", "18 in above the attic deck"], ["Circuit", "Dedicated 20 A, 120 V: nothing but the rack on this breaker (owner, 12/22/2026)"]],
-        notes=["Not on U-12: added for the server rack (owner, 11/20/2026). On the attic side of the wall east of the rack, just north of the main return grille. "
+        notes=["Not on U-12: added for the server rack (owner, 11/20/2026), moved with it to the northeast corner (12/22/2026). On the stud wall between the attic door and the east wall, "
+               "about 3 ft in front of the rack, because the east wall itself is a SIP. "
                "The UPS plugs in here and everything in the rack plugs into the UPS. Four plugs instead of two (owner, 12/22/2026)."],
-        placement="Attic, wall east of the server rack.")))
+        placement="Attic, on the wall just east of the attic door.")))
 
 # ------------------------------------------------------------------ study desktop in the attic rack (owner, 11/29/2026)
 # His desktop PC moves into a 4U rack mount case in the server rack, and its three 4K screens, USB and network come down to the study
 # desk through one 2 in ENT conduit (blue flexible tubing) with a pull string. It rises in the stud bay the east low return stack used to fill,
-# then follows the old route of that stack's flex run through the truss webs to
-# the rack and comes up through the deck under the rack's back. Fiber cables do not care about the length (about 55 to 60 ft).
+# runs south in one truss bay past the solid truss ends, then east along the bottom chords, under the closet and master bath ducts, to the
+# rack in the attic's northeast corner (moved with it 12/22/2026; it ran 55 to 60 ft to the west end before) and up through the deck under it.
 if PC_ATTIC:
     _t = sorted(x for x in truss_xs((22.6, 10.0, 31.4, 16.0)))
     _cw = CFG["floor_trusses"].get("chord_w_in", 3.5) / 24 + 1.3 / 12          # half a chord plus the conduit's radius
@@ -1775,17 +1778,17 @@ if PC_ATTIC:
     _tb = next((a + _cw, b - _cw) for a, b in zip(_t, _t[1:]) if a + _cw < _sb[1] and b - _cw > _sb[0])
     XC = round((max(_sb[0], _tb[0]) + min(_sb[1], _tb[1])) / 2, 3)             # in both the stud bay and the truss bay above it
     ZBOX = 1.5                                                                  # box centre 18 in up, behind the desk
-    YRK = round(RACK_YB - 0.9, 2)                                               # comes up under the rack's back, inside its frame
+    XPC, YPC, ZPC = 28.875, round(SVC_YX + 0.22, 3), CEIL + 0.225                # west side of the living 2 supply's bay; just south of the service feed, where the 8 in ducts are flat ovals; on the bottom chords
+    XUP = RACK_X - 0.4                                                          # up through the deck under the rack
     runs.append(dict(id="study_pc_conduit", name="Desktop cable conduit", category="Low voltage", system="lowvolt.av", dia=2.4, mat="ent",
-        points=[[XC, 10.8, CEIL + 0.11], [XC, 10.8, ZT],   # the drop inside the wall to the box is not drawn (the pipe check counts any run in a wall as a clash)
-                [XC, YS2, ZT], [XSR + 0.26, YS2, ZT], [XSR + 0.26, YBW, ZT], [bay(10.7), YBW, ZT],
-                [bay(10.7), YRK, ZT], [bay(10.7), YRK, DECK + 0.25]],
+        points=[[XC, 10.8, CEIL + 0.11], [XC, 10.8, ZPC],   # the drop inside the wall to the box is not drawn (the pipe check counts any run in a wall as a clash)
+                [XC, YS2, ZPC], [XPC, YS2, ZPC], [XPC, YPC, ZPC], [XUP, YPC, ZPC], [XUP, YPC, DECK + 0.2]],
         info=dict(model="2 in ENT flexible conduit with a pull string, study desk to the attic rack",
             price=PRICE_PRIVATE,
             specs=[["Carries", "Three fiber DisplayPort or HDMI cables (one per 4K screen), one fiber USB 3 cable, two Cat 6 (network and a remote power button)"],
-                   ["Length", "About 55 to 60 ft from the box to the rack. Buy 75 ft (about 23 m) cables"],
-                   ["Route", "Up the study's south wall in the bay the east low return stack used to fill, through the top plate, then the old route of that stack's flex run through the truss webs to the rack"],
-                   ["Ends", "Low 2-gang box with a brush plate behind the desk; open end under the rack's back with a bushing"]],
+                   ["Length", "About 32 ft from the box to the rack. Buy 50 ft (about 15 m) cables"],
+                   ["Route", "Up the study's south wall in the bay the east low return stack used to fill, through the top plate, south in one truss bay, then east along the bottom chords to the rack"],
+                   ["Ends", "Low 2-gang box with a brush plate behind the desk; open end under the rack with a bushing"]],
             notes=["Why (owner, 11/29/2026): the desktop lives in a rack mount case in the attic rack, so the study is quiet and carries no computer heat. "
                    "That let the study drop one supply register and one low return.",
                    "Fiber display cables are plain cables with glass inside: no lag and full 4K at high refresh. They carry no power, so the USB cable ends in a powered hub under the desk. "
@@ -2281,7 +2284,7 @@ def _roof_under(y):
     return (_R["north_wall_height"] + y * _PN) if y <= YC2 else (_R["south_wall_height"] + (_HD - y) * _PS)
 # Attic lights (owner, 12/22/2026: a couple of lights along the ceiling): two over the deck where the roof is high, one by the heat
 # pump and ERV so they can be serviced. On the attic switch beside the loft's attic door. Positions ASSUMED.
-for _k, (_x, _y, _what) in enumerate([(21.0, 20.4, "middle of the attic"), (33.5, 20.4, "east end, by the attic door"), (8.2, 27.3, "by the heat pump and the server rack")]):
+for _k, (_x, _y, _what) in enumerate([(21.0, 20.4, "middle of the attic"), (33.5, 20.4, "east end, by the attic door"), (8.2, 27.3, "by the heat pump")]):
     light(f"attic_light_{_k + 1}", "Attic light", "Attic", "can_light", [7.9, 0.5], [_x, _y, round(_roof_under(_y) - 0.02, 3)], 0,
           "Plain LED shop or wafer fixture, 4000 K, about 2,000 lm (ASSUMED)", [["Light", "About 2,000 lm, 4000 K"], ["Where", f"Underside of the roof, {_what}"], ["Control", "Attic switch by the loft's attic door"]],
           ["Not on U-12. Added because the attic had a switch but no light (owner, 12/22/2026)."], slope=round(-_PN, 4), lumens=2000)

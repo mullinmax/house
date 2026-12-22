@@ -407,13 +407,13 @@ MAT = {"14 AWG": ("nm14", 0.42, "14/2 NM-B (white sheath)"), "12 AWG": ("nm12", 
 # ------------------------------------------------------------------ trunks
 # Home runs share trunks, the way an electrician bundles them (owner, 12/22/2026: bundle parallel runs, use the structure):
 #   riser   up out of the panel into the truss bay over it,
-#   trunk   east and west along the bottom chords at y 18.35, through the open webs. That line is south of every solid
-#           truss end (they stop by y 17.5), like the service feed beside it,
+#   trunk   east and west along the bottom chords at y 18.55, through the open webs. That line is south of every solid
+#           truss end (they stop by y 17.5), like the service feed and the study's cable conduit beside it,
 #   branch  north or south inside one truss bay (parallel to the trusses, nothing to cross) to the wall where the
 #           cable leaves the truss space.
 # Past the branch each circuit hops room to room through the ceiling and wires each room's boxes in order around
 # its walls.
-TRUNK_Y = 18.35
+TRUNK_Y = 18.55
 G0X = E["trusses"]["grid_x0"]
 BAYS = [round(G0X + (k + 0.5) * 16 / 12, 3) for k in range(32)]
 PNL_BAY = min(BAYS, key=lambda b: abs(b - PNL["at"][0]))
@@ -449,16 +449,13 @@ def trunk(target, start=None, ty0=None, off=0.0):
         top = [PNL["at"][0], PNL_WALL_Y, PNL_TOP]
         pts = [top, [top[0], PNL_WALL_Y, Z_TRUSS], [PNL_BAY, PNL_WALL_Y, Z_TRUSS], [PNL_BAY, ty0, Z_TRUSS]]
     else:
-        pts = [start, [start[0], start[1], Z_TRUSS]]
-        if bx > 11.3 or bx < 8.6:
-            pts.append([start[0], ty0 if bx > 11.3 else start[1], Z_TRUSS])
+        pts = [start, [start[0], start[1], Z_TRUSS], [start[0], ty0, Z_TRUSS]]
     if tx < 8.6 and ty < YC - 0.5:
         # The 10 in return at x 8 and the supply main at x 2.7 fill the truss depth, so nothing passes under or over them:
         # cables for the west side drop into wall B's studs, go under both and come back up in their own bay.
         if bx in (BAYS[1], BAYS[5]):                 # those two bays hold the ducts themselves
             bx = BAYS[0] if bx == BAYS[1] else BAYS[4]
-        if start is None:
-            pts += [[BAYS[6], ty0, Z_TRUSS]]
+        pts += [[BAYS[6], ty0, Z_TRUSS]]
         x9 = pts[-1][0]
         pts += [[x9, WALL_B_Y, Z_TRUSS], [x9, WALL_B_Y, Z_WALL_B], [bx, WALL_B_Y, Z_WALL_B], [bx, WALL_B_Y, Z_TRUSS], [bx, by, Z_TRUSS]]
     else:
@@ -598,7 +595,8 @@ E["wiring"] = wiring
 # Cat6 home runs from the attic rack, drawn like the power circuits but on their own trunk line and in other bays: low
 # voltage cable stays apart from power (NEC 800.133 wants 2 in; the trunks here are over a foot apart) and crosses it square.
 NET = runpy.run_path(os.path.join(ROOT, "tools", "electrical", "network.py"))["DROPS"]
-RACK = [10.45, 21.6, DECK + 0.9]                     # behind the rack, down through the deck
+_rk = items["server_rack"]
+RACK = [round(_rk["at"][0] + _rk["hole"][0] / 12, 3), round(_rk["at"][1] + _rk["hole"][1] / 12, 3), DECK + 0.2]   # under the rack, down through the deck (site/equipment.js draws the bundle to here)
 NET_Y = 19.95
 PWR_PORTALS, PORTALS[:] = PORTALS[:], [BAYS[7], BAYS[30]]   # one bay over from the power crossings
 CLIMB[BAYS[7]] = 7.94                                # the kitchen's third register sits in the crossing's bay
@@ -620,9 +618,7 @@ for k_n, dr in enumerate(NET):
         f, stub = [min(max(f[0], 0.2), _HW - 0.2), f[1], f[2]], [[items[did]["at"][0], f[1], f[2]]]
     if items[did]["builder"] == "ceiling_ap":
         f = [f[0], f[1], f[2] + 0.15]
-    if dr["tag"] == "ZB":
-        paths = [[[RACK[0] - 0.4, 22.7, 12.17], [f[0], 22.7, 12.17], f]]
-    elif items[did]["at"][0] > _HW + 1:              # garage: the loft floor, out in the breezeway roof beside the feeder
+    if items[did]["at"][0] > _HW + 1:              # garage: the loft floor, out in the breezeway roof beside the feeder
         ex = [GAR_X0 + 0.4, 28.6, 11.3]
         tr = trunk([41.0, 28.6], RACK, NET_Y)
         paths = [tr + [[tr[-1][0], 28.6, 11.3], ex, [ex[0], ex[1], Z_GARAGE]], leg([ex[0], ex[1], Z_GARAGE], f, plane)]
