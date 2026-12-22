@@ -21,7 +21,10 @@ from make_white_oak import N, pnoise, splat
 TILE_MM = 500.0
 MMPX = wo.MMPX = TILE_MM / N     # pnoise and splat work in mm through the module's scale
 
-RGB = (203, 146, 90)           # mean sRGB of the face
+# Mean sRGB of the face. The photos read (203, 146, 90) against the paper, but the phone's contrast curve deepens a wood's
+# colour and the walkthrough's tone mapping does it again, so it is eased back until the walkthrough lands inside the range
+# of the photos (about 185, 130, 80 on screen beside a white of 215).
+RGB = (201, 157, 105)
 BOARDS = 5
 
 
