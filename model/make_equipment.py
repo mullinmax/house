@@ -2696,61 +2696,46 @@ _strap_return_stacks()
 
 _follow_drywall()
 
-# ------------------------------------------------------------------ Starlink dish at the west wall (PLANNED, owner 12/22/2026)
-# The north roof falls to the north at 17.7 degrees, which is within about 2 degrees of the 20 degree tilt the dish's own stand
-# gives it, so a dish lying parallel to the roof is already aimed. "at" is the point on the roof surface (extended past the
-# edge for the wall spot) under the dish's centre; the builder tilts everything by "slope" about it.
+# ------------------------------------------------------------------ Starlink dish on a post in the west yard (PLANNED, owner 12/22/2026)
 SL = CFG.get("starlink", {})
 if SL.get("enabled"):
-    _R = CFG["roof"]
-    _slope = _R["north_pitch"] / 12
-    _deg = math.degrees(math.atan(_slope))
-    SLY, (_sw, _sl, _st) = SL["y"], SL["size_in"]
-    _top = _R["north_wall_height"] + SLY * _slope + _R["panel_thickness"]      # roof surface at the dish
-    _rake = -_R["overhang"] - 0.1                                              # outside face of the west fascia
-    SL_ROOF = SL["spot"] == "roof"
-    if SL_ROOF:
-        _sp = _R["seam_spacing_in"] / 12
-        _s0, _s1 = (-_R["overhang"] + _sp * (k + 0.5) for k in SL["seams"])
-        SLX, SL_OFF = (_s0 + _s1) / 2, SL["standoff_in"]
-        SL_EX = dict(rail=round((_s1 - _s0) * 12, 2))
-    else:
-        SLX, SL_OFF = _rake - 0.125 - _sw / 24, 1.0
-        SL_EX = dict(arm=round((-0.12 - SLX) * 12, 2), drop=round((_R["panel_thickness"] + 0.45) * 12, 2))
-    SL_HOLE = [-0.12, SLY + (0.0 if SL_ROOF else 0.45), round(_top - _R["panel_thickness"] - 0.5, 3)]                  # cable hole through the wall, close under the overhang
-    items.append(dict(id="starlink_dish", name="Starlink dish", category="Network", system="lowvolt.network", room="Exterior", layer="mechanical",
-        builder="starlink", size=[_sw, _sl, _st], at=[round(SLX, 3), SLY, round(_top, 3)], facing=0, slope=round(_slope, 4), standoff=SL_OFF, **SL_EX,
+    from grade import ground
+    (SLX, SLY), (SLE_Y, SLE_Z), (SLP_X, SLP_Z) = SL["post"], SL["entry"], SL["psu"]
+    _gz, _gw, _bury = ground(SLX, SLY), ground(-0.6, SLE_Y), SL["bury_in"] / 12
+    _n = 12                                                                    # the trench follows the ground
+    _trench = [[SLX + (-0.35 - SLX) * k / _n, SLY + (SLE_Y - SLY) * k / _n] for k in range(_n + 1)]
+    _trench = [[x, y, (ground(x, y) if k < _n else _gw) - _bury] for k, (x, y) in enumerate(_trench)]
+    SL_BURIED = [[SLX, SLY, _gz + SL["post_height_in"] / 12 - 0.1]] + _trench + [[-0.35, SLE_Y, SLE_Z]]
+    SL_INSIDE = [[-0.35, SLE_Y, SLE_Z], [0.58, SLE_Y, SLE_Z], [0.58, SLE_Y, 8.6], [SLP_X, SLE_Y, 8.6], [SLP_X, UN + 0.06, 8.6], [SLP_X, UN + 0.06, SLP_Z + 0.63]]
+    _len = lambda q: sum(math.dist(u, v) for u, v in zip(q, q[1:]))
+    SL_LEN = _len(SL_BURIED) + _len(SL_INSIDE) + 10
+    _bits = "Trench about %d ft" % round(_len(_trench))
+    items.append(dict(id="starlink_dish", name="Starlink dish on a post", category="Network", system="lowvolt.network", room="Yard", layer="mechanical",
+        builder="starlink", size=SL["size_in"], at=[SLX, SLY, round(_gz, 3)], facing=0, tilt=SL["tilt_deg"], post=[SL["post_height_in"], SL["post_dia_in"]],
         info=dict(model="Starlink Standard 4 (PLANNED, only if Starlink wins over the cellular service)",
-            specs=[["Size", "23.4 x 15.1 x 1.6 in, 6.4 lb. The smaller V5 (15.1 x 12 x 1.3 in, 2.4 lb) fits the same spot"],
-                   ["Aim", f"North, tilted {_deg:.1f} degrees by lying parallel to the roof"], ["View", "110 degree cone"],
-                   ["Mount", "Two rails on four seam clamps, no holes in the roof" if SL_ROOF else "Black steel arm and post on the west wall, outside the roof edge"],
-                   ["Cable", "49 ft Starlink cable (comes with it), through the west wall to its power supply just inside the attic, then Cat6 to the server rack"],
-                   ["Power", "75 to 100 W on average (V5: 35 to 50 W)"]],
-            notes=["PLANNED. Spot, mount and cable route are ASSUMED until the owner confirms them.",
-                   "The dish has no motor: the Starlink app shows how far off its aim is and warns past about 5 degrees. The common stand holds it at about 20 degrees, so the roof's slope is close. Check it in the app before the clamps are tightened for good.",
-                   "Leave the white face bare. Paint, film or a cover over it can weaken the signal and the snow melt.",
-                   "Scan the sky from the real spot with the Starlink app before ordering a mount: the trees in this model come from lidar and may have grown.",
-                   "Whoever installs it should ground the mount and the cable the way the electrical code asks for an outdoor antenna.",
-                   "The same wall sleeve can carry the cable of an outdoor cellular antenna instead."],
+            specs=[["Size", "23.4 x 15.1 x 1.6 in, 6.4 lb. The smaller V5 (15.1 x 12 x 1.3 in, 2.4 lb) fits the same post"],
+                   ["Aim", f"North, tilted about {SL['tilt_deg']:g} degrees; the Starlink app sets the exact aim"], ["View", "110 degree cone"],
+                   ["Post", f"1-1/2 in steel pipe, {SL['post_height_in'] / 12:g} ft above ground, in a concrete footing below frost (about 3 ft)"],
+                   ["Line", f"{_bits} at {SL['bury_in']:g} in deep, conduit all the way. About {SL_LEN:.0f} ft of cable from dish to power supply, slack included; Starlink sells a 45 m (147 ft) one"]],
+            notes=["PLANNED (owner, 12/22/2026: a post in the yard to the west with a buried line, instead of on the house). The exact spot and height are ASSUMED.",
+                   "The buried line is Starlink's own cable, which carries the dish's power. It is not made to be buried bare, so it goes in conduit big enough to pull its plugs through, with a pull string.",
+                   "A second conduit or a spare Cat6 in the same trench costs little and would serve a cellular receiver on the same post.",
+                   "The conduit leaves room beside the geothermal trench (which leaves the house a few feet further north) and never crosses it. The traced loops and septic laterals are from drone photos, so have the lines marked before digging.",
+                   "An outdoor metal post and its cable need grounding and surge protection where the line enters the house. Ask the electrician.",
+                   "Scan the sky from the real spot with the Starlink app before digging: the trees in this model come from lidar and may have grown."],
             links=[["Standard 4 spec sheet", "https://www.speedcast.com/wp-content/uploads/2026/05/Speedcast-specification_sheet_standard4-minirouter-May2026.pdf"],
                    ["V5 spec sheet", "https://starlink.com/public-files/specification_sheet_starlink_V5.pdf"]],
-            placement=(f"High roof, one panel in from the west edge, {SLY:g} ft from the north wall." if SL_ROOF else f"West wall, just outside the roof edge, {SLY:g} ft from the north wall."))))
-    items.append(dict(id="starlink_psu", name="Starlink power supply", category="Network", system="lowvolt.network", room="Attic", layer="mechanical",
-        builder="generic", size=[3.9, 7.6, 1.4], at=[0.5417, SLY, 14.85], facing=90,
-        info=dict(model="Starlink power supply (PLANNED)", specs=[["Size", "7.6 x 3.9 x 1.4 in"], ["Power", "120 V, needs an outlet beside it"], ["Out", "Ethernet to the router in the rack"]],
-            notes=["PLANNED, only if Starlink wins over the cellular service. Spot ASSUMED.", "Kept at the west wall so the dish's 49 ft cable reaches wherever the rack stands."],
-            placement="Inside face of the attic's west wall, under the cable hole and above the ERV's exhaust duct.")))
-    # the outdoor end of the cable: from under the dish to the wall hole. The indoor part is on the Ethernet layer (make_wiring.py)
-    if SL_ROOF:                                                                # along the pan, over the roof edge, back under the overhang
-        _z = _top + 0.03
-        _under = _top - _R["panel_thickness"] - 0.17
-        _pts = [[SLX, SLY, _z + 0.2], [SLX, SLY, _z], [_s0 + 0.12, SLY, _z], [_s0 + 0.05, SLY, _z + 0.1], [_s0 - 0.05, SLY, _z + 0.1], [_s0 - 0.12, SLY, _z], [-0.333 + 0.12, SLY, _z], [-0.333 + 0.05, SLY, _z + 0.1],
-                [-0.333 - 0.05, SLY, _z + 0.1], [-0.333 - 0.12, SLY, _z], [_rake + 0.1, SLY, _z + 0.05], [_rake - 0.02, SLY, _z + 0.05], [_rake - 0.02, SLY, _under], [SL_HOLE[0], SLY, _under], SL_HOLE]
-    else:                                                                      # down the post and back along the arm
-        _za = _top - _R["panel_thickness"] - 0.45 - 0.1
-        _pts = [[SLX, SLY + 0.1, _top], [SLX, SLY + 0.1, _za], [SL_HOLE[0], SLY + 0.1, _za], [SL_HOLE[0], SL_HOLE[1], _za], SL_HOLE]
-    runs.append(dict(id="starlink_lead", info_of="starlink_dish", dia=0.3, mat="nm8", points=[[round(v, 3) for v in p] for p in _pts]))
-
+            placement=f"West yard, about {round(-SLX)} ft west of the house and {round(SLY - 52)} ft south of its southwest corner.")))
+    items.append(dict(id="starlink_psu", name="Starlink power supply", category="Network", system="lowvolt.network", room="Utility", layer="mechanical",
+        builder="generic", size=[3.9, 7.6, 1.4], at=[SLP_X, UN, SLP_Z], facing=180,
+        info=dict(model="Starlink power supply (PLANNED)", specs=[["Size", "7.6 x 3.9 x 1.4 in"], ["Power", "120 V, from the utility room's north wall outlet"], ["Out", "Ethernet to the router in the attic rack"]],
+            notes=["PLANNED, only if Starlink wins over the cellular service. Spot ASSUMED.", "In the utility room so the dish's cable reaches wherever the rack stands."],
+            placement="Utility room north wall, above the litter box.")))
+    runs.append(dict(id="starlink_riser", info_of="starlink_dish", dia=1.9, mat="condensate",                     # conduit up the wall, where the line comes in
+        points=[[-0.35, SLE_Y, round(_gw - 0.3, 3)], [-0.35, SLE_Y, SLE_Z], [-0.08, SLE_Y, SLE_Z]]))
+    STARLINK = dict(buried=SL_BURIED, inside=SL_INSIDE, length_ft=round(SL_LEN))
+else:
+    STARLINK = None
 
 out = dict(
     meta=dict(units="plan feet for positions, inches for sizes", generated_by="model/make_equipment.py",
@@ -2758,7 +2743,7 @@ out = dict(
               **FAN_META),
     levels=[dict(id="main", name="Main floor", cut_ft=8.85), dict(id="truss", name="Floor trusses", cut_ft=round(CEIL + TRUSS_IN / 12 - 0.03, 2)),
             dict(id="upper", name="Loft and attic", cut_ft=16.0), dict(id="all", name="Whole house", cut_ft=None)],
-    items=items, runs=runs, ducts=ducts, trusses=trusses)
+    items=items, runs=runs, ducts=ducts, trusses=trusses, **(dict(starlink=STARLINK) if STARLINK else {}))
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "models", "equipment.json")
 with open(path, "w") as f:
     json.dump(out, f, indent=1)

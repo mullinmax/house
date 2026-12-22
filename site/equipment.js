@@ -803,22 +803,16 @@ const BUILD = {
     cyl(g, w * 0.24, 0.12, darkPlastic(), 0, h / 2, d + 0.04, 'z', 24);
     return g;
   },
-  starlink(s, it = {}) {           // Starlink dish lying parallel to the roof (PLANNED). Origin on the roof surface under its centre, tilted to the slope
-    const [w, l, t] = s, g = new THREE.Group(), tilt = new THREE.Group(), y0 = it.standoff || 3;
+  starlink(s, it = {}) {           // Starlink dish on a steel post in the yard (PLANNED). Origin on the ground under it, tilted to the front
+    const [w, l, t] = s, g = new THREE.Group(), tilt = new THREE.Group(), [h, dia] = it.post;
     const blk = mat('mount black', 0x1c1d1f, 0.55, 0.3);
-    tilt.rotation.x = Math.atan(it.slope || 0); g.add(tilt);
-    column(tilt, w, t - 0.5, l, greyPlastic(), 0, y0 + (t - 0.5) / 2, 0, 1.2);                               // body
-    column(tilt, w - 0.1, 0.5, l - 0.1, mat('dish face', 0xe6e7e6, 0.45, 0), 0, y0 + t - 0.25, 0, 1.2);      // white face
-    if (it.rail) for (const z of [-l * 0.27, l * 0.27]) {                               // two rails across the pan, a clamp on the seam at each end
-      box(tilt, it.rail + 1.6, 0.8, 1.2, blk, 0, y0 - 0.42, z);
-      for (const x of [-it.rail / 2, it.rail / 2]) box(tilt, 1.5, y0 - 1.0, 1.5, galv(), x, 0.1 + (y0 - 1.0) / 2, z);
-    }
-    if (it.arm) {                  // wall bracket: plate on the siding, arm out under the roof edge, post up to the dish. East is -x here
-      box(g, 0.4, 7, 4, blk, -it.arm + 0.2, -it.drop, 0);
-      box(g, it.arm + 0.4, 1.6, 1.6, blk, -it.arm / 2 + 0.6, -it.drop, 0);
-      cyl(g, 0.8, it.drop + y0 - 0.4, blk, 0, (y0 - 0.4 - it.drop) / 2, 0, 'y', 20);
-      box(tilt, 5, 0.6, 6, blk, 0, y0 - 0.32, 0);
-    }
+    cyl(g, 5, 4, mat('post footing', 0x9a9994, 0.95, 0), 0, -1, 0, 'y', 28);                         // top of the concrete footing, 1 in proud
+    cyl(g, dia / 2, h, blk, 0, h / 2, 0, 'y', 24);
+    cyl(g, dia / 2 + 0.35, 5, greyPlastic(), 0, h - 3.5, 0, 'y', 24);                                // Starlink's pipe adapter
+    tilt.position.y = h + 0.6; tilt.rotation.x = THREE.MathUtils.degToRad(it.tilt || 0); g.add(tilt);
+    box(tilt, 3.6, 1.2, 6, greyPlastic(), 0, -0.5, 0);
+    column(tilt, w, t - 0.5, l, greyPlastic(), 0, (t - 0.5) / 2, 0, 1.2);                               // body
+    column(tilt, w - 0.1, 0.5, l - 0.1, mat('dish face', 0xe6e7e6, 0.45, 0), 0, t - 0.25, 0, 1.2);      // white face
     return g;
   },
   doorbell(s) {                    // wired video doorbell (PLANNED): a dark slim body, a lens and a round button

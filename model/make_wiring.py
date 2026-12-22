@@ -587,6 +587,8 @@ NET_Y = 19.95
 PWR_PORTALS, PORTALS[:] = PORTALS[:], [BAYS[7], BAYS[30]]   # one bay over from the power crossings
 CLIMB[BAYS[7]] = 7.94                                # the kitchen's third register sits in the crossing's bay
 E["items"] = [i for i in E["items"] if not i["id"].startswith("net_")]
+if "starlink_psu" in items:
+    NET = NET + [dict(tag="SL", name="Starlink power supply", cables=1, item="starlink_psu", note="Only if Starlink wins over the cellular service.")]
 network, net_total = [], 0.0
 for k_n, dr in enumerate(NET):
     if "item" in dr:
@@ -628,28 +630,14 @@ for k_n, dr in enumerate(NET):
         info=dict(model=f"{dr['cables']} x Cat6 to the attic rack",
                   specs=[["To", dr["name"]], ["Cables", str(dr["cables"])]] + ([["Power", "PoE from the switch in the rack"]] if dr.get("poe") else []) + [["Length", f"About {L:.0f} ft each"]],
                   notes=notes)))
-# Starlink (PLANNED, owner 12/22/2026): the dish's own 49 ft cable comes in through the west wall high in the attic and stops at
-# its power supply just inside, so it reaches wherever the rack stands. From there plain Cat6 follows the underside of the
-# roof, above every duct, to the rack (RACK above, so it moves with it).
-if "starlink_psu" in {i["id"] for i in E["items"]}:
-    lead, psu = next(r for r in E["runs"] if r["id"] == "starlink_lead")["points"], next(i for i in E["items"] if i["id"] == "starlink_psu")["at"]
-    under_roof = lambda y: _R["north_wall_height"] + y * _R["north_pitch"] / 12 - 0.25
-    hx, hy, hz = lead[-1]
-    rx, ry = RACK[0] - 0.45, min(RACK[1] + 0.4, 22.0)
-    inlet, outlet = [0.65, psu[1] - 0.05, psu[2] + 0.63], [0.65, psu[1] + 0.05, psu[2] + 0.63]
-    for tag, nm, mat, dia, pts, dev, notes in (
-        ("SL", "Starlink cable: dish to its power supply", "nm8", 0.3, [[hx, hy, hz], [0.65, hy, hz], [0.65, inlet[1], hz], inlet], ["starlink_dish", "starlink_psu"],
-         ["This is Starlink's own cable with its own plugs, not Cat6, so the hole has to pass the plug (measure it first, allow about 1 in).",
-          "Slope the hole down toward the outside, leave a drip loop, and seal both ends: it goes through a structural insulated panel."]),
-        ("SLN", "Ethernet: Starlink power supply to the rack", "cat6", 0.25, [outlet, [0.65, outlet[1], hz - 0.1], [0.65, 22.0, under_roof(22.0)], [rx, 22.0, under_roof(22.0)], [rx, ry, under_roof(ry)], [rx, ry, DECK + 2.5]],
-         ["starlink_psu"], ["The same Cat6 can serve a cellular receiver at the west wall instead.", "Clipped along the underside of the roof panels, above the ducts."])):
-        L = length(pts) * 1.1 + (length(lead) + 6 if tag == "SL" else 10)
-        if tag == "SLN":
-            net_total += L
-        network.append(dict(id="wire_" + tag, name=nm, category="Ethernet (planned)", system="low_voltage", layer="ethernet", mat=mat, dia=dia,
-            points=[[round(v, 3) for v in p] for p in pts], paths=[[[round(v, 3) for v in p] for p in pts]], circuit=tag, devices=dev,
-            info=dict(model="Starlink cable (PLANNED)" if tag == "SL" else "1 x Cat6 to the attic rack",
-                      specs=[["Length", f"About {L:.0f} ft" + (" with slack, of the 49 ft in the box" if tag == "SL" else "")]], notes=["PLANNED route, not as built. Pulled by the owner."] + notes)))
+# Starlink's own cable (PLANNED, owner 12/22/2026): from the dish's post under the west yard to its power supply in the utility
+# room. The Cat6 from there to the rack is drop SL above, routed like every other one.
+if "starlink" in E:
+    q = [[[round(v, 3) for v in p] for p in E["starlink"][k]] for k in ("buried", "inside")]
+    network.append(dict(id="wire_SLC", name="Starlink cable: post in the yard to the utility room", category="Ethernet (planned)", system="low_voltage", layer="ethernet",
+        mat="nm8", dia=0.35, points=q[0], paths=q, circuit="SLC", devices=["starlink_dish", "starlink_psu"],
+        info=dict(model="Starlink's own cable, in buried conduit (PLANNED)", specs=[["Length", f"About {E['starlink']['length_ft']} ft with slack, of the 45 m (147 ft) cable"], ["Power", "Carries the dish's power"]],
+                  notes=["PLANNED route, not as built.", "Seal the conduit where it comes through the insulated wall panel, and slope it down toward the yard."])))
 PORTALS[:] = PWR_PORTALS
 CLIMB.clear()
 E["ethernet"] = network
