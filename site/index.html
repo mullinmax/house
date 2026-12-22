@@ -59,8 +59,13 @@ fieldset > label.stack { display: grid; gap: 2px; }
 .layers { display: grid; gap: 2px; }
 .layer { display: grid; grid-template-columns: auto 18px 1fr; gap: 8px; align-items: center; padding: 3px 4px; border-radius: 6px; cursor: pointer; }
 .layer:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.layer.sub { margin-left: 22px; }
-.layer.sub2 { margin-left: 44px; }
+.lrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.lrow > .lexp { position: relative; display: grid; place-items: center; width: 28px; height: 24px; padding: 0; border: 0; background: none; color: var(--muted); }
+.lrow > .lexp:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--fg); }
+.lexp svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lexp[aria-expanded="true"] svg { transform: rotate(90deg); }
+.lexp.changed::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.lkids { display: grid; gap: 2px; margin-left: 22px; }
 .layer.off { opacity: .45; }
 .layer input { accent-color: var(--accent); margin: 0; }
 .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); }
@@ -207,7 +212,9 @@ body.compact #detents button { min-height: 36px; padding: 4px 8px; }
 body.compact details#layers > summary::-webkit-details-marker { display: none; }
 body.compact .layers { grid-template-columns: 1fr 1fr; gap: 2px 8px; }
 body.compact .layer { min-height: 36px; padding: 4px 6px; font-size: .9rem; }
-body.compact .layer.sub { margin-left: 0; }
+body.compact .lgroup.open { grid-column: 1 / -1; }
+body.compact .lkids { margin-left: 12px; padding-left: 6px; border-left: 1px solid var(--line); grid-template-columns: 1fr 1fr; gap: 2px 8px; }
+body.compact #panel .lexp { width: 40px; min-height: 36px; padding: 0; }
 body.compact .layer input { width: 20px; height: 20px; }
 body.compact .biglist { display: grid; gap: 8px; }
 body.compact .biglist button { text-align: left; }
