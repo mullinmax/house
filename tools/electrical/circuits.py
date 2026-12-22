@@ -1,0 +1,121 @@
+"""Draft branch circuit plan: which box sits on which breaker.
+
+Reads site/models/equipment.json (run python3 model/build.py first) and assigns every electrical
+and lighting item to one circuit. Fails if an item is left out or sits on two circuits, so the
+list stays in step with the model. Writes model/data/circuits.json.
+
+Sizes for the heat pump, its electric heat and the garage feeder are ASSUMED until the electrician
+reads the nameplates. Each circuit carries a backup tag for the future off grid system:
+  keep  = stays on the battery (fridge, well, network, heat pump compressor, a light per area)
+  later = can move to the battery panel if the system is big enough
+  shed  = large loads left off the battery (electric heat strips, ovens, EV)
+"""
+import json, sys, pathlib
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+E = json.load(open(ROOT / "site/models/equipment.json"))
+items = {i["id"]: i for i in E["items"]}
+
+def ids(*names):
+    out = []
+    for n in names:
+        if n not in items:
+            sys.exit(f"circuits.py: no item {n} in equipment.json")
+        out.append(n)
+    return out
+
+def o(*nums): return ids(*[f"elec_outlet_{n:02d}" for n in nums])
+def s(*nums): return ids(*[f"elec_switch_{n:02d}" for n in nums])
+def sm(*nums): return ids(*[f"elec_smoke_{n:02d}" for n in nums])
+def L(*names): return ids(*names)
+
+# (id, name, amps, poles, wire, protection, backup, devices, how it gets there, notes)
+C = []
+def c(cid, name, amps, poles, prot, backup, devices, route, note=""):
+    wire = {15: "14 AWG", 20: "12 AWG", 30: "10 AWG", 40: "8 AWG", 50: "6 AWG", 60: "6 AWG", 100: "2 AWG Al SER (ASSUMED)"}[amps]
+    C.append(dict(id=cid, name=name, amps=amps, poles=poles, wire=wire, protection=prot, backup=backup, devices=devices, route=route, note=note))
+
+# ---- 240 V
+c("K1", "Wall oven", 40, 2, "-", "shed", ["oven"], "slab conduit 1 (oven)")
+c("K2", "Induction cooktop", 40, 2, "-", "shed", ["cooktop"] + o(3), "slab conduit 2 (cooktop)",
+  "The 240 V receptacle U-11 draws by the cooktop is taken as the cooktop's own connection.")
+c("M1", "Heat pump water heater", 30, 2, "-", "keep", ["water_heater"], "attic, down the utility room wall")
+c("M2", "Geothermal heat pump (compressor, blower, loop pumps)", 30, 2, "-", "keep", ["heat_pump", "flow_center"], "attic, short run on the deck",
+  "Size from the nameplate (ASSUMED 30 A). The flow center pumps are normally powered from the heat pump's terminal block.")
+c("M3", "Heat pump electric heat, stage 1", 60, 2, "-", "shed", [], "attic, beside M2", "15 kW strip heater: usually two circuits (ASSUMED 60 A + 30 A), read the AXCH151 nameplate.")
+c("M4", "Heat pump electric heat, stage 2", 30, 2, "-", "shed", [], "attic, beside M2")
+c("M5", "Well pump", 15, 2, "-", "keep", ["tank_tee"], "attic, down the utility room wall to the pressure switch", "1/2 HP 240 V submersible through the pressure switch (ASSUMED 15 A).")
+c("G0", "Garage subpanel feeder", 100, 2, "-", "later", [], "see the garage plan",
+  "Feeds the garage subpanel (EV charger, garage outlets and lights, door opener). 100 A ASSUMED; the EV charger set to share power.")
+
+# ---- kitchen (two small appliance circuits minimum, NEC 210.11(C)(1))
+c("K3", "Kitchen counters, west and south walls", 20, 1, "GFCI + AFCI", "later", o(4, 5, 6, 7, 8), "slab conduit 2 into the cooktop base, then the wall behind the counters")
+c("K4", "Kitchen counters, north wall and pantry", 20, 1, "GFCI + AFCI", "later", o(9, 12, 13, 19), "attic over the powder room, down the clerestory wall; the south wall east end from the sink base",
+  "Outlet 9 (south wall, east of the sink) comes off slab conduit 4 in the sink base.")
+c("K5", "Kitchen island and beverage fridge", 20, 1, "GFCI + AFCI", "later", o(10, 11) + ["beverage"], "slab conduit 3 (island)")
+c("K6", "Dishwasher", 20, 1, "GFCI", "later", ["dishwasher"], "slab conduit 4 (sink)")
+c("K7", "Disposal and RO pump", 20, 1, "GFCI", "later", ["disposal", "ro_system"], "slab conduit 4 (sink)")
+c("K8", "Refrigerator", 20, 1, "AFCI", "keep", ["fridge"], "attic over the pantry, down the clerestory wall")
+c("K9", "Range hood", 15, 1, "-", "later", ["hood_insert"], "slab conduit 1 into the oven tower, up its back, between the shelves behind a furred drywall strip (owner)")
+c("K10", "Robot vacuum dock and coffee counter", 20, 1, "GFCI + AFCI", "later", o(77), "attic over the powder room, down the clerestory wall")
+c("P1", "Chest freezer", 20, 1, "GFCI", "keep", ["chest_freezer"] + o(18), "attic over the pantry, down its back wall")
+
+# ---- laundry, utility, attic
+c("U1", "Combo washer dryer", 20, 1, "GFCI + AFCI", "later", ["washer_dryer"] + o(35), "attic, down the laundry south wall", "The maker asks for its own circuit.")
+c("U2", "Laundry receptacles", 20, 1, "GFCI + AFCI", "later", o(33, 34, 62), "attic, down the laundry walls")
+c("U3", "Utility room equipment (UV, softener, recirculation pump)", 20, 1, "GFCI", "keep", o(61) + ["uv_sterilizer", "softener_space", "recirc_pump"], "attic, down the utility room walls")
+c("A1", "Server rack", 20, 1, "-", "keep", ["server_rack_outlet", "server_rack"], "attic deck, a few feet from the panel bay", "Through the rack UPS.")
+c("A2", "Attic mechanical (ERV, condensate pump, makeup air fan and damper)", 20, 1, "-", "keep", ["erv", "condensate_pump"] + o(63, 64), "attic deck")
+c("A3", "Attic receptacles and lights", 15, 1, "AFCI", "later", o(70, 71, 72, 73, 74, 75) + s(32), "attic deck")
+
+# ---- baths (NEC 210.11(C)(3): a 20 A circuit for bathroom receptacles)
+c("B1", "Master bath receptacles", 20, 1, "GFCI", "later", o(15, 16, 24, 25, 26, 27), "loft floor truss space over the master bath, down its walls")
+c("B2", "Hall bath and powder room receptacles", 20, 1, "GFCI", "later", o(17, 14), "attic, down the bedroom hall north wall and the powder room wall")
+c("B3", "Master bath and master closet lights", 15, 1, "AFCI", "later",
+  L("can_light_15", "sconce_bath1_m", "sconce_bath1_n", "sconce_bath1_s", "shower_niche_led", "shower_wash_e1", "shower_wash_e2", "shower_wash_e3",
+    "shower_wash_w1", "shower_wash_w2", "shower_wash_w3", "can_light_17", "can_light_23", "can_light_24", "erv_boost_bath1") + s(15, 16, 17, 18, 21) + o(56),
+  "loft floor truss space and the attic over the master closet")
+
+# ---- bedrooms (AFCI)
+c("R1", "Master bedroom", 15, 1, "AFCI", "later", o(50, 51, 52, 53, 54, 55) + s(8) + L("can_light_11", "sconce_bed1_n", "sconce_bed1_s", "shade_bed1", "fan_bed1"),
+  "attic over the master closet, down the bedroom's south wall, then sideways through the studs (vaulted ceiling, no attic above)")
+c("R2", "North bedroom", 15, 1, "AFCI", "later", o(41, 42, 43, 44) + s(4, 5, 10) + L("can_light_12", "sconce_bed2", "fan_bed2"),
+  "attic, down the bedroom hall north wall, sideways through the studs")
+c("R3", "West bedroom", 15, 1, "AFCI", "later", o(36, 37, 38, 39, 40) + s(2, 3, 9) + L("can_light_13", "sconce_bed3", "fan_bed3"), "attic over the room")
+c("R4", "Study", 20, 1, "AFCI", "keep", o(45, 46, 47, 48, 49) + s(6, 7) + L("can_light_14", "study_panel_key", "study_panel_fill", "shade_study", "fan_study"),
+  "attic, down the bedroom hall north wall, sideways through the studs")
+
+# ---- living, loft, halls, great room
+c("L1", "Living room receptacles and hall", 20, 1, "AFCI", "later", o(1, 20, 21, 22, 23, 30, 31, 32, 76), "attic over the laundry, down the living room north wall")
+c("L2", "Living room, hall and loft lights, clerestory shades", 15, 1, "AFCI", "keep",
+  L("can_light_09", "can_light_10", "cove_living_clerestory", "cove_living_north", "sconce_living_e", "sconce_living_w", "fan_living", "can_light_28",
+    "shade_clerestory_3", "shade_clerestory_4", "shade_clerestory_5", "shade_clerestory_6", "shade_clerestory_7", "shade_clerestory_8",
+    "can_light_29") + s(1, 29, 13, 22, 31), "attic over the laundry; the coves and shades from the attic side of the clerestory wall (ASSUMED)")
+c("L3", "Loft receptacles", 15, 1, "AFCI", "later", o(65, 66, 67, 68, 69), "loft floor truss space")
+c("L4", "Halls, bath lights and smoke alarms", 15, 1, "AFCI", "keep",
+  L("can_light_25", "can_light_26", "can_light_27", "can_light_hall_mid", "can_light_18", "sconce_bath2_n", "sconce_bath2_s", "can_light_19", "sconce_powder_n", "sconce_powder_s",
+    "erv_boost_bath2", "erv_boost_powder", "can_light_22", "can_light_20", "can_light_21") + s(11, 12, 14, 19, 20, 30) + sm(1, 2, 3, 4, 5, 6, 7, 8, 9),
+  "attic", "Smoke alarms ride on a lighting circuit so a tripped breaker gets noticed (common practice; NFPA 72 allows it).")
+c("G1", "Kitchen, dining and entry lights", 15, 1, "AFCI", "keep",
+  L("can_light_01", "can_light_02", "can_light_03", "kitchen_undercab", "can_light_04", "can_light_05", "can_light_06", "can_light_07", "can_light_08", "fan_family") + s(23, 24, 25, 26, 27, 28),
+  "attic over the powder room, down the clerestory wall; the vaulted ceiling by the furring strips (owner)")
+c("G2", "Entry and family receptacles", 20, 1, "AFCI", "later", o(2, 28, 29), "furring strips on the vaulted ceiling, down the east wall")
+c("X1", "Outdoor receptacles, porch and front door lights", 20, 1, "GFCI", "later",
+  o(57, 58, 59, 60) + L("porch_lantern", "porch_lantern_n", "can_light_34"), "from the nearest inside circuit's path, through the SIP wall")
+
+# ---- garage subpanel (circuits under G0)
+c("GA", "Garage EV charger (in the garage subpanel)", 60, 2, "-", "shed", ["wall_connector"], "garage subpanel", "Tesla wall connector set to 48 A.")
+c("GB", "Garage lights (in the garage subpanel)", 15, 1, "-", "later", L("can_light_30", "can_light_31", "can_light_32", "can_light_33"), "garage subpanel")
+
+# ---- check: every electrical/lighting/fan item placed exactly once
+want = {i["id"] for i in E["items"] if i.get("layer") in ("electrical", "lighting", "fans") and i["id"] != "breaker_panel"}
+seen = {}
+for ci in C:
+    for d in ci["devices"]:
+        if d in seen:
+            sys.exit(f"circuits.py: {d} on both {seen[d]} and {ci['id']}")
+        seen[d] = ci["id"]
+missing = sorted(want - set(seen))
+if missing:
+    sys.exit("circuits.py: not on any circuit: " + ", ".join(missing))
+json.dump(dict(note=__doc__.strip(), circuits=C), open(ROOT / "model/data/circuits.json", "w"), indent=1)
+print(f"{len(C)} circuits, {len(seen)} items")
