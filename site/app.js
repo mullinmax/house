@@ -145,6 +145,7 @@ function configurePost() {
 // One frame, exactly as the loop draws it (also window.__walk.render, for the screenshot tool).
 function draw() {
   configurePost();
+  preRoot.visible = !prepassOff && !sliced && !xray && !wxray;
   if (post.ao) post.ao.configuration.intensity = night ? AO.night : AO.day;
   composer.render();
 }
@@ -912,6 +913,38 @@ function batchMoved(obj) {
     for (const at of [b.mesh.geometry.attributes.position, b.mesh.geometry.attributes.normal]) { at.addUpdateRange(s.v0 * 3, s.nv * 3); at.needsUpdate = true; }
   }
 }
+// Depth first. A room's lighting is the expensive part of a pixel (a loop over the room's lights, each with a shadow
+// lookup), and the batches draw in no useful order, so a pixel was lit once for every surface that landed on it before
+// the nearest one did: the far wall, then the cabinet in front of it, then the island in front of that. So every solid
+// batch is first drawn with a material that writes depth and nothing else (no colour, no lighting, a few bytes of
+// shader), and when the real materials follow, the GPU's early depth test throws away every pixel that is not the
+// nearest surface before any lighting runs. The picture is identical; each pixel is lit once. Costs the triangles a
+// second trip through the vertex shader. Off while a slice is on (cut faces write their own depth), with either x-ray
+// and with ?prepass=0.
+const PREPASS = !/[?&]prepass=0\b/.test(location.search);
+const preRoot = new THREE.Group(); preRoot.name = 'depth first'; scene.add(preRoot);
+const preMats = new Map();
+let prepassOff = false;                       // __walk.setPrepass(false), for timing the two ways on one page
+function preMat(m) {
+  const key = [m.side, m.polygonOffset ? `${m.polygonOffsetFactor},${m.polygonOffsetUnits}` : ''].join('|');
+  let d = preMats.get(key);
+  if (!d) {
+    d = new THREE.MeshBasicMaterial({ colorWrite: false, side: m.side, fog: false, toneMapped: false });     // not tone mapped: Photo mode skips it
+    if (m.polygonOffset) { d.polygonOffset = true; d.polygonOffsetFactor = m.polygonOffsetFactor; d.polygonOffsetUnits = m.polygonOffsetUnits; }
+    d.name = 'depth first'; preMats.set(key, d);
+  }
+  return d;
+}
+function syncPrepass(b) {
+  const m = b.mat, ok = PREPASS && b.mesh.visible && !m.transparent && !m.alphaTest && m.depthWrite && m.depthTest && m.colorWrite && m.visible && m.isMeshStandardMaterial;
+  if (!ok) { if (b.pre) b.pre.visible = false; return; }
+  if (!b.pre) {
+    const p = b.pre = new THREE.Mesh(b.mesh.geometry, preMat(m));
+    p.name = `depth ${m.name || ''}`.trim(); p.matrixAutoUpdate = false; p.raycast = () => {}; p.userData.pass = true; p.castShadow = false; p.receiveShadow = false;
+    preRoot.add(p);
+  }
+  b.pre.geometry = b.mesh.geometry; b.pre.material = preMat(m); b.pre.renderOrder = b.mesh.renderOrder - 1000; b.pre.visible = true;
+}
 // After any layer switch: each batch draws the sources that are on layer 0, and takes its draw order from them
 // (duct x-ray moves the ducts to the end of the frame).
 function syncBatches() {
@@ -920,11 +953,12 @@ function syncBatches() {
     let change = b.stale;
     for (const s of b.src) { const on = (s.mesh.layers.mask & 1) === 1; if (on !== s.on) { s.on = on; change = true; } }
     b.mesh.renderOrder = b.src[0].mesh.renderOrder;
-    if (!change) continue;
+    if (!change) { syncPrepass(b); continue; }
     b.stale = false;
     const idx = b.mesh.geometry.index; let n = 0;
     for (const s of b.src) if (s.on) { idx.array.set(b.all.subarray(s.i0, s.i0 + s.ni), n); n += s.ni; }
     idx.needsUpdate = true; b.mesh.geometry.setDrawRange(0, n); b.mesh.visible = n > 0;
+    syncPrepass(b);
   }
 }
 
@@ -2075,4 +2109,4 @@ renderer.setAnimationLoop(frame);
 
 loadAll().catch((e) => { console.error(e); $('loadmsg').textContent = 'The model could not be loaded.'; });
 window.__B = THREE.Box3; window.__T = THREE; window.__walk = { lights, airflow, frame, applyOp, orbit, resetView, setSlice, applyToggles, goRoom, closeModal,
-  simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, setQuality, render: draw, post, setConceal(on) { concealOff = !on; applyToggles(); return concealWas; }, get concealed() { return concealed; }, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };
+  simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, setQuality, setPrepass(on) { prepassOff = !on; }, render: draw, post, setConceal(on) { concealOff = !on; applyToggles(); return concealWas; }, get concealed() { return concealed; }, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };

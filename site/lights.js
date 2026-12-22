@@ -318,6 +318,10 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   // patch every lit material: three.js calls this for any material without its own onBeforeCompile; materials that
   // have one (the slice cap) call it themselves
   function patch(sh) {
+    // The depth first pass (app.js) draws the same triangles twice with two different shaders and counts on both
+    // landing on the very same depth. "invariant" makes the GPU promise that; without it a driver may round the two
+    // differently and the surface shows specks.
+    if (sh.vertexShader && !sh.vertexShader.includes('invariant gl_Position')) sh.vertexShader = sh.vertexShader.replace('void main() {', 'invariant gl_Position;\nvoid main() {');
     if (!sh.fragmentShader.includes('#include <lights_fragment_begin>')) return;
     Object.assign(sh.uniforms, U);
     sh.fragmentShader = sh.fragmentShader
