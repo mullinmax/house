@@ -375,6 +375,13 @@ UV_Z, UV_H = 2.55, 42.0
 # Stick vacuum (owner, 11/19/2026): moved from the utility room to the hall closet off hall 2 (inside x 16.664 to 19.747, y 18.866 to 22.408,
 # door on its west side). It hangs on the closet's back (east) wall, straight across from the door.
 VAC_WALL, VAC_Y = built_face(19.747, "x", 20.64), 20.64   # back wall inside face, and the dock's centre along it (the door's centre line)
+_RVN = CFG["kitchen"]["runs"]["north"]                  # the robot vacuum garage: the fridge wall base marked "roomba" (owner, 12/21/2026)
+_RVU = next(u for u in _RVN["units"] if u[2] == "roomba")
+RV_U, RV_W = (_RVU[0] + _RVU[1]) / 2, _RVU[1] - _RVU[0]  # bay centre along the wall, and the cabinet's width, ft
+RV_BACK = _RVN["back"] + _RVN["facing"] * 0.0625        # face of the bay's 3/4 in back panel
+RV_H, RV_D = 3.0 - 0.125 - 0.5, 1.9 - 0.25 - 0.0625      # bay: floor to the drawer case, back panel to the toe kick line (make_house.py roomba)
+RV_KICK, RV_SLOT = _RVN.get("kick_in", 4), _RVN.get("robot_slot_in", 17)
+RV_OZ = 23                                              # outlet centre height, in
 def dhw(id, name, dia, mat, points, model, notes, specs=None, info_of=None, system="plumbing.dhw", category="Hot water"):
     r = dict(id=id, name=name, category=category, system=system, dia=dia, mat=mat, points=points)
     if info_of: r["info_of"] = info_of; r.pop("name")
@@ -491,6 +498,20 @@ items += [
                ["Would sit", "After the filters, before the preheat tank, with a bypass valve"]],
         notes=["Southeast corner, south of the hall door, so the door still opens fully. A cabinet unit (resin and salt in one box) fits; a twin tank one does not.",
                "Whether it is needed depends on the water test (hardness and iron). Piping to it is not drawn.", APPROX])),
+ # ---- robot vacuum garage (owner, 12/21/2026): the base under the coffee counter (fridge wall, under the glass mug upper) is an open bay
+ # with a drawer over it. The owner's Roborock S7+ dock stands against the bay's back panel with the robot backed onto its ramp.
+ dict(id="robot_vacuum", name="Roborock S7+ on its auto empty dock", category="Cleaning", system="household", room="Kitchen", layer="appliances",
+      builder="robot_vacuum", size=[11.8, 15.0, 18.5], at=[RV_U, RV_BACK + 0.005, 0], facing=180,
+      info=dict(model="Roborock S7+ robot vacuum and sonic mop with its auto empty dock (the owner's current robot, 12/21/2026). The owner may replace it later but wants a self emptying dock either way",
+        specs=[["Dock", "About 11.8 W x 18.5 D (with the ramp) x 15 H in (300 x 470 x 380 mm, owner reported figures; Roborock does not publish them)"],
+               ["Robot", "13.9 in across, 3.8 in tall to the top of the laser turret"],
+               ["Bay", f"About {RV_W * 12 - 1.5:.1f} in wide x {RV_H * 12:.1f} in tall inside behind two normal doors, no cabinet bottom. The robot comes and goes through a {RV_SLOT} in wide slot in the {RV_KICK} in toe kick, under the doors"],
+               ["Power", f"One 120 V duplex outlet on the bay's back panel, {RV_OZ} in up, just east of the dock (above the dock's top, so the plug is easy to reach)"],
+               ["Fit", "The robot is 3.8 in tall to its laser turret, so it passes under the 5 in kick with about 1.2 in to spare. Parked, its bumper sits in the kick slot, about 1 in behind the door faces. Open the doors to lift the dock's lid (about 12 in above it) and change the bag."]],
+        notes=["Owner 12/21/2026: the cabinet under the coffee service counter becomes a robot vacuum station with an outlet. It replaces the drawer over two doors base there; the top drawer stays.",
+               "Roborock's manual asks for 0.5 m clear each side, 1.5 m in front and 1 m above the dock. Behind doors with only a kick slot, the robot finds the dock through the slot, so docking is a known risk: test it before the cabinet is ordered (cardboard box, 5 in slot). Fallback: doors on a Home Assistant opener and the open kick dropped.",
+               "A replacement robot's dock may be bigger (mop washing docks are often 17 in wide and 18 to 20 in tall). The bay fits most self emptying docks; check before buying."],
+        placement="Fridge wall, the 27 in base at the east end of the coffee counter, under the glass door mug upper. The robot drives out through the toe kick slot into the kitchen aisle toward the island.")),
  # ---- cleaning (owner, 11/19/2026): the stick vacuum lives in the hall closet on its wall charging dock
  dict(id="stick_vacuum", name="Dyson V8 stick vacuum on its wall dock", category="Cleaning", system="household", room="Hall closet", layer="appliances",
       builder="stick_vacuum", size=[9.8, 49.1, 8.8], at=[VAC_WALL - 0.01, VAC_Y, 0], facing=270,
@@ -2267,6 +2288,8 @@ def _eid(kind):
 VAC_OY = VAC_Y - 7 / 12
 _EP["devices"].append(dict(kind="outlet", x=VAC_WALL, y=round(VAC_OY, 3), z_in=18, facing=270, level="main", src="added #vacuum",
     note="Not on U-11. Added for the stick vacuum's charger in the hall closet, just north of its dock (owner, 11/19/2026: the vacuum moved here from the utility room)."))
+_EP["devices"].append(dict(kind="outlet", x=round(RV_U + 4.5 / 12, 3), y=round(RV_BACK, 3), z_in=RV_OZ, facing=180, level="main", src="added #robot_vacuum",
+    note="Not on U-11. Added for the robot vacuum's dock in the open bay under the coffee counter (owner, 12/21/2026), on the bay's back panel above the dock's top. The box mounts in the wall and the cabinet back is cut round it."))
 _tagq = []
 def _tag(n0=None, src=None):                    # every electrical item carries its sheet symbol, for the snap tool
     if _tagq:
