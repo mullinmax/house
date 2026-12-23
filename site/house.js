@@ -15,38 +15,43 @@ const KIND_LABEL = {
 };
 
 function slabCanvas(m) {
-  // stained concrete: two tone mottling plus the saw cuts, drawn to plan scale (flipY off: canvas row 0 is plan y 0)
+  // stained concrete: clouded stain plus the saw cuts, drawn to plan scale (flipY off: canvas row 0 is plan y 0)
   const [W, D] = m.size, px = 2048, py = Math.round(px * D / W);
   const cv = document.createElement('canvas'); cv.width = px; cv.height = py;
   const g = cv.getContext('2d');
   g.fillStyle = m.color; g.fillRect(0, 0, px, py);
-  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  // a Color holds linear values, so the mottling colour goes back to sRGB for the canvas; the c1 patches below stay linear on purpose (they read as soft dark clouds)
-  const srgb = (h) => new THREE.Color(h).convertLinearToSRGB(), c2 = srgb(m.color2), c1 = new THREE.Color(m.color), cut = srgb(m.cut_color || '#190C08');
-  for (const [n, r0, r1, a] of [[260, 30, 110, 0.10], [700, 10, 40, 0.08], [1600, 3, 12, 0.06]]) {
-    for (let i = 0; i < n; i++) {
-      const x = rnd() * px, y = rnd() * py, r = r0 + rnd() * (r1 - r0);
-      const c = rnd() < 0.55 ? c2 : c1.clone().lerp(new THREE.Color(0xffffff), 0.12);
-      const gr = g.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, `rgba(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0},${a * 2})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  const srgb = (h) => new THREE.Color(h).convertLinearToSRGB(), cut = srgb(m.cut_color || '#190C08');
+  const cuts = () => {
+    // saw cuts: both diagonals of a square grid with a point at cut_origin
+    const s = m.cut_spacing, [ox, oy] = m.cut_origin, k = px / W;
+    g.strokeStyle = `rgba(${Math.round(cut.r * 255)},${Math.round(cut.g * 255)},${Math.round(cut.b * 255)},0.55)`; g.lineWidth = Math.max(1, 0.012 * k);
+    const L = W + D, step = s * Math.SQRT2;            // diamonds: lines at 45 degrees through points spaced s*sqrt2 apart
+    g.beginPath();
+    for (let t = -Math.ceil(L / step) - 1; t <= Math.ceil(L / step) + 1; t++) {
+      const c = ox + oy + t * step;                     // x + y = c
+      g.moveTo((c - 0) * k, 0); g.lineTo((c - D) * k, D * k);
+      const d = ox - oy + t * step;                     // x - y = d
+      g.moveTo(d * k, 0); g.lineTo((d + D) * k, D * k);
     }
-  }
-  // saw cuts: both diagonals of a square grid with a point at cut_origin
-  const s = m.cut_spacing, [ox, oy] = m.cut_origin, k = px / W;
-  g.strokeStyle = `rgba(${Math.round(cut.r * 255)},${Math.round(cut.g * 255)},${Math.round(cut.b * 255)},0.55)`; g.lineWidth = Math.max(1, 0.012 * k);
-  const L = W + D, step = s * Math.SQRT2;            // diamonds: lines at 45 degrees through points spaced s*sqrt2 apart
-  g.beginPath();
-  for (let t = -Math.ceil(L / step) - 1; t <= Math.ceil(L / step) + 1; t++) {
-    const c = ox + oy + t * step;                     // x + y = c
-    g.moveTo((c - 0) * k, 0); g.lineTo((c - D) * k, D * k);
-    const d = ox - oy + t * step;                     // x - y = d
-    g.moveTo(d * k, 0); g.lineTo((d + D) * k, D * k);
-  }
-  if (m.cut_pattern !== 'diamond') { g.beginPath(); for (let x = ox % s; x < W; x += s) { g.moveTo(x * k, 0); g.lineTo(x * k, D * k); } for (let y = oy % s; y < D; y += s) { g.moveTo(0, y * k); g.lineTo(W * k, y * k); } }
-  g.stroke();
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4;
+    if (m.cut_pattern !== 'diamond') { g.beginPath(); for (let x = ox % s; x < W; x += s) { g.moveTo(x * k, 0); g.lineTo(x * k, D * k); } for (let y = oy % s; y < D; y += s) { g.moveTo(0, y * k); g.lineTo(W * k, y * k); } }
+    g.stroke();
+  };
+  cuts();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8;
   t.repeat.set(1 / (W * F), 1 / (D * F));
+  // how much stain each spot took (tools/make_stained_concrete.py), coloured from pooled dark through the stain's own
+  // colour to thin and light
+  new THREE.ImageLoader().load(`models/textures/${m.stain_map}`, (img) => {
+    g.drawImage(img, 0, 0, px, py);
+    const px4 = g.getImageData(0, 0, px, py), a = px4.data, lut = new Uint8Array(768);
+    const lo = srgb(m.color2), mid = srgb(m.color), hi = srgb(m.color3);
+    for (let i = 0; i < 256; i++) {
+      const c = i < 128 ? lo.clone().lerp(mid, i / 128) : mid.clone().lerp(hi, (i - 128) / 127);
+      lut[i * 3] = c.r * 255; lut[i * 3 + 1] = c.g * 255; lut[i * 3 + 2] = c.b * 255;
+    }
+    for (let i = 0; i < a.length; i += 4) { const k = a[i] * 3; a[i] = lut[k]; a[i + 1] = lut[k + 1]; a[i + 2] = lut[k + 2]; }
+    g.putImageData(px4, 0, 0); cuts(); t.needsUpdate = true;
+  });
   return t;
 }
 
@@ -101,6 +106,7 @@ function makeMaterials(defs) {
     if (d.canvas === 'slab') { p.map = slabCanvas(d); p.color = new THREE.Color(0xffffff); }   // the canvas already holds the stain colour
     else if (d.canvas === 'brick') { p.map = brickCanvas(d); p.color = new THREE.Color(0xffffff); }
     else if (d.map) p.map = tex(d.map, true, d.tile || 1);
+    if (d.rough_map) p.roughnessMap = tex(d.rough_map, false, d.tile || 1);
     if (d.normal) { p.normalMap = tex(d.normal, false, d.tile || 1); p.normalScale = new THREE.Vector2(d.normal_scale ?? 1, d.normal_scale ?? 1); }
     const m = new THREE.MeshStandardMaterial(p);
     m.name = name; m.userData.grain = d.grain || '';
