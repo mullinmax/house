@@ -2218,7 +2218,9 @@ for _id, _rm, _x, _y, _z, _f, _note in (
         ("sconce_bath2_n", "Bath 2", 22.581, 7.523, 4.95, 270, "Hall bath, north of the mirror over the vanity."),
         ("sconce_bath2_s", "Bath 2", 22.581, 10.189, 4.95, 270, "Hall bath, south of the mirror. The vanity runs into the south wall, so this one sits about 5 in off the corner, beside the 24 in mirror (owner 12/1/2026: sconces at the sides, not a bar over the top; mirror made bigger 12/22/2026).")):
     _fx, _fy = {90: (0.45, 0), 180: (0, 0.45), 270: (-0.45, 0)}[_f]
-    light(_id, "Vanity sconce", _rm, "sconce", [5, 11, 6], [_x, _y, _z], _f, _bsc[0], _bsc[1], [_note] + _bsc[2], style="bath",
+    _nk = _rm == "Bath 2"                                    # the hall bath is all brushed nickel (owner 12/22/2026)
+    light(_id, "Vanity sconce", _rm, "sconce", [5, 11, 6], [_x, _y, _z], _f, _bsc[0].replace("satin brass", "brushed nickel") if _nk else _bsc[0],
+          [[k, v.replace("Satin brass", "Brushed nickel") if _nk else v] for k, v in _bsc[1]], [_note] + _bsc[2], style="bath", **(dict(finish="nickel") if _nk else {}),
           glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.45, 2)]], lm=400, price=PRICE_PRIVATE, links=[HUE_A19])
 
 # master vanity (owner 12/12/2026, his Ferguson link): Capital Lighting Alyssa 651721AD in aged brass, a 20 1/2 in vertical bar
