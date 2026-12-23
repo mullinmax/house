@@ -240,6 +240,9 @@ MATERIALS = {
     "Mug Terracotta": dict(color="#B4583A", rough=0.25), "Mug Cream": dict(color="#EFE6D2", rough=0.25),
     "Dishware": dict(color="#F2F0EA", rough=0.2),                                                 # plates and mugs in the glass door upper
     "Cabinet Pull": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),
+    # bathroom faucets, shower trim and toilet hardware. Part metal only: a fully metallic nickel picks up so much of a small warm
+    # room that it looked like brass (owner 12/22/2026)
+    "Bath Nickel": dict(color="#C6C7C6", rough=0.36, metal=0.45),
     "Bath Brass": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),       # satin brass bathroom hardware (owner 12/1/2026), same as the pulls        # satin brass bar pulls on every kitchen cabinet (owner 11/20/2026)
     "Butcher Block": dict(color="#FFFFFF", rough=0.5, map=K.get("island_top_map", "butcher_block.jpg"), tile=0.8, grain="long"),   # island top (owner 11/20/2026)
     "Black Metal": dict(color="#151515", rough=0.4, metal=0.6),
@@ -5457,7 +5460,7 @@ def web_vanity_carla(it):
             vc("Stainless", su, 2.5 * I, zs_ + 0.7 * I, ZC, 0.2 * I)
             vb("Plastic Grey", su - 0.4 * I, su + 0.4 * I, 2.75 * I, 3.4 * I, zs_ - 0.1 * I, zs_ + 0.8 * I)
         # single hole faucet, brushed nickel (owner 12/1/2026; faucets are not included, model ASSUMED)
-        fu, fv, FN = hc, 1.8 * I, "Brushed Nickel"
+        fu, fv, FN = hc, 1.8 * I, "Bath Nickel"
         vc(FN, fu, fv, ZT, ZT + 0.3 * I, 1.0 * I)
         vc(FN, fu, fv, ZT, ZT + 11.5 * I, 0.6 * I)
         vb(FN, fu - 0.45 * I, fu + 0.45 * I, fv, fv + 5.5 * I, ZT + 10.6 * I, ZT + 11.5 * I)
@@ -5489,7 +5492,7 @@ def web_vanity(it):
     gap = ((s1 - s0) - W) / 2                     # side splashes fill what is left of the alcove, if anything
     paintc = {"white_oak": "Cabinet Wood", "short_bread": "Kitchen Oak"}.get(it.get("finish")) or paint(it.get("color", "#2B3A55"), it.get("rough", 0.45))
     PULL, TOP = "Cabinet Pull", "Counter"        # satin brass pulls (bath hardware is brass, the owner 12/1/2026)
-    FAU = "Brushed Nickel"                       # faucets brushed nickel (owner 12/1/2026)
+    FAU = "Bath Nickel"                       # faucets brushed nickel (owner 12/1/2026)
 
     def P(u, v):                                  # u from your left as you face the vanity, v out from the wall
         if fc == 90: return back + v, s1 - gap - u
@@ -5677,10 +5680,11 @@ def web_toilet(it):
         box(mat, p[0], q[0], p[1], q[1], z0, z1)
 
     PC = "Sink Porcelain"
+    HWM = "Bath Nickel" if it.get("hardware") == "nickel" else "Bath Brass"
     # tank and lid
     tb(PC, -10 * I, 10 * I, 1.0 * I, 8.5 * I, 15 * I, 29.5 * I)
     tb(PC, -10.4 * I, 10.4 * I, 0.7 * I, 8.9 * I, 29.5 * I, 30.6 * I)
-    tb("Bath Brass", -8.5 * I, -6.3 * I, 8.5 * I, 9.1 * I, 26.5 * I, 27.3 * I)   # flush lever, satin brass like the rest of the bath hardware
+    tb(HWM, -8.5 * I, -6.3 * I, 8.5 * I, 9.1 * I, 26.5 * I, 27.3 * I)   # flush lever
     def tc(mat, v, z0, z1, r0, r1=None):
         x, y = P(0, v)
         cyl(mat, x, y, z0, z1, r0, r1)
@@ -5699,7 +5703,7 @@ def web_toilet(it):
 
     td(PC, 9.0 * I, 7.4 * I, 15.5 * I, 16.3 * I)                        # seat
     td(PC, 9.3 * I, 7.1 * I, 16.3 * I, 16.9 * I)                        # lid, closed
-    tb("Bath Brass", -7.6 * I, 7.6 * I, 8.9 * I, 10.0 * I, 16.2 * I, 17.1 * I)   # seat hinge bar, its foot a little into the seat
+    tb(HWM, -7.6 * I, 7.6 * I, 8.9 * I, 10.0 * I, 16.2 * I, 17.1 * I)   # seat hinge bar, its foot a little into the seat
     # pedestal, narrower at the floor
     tc(PC, 16 * I, 0, 9 * I, 4.6 * I, 5.0 * I)
     tb(PC, -4.6 * I, 4.6 * I, 7.5 * I, 16 * I, 0, 9 * I)
@@ -5836,7 +5840,7 @@ def vanity_info(it):
 
 # ------------------------------------------------------------------ bathroom hardware and painted walls (owner 12/1/2026)
 # Brass for every piece of bathroom hardware (towel bars and rings, paper holders, robe hooks, the towel warmer, the curtain
-# rod, pulls, toilet levers); faucets and shower trim brushed nickel. Config [furnishings] bath_hardware and [room_paint].
+# rod, pulls, toilet levers); faucets and shower trim brushed nickel. The hall bath toilet is nickel too (owner 12/22/2026). Config [furnishings] bath_hardware and [room_paint].
 def _wp(wall, a, v):
     """a point on a wall: a along it, v out from its face into the room (plan ft)"""
     ax, f, sg = wall
@@ -5977,7 +5981,7 @@ WEB_BUILD = {"bed": web_bed, "nightstand": web_nightstand, "table_lamp": web_tab
 WEB_INFO = {
     "vanity": vanity_info,
     "wall_cabinet": wall_cabinet_info,
-    "toilet": lambda it: dict(model="Two piece toilet, elongated bowl, comfort height (model ASSUMED)", specs=[["Bowl", "elongated, about 30 in from the wall to the front"], ["Seat", "about 17 in high"], ["Rough-in", "12 in (ASSUMED)"]], notes=["Every toilet in the house has an elongated bowl (owner 11/27/2026)."]),
+    "toilet": lambda it: dict(model="Two piece toilet, elongated bowl, comfort height (model ASSUMED)", specs=[["Bowl", "elongated, about 30 in from the wall to the front"], ["Seat", "about 17 in high"], ["Rough-in", "12 in (ASSUMED)"], ["Lever and hinges", "brushed nickel" if it.get("hardware") == "nickel" else "satin brass"]], notes=["Every toilet in the house has an elongated bowl (owner 11/27/2026)."]),
     "dining_table": lambda it: dict(model=f"Shaker style solid maple dining table, honey finish, {round(it.get('l', 7.0) * 12)} x {round(it.get('w', 40 / 12) * 12)} in, {round(it.get('h', 2.5) * 12)} in high (style from the owner's reference photo; maker and size ASSUMED)",
                                     specs=[["Seats", "8: three on each side and one at each end"], ["Legs", "square, tapered on the inside faces"], ["Clearance", "about 3 ft or more behind every chair pulled out"]],
                                     notes=["Replaced the Gallinera table and six chairs (owner 11/21/2026, from his reference photo)."]),
