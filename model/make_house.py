@@ -1115,7 +1115,8 @@ for it_ in (FU.get("items", []) if FU.get("enabled") else []):
         _wall = [r_ for r_ in INT_RECTS if r_[2] - 0.01 <= _f[3] <= r_[2] + 0.01 and r_[0] < (_f[0] + _f[1]) / 2 < r_[1]]
         if _wall:
             # cut_in (owner 12/22/2026): notch the studs only this far instead of going through the bay to the far drywall
-            _back = _f[3] + DW + _n["cut_in"] if "cut_in" in _n else _wall[0][3] - DW
+            # back_board: the niche's own backer laminated to the far side, so the finished back sits that much proud of it
+            _back = _f[3] + DW + _n["cut_in"] if "cut_in" in _n else _wall[0][3] - DW - _n.get("back_board", 0.0)
             NICHE_CUTS.append((_f[0], _f[1], _f[3], _back, _n["z0"], _n["z0"] + _n["h"], bool(_n.get("lower_slope")), "cut_in" in _n))
 
 
@@ -4375,8 +4376,8 @@ for it in FURN:
         nz0, nz1 = NI["z0"], NI["z0"] + NI["h"]
         led, lt = NI.get("ledge", 0.25), NI.get("ledge_t", 0.1667)
         rec(f"furniture.{it['id']}.niche", "furniture", "Shower niche with ledge", "furniture", tog="finish", room=room,
-            info=dict(model=f"Recessed niche wall to wall across the south wall, with a ledge out in front (MOCKUP, owner 12/11/2026)",
-                      specs=[["Opening", f"{ftin(fx1 - fx0 - 2 * tt)} wide (wall to wall), {ftin(NI['h'])} tall"], ["Shelf", f"{ftin(led + (nb - tt - fy1))} deep: {ftin(nb - fy1 - tt)} recessed plus a {ftin(led)} ledge"],
+            info=dict(model=f"Recessed niche wall to wall across the south wall" + (", with a ledge out in front" if led > 0.05 else ", flush, through the stud bay, LED behind a lip at the top") + " (MOCKUP, owner 12/11/2026)",
+                      specs=[["Opening", f"{ftin(fx1 - fx0 - 2 * tt)} wide (wall to wall), {ftin(NI['h'])} tall"], ["Shelf", f"{ftin(led + (nb - tt - fy1))} deep" + (f": {ftin(nb - fy1 - tt)} recessed plus a {ftin(led)} ledge" if led > 0.05 else ", flush with the wall (no ledge, no furring)")],
                              ["Height", f"shelf top {ftin(nz0)} off the floor"], ["Light", "Wet rated LED strip tucked behind the front edge of the niche top, lighting the bottles and the back"]],
                       notes=(["Owner 12/22/2026: no undercuts. The wall under the shelf comes straight up from the bench to the shelf's edge, about 4 in out from the stud face; "
                               f"the shelf is {ftin(led + (nb - tt - fy1))} deep, its finished back {ftin(nb - tt - fy1 - DW)} behind the stud face. With the backer board and finish behind it, the studs are notched about "
@@ -4402,6 +4403,8 @@ for it in FURN:
         box(WM, fx0 + tt, fx1 - tt, fy1 - led, nb, nz0 - lt, nz0)                 # the ledge, into the recess
         box(WM, fx0 + tt, fx1 - tt, nb - tt, nb, nz0, nz1)                        # niche back
         box(WM, fx0 + tt, fx1 - tt, fy1 - 0.003, nb, nz1, nz1 + tt)               # niche top
+        if NI.get("lip"):   # owner 12/23/2026: a downturned lip at the niche top hides the LED channel tucked behind it
+            box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1 + 0.05, nz1 - NI["lip"], nz1 - 0.002)
         box(WM, fx0, fx0 + tt, fy1, nb, nz0, nz1 + tt)                            # niche ends: the west partition's face carried in
         box(WM, fx1 - tt, fx1, fy1, nb, nz0, nz1 + tt)                            # and the outside wall's
         box(WM, fx0, fx0 + tt, fy1 - led, fy1, nz0 - lt, nz0)                     # ends of the ledge are on the side walls already
