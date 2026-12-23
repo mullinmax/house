@@ -2207,8 +2207,10 @@ function frame() {
   }
 }
 let fpsBox = null, fpsT = 0, fpsN = 0, fpsIdle = false;
-let benchDue = /[?&]bench\b/.test(location.search);
-const benchMod = benchDue ? import('./bench.js' + new URL(import.meta.url).search).then((m) => { m.show(); return m; }) : null;
+let benchDue = /[?&]bench\b/.test(location.search) || location.hash === '#bench';     // or Graphics, Speed test (an installed home screen copy opens without the address's extras)
+const loadBench = () => import('./bench.js' + new URL(import.meta.url).search).then((m) => { m.show(); return m; });
+let benchMod = benchDue ? loadBench() : null;
+{ const g = $('gBench'); if (g) g.onclick = () => { if (benchMod) return; if (document.body.classList.contains('compact') && $('sheetClose')) $('sheetClose').click(); benchMod = loadBench(); benchDue = true; wake(); }; }
 if (/[?&]fps\b/.test(location.search)) {
   fpsBox = document.createElement('div');
   fpsBox.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:50;font:12px/1.4 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.6);padding:3px 7px;border-radius:4px;pointer-events:none';
