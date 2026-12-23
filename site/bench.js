@@ -2,37 +2,54 @@
 // otherwise. It stands in three places, draws the frame as usual and then with one thing taken away at a time, each
 // with the graphics chip made to finish, and shows the milliseconds as text to copy. The difference between a line
 // and "as drawn" is what that thing costs here. Reload the page afterwards to walk again.
-const W = window.__walk, T = window.__T, F = 0.3048, L = W.lights, R = W.renderer, C = W.post.composer, gl = R.getContext();
+const F = 0.3048, px = new Uint8Array(4);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const px = new Uint8Array(4);
-const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-function cam(x, y, z, yaw, pitch = 0) {
-  W.setMode('walk'); W.setNoclip(true);
-  W.camera.position.set(x * F, z * F, y * F);
-  W.camera.quaternion.setFromEuler(new T.Euler(pitch * Math.PI / 180, yaw * Math.PI / 180, 0, 'YXZ'));
-  W.camera.updateMatrixWorld(true);
-}
-// frames through the page's own loop body until fades, shadow maps and probes are done
-async function settle() { for (let i = 0; i < 400 && (i < 40 || L.pending > 0); i++) { W.frame(); await sleep(16); } }
-// milliseconds a frame, best of three short runs (a phone's first run is often slowed by something else)
-function time() {
-  W.render(); W.render(); finish();
-  let best = 1e9;
-  for (let k = 0; k < 3; k++) { const t = performance.now(); for (let i = 0; i < 6; i++) { W.render(); finish(); } best = Math.min(best, (performance.now() - t) / 6); }
-  return best;
-}
-function scale(s) { R.setPixelRatio(s); R.setSize(innerWidth, innerHeight); C.setPixelRatio(s); }
-
-export async function run() {
-  const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);color:#fff;font:13px/1.45 ui-monospace,Menlo,monospace;padding:14px;overflow:auto;white-space:pre-wrap';
-  const head = document.createElement('div'), ta = document.createElement('textarea'), btn = document.createElement('button');
-  head.textContent = 'Measuring this device. Keep this tab in front for about a minute.';
+// The panel goes up as soon as the page starts, so a phone shows something while the house loads, and anything that
+// goes wrong is printed in it instead of vanishing.
+let box = null, head = null, ta = null, btn = null, log = null;
+export function show() {
+  if (box) return;
+  box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.82);color:#fff;font:13px/1.45 ui-monospace,Menlo,monospace;padding:14px;overflow:auto;white-space:pre-wrap';
+  head = document.createElement('div'); ta = document.createElement('textarea'); btn = document.createElement('button'); log = document.createElement('div');
+  head.textContent = 'Speed test: loading the house. It starts by itself, keep this tab in front.';
   ta.readOnly = true; ta.style.cssText = 'width:100%;height:60vh;margin-top:10px;background:#111;color:#fff;border:1px solid #555;font:inherit;display:none';
   btn.textContent = 'Copy'; btn.style.cssText = 'margin-top:10px;padding:10px 22px;font:inherit;display:none';
-  btn.onclick = async () => { ta.select(); try { await navigator.clipboard.writeText(ta.value); btn.textContent = 'Copied'; } catch (err) { document.execCommand('copy'); btn.textContent = 'Copied'; } };
-  box.append(head, ta, btn); document.body.appendChild(box);
+  btn.onclick = async () => { ta.select(); try { await navigator.clipboard.writeText(ta.value); } catch (err) { document.execCommand('copy'); } btn.textContent = 'Copied'; };
+  log.style.cssText = 'margin-top:10px;color:#fc8';
+  box.append(head, ta, btn, log); document.body.appendChild(box);
+  addEventListener('error', (e) => note(`error: ${e.message} (${String(e.filename).split('/').pop()}:${e.lineno})`));
+  addEventListener('unhandledrejection', (e) => note(`error: ${e.reason && e.reason.message || e.reason}`));
+}
+let started = false;
+setInterval(() => { if (!started && box) note(`waiting: parts loaded ${!!window.__allLoaded}, lights pending ${window.__walk ? window.__walk.lights.pending : 'page not ready'}`); }, 10000);
+export function note(t) { if (log) log.textContent += t + '\n'; }
+export function status(t) { if (head) head.textContent = t; }
 
+export async function run() {
+  show(); started = true;
+  try { return await measure(); } catch (err) { note(`stopped: ${err && err.stack || err}`); status('The speed test stopped. Please copy or screenshot the orange text below.'); throw err; }
+}
+async function measure() {
+  const W = window.__walk, T = window.__T, L = W.lights, R = W.renderer, C = W.post.composer, gl = R.getContext();
+  const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  function cam(x, y, z, yaw, pitch = 0) {
+    W.setMode('walk'); W.setNoclip(true);
+    W.camera.position.set(x * F, z * F, y * F);
+    W.camera.quaternion.setFromEuler(new T.Euler(pitch * Math.PI / 180, yaw * Math.PI / 180, 0, 'YXZ'));
+    W.camera.updateMatrixWorld(true);
+  }
+  // frames through the page's own loop body until fades, shadow maps and probes are done
+  async function settle() { for (let i = 0; i < 400 && (i < 40 || L.pending > 0); i++) { W.frame(); await sleep(16); } }
+  // milliseconds a frame, best of three short runs (a phone's first run is often slowed by something else)
+  function time() {
+    W.render(); W.render(); finish();
+    let best = 1e9;
+    for (let k = 0; k < 3; k++) { const t = performance.now(); for (let i = 0; i < 6; i++) { W.render(); finish(); } best = Math.min(best, (performance.now() - t) / 6); }
+    return best;
+  }
+  function scale(s) { R.setPixelRatio(s); R.setSize(innerWidth, innerHeight); C.setPixelRatio(s); }
+  status('Measuring this device. Keep this tab in front for about a minute.');
   R.setAnimationLoop(null);
   const dpr0 = W.getDpr(), q0 = W.quality, pre0 = W.pace.prepass;
   const sun = W.scene.children.find((o) => o.isDirectionalLight);
@@ -61,7 +78,7 @@ export async function run() {
     R.info.autoReset = false; R.info.reset(); W.render(); const calls = R.info.render.calls, tris = R.info.render.triangles; R.info.autoReset = true;
     lines.push('', `${name} (${calls} draws, ${tris} triangles)`);
     for (const [vn, on, off] of VARIANTS) {
-      head.textContent = `Measuring this device: ${++step} of ${total}. Keep this tab in front.`;
+      status(`Measuring this device: ${++step} of ${total}. Keep this tab in front.`);
       on(); await sleep(30); if (/quality/.test(vn)) await settle();
       let ms = NaN; try { ms = time(); } catch (err) { /* a lost context: leave the gap */ }
       off(); if (/quality/.test(vn)) await settle();
@@ -70,7 +87,7 @@ export async function run() {
     }
   }
   W.setNight(false);
-  head.textContent = 'Done. Copy this and paste it back to Claude. Reload the page to walk again.';
+  status('Done. Copy this and paste it back to Claude. Reload the page to walk again.');
   ta.value = lines.join('\n'); ta.style.display = 'block'; btn.style.display = 'inline-block';
   return ta.value;
 }
