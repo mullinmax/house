@@ -451,9 +451,10 @@ facing = 1
 # The kitchen designer's 11/24/2026 design plan (HEILMAN_MULLINS DESIGN PLAN 11.24.pdf), read off the plan at 14.8 px/in, inches east of the
 # west wall's inside face: 1 in filler, WTP362490 hidden pantry 1 to 37, REP 1-1/2 37 to 38.5, 36 in fridge opening 38.5 to 74.5,
 # REP 1-1/2 74.5 to 76, 1 in filler, base + WMC272136 microwave cabinet 77 to 104.3, B27 + W2736 104.3 to 131.4. Was fridge [3.9, 7.05].
-# The east base under the glass mug upper (the coffee counter) is a robot vacuum garage (owner 12/21/2026): a drawer over one full
-# width door, with no toe kick and no bottom. The dock stands on the slab inside and the robot drives in and out under the closed door.
-# Fronts on this run start 5 in up (the others 4 in) so the 3.8 in tall Roborock S7+ clears the door, and the drawers beside it line up.
+# The east base under the glass mug upper (the coffee counter) is a robot vacuum garage (owner 12/21/2026): a drawer over a pair of
+# butt doors (no centre post; owner 12/22/2026, a single door this wide isn't available), with no toe kick and no bottom. The dock
+# stands on the slab inside and the robot drives in and out under the closed doors.
+# Fronts on this run start 5 in up (the others 4 in) so the 3.8 in tall Roborock S7+ clears the doors, and the drawers beside them line up.
 # The fridge separates this run from the others, so the taller kick never lines up against a 4 in one.
 # Base cabinets here are 24 in deep boxes (owner 12/22/2026), in line with the over fridge cabinet and panels, as on the kitchen designer's
 # 11/24/2026 plan; doors and drawer fronts add 3/4 in. The counter edge stays 25 in off the wall. Were 22.8 in, the default the other walls still use.

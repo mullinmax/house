@@ -380,7 +380,7 @@ _RVU = next(u for u in _RVN["units"] if u[2] == "roomba")
 RV_U, RV_W = (_RVU[0] + _RVU[1]) / 2, _RVU[1] - _RVU[0]  # bay centre along the wall, and the cabinet's width, ft
 RV_BACK = _RVN["back"] + _RVN["facing"] * 0.0625        # face of the bay's 3/4 in back panel
 RV_H = 3.0 - 0.125 - 0.5                               # bay: floor to the drawer case (make_house.py roomba)
-RV_GAP = _RVN.get("kick_in", 4)                         # floor to the bottom of the bay's door, in
+RV_GAP = _RVN.get("kick_in", 4)                         # floor to the bottom of the bay's doors, in
 RV_OZ = 23                                              # outlet centre height, in
 def dhw(id, name, dia, mat, points, model, notes, specs=None, info_of=None, system="plumbing.dhw", category="Hot water"):
     r = dict(id=id, name=name, category=category, system=system, dia=dia, mat=mat, points=points)
@@ -505,13 +505,13 @@ items += [
       info=dict(model="Roborock S7+ robot vacuum and sonic mop with its auto empty dock (the owner's current robot, 12/21/2026). The owner may replace it later but wants a self emptying dock either way",
         specs=[["Dock", "About 11.8 W x 18.5 D (with the ramp) x 15 H in (300 x 470 x 380 mm, owner reported figures; Roborock does not publish them)"],
                ["Robot", "13.9 in across, 3.8 in tall to the top of the laser turret"],
-               ["Bay", f"About {RV_W * 12 - 1.5:.1f} in wide x {RV_H * 12:.1f} in tall inside behind one full width door, with no toe kick and no cabinet bottom. The robot drives in and out under the closed door, the full width of the bay"],
+               ["Bay", f"About {RV_W * 12 - 1.5:.1f} in wide x {RV_H * 12:.1f} in tall inside behind a pair of butt doors (they meet in the middle, no centre post), with no toe kick and no cabinet bottom. The robot drives in and out under the closed doors, the full width of the bay"],
                ["Power", f"One 120 V duplex outlet on the bay's back panel, {RV_OZ} in up, just east of the dock (above the dock's top, so the plug is easy to reach)"],
-               ["Fit", f"The robot is 3.8 in tall to its laser turret and the door's bottom is {RV_GAP} in off the floor, so it passes under the closed door with about {RV_GAP - 3.8:.1f} in to spare. Parked, its bumper is about 3 in behind the door's face. Open the door to lift the dock's lid and change the bag."]],
+               ["Fit", f"The robot is 3.8 in tall to its laser turret and the doors' bottoms are {RV_GAP} in off the floor, so it passes under the closed doors with about {RV_GAP - 3.8:.1f} in to spare. Parked, its bumper is about 3 in behind the doors' faces. Open the doors to lift the dock's lid and change the bag."]],
         notes=["Owner 12/21/2026: the cabinet under the coffee service counter becomes a robot vacuum station with an outlet. It replaces the drawer over two doors base there; the top drawer stays.",
-               "Roborock's manual asks for 0.5 m clear each side, 1.5 m in front and 1 m above the dock. Here the robot has to find the dock through the 5 in gap under the door, so docking is a known risk: test it before the cabinet is ordered (cardboard box, 25 in wide, open 5 in up from the floor). Fallback: a Home Assistant door opener.",
+               "Roborock's manual asks for 0.5 m clear each side, 1.5 m in front and 1 m above the dock. Here the robot has to find the dock through the 5 in gap under the doors, so docking is a known risk: test it before the cabinet is ordered (cardboard box, 25 in wide, open 5 in up from the floor). Fallback: a Home Assistant door opener.",
                "A replacement robot's dock may be bigger (mop washing docks are often 17 in wide and 18 to 20 in tall). The bay fits most self emptying docks; check before buying."],
-        placement="Fridge wall, the 27 in base at the east end of the coffee counter, under the glass door mug upper. The robot drives out under the closed door into the kitchen aisle toward the island.")),
+        placement="Fridge wall, the 27 in base at the east end of the coffee counter, under the glass door mug upper. The robot drives out under the closed doors into the kitchen aisle toward the island.")),
  # ---- cleaning (owner, 11/19/2026): the stick vacuum lives in the hall closet on its wall charging dock
  dict(id="stick_vacuum", name="Dyson V8 stick vacuum on its wall dock", category="Cleaning", system="household", room="Hall closet", layer="appliances",
       builder="stick_vacuum", size=[9.8, 49.1, 8.8], at=[VAC_WALL - 0.01, VAC_Y, 0], facing=270,
