@@ -1121,7 +1121,7 @@ shelf_finish = "white_oak"       # every shelf, cubby, counter and floating shel
 drawer_color = "#6D765B"         # Glidden Dark Sage PPG1124-6 (from the owner's swatch picture), drawer banks and their fronts
 drawer_name = "painted Glidden Dark Sage PPG1124-6"
 hardware = "brass"               # rods, brackets and drawer knobs in satin brass (was brushed nickel rods, black knobs)
-units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18.5, 33.581, 22.408], back = "W", kind = "hampers_shelves" } ]
+units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18.4475, 33.581, 22.35], back = "W", kind = "hampers_shelves" } ]
 
 [closet1.east_bay]               # the east bay as a U of built-ins, after the owner's reference photo (12/11/2026) and his changes the same
 # day: drawer banks 15 in deep under a counter on the north and south walls, running to the east wall; nothing on the east wall
@@ -1196,11 +1196,11 @@ color = "#D8C6B4"
 note = "Master bath walls outside the shower, in the beige of the microcement (owner 12/12/2026). The shower keeps its microcement; the ceiling stays white."
 top = "flat"
 z = [0.0, 8.99]
-faces = [ ["x", 31.6328, 1, 22.9183, 28.949], ["y", 22.9183, 1, 31.6328, 38.0706], ["y", 22.866, 1, 34.372, 37.039, 6.802],
+faces = [ ["x", 31.6328, 1, 22.9183, 28.949], ["y", 22.9183, 1, 31.6328, 38.0706],
           ["x", 38.0706, -1, 22.9183, 23.949], ["x", 38.0701, -1, 26.949, 28.949],
           ["y", 28.949, -1, 31.6328, 38.0701],
           ["y", 29.408, 1, 31.6328, 38.0701], ["x", 31.6328, 1, 29.408, 32.7721], ["y", 32.7721, -1, 31.6328, 38.0701], ["x", 38.0701, -1, 29.408, 32.7721] ]
-holes = [ ["y", 22.9183, 34.372, 37.039, 0.0, 9.0], ["y", 28.949, 34.372, 37.039, 0.0, 6.802], ["y", 29.408, 34.372, 37.039, 0.0, 6.802] ]
+holes = [ ["y", 22.9183, 34.372, 37.039, 0.0, 6.802], ["y", 28.949, 34.372, 37.039, 0.0, 6.802], ["y", 29.408, 34.372, 37.039, 0.0, 6.802] ]
 
 [room_paint.closet1]
 room = "Closet 1"
@@ -1209,12 +1209,12 @@ color = "#D8C6B4"
 note = "Master closet walls in the same beige as the master bath (owner 12/12/2026). The ceiling stays white."
 top = "flat"
 z = [0.0, 8.99]
-faces = [ ["x", 31.581, 1, 15.5433, 22.3558], ["y", 15.5433, 1, 31.581, 37.3413], ["y", 22.3558, -1, 31.581, 37.3413], ["y", 22.408, -1, 34.372, 37.039, 6.802],
+faces = [ ["x", 31.581, 1, 15.5433, 22.3558], ["y", 15.5433, 1, 31.581, 37.3413], ["y", 22.3558, -1, 31.581, 37.3413],
           ["x", 37.3413, -1, 15.5433, 17.3556], ["y", 17.366, 1, 37.3413, 37.7371], ["x", 37.7371, 1, 15.5433, 17.3556],
           ["x", 37.3413, -1, 20.5434, 22.3558], ["y", 20.533, -1, 37.3413, 37.7371], ["x", 37.7371, 1, 20.5434, 22.3558],
           ["x", 37.3387, -1, 17.3556, 20.5434, 6.802], ["x", 37.7423, 1, 17.3556, 20.5434, 6.802],
           ["y", 15.5433, 1, 37.7371, 42.5416], ["y", 22.3558, -1, 37.7371, 42.5416], ["x", 42.5416, -1, 15.5433, 22.3558] ]
-holes = [ ["x", 31.581, 15.5433, 18.158, 0.0, 6.802], ["y", 15.5433, 34.291, 36.958, 0.0, 6.802], ["y", 22.3558, 34.372, 37.039, 0.0, 9.0] ]
+holes = [ ["x", 31.581, 15.5433, 18.158, 0.0, 6.802], ["y", 15.5433, 34.291, 36.958, 0.0, 6.802], ["y", 22.3558, 34.372, 37.039, 0.0, 6.802] ]
 
 [room_paint.bed1]
 room = "Bedroom 1"
