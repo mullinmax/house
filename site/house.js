@@ -21,7 +21,8 @@ function slabCanvas(m) {
   const g = cv.getContext('2d');
   g.fillStyle = m.color; g.fillRect(0, 0, px, py);
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const c2 = new THREE.Color(m.color2), c1 = new THREE.Color(m.color);
+  // a Color holds linear values, so the mottling colour goes back to sRGB for the canvas; the c1 patches below stay linear on purpose (they read as soft dark clouds)
+  const srgb = (h) => new THREE.Color(h).convertLinearToSRGB(), c2 = srgb(m.color2), c1 = new THREE.Color(m.color), cut = srgb(m.cut_color || '#190C08');
   for (const [n, r0, r1, a] of [[260, 30, 110, 0.10], [700, 10, 40, 0.08], [1600, 3, 12, 0.06]]) {
     for (let i = 0; i < n; i++) {
       const x = rnd() * px, y = rnd() * py, r = r0 + rnd() * (r1 - r0);
@@ -33,7 +34,7 @@ function slabCanvas(m) {
   }
   // saw cuts: both diagonals of a square grid with a point at cut_origin
   const s = m.cut_spacing, [ox, oy] = m.cut_origin, k = px / W;
-  g.strokeStyle = 'rgba(25,12,8,0.55)'; g.lineWidth = Math.max(1, 0.012 * k);
+  g.strokeStyle = `rgba(${Math.round(cut.r * 255)},${Math.round(cut.g * 255)},${Math.round(cut.b * 255)},0.55)`; g.lineWidth = Math.max(1, 0.012 * k);
   const L = W + D, step = s * Math.SQRT2;            // diamonds: lines at 45 degrees through points spaced s*sqrt2 apart
   g.beginPath();
   for (let t = -Math.ceil(L / step) - 1; t <= Math.ceil(L / step) + 1; t++) {
