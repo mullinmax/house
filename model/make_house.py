@@ -4663,7 +4663,8 @@ if CL1.get("enabled"):
                       notes=["After the owner's reference photo (12/11/2026), then his changes the same day: 15 in deep banks running to the east wall, nothing but a rod on the east wall. Every size is a sketch, ASSUMED."]))
         for sgn, yw in ((1, by0), (-1, by1)):                   # north bank, south bank; sgn points into the room
             box(dr_, bx0, bx1, yw, yw + sgn * (BD - 0.25), 0, KICK)                        # recessed toe kick
-            box(dr_, bx0, bx1, yw, yw + sgn * (BD - 0.07), KICK, KICK + TH)                 # bottom
+            box(dr_, bx0, xf + 0.02, yw, yw + sgn * (BD - 0.07), KICK, KICK + TH)           # bottom, under the drawers
+            box(sh, xf + 0.02, bx1, yw, yw + sgn * (BD - 0.07), KICK, KICK + TH)            # bottom shelf of the open east end: unpainted like the shelves above it (owner 12/22/2026)
             box(sh, bx0, bx1, yw, yw + sgn * (BD + 0.06), CT - 0.1, CT)                     # counter, 3/4 in nosing
             cw = (xf - bx0 - 0.06) / 2
             for xd in (bx0, bx0 + 0.02 + cw, xf - TH + 0.02):                               # end panel and dividers
