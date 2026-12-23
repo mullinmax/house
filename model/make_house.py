@@ -5800,7 +5800,7 @@ def wall_cabinet_info(it):
     return dict(model=f"Wall cabinet over the toilet, {'clear white oak like the trim' if wo else it.get('color_name', 'painted')}, two Shaker doors over an open shelf (style of the owner's photo)",
                 specs=[["Size", f"{it['w_in']:g} in wide, {it['h_in']:g} in high, {it['d_in']:g} in deep plus 3/4 in doors"],
                        ["Hung at", f"bottom {it['bottom_in']:g} in, top {it['bottom_in'] + it['h_in']:g} in off the floor"],
-                       ["Open shelf", f"{it.get('open_in', 11.4):g} in clear, fits a standing roll of toilet paper"],
+                       ["Open shelf", f"{it.get('open_in', 11.4):g} in clear"],
                        ["Pulls", "satin brass" if it.get("pulls") == "brass" else "dark bronze, arched"]],
                 notes=list(it.get("notes", [])))
 
