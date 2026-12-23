@@ -953,7 +953,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     const L0 = camera.layers.mask; cam.layers.mask = L0;
     for (const c of cam.children) c.layers.mask = L0;
     const sm = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+    if (api.onProbe) api.onProbe(true);       // a probe stands in another room: the whole house is drawn for it (app.js, rooms in view)
     cam.update(renderer, scene);
+    if (api.onProbe) api.onProbe(false);
     renderer.shadowMap.autoUpdate = sm;
     scene.environmentIntensity = sceneEnvI; scene.fog = fog;
     U.uMix.value.copy(before); U.uProbe.value = pz; U.uLoc.value.copy(loc); scene.backgroundIntensity = bgI;
@@ -1243,7 +1245,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     // the meshes shadows are drawn from (a function, so parts that stream in later are picked up), and "draw them again"
     setCasters(fn) { casterSrc = fn; bakeShadows(); },
     bakeShadows, meter, meterEvery: 3, shadowsPerFrame: 6,
-    portals, roomGain, roomLight,
+    portals, roomGain, roomLight, onProbe: null,
+    get zones() { return Z; }, shell: { house: HOUSE, roofs: [[34.9, ROOFN], [Infinity, ROOFS]] },      // for app.js, rooms in view
+
     zoneAt: (x, y, z) => zoneOf(Z, x, y, z), _cube: cubeRT, _shadow: shRT,
     skyColor: winSky,
     onChange: null,
