@@ -7,14 +7,14 @@
  "devices": [
   {
    "kind": "switch",
-   "gangs": 4,
+   "gangs": 3,
    "x": 20.2,
    "y": 34.583,
    "z_in": 44,
    "facing": 0,
    "level": "main",
    "src": "U-11 #8-11",
-   "note": "U-11 draws four switches (two of them 3-way, for the loft) side by side on the clerestory wall, right where the ships ladder stands. Combined into one 4 gang plate (owner, 11/19/2026). The code ships ladder (11/21/2026) is 1' 10\" longer and covers the short wall west of it, so the plate moved to the bath 1 west wall just north of the ladder, facing the living room. ASSUMED, confirm. 11/22/2026 (owner): moved off the wall by the ladder's corner landing to the clerestory wall on the far (west) side of the living room opening, 44 in up, facing the living room."
+   "note": "U-11 draws four switches (two of them 3-way, for the loft) side by side on the clerestory wall, right where the ships ladder stands. Combined into one 4 gang plate (owner, 11/19/2026). The code ships ladder (11/21/2026) is 1' 10\" longer and covers the short wall west of it, so the plate moved to the bath 1 west wall just north of the ladder, facing the living room. ASSUMED, confirm. 11/22/2026 (owner): moved off the wall by the ladder's corner landing to the clerestory wall on the far (west) side of the living room opening, 44 in up, facing the living room. 12/23/2026 (owner's ask for the pair at the loft stair, layout ASSUMED): the loft lights' switch left this plate for the foot of the new stair, so it is a 3 gang: living room ceiling lights (3-way) and the two the sheet gives the fan."
   },
   {
    "kind": "switch",
@@ -351,13 +351,14 @@
   },
   {
    "kind": "switch",
-   "x": 19.51,
+   "gangs": 2,
+   "x": 20.0,
    "y": 22.966,
    "z_in": 44,
    "facing": 180,
    "level": "main",
    "src": "U-11 #43",
-   "note": "U-11 draws it on the short wall beside the hall and living room pocket door (x 16.71, y 23.10). Moved to the north wall by the foot of the loft stair, right under the wall sconce (owner, 12/23/2026): pocket doors on both sides made that short wall hard to wire. Its box is in the first stud bay east of the hall pocket door's jamb studs, clear of that pocket. About 3 ft into the room from the hall opening, on the left."
+   "note": "U-11 draws it on the short wall beside the hall and living room pocket door (x 16.71, y 23.10). Moved to the north wall by the foot of the loft stair, right under the wall sconce (owner, 12/23/2026): pocket doors on both sides made that short wall hard to wire. Its box is in the second stud bay east of the hall pocket door's jamb studs, clear of that pocket (the first is too narrow for a double box). About 3 1/2 ft into the room from the hall opening, on the left. A double plate: the living room ceiling lights (3-way with the plate by the south opening) and the loft ceiling lights (3-way with the switch at the top of the stair, moved here from that plate the same day)."
   },
   {
    "kind": "switch",
@@ -554,13 +555,13 @@
   },
   {
    "kind": "outlet",
-   "x": 19.51,
+   "x": 20.0,
    "y": 22.966,
    "z_in": 16,
    "facing": 180,
    "level": "main",
    "src": "U-11 #63",
-   "note": "U-11 draws it at x 21.49, which is behind the second tread of the loft stair along this wall (12/21/2026). Moved 2 ft west, clear of the stair's foot, and lined up under the switch and sconce (12/23/2026)."
+   "note": "U-11 draws it at x 21.49, which is behind the second tread of the loft stair along this wall (12/21/2026). Moved 1 1/2 ft west, clear of the stair's foot, and lined up under the switch and sconce (12/23/2026)."
   },
   {
    "kind": "outlet",
@@ -1018,7 +1019,7 @@
    "facing": 180,
    "level": "upper",
    "src": "U-12 #2",
-   "note": "U-12 draws it at the top of the old corner ladder, on the clerestory wall (x 31.86, y 34.57). Moved to the loft north wall at the top of the new stair (owner, 12/23/2026), right above the outlet and in the same stud bay, on your left as you step off the ledge. It switches the loft ceiling lights: the sheets make it a 3-way with one of the four switches by the living room's south opening (U-11 #8-11)."
+   "note": "U-12 draws it at the top of the old corner ladder, on the clerestory wall (x 31.86, y 34.57). Moved to the loft north wall at the top of the new stair (owner, 12/23/2026), right above the outlet and in the same stud bay, on your left as you step off the ledge. It switches the loft ceiling lights, 3-way with the second switch at the foot of the stair (one of U-11 #8-11, moved there the same day)."
   },
   {
    "kind": "outlet",
