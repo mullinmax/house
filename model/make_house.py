@@ -210,7 +210,9 @@ MATERIALS = {
     "EPS Foam": dict(color="#EEECE2", rough=0.95),
     "Rock Wool": dict(color="#A0967A", rough=1.0),                       # stone wool batts, greenish brown
     "Siding": dict(color=MM.get("siding_albedo", MM["siding_color"]), rough=0.735, normal="siding_normal.jpg", normal_scale=0.5, tile=0.9, grain="vertical"),
-    "Drywall": dict(color="#FFFFFF", rough=0.84, map="plaster.jpg", tile=1.5),
+    # White wall and ceiling paint reflects about 86% of the light (a typical white's LRV). Until 12/23/2026 this was white
+    # times plaster.jpg, a flat warm grey (219, 209, 197) with no pattern in it: walls reflected 64% and were tinted beige.
+    "Drywall": dict(color="#F3F1EC", rough=0.84),
     "Tile Wall": dict(color="#FFFFFF", rough=0.17, map="tile_wall.jpg", tile=1.0),   # same texture as the baked wet room tile
     # master shower microcement mockup (owner, 12/11/2026): warm sand trowelled finish, sealed satin (tools/make_microcement.py)
     "Bottle Amber": dict(color="#5A2E12", rough=0.15), "Bottle Cream": dict(color="#E8E0D2", rough=0.3), "Bottle Sage": dict(color="#8E9A80", rough=0.3),
@@ -2594,7 +2596,7 @@ FARM = None
 WRAP = None
 import os as _os
 HSTYLE = _os.environ.get("HOOD_STYLE") or HOOD.get("style", "box")
-MATERIALS.setdefault("Hood Plaster", dict(color="#E9E2D4", rough=0.9, map="plaster.jpg", tile=1.2))
+MATERIALS.setdefault("Hood Plaster", dict(color="#E9E2D4", rough=0.9))
 MATERIALS.setdefault("Hood Steel", dict(color="#1E2021", rough=0.45, metal=0.7))
 _cc = (cy0 + cy1) / 2
 WX0 = RUNS["west"]["back"]
@@ -6021,8 +6023,6 @@ for hw in FU.get("bath_hardware", []):
 for pk, pt in C.get("room_paint", {}).items():
     pm = "Wall Paint " + pk
     MATERIALS[pm] = dict(color=pt["color"], rough=0.84)
-    if pt.get("plaster", True):   # plaster.jpg is a flat warm grey that darkens the paint; plaster = false shows the colour as sampled
-        MATERIALS[pm].update(map="plaster.jpg", tile=1.5)
     model = f"Walls painted {pt['name']} ({pt['color']})"
     rec(f"paint.{pk}", "wall", f"{pt.get('room', pk)} wall paint", "interior", room=pt.get("room"),
         info=dict(model=model, notes=[pt.get("note", "")]))
