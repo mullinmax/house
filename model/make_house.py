@@ -2226,10 +2226,11 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
     if typ == "panel":
         run.box(mat, u0, u1, 0, d + FRONT_T, 0, zt); return
     if typ == "roomba":
-        # Robot vacuum garage (owner 12/21/2026): a drawer over one full width door, with no toe kick and no cabinet bottom, so the slab
-        # runs straight into the bay and the robot drives in and out under the closed door. The door's bottom lines up with the drawers
-        # beside it (kick_in, 5 in up). It hinges on the east end, so it opens away from those drawers. Dock, robot and the outlet on
-        # the back panel are in equipment.json (robot_vacuum) and the Electrical layer.
+        # Robot vacuum garage (owner 12/21/2026): a drawer over a pair of butt doors, with no toe kick and no cabinet bottom, so the slab
+        # runs straight into the bay and the robot drives in and out under the closed doors. The doors meet in the middle with no centre
+        # post, so the bay stays clear full width (owner 12/22/2026: the kitchen designer can't get a single door this wide). Their
+        # bottoms line up with the drawers beside them (kick_in, 5 in up). Dock, robot and the outlet on the back panel are in
+        # equipment.json (robot_vacuum) and the Electrical layer.
         bt = zt - 0.5                                                  # underside of the drawer case = top of the bay
         run.box(mat, u0, u1, 0, d, bt, zt)
         for (b0, b1) in ((u0, u0 + 0.0625), (u1 - 0.0625, u1)):
@@ -2238,7 +2239,7 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         if counter:
             run.box("Counter", u0, u1, 0, cd, zt, CTR_Z)
         stack(run, r, u0, u1, bt, zt, d, mat, [1])
-        shaker(run, r, u0, u1, KK, bt, d, mat, "door", "R", moves="door")
+        doors(run, r, u0, u1, KK, bt, d, mat, 2)
         return
     if typ not in ("beverage", "dishwasher"):        # an undercounter appliance stands in an open bay, floor to counter: no box or kick behind it
         run.box(mat, u0, u1, 0, d, KK, zt)
