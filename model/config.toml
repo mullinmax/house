@@ -438,12 +438,18 @@ facing = -1
 units = [[0.5417, 3.5417, "lazy_susan"], [3.5417, 4.7, "drawers3"], [4.7, 6.2, "drawer_door"],
          [6.2, 8.3, "dishwasher"], [8.3, 11.3, "doors2"], [11.3, 14.0, "drawers3"]]
 sink_x = [8.6, 11.0]
+# 24 in deep boxes, scaled off the kitchen designer's 11/24/2026 plan (12/23/2026); doors add 3/4 in. The counter edge stays 25 in off the wall. Were 22.8 in.
+# This run's lazy Susan also fills the end of the cooktop run, so keep the two depths the same.
+depth = 2.0
+counter_depth = 2.08
 [kitchen.runs.west]                      # cooktop wall, elevation 2
 axis = "y"
 back = 0.5417
 facing = 1
 units = [[41.7, 44.5, "oven_tower"], [44.5, 45.5, "drawer_tall"], [45.5, 48.458, "drawers2"]]   # the lazy Susan takes the corner from 48.458 (south wall back 51.458 less 3 ft)
 cooktop_y = [45.6, 48.4]
+depth = 2.0                              # as the sink wall. On the designer's plan these line up with the 24 in deep oven cabinet
+counter_depth = 2.08
 [kitchen.runs.north]                     # fridge wall (south face of the clerestory wall), elevation 3
 axis = "x"
 back = 35.158
@@ -457,7 +463,7 @@ facing = 1
 # Fronts on this run start 5 in up (the others 4 in) so the 3.8 in tall Roborock S7+ clears the doors, and the drawers beside them line up.
 # The fridge separates this run from the others, so the taller kick never lines up against a 4 in one.
 # Base cabinets here are 24 in deep boxes (owner 12/22/2026), in line with the over fridge cabinet and panels, as on the kitchen designer's
-# 11/24/2026 plan; doors and drawer fronts add 3/4 in. The counter edge stays 25 in off the wall. Were 22.8 in, the default the other walls still use.
+# 11/24/2026 plan; doors and drawer fronts add 3/4 in. The counter edge stays 25 in off the wall. Were 22.8 in.
 depth = 2.0
 counter_depth = 2.08
 kick_in = 5

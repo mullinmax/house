@@ -2136,7 +2136,7 @@ def lazy_susan(run, r, u0, u1, mat):
     xw, ys = RUNS["west"]["back"], run.run["back"]
     leg = u1 - u0                                     # 3 ft on each wall
     y_end = ys - leg                                  # where the cooktop run's last unit now ends
-    zt, ct, d = CTR_Z - CTR_T, 0.06, BASE_D
+    zt, ct, d = CTR_Z - CTR_T, 0.06, run.run.get("depth", BASE_D)
     # case: kick, bottom, deck, backs on both walls, an end panel on each leg (counter over both legs)
     box(mat, xw, u1, ys - d + 0.25, ys, 0, KICK); box(mat, xw, xw + d - 0.25, y_end, ys - d + 0.25, 0, KICK)
     for (z0, z1) in ((KICK, KICK + ct), (zt - ct, zt)):
@@ -2146,7 +2146,7 @@ def lazy_susan(run, r, u0, u1, mat):
     box("Counter", xw, u1, ys - CTR_D, ys, zt, CTR_Z); box("Counter", xw, xw + CTR_D, y_end, ys - CTR_D, zt, CTR_Z)
     px, py = xw + d + FRONT_T / 2, ys - d - FRONT_T / 2      # the turntable pole, at the inside corner of the L doors
     o_ = op(r, f"{r['id']}.susan", "Lazy Susan", "swing", (px, py, 0), angle=-90)
-    rad = 1.04                                        # 25 in shelves inside the 36 in box
+    rad = 0.9                                         # 21-1/2 in shelves: with the pole at the doors' corner, all that clears the end panels
     with into(o_["parts"]):
         shaker(run, r, xw + d, u1, KICK, zt, d, mat, "door", "R")          # sink wall leaf, pull near the corner
         shaker(W, r, y_end, ys - d - FRONT_T, KICK, zt, d, mat, "panel")    # cooktop wall leaf
@@ -2161,7 +2161,7 @@ def lazy_susan(run, r, u0, u1, mat):
                 hexa("Kitchen Oak", [(x, y, zz) for x, y in ring] + [(x, y, zz + 0.05) for x, y in ring])
             # pots and mixing bowls round the shelf
             for j, (ang, rr, h, m) in enumerate(((40, 0.3, 0.55, "Stainless"), (110, 0.3, 0.45, "Black Metal"), (175, 0.32, 0.4, "Mug Sage"), (235, 0.28, 0.5, "Stainless"))):
-                cx_, cy_ = px + 0.62 * math.cos(math.radians(ang)), py + 0.62 * math.sin(math.radians(ang))
+                cx_, cy_ = px + 0.55 * math.cos(math.radians(ang)), py + 0.55 * math.sin(math.radians(ang))
                 cyl(m, cx_, cy_, zz + 0.05, zz + 0.05 + h, rr * 0.85, rr)
 
 
@@ -2475,13 +2475,13 @@ _pd = K.get("plate_drawer", ["cabinet.south.6", 1])
 if _pd and _pd[0] in BYID and len(BYID[_pd[0]].get("ops", [])) > _pd[1]:
     _r = BYID[_pd[0]]; _o = _r["ops"][_pd[1]]
     _k = int(_pd[0].rsplit(".", 1)[1]); _u0, _u1 = RUNS["south"]["units"][_k][:2]
-    _rs = Run("south", RUNS["south"]); _zt = CTR_Z - CTR_T
+    _rs = Run("south", RUNS["south"]); _zt = CTR_Z - CTR_T; _bd = RUNS["south"].get("depth", BASE_D)
     _zb = KICK + (_zt - KICK) * 2 / 5 + 0.06; _ztop = KICK + (_zt - KICK) * 4 / 5 - 0.12
     _r["name"] += ", plates in the middle drawer"
     with into(_o["parts"]):
-        _rs.box("Kitchen Oak", _u0 + 0.1, _u1 - 0.1, 0.2, BASE_D - 0.02, _zb, _zb + 0.04)               # drawer bottom
+        _rs.box("Kitchen Oak", _u0 + 0.1, _u1 - 0.1, 0.2, _bd - 0.02, _zb, _zb + 0.04)               # drawer bottom
         for (_b0, _b1) in ((_u0 + 0.1, _u0 + 0.14), (_u1 - 0.14, _u1 - 0.1)):
-            _rs.box("Kitchen Oak", _b0, _b1, 0.2, BASE_D - 0.02, _zb, _ztop)                            # sides
+            _rs.box("Kitchen Oak", _b0, _b1, 0.2, _bd - 0.02, _zb, _ztop)                            # sides
         _rs.box("Kitchen Oak", _u0 + 0.14, _u1 - 0.14, 0.2, 0.24, _zb, _ztop)                           # back
         for _j, (_rr, _n) in enumerate(((0.43, 12), (0.36, 10))):
             _cx, _cy = _rs.at(_u0 + (_u1 - _u0) * (0.3 + 0.42 * _j), 1.05)
@@ -2516,20 +2516,20 @@ _pn = K.get("pan_drawer", ["cabinet.west.2", 1])
 if _pn and _pn[0] in BYID and len(BYID[_pn[0]].get("ops", [])) > _pn[1]:
     _r = BYID[_pn[0]]; _o = _r["ops"][_pn[1]]
     _k = int(_pn[0].rsplit(".", 1)[1]); _u0, _u1 = RUNS["west"]["units"][_k][:2]
-    _rw = Run("west", RUNS["west"]); _zt = CTR_Z - CTR_T
+    _rw = Run("west", RUNS["west"]); _zt = CTR_Z - CTR_T; _bd = RUNS["west"].get("depth", BASE_D)
     _zb = KICK + 0.08; _ztop = KICK + (_zt - KICK) / 2 - 0.1                       # inside the lower of the two drawers
     _r["name"] += ", pans in the lower drawer"
     _o["slide"] = [rnd(v) for v in _rw.outward(1.6) + (0,)]                                  # full extension slides, so every pan clears the counter
     _r.setdefault("info", {}).setdefault("notes", []).append("Lower drawer: wood pan dividers with skillets and pans on edge and lids at the end (owner 11/20/2026).")
     with into(_o["parts"]):
-        _rw.box("Kitchen Oak", _u0 + 0.1, _u1 - 0.1, 0.2, BASE_D - 0.02, _zb, _zb + 0.04)               # drawer bottom
+        _rw.box("Kitchen Oak", _u0 + 0.1, _u1 - 0.1, 0.2, _bd - 0.02, _zb, _zb + 0.04)               # drawer bottom
         for (_b0, _b1) in ((_u0 + 0.1, _u0 + 0.14), (_u1 - 0.14, _u1 - 0.1)):
-            _rw.box("Kitchen Oak", _b0, _b1, 0.2, BASE_D - 0.02, _zb, _ztop)                            # sides
+            _rw.box("Kitchen Oak", _b0, _b1, 0.2, _bd - 0.02, _zb, _ztop)                            # sides
         _rw.box("Kitchen Oak", _u0 + 0.14, _u1 - 0.14, 0.2, 0.24, _zb, _ztop)                           # back
         _ns = 8; _a, _b = _u0 + 0.14, _u1 - 0.14; _sw = (_b - _a) / _ns
         for _j in range(1, _ns):
             _uu = _a + _sw * _j
-            _rw.box("Kitchen Oak", _uu - 0.02, _uu + 0.02, 0.24, BASE_D - 0.25, _zb + 0.04, _ztop - 0.12)   # dividers
+            _rw.box("Kitchen Oak", _uu - 0.02, _uu + 0.02, 0.24, _bd - 0.25, _zb + 0.04, _ztop - 0.12)   # dividers
         _fl = _zb + 0.04
         _pans = [(0.5, "Black Metal", 0.15), (0.47, "Stainless", 0.17), (0.44, "Black Metal", 0.14), (0.42, "Stainless", 0.2),
                  (0.38, "Black Metal", 0.13), (0.35, "Stainless", 0.16)]
@@ -2537,7 +2537,7 @@ if _pn and _pn[0] in BYID and len(BYID[_pn[0]].get("ops", [])) > _pn[1]:
             _uc = _a + _sw * (_j + 0.5); _R = min(_R, (_ztop - _fl) / 2 + 0.02); _dc = 1.1; _zc = _fl + _R
             disc_u(_m, _rw, _uc - _dp / 2, _uc + _dp / 2, _dc, _zc, _R)
             _h0 = (_dc + _R * 0.55, _zc + _R * 0.83)                                                   # handle off the rim, up toward the front
-            _h1 = (min(BASE_D - 0.12, _h0[0] + 0.62), min(_ztop + 0.06, _h0[1] + 0.25))
+            _h1 = (min(_bd - 0.12, _h0[0] + 0.62), min(_ztop + 0.06, _h0[1] + 0.25))
             bar_u("Stainless" if _m == "Stainless" else "Black Metal", _rw, _uc, 0.06, _h0[0], _h0[1], _h1[0], _h1[1])
         for _j in (6, 7):                                                                                  # lids, three to a slot
             for _q in range(3):
