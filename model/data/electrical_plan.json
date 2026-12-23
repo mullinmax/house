@@ -351,12 +351,13 @@
   },
   {
    "kind": "switch",
-   "x": 16.709,
-   "y": 23.1,
+   "x": 19.51,
+   "y": 22.966,
    "z_in": 44,
-   "facing": 90,
+   "facing": 180,
    "level": "main",
-   "src": "U-11 #43"
+   "src": "U-11 #43",
+   "note": "U-11 draws it on the short wall beside the hall and living room pocket door (x 16.71, y 23.10). Moved to the north wall by the foot of the loft stair, right under the wall sconce (owner, 12/23/2026): pocket doors on both sides made that short wall hard to wire. Its box is in the first stud bay east of the hall pocket door's jamb studs, clear of that pocket. About 3 ft into the room from the hall opening, on the left."
   },
   {
    "kind": "switch",
@@ -553,13 +554,13 @@
   },
   {
    "kind": "outlet",
-   "x": 19.4,
+   "x": 19.51,
    "y": 22.966,
    "z_in": 16,
    "facing": 180,
    "level": "main",
    "src": "U-11 #63",
-   "note": "U-11 draws it at x 21.49, which is behind the second tread of the loft stair along this wall (12/21/2026). Moved 2 ft west, clear of the stair's foot."
+   "note": "U-11 draws it at x 21.49, which is behind the second tread of the loft stair along this wall (12/21/2026). Moved 2 ft west, clear of the stair's foot, and lined up under the switch and sconce (12/23/2026)."
   },
   {
    "kind": "outlet",
