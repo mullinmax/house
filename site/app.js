@@ -920,10 +920,37 @@ function batchMoved(obj) {
 // nearest surface before any lighting runs. The picture is identical; each pixel is lit once. Costs the triangles a
 // second trip through the vertex shader. Off while a slice is on (cut faces write their own depth), with either x-ray
 // and with ?prepass=0.
-const PREPASS = !/[?&]prepass=0\b/.test(location.search);
+const PREPASS = !/[?&]prepass=0\b/.test(location.search), PREPASS_FORCED = /[?&]prepass=[01]\b/.test(location.search);
 const preRoot = new THREE.Group(); preRoot.name = 'depth first'; scene.add(preRoot);
 const preMats = new Map();
 let prepassOff = false;                       // __walk.setPrepass(false), for timing the two ways on one page
+// Whether depth first pays depends on the graphics chip. A desktop card shades every surface it is handed, so it wins
+// big. Phone chips sort out hidden surfaces themselves to different degrees (Apple's entirely), and there the second
+// trip through the vertex shader can cost more than it saves. So the page times it once per device: a few frames of the
+// kitchen each way, a few seconds after everything has loaded, all inside one frame so nothing shows on screen. The
+// answer is remembered for that chip. ?prepass=1 or ?prepass=0 skips the test.
+// Not under test tools (a pinned ?dpr or an automated browser): software rendering would spend a minute on it. ?calibrate forces it.
+let calibration = null, calibrateDue = /[?&]calibrate\b/.test(location.search) ? 1 : PREPASS_FORCED || /[?&]dpr=/.test(location.search) || navigator.webdriver ? 0 : 1;
+function gpuName() { try { const gl = renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); return String(e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch (err) { return 'unknown'; } }
+function calibratePrepass(force = false) {
+  const key = `${gpuName()}|${quality}|v1`;
+  if (!force) try { const c = JSON.parse(localStorage.getItem('depthFirst') || 'null'); if (c && c.key === key) { calibration = c; prepassOff = !c.use; return c; } } catch (err) { /* private window: test again */ }
+  const gl = renderer.getContext(), px = new Uint8Array(4), p0 = camera.position.clone(), q0 = camera.quaternion.clone();
+  const [x, y, lx, ly] = ROOMS.Kitchen;
+  camera.position.set(x * F, 1.6, y * F); camera.lookAt(lx * F, 1.4, ly * F); camera.updateMatrixWorld(true);
+  const time = (on) => { prepassOff = !on; draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); for (let i = 0; i < 3; i++) draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 3; };
+  meterPass.enabled = false;                  // the exposure meter must not see the kitchen
+  time(true); time(false);                    // both shader sets compiled and warm
+  const on = Math.min(time(true), time(true)), off = Math.min(time(false), time(false));
+  meterPass.enabled = true;
+  camera.position.copy(p0); camera.quaternion.copy(q0); camera.updateMatrixWorld(true);
+  calibration = { key, on: +on.toFixed(1), off: +off.toFixed(1), use: on <= off * 1.03 };
+  prepassOff = !calibration.use;
+  try { localStorage.setItem('depthFirst', JSON.stringify(calibration)); } catch (err) { /* private window */ }
+  console.log(`depth first: ${calibration.on} ms with, ${calibration.off} ms without, ${calibration.use ? 'on' : 'off'} (${key})`);
+  wake();
+  return calibration;
+}
 function preMat(m) {
   const key = [m.side, m.polygonOffset ? `${m.polygonOffsetFactor},${m.polygonOffsetUnits}` : ''].join('|');
   let d = preMats.get(key);
@@ -1618,7 +1645,7 @@ function setQuality(q) {
   }
   quality = q;                                 // the composer picks up MSAA, AO and SMAA on the next frame
   for (const b of document.querySelectorAll('[data-quality]')) b.setAttribute('aria-pressed', b.dataset.quality === q);
-  if (!PIN_DPR) { MAX_DPR = Math.min(window.devicePixelRatio, Q.maxDpr); moveDpr = MAX_DPR; trial = null; noDropUntil = noRaiseUntil = 0; setDpr(MAX_DPR); }
+  if (!PIN_DPR) { MAX_DPR = Math.min(window.devicePixelRatio, Q.maxDpr); moveDpr = MAX_DPR; economy = false; trial = null; noDropUntil = noRaiseUntil = noEcoUntil = 0; setDpr(MAX_DPR); }
   if (Q.shadowMap !== sun.shadow.mapSize.x) { sun.shadow.mapSize.set(Q.shadowMap, Q.shadowMap); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   if (renderer.shadowMap.enabled !== Q.shadows) { renderer.shadowMap.enabled = Q.shadows; scene.traverse((o) => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; }); }
   shadowDirty = true; applyToggles();
@@ -2057,7 +2084,9 @@ const snap = new THREE.Vector3(), lastSnap = new THREE.Vector3(1e9, 0, 0);
 // Idle (still, and no door, fan, light, fade or control has changed anything for a moment): the picture on screen is
 // already right, so no frame is drawn at all, bar two a second in case something loaded. That is what lets a laptop's
 // fan stop while you look at a room.
-const STILL_MS = 200, LINGER_MS = 700, HEARTBEAT_MS = 500, MOVE_FLOOR = 0.5;
+const STILL_MS = 200, LINGER_MS = 700, HEARTBEAT_MS = 500;
+const moveFloor = () => Math.min(MAX_DPR, Math.max(0.5, MAX_DPR * 0.5));      // half the full scale each way: a quarter of the pixels
+let economy = false, noEcoUntil = 0;         // moving on a device that cannot keep up: no AO, one shadow tap per light
 let moveDpr = MAX_DPR, vsync = 16.7, frameAcc = 0, frameN = 0, trial = null, noDropUntil = 0, noRaiseUntil = 0, raiseWait = 4000;
 let lastMoveT = -1e9, lastBusyT = 0, lastDrawT = 0, wasMoving = false, drawnFrames = 0, skippedFrames = 0;
 let drawnExposure = 1;             // the exposure of the frame on screen: the eye's slow adjustment keeps drawing until it shows
@@ -2080,16 +2109,29 @@ function adaptResolution(raw) {
   const ms = (frameAcc / frameN) * 1000; frameAcc = 0; frameN = 0;
   if (ms < vsync) vsync = Math.max(4, ms);       // the screen's own pace: the quickest half second seen
   if (PIN_DPR || NO_ADAPT) return;
-  const now = performance.now(), target = vsync * 1.12, floor = Math.min(MAX_DPR, MOVE_FLOOR);
+  const now = performance.now(), target = vsync * 1.12, floor = moveFloor();
   if (trial) {
     const t = trial; trial = null;
-    if (t.dir < 0 && ms > t.ms * 0.9) { moveDpr = t.from; noDropUntil = now + 30000; return; }             // no real gain: undo the drop
-    if (t.dir > 0 && ms > Math.max(target, t.ms * 1.08)) { moveDpr = t.from; raiseWait = Math.min(raiseWait * 2, 60000); noRaiseUntil = now + raiseWait; return; }
+    if (t.dir < 0 && ms > t.ms * 0.9) {            // no real gain: undo it and leave that step alone for a while
+      if (t.eco) { economy = false; noEcoUntil = now + 30000; } else { moveDpr = t.from; noDropUntil = now + 30000; }
+      return;
+    }
+    if (t.dir > 0 && ms > Math.max(target, t.ms * 1.08)) {
+      if (t.eco) economy = true; else moveDpr = t.from;
+      raiseWait = Math.min(raiseWait * 2, 60000); noRaiseUntil = now + raiseWait; return;
+    }
     if (t.dir > 0) raiseWait = 4000;
   }
-  // pixels go with the square of the scale, so aim straight at the scale that should fit, at most 30% a step
-  if (ms > target && moveDpr > floor + 0.01 && now > noDropUntil) { trial = { dir: -1, from: moveDpr, ms }; moveDpr = Math.max(floor, moveDpr * Math.max(0.7, Math.sqrt(vsync / ms))); }
-  else if (ms <= target && moveDpr < MAX_DPR - 0.01 && now > noRaiseUntil) { trial = { dir: 1, from: moveDpr, ms }; moveDpr = Math.min(MAX_DPR, moveDpr * 1.12); }
+  // Too slow: first the cheap lighting (it costs detail only at shadow edges and in corners), then pixels. Pixels go
+  // with the square of the scale, so aim straight at the scale that should fit, at most 30% a step.
+  // Room to spare: the same steps back, in the other order.
+  if (ms > target) {
+    if (!economy && now > noEcoUntil) { trial = { dir: -1, eco: true, ms }; economy = true; }
+    else if (moveDpr > floor + 0.01 && now > noDropUntil) { trial = { dir: -1, from: moveDpr, ms }; moveDpr = Math.max(floor, moveDpr * Math.max(0.7, Math.sqrt(vsync / ms))); }
+  } else if (now > noRaiseUntil) {
+    if (moveDpr < MAX_DPR - 0.01) { trial = { dir: 1, from: moveDpr, ms }; moveDpr = Math.min(MAX_DPR, moveDpr * 1.12); }
+    else if (economy) { trial = { dir: 1, eco: true, ms }; economy = false; }
+  }
 }
 function frame() {
   if (photo.active) { clock.update(); clock.getDelta(); photo.frame(); return; }      // photo mode: the walkthrough stands still and the path tracer draws
@@ -2138,11 +2180,18 @@ function frame() {
   wasMoving = !still;
   const want = PIN_DPR || (still ? MAX_DPR : moveDpr);
   if (Math.abs(want - dpr) > 0.004) setDpr(want);
+  const eco = economy && !still && !PIN_DPR;
+  lights.uniforms.uSoft.value = eco ? 0 : 1;
+  if (post.ao) post.ao.configuration.renderMode = eco ? 2 : 0;
+  if (calibrateDue && window.__allLoaded) {       // a few seconds after the last part is in, once the lights have settled
+    if (calibrateDue === 1) calibrateDue = now + 3000;
+    else if (now > calibrateDue && lights.pending === 0 && !sliced) { calibrateDue = 0; calibratePrepass(); }
+  }
   if (!idle || now - lastDrawT > HEARTBEAT_MS) { draw(); lastDrawT = now; drawnExposure = renderer.toneMappingExposure; drawnFrames++; } else skippedFrames++;
   syncAddress(now);
   if (fpsBox) {                      // ?fps: frames drawn a second, the render scale and what the loop is doing
     fpsN += idle ? 0 : 1; fpsIdle = idle;
-    if (now - fpsT > 500) { fpsBox.textContent = `${fpsIdle ? 'idle' : Math.round(fpsN * 1000 / (now - fpsT)) + ' fps'} | scale ${dpr.toFixed(2)} of ${MAX_DPR.toFixed(2)} | ${still ? 'still' : 'moving'}`; fpsT = now; fpsN = 0; }
+    if (now - fpsT > 500) { fpsBox.textContent = `${fpsIdle ? 'idle' : Math.round(fpsN * 1000 / (now - fpsT)) + ' fps'} | scale ${dpr.toFixed(2)} of ${MAX_DPR.toFixed(2)} | ${still ? 'still' : eco ? 'moving, cheap lighting' : 'moving'} | depth first ${prepassOff ? 'off' : 'on'}${calibration ? ` (${calibration.on} vs ${calibration.off} ms)` : ''}`; fpsT = now; fpsN = 0; }
   }
 }
 let fpsBox = null, fpsT = 0, fpsN = 0, fpsIdle = false;
@@ -2155,4 +2204,4 @@ renderer.setAnimationLoop(frame);
 
 loadAll().catch((e) => { console.error(e); $('loadmsg').textContent = 'The model could not be loaded.'; });
 window.__B = THREE.Box3; window.__T = THREE; window.__walk = { lights, airflow, frame, applyOp, orbit, resetView, setSlice, applyToggles, goRoom, closeModal,
-  simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, get pace() { return { dpr, moveDpr, max: MAX_DPR, vsync, drawn: drawnFrames, skipped: skippedFrames }; }, wake, setQuality, setPrepass(on) { prepassOff = !on; }, render: draw, post, setConceal(on) { concealOff = !on; applyToggles(); return concealWas; }, get concealed() { return concealed; }, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };
+  simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, get pace() { return { dpr, moveDpr, economy, max: MAX_DPR, vsync, drawn: drawnFrames, skipped: skippedFrames, prepass: !prepassOff, calibration }; }, calibratePrepass, wake, setQuality, setPrepass(on) { prepassOff = !on; }, render: draw, post, setConceal(on) { concealOff = !on; applyToggles(); return concealWas; }, get concealed() { return concealed; }, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };

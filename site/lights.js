@@ -121,6 +121,7 @@ uniform vec4 uEnv[9];              // the house's shell: 3 boxes (min, max, roof
 uniform vec2 uTune;               // x: indoor bounce saturation kept, y: env specular left on rough surfaces
 uniform vec4 uMix;                 // x: flat fill indoors, y: bounce (each room's harmonics), z: reflections in the probe's room, w: environment outdoors
 uniform int uProbe;                // the probe's zone, -1 for none
+uniform float uSoft;               // 1: four shadow taps (soft edge), 0: one tap (while moving on a device that cannot keep up)
 bool lzIn(vec3 p, vec4 mn, vec4 mx, vec4 pl) {
   return all(greaterThanEqual(p, mn.xyz)) && all(lessThanEqual(p, mx.xyz)) && dot(pl.xyz, p) + pl.w >= 0.0;
 }
@@ -139,6 +140,7 @@ float lShadow(float base, vec3 v) {
   float d = (${((SH_FAR + SH_NEAR) / (SH_FAR - SH_NEAR)).toFixed(8)} - ${((2 * SH_FAR * SH_NEAR) / (SH_FAR - SH_NEAR)).toFixed(8)} / md) * 0.5 + 0.5;
   // four soft compares half a texel apart: a three texel wide tent, so a shadow's edge is a soft band (about 10 cm at
   // 3 m), nearer what a 6 in wafer or a lamp shade throws than a knife edge
+  if (uSoft < 0.5) return texture(uLsh, vec3(uv, d));
   const float e = ${(0.5 / SH_SIZE).toFixed(8)};
   return 0.25 * (texture(uLsh, vec3(uv + vec2(e, e), d)) + texture(uLsh, vec3(uv + vec2(-e, e), d)) + texture(uLsh, vec3(uv + vec2(e, -e), d)) + texture(uLsh, vec3(uv + vec2(-e, -e), d)));
 }
@@ -303,7 +305,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   const U = {
     uLtex: { value: tex }, uLsh: { value: null }, uPR: { value: Array.from({ length: NZ }, () => new THREE.Vector2()) },
     uZP: { value: Array.from({ length: NP * 3 }, () => new THREE.Vector4()) }, uZR: { value: Array.from({ length: NP }, () => new THREE.Vector2()) },
-    uNP: { value: 0 }, uOut: { value: new THREE.Vector2() }, uProbe: { value: -1 },
+    uNP: { value: 0 }, uOut: { value: new THREE.Vector2() }, uProbe: { value: -1 }, uSoft: { value: 1 },
     uEnv: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) },
     uMix: { value: new THREE.Vector4(0, 0, 0, 1) },
     uTune: { value: new THREE.Vector2(0.4, 0.15) },
