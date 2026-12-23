@@ -203,7 +203,7 @@ K = C["kitchen"]
 MATERIALS = {
     "Stained Concrete": dict(color=MM["floor_color"], color2=MM.get("floor_color_2", "#5A2A1A"), rough=MM.get("floor_gloss", 0.35) + 0.05,
                              canvas="slab", cut_pattern=MM.get("floor_cut_pattern", "diamond"), cut_spacing=MM.get("floor_cut_spacing", 9.0),
-                             cut_origin=MM.get("floor_cut_origin", [0, 0]), size=[HW, HD]),
+                             cut_origin=MM.get("floor_cut_origin", [0, 0]), cut_color=MM.get("floor_cut_color", "#190C08"), size=[HW, HD]),
     "Concrete": dict(color="#FFFFFF", rough=0.8, map="concrete.jpg", tile=2.0),
     "OSB": dict(color="#C9A46A", rough=0.85),
     "EPS Foam": dict(color="#EEECE2", rough=0.95),
@@ -285,7 +285,7 @@ def room_at(x, y):
 # ------------------------------------------------------------------ slab
 rec("slab", "slab", "Slab and stained concrete floor", "interior", room="Whole house",
     info=dict(model=f"{ftin(C['house']['slab_thickness'])} slab, stained and sealed concrete",
-              specs=[["Size", f"{ftin(HW)} x {ftin(HD)}"], ["Stain", f"Red brown leather, {MM['floor_color']} mottled with {MM.get('floor_color_2', '')}"],
+              specs=[["Size", f"{ftin(HW)} x {ftin(HD)}"], ["Stain", f"Soft leather brown, {MM['floor_color']} mottled with {MM.get('floor_color_2', '')}"],
                      ["Saw cuts", f"{MM.get('floor_cut_pattern', 'diamond')}, {ftin(MM.get('floor_cut_spacing', 9.0))} grid, a point at the south door centre"]],
               notes=["Saw cut layout from the owner, 11/12/2026."]))
 box("Stained Concrete", 0, HW, 0, HD, -C["house"]["slab_thickness"], 0)
@@ -1064,6 +1064,32 @@ def make_headers():
 
 make_headers()
 
+
+def added_headers():
+    """The wall over each [furnishings] door_add door that brings its own. The config gives A-11's wall faces, so they are
+    first moved out to the built faces of the wall the door stands in: with the 5/8 in drywall growth left out, the piece
+    over the master bath to closet door sat 5/8 in behind the wall on both sides (owner 12/23/2026)."""
+    out = []
+    for da in FU.get("door_add", []):
+        if da.get("t0") == "clerestory":
+            continue
+        k, o = (0, 2) if da["axis"] == "x" else (2, 0)              # along the wall, across it
+        for r_ in INT_RECTS:
+            if min(abs(r_[k + 1] - da["g0"]), abs(r_[k] - da["g1"])) < 0.02 and abs(r_[o] - da["t0"]) < 0.08 and abs(r_[o + 1] - da["t1"]) < 0.08:
+                da["t0"], da["t1"] = r_[o], r_[o + 1]
+                break
+        if not da.get("header", True):
+            continue
+        rect = (da["g0"], da["g1"], da["t0"], da["t1"]) if da["axis"] == "x" else (da["t0"], da["t1"], da["g0"], da["g1"])
+        over = any(f_[0] < rect[1] and f_[1] > rect[0] and f_[2] < rect[3] and f_[3] > rect[2] for f_ in LOFT_GAP_FILLS)
+        zt = FH if over else FH + FLOOR_T - DECK_T                  # the loft's north wall carries on from the ceiling there
+        out.append(("header", *rect, (lambda x, y, zt=zt: zt), door_top(da.get("head", 6.67)), da.get("note", "")))
+    return out
+
+
+ADDED_HEADERS = added_headers() if FU.get("enabled") else []
+
+
 def _wet_faces(it):
     """inner faces of the wet room's walls as built (after the drywall growth): x0, x1, y0, y1"""
     x0w, x1w, y0w, y1w = it["x0"], it["x1"], it["y0"], it["y1"]
@@ -1111,12 +1137,17 @@ for k, ((x0, x1, y0, y1), top) in enumerate(WALL_PIECES):
     s_ = sealed(x0, x1, y0, y1, top)
     # an end at a doorway with wall over it: the face above the door head would meet the header piece edge on and draw
     # a hairline up the wall, so leave the end open and close only the part down in the doorway (behind the jamb)
-    alongx = (x1 - x0) >= (y1 - y0)
     ends, caps = list(s_["ends"]), []
-    for f_ in FIXES:
+    for f_ in FIXES + ADDED_HEADERS:
         if f_[0] != "header":
             continue
-        _, hx0, hx1, hy0, hy1, _t, h = f_
+        _, hx0, hx1, hy0, hy1, _t, h = f_[:7]
+        # a stub shorter than the wall is thick reads as running the other way: where it lines up with the header, go by the header
+        alongx = (x1 - x0) >= (y1 - y0)
+        if abs(hy0 - y0) < 0.01 and abs(hy1 - y1) < 0.01:
+            alongx = True
+        elif abs(hx0 - x0) < 0.01 and abs(hx1 - x1) < 0.01:
+            alongx = False
         for fi, u in (((5, x0), (3, x1)) if alongx else ((2, y0), (4, y1))):
             if fi in ends:
                 continue
@@ -3266,13 +3297,9 @@ if FU.get("enabled"):
             DOOR_NAMES[(da["g0"], da["g1"], t0_)] = da["name"]
         if da.get("note"):
             DOOR_NOTES[(da["g0"], da["g1"], t0_)] = da["note"]
-        if not da.get("header", True):         # a cased opening that already has its wall above: the door only
-            continue
-        rec(f"wall.header.added.{len(DOOR_GAPS)}", "wall", "Wall over a doorway", "interior", info=dict(model="Drywall over the door head", notes=[da.get("note", "")]))
-        if da["axis"] == "y":
-            box("Drywall", da["t0"], da["t1"], da["g0"], da["g1"], da.get("head", 6.67), FH + FLOOR_T - DECK_T)
-        else:
-            box("Drywall", da["g0"], da["g1"], da["t0"], da["t1"], da.get("head", 6.67), FH + FLOOR_T - DECK_T)
+    for k, (_, x0, x1, y0, y1, top, h, note) in enumerate(ADDED_HEADERS):
+        rec(f"wall.header.added.{k}", "wall", "Wall over a doorway", "interior", info=dict(model="Drywall over the door head", specs=[["Door head", ftin(h)]], notes=[note] if note else []))
+        sealed_box((x0, x1, y0, y1), top, h)
     # baseboard round the ends of walls (11/28/2026, the owner saw gaps): a wall end that stands free, faces a doorless opening,
     # or carries on the face of a wall it meets in an L got no baseboard, since only the long faces were trimmed and runs
     # under 3 in were dropped. Ends in a doorway with a door are skipped: the jamb covers them.
