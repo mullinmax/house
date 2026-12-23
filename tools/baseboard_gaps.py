@@ -1,5 +1,5 @@
 """Find bare wall at the floor: walks every wall face (interior partitions, the exterior walls' inside faces and the
-clerestory wall) 1/2 in off the face and 2 in up, and lists runs over 2 in where nothing touches the wall there
+clerestory wall) 1/2 in off the face and 2 in up, and lists runs over 1/4 in where nothing touches the wall there
 (no baseboard, jamb, casing, cabinet, fixture or furniture). Reads site/models/house.json; run make_house.py first.
   python3 tools/baseboard_gaps.py [min_len_in]"""
 import json, sys, tomllib, pathlib
@@ -7,8 +7,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 C = tomllib.loads((ROOT / "model/config.toml").read_text())
 H = json.loads((ROOT / "site/models/house.json").read_text())
 HW, HD, T = C["house"]["width_x"], C["house"]["depth_y"], C["house"]["ext_wall_thickness"]
-MIN = (float(sys.argv[1]) if len(sys.argv) > 1 else 2.0) / 12
-Z, OFF, STEP = 2 / 12, 0.5 / 12, 0.5 / 12
+MIN = (float(sys.argv[1]) if len(sys.argv) > 1 else 0.25) / 12
+Z, OFF, STEP = 2 / 12, 0.5 / 12, 1 / 16 / 12
 
 walls, cover = [], []
 def bbox(p):
@@ -44,7 +44,7 @@ if YC is not None:
 # the tiled wet room has no baseboard on purpose
 WET = [(i["x0"], i["x1"], i["y0"], i["y1"]) for i in C.get("furnishings", {}).get("items", []) if i.get("type") == "wetroom"]
 walls += [[-9, T, -9, HD + 9], [HW - T, HW + 9, -9, HD + 9], [-9, HW + 9, -9, T], [-9, HW + 9, HD - T, HD + 9]]
-inside = lambda x, y: T < x < HW - T and T < y < HD - T and not any(w[0] - 0.3 < x < w[1] + 0.3 and w[2] - 0.3 < y < w[3] + 0.3 for w in WET)
+inside = lambda x, y: T < x < HW - T and T < y < HD - T and not any(w[0] - 0.4 < x < w[1] + 0.4 and w[2] - 0.3 < y < w[3] + 0.3 for w in WET)
 # exterior door openings: the floor there is the threshold, so a bare run is right and a baseboard across it is wrong
 DOORS = [(o["wall"], o["start"], o["end"], o["id"]) for o in C["openings"] if o["sill"] < 0.2]
 def at_ext_door(x, y):
@@ -53,7 +53,7 @@ def solid(x, y):
     return any(w[0] - 0.003 <= x <= w[1] + 0.003 and w[2] - 0.003 <= y <= w[3] + 0.003 for w in walls)
 def covered(x, y):
     for b, rid in cover:
-        if b[0] - 0.01 <= x <= b[1] + 0.01 and b[2] - 0.01 <= y <= b[3] + 0.01:
+        if b[0] - 0.003 <= x <= b[1] + 0.003 and b[2] - 0.003 <= y <= b[3] + 0.003:
             return rid
     return None
 

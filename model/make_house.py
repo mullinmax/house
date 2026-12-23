@@ -3357,7 +3357,39 @@ if FU.get("enabled"):
                 else:
                     box("White Oak", r0, r1, d0, d1, 0, BB)
                 n_wrap += 1
-    print(f"baseboard wrapped round {n_wrap} wall ends")
+    # one board along a face made of several wall pieces: where one piece ends against another, or two overlap, the runs above
+    # stopped 1/16 to 7/8 in short of each other (owner 12/23/2026, beside the powder door). Join runs on the same face less
+    # than 1.2 in apart, unless a wall stands in the gap.
+    def _join_baseboards(recs, reach=0.1):
+        runs = [[r_, p_] for r_ in recs for p_ in r_["parts"] if p_[0] == "b" and p_[1] == "White Oak"]
+        n, again = 0, True
+        while again:
+            again = False
+            for r_, p_ in runs:
+                for q_, o_ in runs:
+                    if o_ is p_:
+                        continue
+                    for u, v in ((2, 4), (4, 2)):       # u: along the run, v: off the wall
+                        if max(p_[v + 1] - p_[v], o_[v + 1] - o_[v]) > 0.06 or abs(p_[v] - o_[v]) > 0.01:
+                            continue
+                        if not 0 < o_[u] - p_[u + 1] < reach:
+                            continue
+                        um, vm = (o_[u] + p_[u + 1]) / 2, (p_[v] + p_[v + 1]) / 2
+                        if _in_rect(*((um, vm) if u == 2 else (vm, um)), None):
+                            continue
+                        p_[u + 1] = o_[u + 1]
+                        p_[v], p_[v + 1] = min(p_[v], o_[v]), max(p_[v + 1], o_[v + 1])
+                        q_["parts"][:] = [k_ for k_ in q_["parts"] if k_ is not o_]
+                        runs = [k_ for k_ in runs if k_[1] is not o_]
+                        n, again = n + 1, True
+                        break
+                    if again:
+                        break
+                if again:
+                    break
+        return n
+    n_join = _join_baseboards([BYID["trim.baseboard"], BYID["trim.baseboard.ends"]])
+    print(f"baseboard wrapped round {n_wrap} wall ends, {n_join} short gaps joined")
     nd_ = 0
     for (ax, g0, g1, t0, t1, h) in DOOR_GAPS:
         wdt = g1 - g0
