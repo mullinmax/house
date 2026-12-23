@@ -4332,10 +4332,18 @@ for it in FURN:
         fd, fh, shp = FL.get("d", 0.5), FL.get("h", 1.5), FL.get("shape", "square")
         wf = fy1 - tt                                                   # the old wall face it is measured from
         w_ = fx1 - fx0 - 2 * tt
-        shape_txt = {"square": f"{ftin(fd)} deep" + (", its front leaning out at the top at the same angle as the wall under the niche" if FL.get("undercut") else ""), "chamfer": f"a 45 degree corner seat in the south east corner, {ftin(fd)} along each wall"}.get(shp, f"front in two 45 degree faces meeting in a point {ftin(fd)} out from the wall")
+        if "base_from_studs" in FL and NI and NI.get("lower_slope"):
+            _t = ((nb - 0.125 - tt) - (fy1 - NI.get("ledge", 0.25))) / ((NI["z0"] - NI.get("ledge_t", 0.1667)) - zf)
+            fd = wf - (fy1 + DW - FL["base_from_studs"]) + (fh - zf) * _t      # seat depth from the finished wall line
+            _sd = (FL["base_from_studs"] + (fh - zf) * _t)
+            shape_txt0 = (f"front {ftin(FL['base_from_studs'])} out from the stud face at the floor, leaning out at the same angle as the wall under the niche, "
+                          f"so the seat edge is {ftin(_sd)} from the studs ({ftin(fd)} from the finished wall line)")
+        else:
+            shape_txt0 = None
+        shape_txt = {"square": shape_txt0 or (f"{ftin(fd)} deep" + (", its front leaning out at the top at the same angle as the wall under the niche" if FL.get("undercut") else "")), "chamfer": f"a 45 degree corner seat in the south east corner, {ftin(fd)} along each wall"}.get(shp, f"front in two 45 degree faces meeting in a point {ftin(fd)} out from the wall")
         rec(f"furniture.{it['id']}.foot_ledge", "furniture", "Shower foot bench", "furniture", tog="finish", room=room,
             info=dict(model=f"Bench across the south end under the niche, {shape_txt}, top {ftin(fh)} high, microcement all over (MOCKUP)",
-                      notes=["The owner, 12/11/2026: a small bench on the south side, mostly to put a foot up for shaving; try 1 ft deep, and a 45 degree chamfer across the south east corner about 1 1/2 ft deep.",
+                      notes=["The owner, 12/11/2026: a small bench on the south side, mostly to put a foot up for shaving; try 1 ft deep, and a 45 degree chamfer across the south east corner about 1 1/2 ft deep. Chosen: full length, front leaning like the wall under the niche; 12/22/2026: its foot 18 in from the stud wall.",
                              f"Height ASSUMED at {ftin(fh)}, a common foot rest height. Built like the north bench: a cement board box under the membrane, top pitched slightly toward the drain."]))
         if shp == "chamfer":   # owner 12/11/2026: a 45 degree chamfer seat in the south east corner, d out along both walls
             back = nb if NI and NI.get("lower_slope") else wf
@@ -4346,8 +4354,13 @@ for it in FURN:
             back = nb if NI and NI.get("lower_slope") else wf
             if FL.get("undercut") and NI and NI.get("lower_slope"):
                 # owner 12/11/2026: the bench front leans out at the top like the wall under the niche (same angle)
-                run = fh * ((nb - 0.125 - tt) - (fy1 - NI.get("ledge", 0.25))) / (NI["z0"] - NI.get("ledge_t", 0.1667))
-                prism_x(WM, fx0 + tt, fx1 - tt, [(back, zf), (back, fh), (wf - fd, fh), (wf - fd + run, zf)])
+                tan_ = ((nb - 0.125 - tt) - (fy1 - NI.get("ledge", 0.25))) / ((NI["z0"] - NI.get("ledge_t", 0.1667)) - zf)
+                run = (fh - zf) * tan_
+                if "base_from_studs" in FL:   # owner 12/22/2026: the foot of the face 18 in out from the studs, same lean
+                    yb = fy1 + DW - FL["base_from_studs"]
+                    prism_x(WM, fx0 + tt, fx1 - tt, [(back, zf), (back, fh), (yb - run, fh), (yb, zf)])
+                else:
+                    prism_x(WM, fx0 + tt, fx1 - tt, [(back, zf), (back, fh), (wf - fd, fh), (wf - fd + run, zf)])
             else:
                 box(WM, fx0 + tt, fx1 - tt, wf - fd, back, zf, fh)
         else:
