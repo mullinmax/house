@@ -5357,7 +5357,7 @@ def web_vanity_carla(it):
     BW, BD, BH = 894 * M, 495 * M, 850 * M        # one base
     W0 = (WT - 2 * BW) / 2                        # top overhang past each end of the pair
     gap = ((s1 - s0) - WT) / 2                    # alcove left over at each end (open, it is freestanding)
-    oak = paint(it["color"]) if it.get("finish") == "paint" else "Carla White Oak"   # painted dark sage (owner 12/12/2026)
+    oak = paint(it["color"], it.get("rough", 0.45)) if it.get("finish") == "paint" else "Carla White Oak"   # painted KraftMaid Evergreen (owner 12/22/2026)
     PULL = "Cabinet Pull"                         # satin brass bar pulls in place of the matte black ones it ships with (owner 12/1/2026)
 
     def P(u, v):
