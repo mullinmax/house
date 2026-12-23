@@ -1012,12 +1012,13 @@
   },
   {
    "kind": "switch",
-   "x": 31.857,
-   "y": 34.571,
+   "x": 32.3,
+   "y": 22.832,
    "z_in": 44,
-   "facing": 0,
+   "facing": 180,
    "level": "upper",
-   "src": "U-12 #2"
+   "src": "U-12 #2",
+   "note": "U-12 draws it at the top of the old corner ladder, on the clerestory wall (x 31.86, y 34.57). Moved to the loft north wall at the top of the new stair (owner, 12/23/2026), right above the outlet and in the same stud bay, on your left as you step off the ledge. It switches the loft ceiling lights: the sheets make it a 3-way with one of the four switches by the living room's south opening (U-11 #8-11)."
   },
   {
    "kind": "outlet",
