@@ -30,6 +30,12 @@
 // Units: lux times LUX gives three.js irradiance. 1 lm of a cone light spreads over its solid angle; a flat source of
 // flux lm shines lm / pi candela straight out of its face.
 const F = 0.3048;
+// A slim wafer is a flat glowing disc with no reflector: it shines in every direction below the ceiling, strongest
+// straight out and fading with the cosine of the angle (the shader's cone from 90 degrees with a full width soft edge is
+// within a few percent of that, and sends out the same total). Until 12/23/2026 wafers were 60 degree cones with a
+// hard edge, like deep recessed cans: bright scallops on the walls, a dark band above them, and paint that looked
+// brighter than its swatch in the scallop and nearly black above it.
+const WAFER = { angle: 90, inner: 1 };
 const LUX = 0.01;                  // 300 lux in a lit room reads as a bright wall at exposure 1
 const W = 6;                       // texels per light row (see pack)
 const MAX = 160;                   // rows in the texture: lights in the house plus every window
@@ -439,7 +445,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         // A slim wafer is fixed flat on the drywall with no gimbal, so on a vaulted ceiling it shines square off the slope
         // (9.5 degrees off plumb under the south vault, 17.7 under the north), not straight down (owner, 11/30/2026).
         const zone = zoneOf(Z, x, y, z - 1), sl = it.slope || 0;       // rise per foot toward north
-        addLight({ id: it.id, kind: 'wafer', type: 'spot', pos: P(x, y, z - 0.08), dir: it.aim ? new THREE.Vector3(it.aim[0], it.aim[2], it.aim[1]).normalize() : new THREE.Vector3(0, -1, -sl).normalize(), angle: it.beam || 60, inner: 0.25, lm: it.lumens || lm * 0.85, zone, key: zone === 'Outside' ? 'Porch' : k, room: k, label: `${k} ceiling lights` });
+        addLight({ id: it.id, kind: 'wafer', type: 'spot', pos: P(x, y, z - 0.08), dir: it.aim ? new THREE.Vector3(it.aim[0], it.aim[2], it.aim[1]).normalize() : new THREE.Vector3(0, -1, -sl).normalize(), ...(it.beam ? { angle: it.beam, inner: 0.25 } : WAFER), lm: it.lumens || lm * 0.85, zone, key: zone === 'Outside' ? 'Porch' : k, room: k, label: `${k} ceiling lights` });
       } else if (it.builder === 'ceiling_fan' && it.light) {
         const m = near(x, y, 1.5); if (m) used.add(m[0]);
         const zk = m ? m[1].p[2] : it.light_z || z - 2.6;     // a built in light (light_z: just under the blades) or the light kit
@@ -736,6 +742,8 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   // Every light that is on, in view or not: a pixel only walks its own room's rows, so lights out of view cost nothing,
   // and packing only what was in view when something last changed left rooms dark until the next change (the window
   // that lit up as the owner walked toward it, 11/30/2026).
+  // the solid angle a cone light's lumens spread over (pi for a wafer: the cosine falloff's total)
+  const spotSolid = (l) => (l.angle >= 90 && l.inner >= 1 ? Math.PI : 2 * Math.PI * (1 - Math.cos(THREE.MathUtils.degToRad(l.angle * (1 - l.inner * 0.5)))));
   function pack() {
     const d = tex.image.data; let n = 0;
     const order = [...zoneIdx.keys(), 'Outside'];
@@ -752,13 +760,17 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         if (k <= 1e-3 || n >= MAX || n - start >= (out ? 16 : 64)) continue;
         const o = n * W * 4, c = l.color;
         let I;
-        if (l.type === 'spot') { const om = 2 * Math.PI * (1 - Math.cos(THREE.MathUtils.degToRad(l.angle * (1 - l.inner * 0.5)))); I = l.lm / om; }
+        if (l.type === 'spot') I = l.lm / spotSolid(l);
         else if (l.type === 'rect') I = l.window ? l.lum * l.area : l.lm / Math.PI;
         else I = l.lm / (4 * Math.PI) * (l.drum ? 1.3 : 1);   // a drum sends the side light up and down
         I *= k * (l.window ? 1 : LUX);
         const type = l.type === 'spot' ? 1 : l.type === 'rect' ? (l.kind === 'cove' ? 3 : 2) : 0;
         const cosO = Math.cos(THREE.MathUtils.degToRad(l.angle)), cosI = Math.cos(THREE.MathUtils.degToRad(l.angle * (1 - l.inner)));
-        const soft = l.type === 'rect' ? (4 * l.half[0] * l.half[1]) / Math.PI * 0.25 + 0.01 : 0.02;
+        // A flat source is not a point: close to it the light stops growing. Straight out from a glowing disc of area A the
+        // light is I / (d2 + A / pi), which never passes what an endless glowing wall would give. Until 12/23/2026 this
+        // was a quarter of that, so a wall beside a window got up to four times too much light and outshone the rest of
+        // the room (the wall the window sits in looked black next to it).
+        const soft = l.type === 'rect' ? (4 * l.half[0] * l.half[1]) / Math.PI + 0.01 : 0.02;
         d.set([l.pos.x, l.pos.y, l.pos.z, type], o);
         if (l.window) d.set([c.r * I, c.g * I, c.b * I, l.range], o + 4);
         else d.set([c.r * I * wr * wl, c.g * I * wg * wl, c.b * I * wb * wl, l.range], o + 4);
@@ -1019,7 +1031,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         float s = 0.0;
         for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
           vec3 c = texture2D(tMap, vUv + (vec2(float(i), float(j)) - 1.5) * vec2(${(1 / MW / 4).toFixed(6)}, ${(1 / MH / 4).toFixed(6)})).rgb;
-          s += log2(clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.0005, 16.0));
+          s += log2(clamp(max(dot(c, vec3(0.2126, 0.7152, 0.0722)), max(c.r, max(c.g, c.b)) * 0.8), 0.0005, 16.0));
         }
         gl_FragColor = vec4(vec3((s / 16.0 + 11.0) / 15.0), 1.0);
       }`,
@@ -1165,7 +1177,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
       L.position.copy(l.pos);
       // same lumens as the normal view, in the same units
       if (l.type === 'rect') L.intensity = (l.lm * LUX * l.level) / (Math.PI * l.half[0] * l.half[1] * 4);
-      else if (l.type === 'spot') L.intensity = (l.lm * LUX * l.level) / (2 * Math.PI * (1 - Math.cos(THREE.MathUtils.degToRad(l.angle * (1 - l.inner * 0.5)))));
+      else if (l.type === 'spot') L.intensity = (l.lm * LUX * l.level) / spotSolid(l);
       else L.intensity = (l.lm * LUX * l.level) / (4 * Math.PI);
       out.push(L);
     }
