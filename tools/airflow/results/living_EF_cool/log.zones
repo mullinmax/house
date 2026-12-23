@@ -1,6 +1,6 @@
 fan0 620 fan disk cells
-glass 1600 0.710 m3 432 W
-roof 7725 3.430 m3 247 W
-people 3913 1.737 m3 308 W
-tv 576 0.256 m3 123 W
-loftpeople 6912 3.069 m3 123 W
+glass 1600 0.710 m3 440 W
+roof 7725 3.430 m3 252 W
+people 3913 1.737 m3 315 W
+tv 576 0.256 m3 126 W
+loftpeople 6912 3.069 m3 126 W
