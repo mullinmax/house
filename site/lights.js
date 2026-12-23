@@ -65,10 +65,16 @@ function zoneTable(rooms) {
   const add = (name, parts) => { const p = parts.filter((q) => q[0]); if (p.length) Z[name] = p; };
   for (const n of ['Bedroom 2', 'Bath 2', 'Bedroom 4 / study', 'Closet 2', 'Closet 3', 'Hall 1']) add(n, [[rect(n), NORTH]]);
   add('Bedroom 1', [[rect('Bedroom 1'), NORTH], [[30.25, 10.7, -0.5, 31.12, 15.03, 21], NORTH]]);
-  for (const n of ['Bedroom 3', 'Hall 2', 'Linen', 'Laundry', 'Closet 1', 'Utility', 'Pantry', 'Powder', 'Bath 1']) add(n, [[rect(n), FLAT]]);
+  for (const n of ['Bedroom 3', 'Hall 2', 'Linen', 'Laundry', 'Closet 1', 'Utility', 'Pantry', 'Powder']) add(n, [[rect(n), FLAT]]);
+  // The entry hall tree's alcove is cut out of the plan box of Bath 1 (the wall between them is y 32.77 to 33.12) but it is
+  // open to the entry. It used to count as Bath 1: its back boards took the bath's bounce and none of the entry's light, so
+  // they glowed behind a darker front at night and went black by day (owner, 12/23/2026). Both boxes stop mid wall once grown.
+  const b1 = rect('Bath 1');
+  if (b1) b1[4] = Math.min(b1[4], 32.744);
+  add('Bath 1', [[b1, FLAT]]);
   const living = [[rect('Living'), NORTH], [[31.12, 22.87, 9.9, 42.5, 34.62, 21], NORTH]];      // the loft is open to the living room
   add('Living', living);
-  add('Great', [[[0.5, 35.16, -0.5, 42.6, 51.5, 15], SOUTH]]);                                 // kitchen, dining, entry and family: one open room
+  add('Great', [[[0.5, 35.16, -0.5, 42.6, 51.5, 15], SOUTH], [[31.633, 33.144, -0.5, 42.0, 35.16, 9.2], FLAT]]);   // kitchen, dining, entry and family: one open room, and the hall tree's alcove
   add('Attic', [[[0.5, 10.9, 9.0, 42.5, 22.87, 21], NORTH], [[0.5, 22.87, 9.0, 12.12, 34.62, 21], NORTH]]);
   add('Garage', [[rect('Garage', -1, 15), GARAGE]]);
   // outdoors: everything except the house (the inverted fence)
@@ -491,8 +497,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   // instead of stopping at the room's edge (owner, 11/30/2026: a sharp cutoff, like a screen over the hall). Doors
   // pass light as far as they are open.
   // Openings through the clerestory wall (model/config.toml passages: x0, x1, head): the pantry, hall 1 and the living
-  // room (barn doors). The mudroom cubby and coat cabinet openings are left out: they are alcoves, not ways into Bath 1
-  // (which their plan box overlaps).
+  // room (barn doors). The hall tree alcove is left out: it is part of the Great zone, not a way into Bath 1.
   const PASSAGES = [[0.743, 3.443, 6.67], [12.122, 16.206, 8.0], [20.914, 26.914, 7.71]];
   const CLER = [34.616, 35.158];
   const portals = [];
