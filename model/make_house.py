@@ -243,6 +243,8 @@ MATERIALS = {
     # bathroom faucets, shower trim and toilet hardware. Part metal only: a fully metallic nickel picks up so much of a small warm
     # room that it looked like brass (owner 12/22/2026)
     "Bath Nickel": dict(color="#C6C7C6", rough=0.36, metal=0.45),
+    # the same satin brass for the hall bath's pulls and faucet, part metal for the same reason: full metal went dark copper there
+    "Hall Bath Brass": dict(color="#D2AE62", rough=0.34, metal=0.45),
     "Bath Brass": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),       # satin brass bathroom hardware (owner 12/1/2026), same as the pulls        # satin brass bar pulls on every kitchen cabinet (owner 11/20/2026)
     "Butcher Block": dict(color="#FFFFFF", rough=0.5, map=K.get("island_top_map", "butcher_block.jpg"), tile=0.8, grain="long"),   # island top (owner 11/20/2026)
     "Black Metal": dict(color="#151515", rough=0.4, metal=0.6),
@@ -5519,8 +5521,8 @@ def web_vanity(it):
     W = sum(wid)
     gap = ((s1 - s0) - W) / 2                     # side splashes fill what is left of the alcove, if anything
     paintc = {"white_oak": "Cabinet Wood", "short_bread": "Kitchen Oak"}.get(it.get("finish")) or paint(it.get("color", "#2B3A55"), it.get("rough", 0.45))
-    PULL, TOP = "Bath Nickel" if it.get("hardware") == "nickel" else "Cabinet Pull", "Counter"   # satin brass pulls (owner 12/1/2026), nickel in the hall bath (owner 12/22/2026)
-    FAU = "Bath Nickel"                       # faucets brushed nickel (owner 12/1/2026)
+    PULL, TOP = {"nickel": "Bath Nickel", "brass": "Hall Bath Brass"}.get(it.get("hardware"), "Cabinet Pull"), "Counter"   # satin brass pulls (owner 12/1/2026)
+    FAU = "Hall Bath Brass" if it.get("faucet") == "brass" else "Bath Nickel"                       # faucets brushed nickel (owner 12/1/2026)
 
     def P(u, v):                                  # u from your left as you face the vanity, v out from the wall
         if fc == 90: return back + v, s1 - gap - u
@@ -5756,7 +5758,7 @@ def web_wall_cabinet(it):
     B = it["bottom_in"] * I
     s0, s1 = it["at"] - W / 2, it["at"] + W / 2
     M = "Cabinet Wood" if it.get("finish") == "white_oak" else paint(it.get("color", "#8B9CA6"), it.get("rough", 0.45))
-    PULL = {"brass": "Cabinet Pull", "nickel": "Bath Nickel"}.get(it.get("pulls"), "Dark Bronze")
+    PULL = {"brass": "Hall Bath Brass", "nickel": "Bath Nickel"}.get(it.get("pulls"), "Dark Bronze")
     r = RECS[-1]
 
     def P(u, v):                                  # u from your left as you face it, v out from the wall
@@ -5862,13 +5864,13 @@ def vanity_info(it):
     return dict(model=f"{W:g} in {'double' if sinks > 1 else 'single'} sink Shaker vanity, {colour}, {'brushed nickel' if it.get('hardware') == 'nickel' else 'satin brass'} pulls, white quartz top (style of the Wyndham Beckett; maker ASSUMED)",
                 specs=[["Size", f"{W:g} in wide, 22 in deep, 34 1/2 in to the counter"], ["Layout, left to right", lay],
                        ["Basin", f"{sinks} undermount rectangle, 16 x 12 in" if sinks > 1 else "undermount rectangle, 16 x 12 in"],
-                       ["Faucet", "single hole, brushed nickel (owner 12/1/2026; model ASSUMED)"]],
+                       ["Faucet", "single hole, satin brass (owner 12/22/2026; model ASSUMED)" if it.get("faucet") == "brass" else "single hole, brushed nickel (owner 12/1/2026; model ASSUMED)"]],
                 notes=notes)
 
 
 # ------------------------------------------------------------------ bathroom hardware and painted walls (owner 12/1/2026)
 # Brass for every piece of bathroom hardware (towel bars and rings, paper holders, robe hooks, the towel warmer, the curtain
-# rod, pulls, toilet levers); faucets and shower trim brushed nickel. In the hall bath everything is nickel (owner 12/22/2026): hardware = "nickel" on each piece. Config [furnishings] bath_hardware and [room_paint].
+# rod, pulls, toilet levers); faucets and shower trim brushed nickel. The hall bath is the other way round (owner 12/22/2026): brass pulls and faucet, everything else nickel (hardware = "nickel"). Config [furnishings] bath_hardware and [room_paint].
 def _wp(wall, a, v):
     """a point on a wall: a along it, v out from its face into the room (plan ft)"""
     ax, f, sg = wall
