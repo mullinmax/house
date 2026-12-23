@@ -738,7 +738,7 @@ const BUILD = {
     if (it.style === 'bath') {
       // bathroom vanity light: satin brass (the bath hardware's brass), opal glass cylinders standing in cups on short arms.
       // The glass centre sits about 5 1/2 in up and 5 in out, where lights.js puts the sconce's light.
-      const brass = mat('bath brass', 0xc9a465, 0.32, 1.0);
+      const brass = it.finish === 'nickel' ? mat('bath nickel', 0xc6c7c6, 0.36, 0.45) : mat('bath brass', 0xc9a465, 0.32, 1.0);   // nickel in the hall bath (owner 12/22/2026)
       const opal = mat('sconce opal glass', 0xf7f4ee, 0.25, 0, { emissive: 0xfff0d8, emissiveIntensity: 0.45 });
       const GZ = 4.8, GR = 1.9;
       const shades = [0];
