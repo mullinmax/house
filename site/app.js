@@ -2191,7 +2191,10 @@ function frame() {
   const eco = economy && !still && !PIN_DPR;
   lights.uniforms.uSoft.value = eco ? 0 : 1;
   if (post.ao) post.ao.configuration.renderMode = eco ? 2 : 0;
-  if (benchDue && window.__allLoaded && lights.pending === 0) { benchDue = false; calibrateDue = 0; import('./bench.js' + new URL(import.meta.url).search).then((m) => m.run()); }     // ?bench: time this device (bench.js)
+  if (benchDue && window.__allLoaded) {      // ?bench: time this device (bench.js); starts once the lights have settled, or 20 s after loading whatever they say
+    if (benchDue === true) benchDue = now + 20000;
+    if (lights.pending === 0 || now > benchDue) { benchDue = 0; calibrateDue = 0; benchMod.then((m) => m.run()); }
+  }
   if (calibrateDue && window.__allLoaded) {       // a few seconds after the last part is in, once the lights have settled
     if (calibrateDue === 1) calibrateDue = now + 3000;
     else if (now > calibrateDue && lights.pending === 0 && !sliced) { calibrateDue = 0; calibratePrepass(); }
@@ -2205,6 +2208,7 @@ function frame() {
 }
 let fpsBox = null, fpsT = 0, fpsN = 0, fpsIdle = false;
 let benchDue = /[?&]bench\b/.test(location.search);
+const benchMod = benchDue ? import('./bench.js' + new URL(import.meta.url).search).then((m) => { m.show(); return m; }) : null;
 if (/[?&]fps\b/.test(location.search)) {
   fpsBox = document.createElement('div');
   fpsBox.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:50;font:12px/1.4 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.6);padding:3px 7px;border-radius:4px;pointer-events:none';
