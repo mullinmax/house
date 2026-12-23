@@ -532,8 +532,9 @@ roof_color = "#2B2D2F"          # standing seam, charcoal (owner OK 11/12/2026)
 window_exterior_color = "#141414"   # black clad
 window_interior = "white_oak"       # natural white oak, clear topcoat. Sash, jambs and casing all oak inside; black clad shows only outside
 window_grids = false
-floor_color = "#6A4A3A"         # "soft leather" stained concrete, a mockup mix and not a maker's color (owner 12/22/2026). Was red-brown leather #7A3B26
-floor_color_2 = "#4A3227"       # mottling
+floor_color = "#7E4E3B"         # stained concrete, halfway between the first red-brown leather (#7A3B26) and soft leather (#6A4A3A), a little lighter. A mockup mix, not a maker's color (owner 12/23/2026)
+floor_color_2 = "#643727"       # where the stain pooled
+floor_color_3 = "#966850"       # where it went on thin
 floor_cut_color = "#160F0B"     # shadow in the saw cuts
 floor_gloss = 0.35              # roughness (lower = shinier sealer)
 floor_cut_pattern = "diamond"   # both diagonals (owner 11/12/2026)
