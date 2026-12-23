@@ -1,0 +1,76 @@
+// ?bench: where a frame's time goes on THIS device. Opened by hand (add ?bench to the address); nothing here runs
+// otherwise. It stands in three places, draws the frame as usual and then with one thing taken away at a time, each
+// with the graphics chip made to finish, and shows the milliseconds as text to copy. The difference between a line
+// and "as drawn" is what that thing costs here. Reload the page afterwards to walk again.
+const W = window.__walk, T = window.__T, F = 0.3048, L = W.lights, R = W.renderer, C = W.post.composer, gl = R.getContext();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const px = new Uint8Array(4);
+const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+function cam(x, y, z, yaw, pitch = 0) {
+  W.setMode('walk'); W.setNoclip(true);
+  W.camera.position.set(x * F, z * F, y * F);
+  W.camera.quaternion.setFromEuler(new T.Euler(pitch * Math.PI / 180, yaw * Math.PI / 180, 0, 'YXZ'));
+  W.camera.updateMatrixWorld(true);
+}
+// frames through the page's own loop body until fades, shadow maps and probes are done
+async function settle() { for (let i = 0; i < 400 && (i < 40 || L.pending > 0); i++) { W.frame(); await sleep(16); } }
+// milliseconds a frame, best of three short runs (a phone's first run is often slowed by something else)
+function time() {
+  W.render(); W.render(); finish();
+  let best = 1e9;
+  for (let k = 0; k < 3; k++) { const t = performance.now(); for (let i = 0; i < 6; i++) { W.render(); finish(); } best = Math.min(best, (performance.now() - t) / 6); }
+  return best;
+}
+function scale(s) { R.setPixelRatio(s); R.setSize(innerWidth, innerHeight); C.setPixelRatio(s); }
+
+export async function run() {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);color:#fff;font:13px/1.45 ui-monospace,Menlo,monospace;padding:14px;overflow:auto;white-space:pre-wrap';
+  const head = document.createElement('div'), ta = document.createElement('textarea'), btn = document.createElement('button');
+  head.textContent = 'Measuring this device. Keep this tab in front for about a minute.';
+  ta.readOnly = true; ta.style.cssText = 'width:100%;height:60vh;margin-top:10px;background:#111;color:#fff;border:1px solid #555;font:inherit;display:none';
+  btn.textContent = 'Copy'; btn.style.cssText = 'margin-top:10px;padding:10px 22px;font:inherit;display:none';
+  btn.onclick = async () => { ta.select(); try { await navigator.clipboard.writeText(ta.value); btn.textContent = 'Copied'; } catch (err) { document.execCommand('copy'); btn.textContent = 'Copied'; } };
+  box.append(head, ta, btn); document.body.appendChild(box);
+
+  R.setAnimationLoop(null);
+  const dpr0 = W.getDpr(), q0 = W.quality, pre0 = W.pace.prepass;
+  const sun = W.scene.children.find((o) => o.isDirectionalLight);
+  const grey = new T.MeshBasicMaterial({ color: 0x888888 });
+  const VARIANTS = [
+    ['as drawn', () => {}, () => {}],
+    ['depth first ' + (pre0 ? 'off' : 'on'), () => W.setPrepass(!pre0), () => W.setPrepass(pre0)],
+    ['half resolution', () => scale(dpr0 / 2), () => scale(dpr0)],
+    ['no bounce or reflections', () => { L.bounce = false; L.reflections = false; }, () => { L.bounce = true; L.reflections = true; }],
+    ['no sun shadow', () => { if (sun) sun.castShadow = false; }, () => { if (sun) sun.castShadow = true; }],
+    ['plain grey, no lighting', () => { W.scene.overrideMaterial = grey; }, () => { W.scene.overrideMaterial = null; }],
+    ['plain grey at quarter resolution (shape only)', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); }, () => { W.scene.overrideMaterial = null; scale(dpr0); }],
+    ['quality medium', () => W.setQuality('medium'), () => W.setQuality(q0)],
+    ['quality low', () => W.setQuality('low'), () => W.setQuality(q0)],
+  ];
+  const VIEWS = [['kitchen, night, lights on', [9, 46, 5.6, 60, 0], true], ['living room, day', [24, 25, 5.6, 180, 0], false], ['outside, day', [62, 72, 6, 41, 0], false]];
+  const cal = W.pace.calibration;
+  const lines = [`house bench 1 | ${new Date().toISOString().slice(0, 16)}`,
+    `chip: ${(() => { try { const e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (err) { return '?'; } })()}`,
+    `screen: ${innerWidth}x${innerHeight} css, device ratio ${devicePixelRatio}, drawn at ${dpr0.toFixed(2)} (${R.domElement.width}x${R.domElement.height}) | quality ${q0} | depth first ${pre0 ? 'on' : 'off'}${cal ? ` (${cal.on} vs ${cal.off} ms)` : ''}`];
+  let step = 0; const total = VIEWS.length * VARIANTS.length;
+  for (const [name, v, isNight] of VIEWS) {
+    W.setNight(isNight);
+    if (isNight) for (const g of L.groups.values()) L.setGroup(g.key, true, true);
+    cam(...v); await settle();
+    R.info.autoReset = false; R.info.reset(); W.render(); const calls = R.info.render.calls, tris = R.info.render.triangles; R.info.autoReset = true;
+    lines.push('', `${name} (${calls} draws, ${tris} triangles)`);
+    for (const [vn, on, off] of VARIANTS) {
+      head.textContent = `Measuring this device: ${++step} of ${total}. Keep this tab in front.`;
+      on(); await sleep(30); if (/quality/.test(vn)) await settle();
+      let ms = NaN; try { ms = time(); } catch (err) { /* a lost context: leave the gap */ }
+      off(); if (/quality/.test(vn)) await settle();
+      lines.push(`  ${ms.toFixed(1).padStart(7)} ms  ${vn}`);
+      await sleep(0);
+    }
+  }
+  W.setNight(false);
+  head.textContent = 'Done. Copy this and paste it back to Claude. Reload the page to walk again.';
+  ta.value = lines.join('\n'); ta.style.display = 'block'; btn.style.display = 'inline-block';
+  return ta.value;
+}
