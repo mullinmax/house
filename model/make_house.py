@@ -288,7 +288,7 @@ def room_at(x, y):
 # ------------------------------------------------------------------ slab
 rec("slab", "slab", "Slab and stained concrete floor", "interior", room="Whole house",
     info=dict(model=f"{ftin(C['house']['slab_thickness'])} slab, stained and sealed concrete",
-              specs=[["Size", f"{ftin(HW)} x {ftin(HD)}"], ["Stain", f"Soft leather brown, {MM['floor_color']} mottled with {MM.get('floor_color_2', '')}"],
+              specs=[["Size", f"{ftin(HW)} x {ftin(HD)}"], ["Stain", f"Red brown leather, {MM['floor_color']} mottled with {MM.get('floor_color_2', '')}"],
                      ["Saw cuts", f"{MM.get('floor_cut_pattern', 'diamond')}, {ftin(MM.get('floor_cut_spacing', 9.0))} grid, a point at the south door centre"]],
               notes=["Saw cut layout from the owner, 11/12/2026."]))
 box("Stained Concrete", 0, HW, 0, HD, -C["house"]["slab_thickness"], 0)
