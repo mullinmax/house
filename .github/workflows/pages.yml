@@ -1,16 +1,26 @@
 name: Deploy walkthrough to GitHub Pages
 # The only workflow that deploys Pages. A second one (like the starter static.yml) races this and can leave /house/ empty.
 #
-# Why build and deploy are separate jobs: deploy-pages looks up the "github-pages"
-# artifact through the Actions API. When it ran in the same job, a fraction of a
-# second after the upload, that lookup sometimes came back empty ("Found 0
-# artifact(s)") even though the upload had succeeded. A job boundary gives the
-# artifact time to show up, and the deploy step retries once more after a pause.
+# Two deploys, the first one quick (12/22/2026). Working out which parts are shut inside walls (tools/conceal.mjs) took
+# 10 to 14 of a deploy's 12 to 15 minutes, and the site waited for it. Now:
+#   build + deploy        about a minute: the site as merged. If the model is the same as in an earlier deploy (a change
+#                         to the viewer, the page or this file only), the hidden parts list comes out of the cache and
+#                         this is the whole deploy.
+#   conceal + deploy-full only when the model changed: works the list out, keeps it in the cache, and deploys again with
+#                         it. Until then the viewer draws the hidden parts too (it copes with no list), which only costs
+#                         some frame rate for those minutes.
+# A newer merge cancels an older merge's conceal job, and a deploy never puts an older commit over a newer one: each
+# deploy job first checks that its commit is still the tip of main.
+#
+# Why build and deploy are separate jobs: deploy-pages looks up the "github-pages" artifact through the Actions API.
+# When it ran in the same job, a fraction of a second after the upload, that lookup sometimes came back empty ("Found 0
+# artifact(s)") even though the upload had succeeded. A job boundary gives the artifact time to show up, and the deploy
+# step retries once more after a pause.
 
 on:
   push:
     branches: [main]
-    paths: ["site/**", "model/**", "tools/conceal.mjs", ".github/workflows/pages.yml"]
+    paths: ["site/**", "model/**", "tools/conceal.mjs", "tools/three_hooks.mjs", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -18,39 +28,36 @@ permissions:
   pages: write
   id-token: write
 
-# One deploy at a time. A deploy that is already running is allowed to finish
-# (cancelling one midway can leave Pages in a bad state). If several PRs merge
-# while it runs, only the newest waiting run is kept, so the site ends on the
-# latest main without a pile of stale deploys.
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25          # tools/conceal.mjs takes about 6 to 10 minutes
+    timeout-minutes: 10
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+      hit: ${{ steps.conceal.outputs.cache-hit }}
     steps:
       - uses: actions/checkout@v4
       # house.json, equipment.json and bom.json are not in git (12/12/2026); they are built from config.toml here.
       - name: Build the house, equipment and bill of materials from config.toml
         run: python3 model/build.py
-      # Parts shut inside other layers (studs, SIP foam, later pipes and wires) are not drawn. Worked out here from the
-      # very model files being deployed, so it can never be stale; the viewer ignores it if the fingerprints differ.
-      - uses: actions/setup-node@v4
+      # Everything tools/conceal.mjs reads. The same bytes give the same list, so the list is kept under their hash.
+      - name: Fingerprint what the hidden parts list is made from
+        id: key
+        run: |
+          h=$( (cat site/models/house.json site/models/equipment.json site/house.js site/equipment.js site/vehicles.js site/plantings.js tools/conceal.mjs tools/three_hooks.mjs
+                find site/vendor/three/build site/vendor/three-mesh-bvh site/vendor/three/examples/jsm/utils -type f | sort | xargs cat) | sha256sum | cut -c1-40)
+          echo "key=conceal-v1-$h" >> "$GITHUB_OUTPUT"
+      - name: Hidden parts list from an earlier deploy of the same model
+        id: conceal
+        uses: actions/cache/restore@v4
         with:
-          node-version: 22
-      - name: Work out which parts are shut inside other layers
-        run: node tools/conceal.mjs
+          path: site/models/conceal.json
+          key: ${{ steps.key.outputs.key }}
       # Every deploy gets its own script URLs (owner 11/28/2026: right after round 18 merged, a browser still held the old
       # house.js, which skips the new "p" shapes, while house.json, fetched no-cache, was new, so the pickets and brackets vanished).
       # Pages caches files for 10 minutes; a ?v=<commit> on app.js and every local module import makes a new index.html pull new code.
       - name: Stamp script URLs with the commit
-        run: |
-          v=${GITHUB_SHA::8}
-          sed -i -E "s#src=\"\./app\.js\"#src=\"./app.js?v=$v\"#" site/index.html
-          sed -i -E "s#from '\./([A-Za-z_]+)\.js'#from './\1.js?v=$v'#g" site/*.js
-          grep -c "?v=$v" site/index.html site/*.js
+        run: bash tools/stamp_site.sh
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -60,24 +67,109 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency:
+      group: pages-deploy          # one deploy at a time; one that is running always finishes (cancelling midway can leave Pages in a bad state)
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deploy_retry.outputs.page_url || steps.deploy.outputs.page_url }}
     steps:
+      - name: Is this commit still the newest on main?
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha || echo "$GITHUB_SHA")
+          if [ "$head" = "$GITHUB_SHA" ] || [ "$GITHUB_REF" != "refs/heads/main" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "::notice::main has moved on to $head, which deploys itself. Skipping."; fi
+
       - id: deploy
+        if: steps.head.outputs.go == 'true'
         uses: actions/deploy-pages@v4
         continue-on-error: true
         with:
           timeout: 600000
 
       - name: Wait before retrying a failed deploy
-        if: steps.deploy.outcome == 'failure'
+        if: steps.head.outputs.go == 'true' && steps.deploy.outcome == 'failure'
         run: |
           echo "::warning::First deploy attempt failed, retrying in 30 seconds"
           sleep 30
 
       - id: deploy_retry
-        if: steps.deploy.outcome == 'failure'
+        if: steps.head.outputs.go == 'true' && steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
         with:
+          timeout: 600000
+
+  # Only when the model changed: the slow part, off the path of the first deploy.
+  conceal:
+    needs: build
+    if: needs.build.outputs.hit != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25            # tools/conceal.mjs takes about 10 to 14 minutes
+    concurrency:
+      group: pages-conceal         # a newer merge makes this one's answer out of date: stop it and start the new one
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the house, equipment and bill of materials from config.toml
+        run: python3 model/build.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Parts shut inside other layers (studs, SIP foam, later pipes and wires) are not drawn. Worked out from the very
+      # model files being deployed; the viewer ignores the list if the fingerprints differ.
+      - name: Work out which parts are shut inside other layers
+        run: node tools/conceal.mjs
+      - name: Keep the list for later deploys of the same model
+        uses: actions/cache/save@v4
+        with:
+          path: site/models/conceal.json
+          key: ${{ needs.build.outputs.key }}
+      - name: Stamp script URLs with the commit
+        run: bash tools/stamp_site.sh
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages-full
+          path: site
+
+  deploy-full:
+    needs: [conceal, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy_retry.outputs.page_url || steps.deploy.outputs.page_url }}
+    steps:
+      - name: Is this commit still the newest on main?
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha || echo "$GITHUB_SHA")
+          if [ "$head" = "$GITHUB_SHA" ] || [ "$GITHUB_REF" != "refs/heads/main" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "::notice::main has moved on to $head, which deploys itself. Skipping."; fi
+
+      - id: deploy
+        if: steps.head.outputs.go == 'true'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-full
+          timeout: 600000
+
+      - name: Wait before retrying a failed deploy
+        if: steps.head.outputs.go == 'true' && steps.deploy.outcome == 'failure'
+        run: |
+          echo "::warning::First deploy attempt failed, retrying in 30 seconds"
+          sleep 30
+
+      - id: deploy_retry
+        if: steps.head.outputs.go == 'true' && steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-full
           timeout: 600000
