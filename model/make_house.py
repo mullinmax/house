@@ -203,7 +203,7 @@ K = C["kitchen"]
 MATERIALS = {
     "Stained Concrete": dict(color=MM["floor_color"], color2=MM.get("floor_color_2", "#5A2A1A"), rough=MM.get("floor_gloss", 0.35) + 0.05,
                              canvas="slab", cut_pattern=MM.get("floor_cut_pattern", "diamond"), cut_spacing=MM.get("floor_cut_spacing", 9.0),
-                             cut_origin=MM.get("floor_cut_origin", [0, 0]), size=[HW, HD]),
+                             cut_origin=MM.get("floor_cut_origin", [0, 0]), cut_color=MM.get("floor_cut_color", "#190C08"), size=[HW, HD]),
     "Concrete": dict(color="#FFFFFF", rough=0.8, map="concrete.jpg", tile=2.0),
     "OSB": dict(color="#C9A46A", rough=0.85),
     "EPS Foam": dict(color="#EEECE2", rough=0.95),
@@ -282,7 +282,7 @@ def room_at(x, y):
 # ------------------------------------------------------------------ slab
 rec("slab", "slab", "Slab and stained concrete floor", "interior", room="Whole house",
     info=dict(model=f"{ftin(C['house']['slab_thickness'])} slab, stained and sealed concrete",
-              specs=[["Size", f"{ftin(HW)} x {ftin(HD)}"], ["Stain", f"Red brown leather, {MM['floor_color']} mottled with {MM.get('floor_color_2', '')}"],
+              specs=[["Size", f"{ftin(HW)} x {ftin(HD)}"], ["Stain", f"Soft leather brown, {MM['floor_color']} mottled with {MM.get('floor_color_2', '')}"],
                      ["Saw cuts", f"{MM.get('floor_cut_pattern', 'diamond')}, {ftin(MM.get('floor_cut_spacing', 9.0))} grid, a point at the south door centre"]],
               notes=["Saw cut layout from the owner, 11/12/2026."]))
 box("Stained Concrete", 0, HW, 0, HD, -C["house"]["slab_thickness"], 0)
