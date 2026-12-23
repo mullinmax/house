@@ -51,6 +51,7 @@ async function measure() {
   function scale(s) { R.setPixelRatio(s); R.setSize(innerWidth, innerHeight); C.setPixelRatio(s); }
   status('Measuring this device. Keep this tab in front for about a minute.');
   R.setAnimationLoop(null);
+  const cull0 = !W.cull.off;
   const dpr0 = W.getDpr(), q0 = W.quality, pre0 = W.pace.prepass;
   const sun = W.scene.children.find((o) => o.isDirectionalLight);
   const grey = new T.MeshBasicMaterial({ color: 0x888888 });
@@ -62,12 +63,13 @@ async function measure() {
     ['no sun shadow', () => { if (sun) sun.castShadow = false; }, () => { if (sun) sun.castShadow = true; }],
     ['plain grey, no lighting', () => { W.scene.overrideMaterial = grey; }, () => { W.scene.overrideMaterial = null; }],
     ['plain grey at quarter resolution (shape only)', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); }, () => { W.scene.overrideMaterial = null; scale(dpr0); }],
+    ['only the rooms in view (doors as they are)', () => W.setCull(true, true), () => W.setCull(cull0, false)],
     ['quality medium', () => W.setQuality('medium'), () => W.setQuality(q0)],
     ['quality low', () => W.setQuality('low'), () => W.setQuality(q0)],
   ];
   const VIEWS = [['kitchen, night, lights on', [9, 46, 5.6, 60, 0], true], ['living room, day', [24, 25, 5.6, 180, 0], false], ['outside, day', [62, 72, 6, 41, 0], false]];
   const cal = W.pace.calibration;
-  const lines = [`house bench 1 | ${new Date().toISOString().slice(0, 16)}`,
+  const lines = [`house bench 2 | ${new Date().toISOString().slice(0, 16)}`,
     `chip: ${(() => { try { const e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (err) { return '?'; } })()}`,
     `screen: ${innerWidth}x${innerHeight} css, device ratio ${devicePixelRatio}, drawn at ${dpr0.toFixed(2)} (${R.domElement.width}x${R.domElement.height}) | quality ${q0} | depth first ${pre0 ? 'on' : 'off'}${cal ? ` (${cal.on} vs ${cal.off} ms)` : ''}`];
   let step = 0; const total = VIEWS.length * VARIANTS.length;

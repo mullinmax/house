@@ -146,6 +146,7 @@ function configurePost() {
 function draw() {
   configurePost();
   preRoot.visible = !prepassOff && !sliced && !xray && !wxray;
+  rangeBatches(renderer.shadowMap.needsUpdate || cullFull);      // the sun's shadow map is drawn from the whole house
   if (post.ao) post.ao.configuration.intensity = night ? AO.night : AO.day;
   composer.render();
 }
@@ -963,14 +964,15 @@ function preMat(m) {
   return d;
 }
 function syncPrepass(b) {
-  const m = b.mat, ok = PREPASS && b.mesh.visible && !m.transparent && !m.alphaTest && m.depthWrite && m.depthTest && m.colorWrite && m.visible && m.isMeshStandardMaterial;
+  const m = b.mat, ok = b.preOk = PREPASS && b.nAll > 0 && !m.transparent && !m.alphaTest && m.depthWrite && m.depthTest && m.colorWrite && m.visible && m.isMeshStandardMaterial;
   if (!ok) { if (b.pre) b.pre.visible = false; return; }
+  b.ranged = -1;
   if (!b.pre) {
     const p = b.pre = new THREE.Mesh(b.mesh.geometry, preMat(m));
     p.name = `depth ${m.name || ''}`.trim(); p.matrixAutoUpdate = false; p.raycast = () => {}; p.userData.pass = true; p.castShadow = false; p.receiveShadow = false;
     preRoot.add(p);
   }
-  b.pre.geometry = b.mesh.geometry; b.pre.material = preMat(m); b.pre.renderOrder = b.mesh.renderOrder - 1000; b.pre.visible = true;
+  b.pre.geometry = b.mesh.geometry; b.pre.material = preMat(m); b.pre.renderOrder = b.mesh.renderOrder - 1000; b.pre.visible = b.mesh.visible;
 }
 // After any layer switch: each batch draws the sources that are on layer 0, and takes its draw order from them
 // (duct x-ray moves the ducts to the end of the frame).
@@ -978,16 +980,99 @@ function syncBatches() {
   for (const b of batches.values()) {
     if (!b.mesh) continue;
     let change = b.stale;
-    for (const s of b.src) { const on = (s.mesh.layers.mask & 1) === 1; if (on !== s.on) { s.on = on; change = true; } }
+    for (const s of b.src) {
+      const on = (s.mesh.layers.mask & 1) === 1; if (on !== s.on) { s.on = on; change = true; }
+      if (s.zm === undefined && lights.zones) s.zm = roomMask(s.mesh);
+      const near = cullMask === -1 || s.zm === undefined || s.zm === -1 || (s.zm & cullMask) !== 0; if (near !== s.near) { s.near = near; change = change || on; }
+    }
     b.mesh.renderOrder = b.src[0].mesh.renderOrder;
     if (!change) { syncPrepass(b); continue; }
     b.stale = false;
+    // the pieces in the rooms in view first, then the rest of what is switched on: a frame draws the first run, and
+    // the sun's shadow map and the rooms' probes draw both (rangeBatches)
     const idx = b.mesh.geometry.index; let n = 0;
-    for (const s of b.src) if (s.on) { idx.array.set(b.all.subarray(s.i0, s.i0 + s.ni), n); n += s.ni; }
-    idx.needsUpdate = true; b.mesh.geometry.setDrawRange(0, n); b.mesh.visible = n > 0;
+    for (const s of b.src) if (s.on && s.near) { idx.array.set(b.all.subarray(s.i0, s.i0 + s.ni), n); n += s.ni; }
+    b.nNear = n;
+    for (const s of b.src) if (s.on && !s.near) { idx.array.set(b.all.subarray(s.i0, s.i0 + s.ni), n); n += s.ni; }
+    b.nAll = n;
+    idx.needsUpdate = true; b.ranged = -1;
     syncPrepass(b);
   }
+  rangeBatches(rangeFull);
 }
+
+// ---------------------------------------------------------------- rooms in view
+// A phone spends most of a frame on the bare shape of the house (11 to 15 ms of a 16 ms frame on the owner's, 12/23/2026),
+// and the batches are house wide: standing in the kitchen drew the attic's ducts, the utility room and every closed
+// bedroom, hidden behind walls. So each piece carries the rooms it can be seen from (the lights' room boxes it reaches
+// into, with a margin), and a frame draws only the pieces of the room you stand in and of every room reachable from
+// it through doors that are open at all. Deliberately cautious, because a missing piece is worse than a slow frame:
+// anything not wholly inside the house's outside walls and under its roof is always drawn (the walls themselves,
+// windows, the roof, the yard, the garage), so is anything in no room's box; nothing is culled outdoors, in the
+// garage, in Orbit, with No clip, a slice or an x-ray; the barn doors and plain openings never close a view. The
+// sun's shadow map and the rooms' probes still draw everything.
+// OFF unless ?cull is in the address, until it is proven on a phone (Speed test has a line for it): against drawing
+// everything, 29 of 31 test spots showed a few stray pixels (hairline gaps between parts that used to show a far room).
+const CULL = /[?&]cull\b/.test(location.search);
+let cullMask = -1, cullZone = null, cullOff = !CULL, cullTest = false, cullFull = false, rangeFull = false;      // cullTest: also with No clip (the test rig flies); cullFull: same order, everything drawn (picture checks)
+const _cb = new THREE.Box3();
+function roomMask(o) {
+  const Z = lights.zones, sh = lights.shell; if (!Z) return -1;
+  for (let p = o; p; p = p.parent) if (p.userData && p.userData._op) return -1;      // doors, drawers, lids: they stand in the openings and swing between rooms
+  const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+  _cb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+  const x0 = _cb.min.x / F, x1 = _cb.max.x / F, y0 = _cb.min.z / F, y1 = _cb.max.z / F, z0 = _cb.min.y / F, z1 = _cb.max.y / F;
+  // wholly indoors: inside the inner faces of the outside walls and under the roof all the way across
+  const [hx0, hy0, hx1, hy1] = sh.house;
+  if (x0 < hx0 || y0 < hy0 || x1 > hx1 || y1 > hy1) return -1;
+  for (const y of [y0, y1]) { const pl = (sh.roofs.find(([to]) => y <= to) || sh.roofs[sh.roofs.length - 1])[1]; if (z1 > pl[0] + pl[2] * (y - pl[1])) return -1; }
+  const M = 0.8, MZ = 0.6;            // feet: past a 2x4 wall's middle, and up to a register boot or a can's housing over the ceiling
+  let m = 0, i = 0;
+  for (const [k, parts] of Object.entries(Z)) {
+    if (k === 'Outside') continue;
+    const bit = 1 << i++;
+    for (const [b, pl] of parts) {
+      if (x1 < b[0] - M || x0 > b[3] + M || y1 < b[1] - M || y0 > b[4] + M || z1 < b[2] - MZ || z0 > b[5] + MZ) continue;
+      const ya = Math.max(y0, b[1]) , yb = Math.min(y1, b[4]);
+      if (z0 > Math.max(pl[0] + pl[2] * (ya - pl[1]), pl[0] + pl[2] * (yb - pl[1])) + MZ) continue;      // all of it above this room's ceiling
+      m |= bit; break;
+    }
+  }
+  return m || -1;
+}
+const OPEN_ALWAYS = /^door\.barn\./;         // barn doors hang off the wall: a gap all round even when shut
+function roomsInView() {
+  if (cullOff || !lights.zones || mode !== 'walk' || (noclip && !cullTest) || sliced || xray || wxray || photo.active) return -1;
+  const p = camera.position, zn = lights.zoneAt(p.x / F, p.z / F, p.y / F);
+  if (zn === 'Outside' || zn === 'Garage') return -1;
+  const names = Object.keys(lights.zones).filter((k) => k !== 'Outside'), seen = new Set([zn]), todo = [zn];
+  while (todo.length) {
+    const a = todo.pop();
+    for (const q of lights.portals) {
+      if (q.rooms[0] !== a && q.rooms[1] !== a) continue;
+      if (q.ops.length && q.open <= 0.001 && !OPEN_ALWAYS.test(q.name)) continue;
+      const o = q.rooms[0] === a ? q.rooms[1] : q.rooms[0];
+      if (!seen.has(o)) { seen.add(o); todo.push(o); }
+    }
+  }
+  cullZone = zn;
+  let m = 0; for (const k of seen) { const i = names.indexOf(k); if (i >= 0) m |= 1 << i; }
+  return m || -1;
+}
+function updateCull() { const m = roomsInView(); if (m !== cullMask) { cullMask = m; syncBatches(); } }
+// what each batch draws now: only the rooms in view, or everything that is switched on
+function rangeBatches(full) {
+  rangeFull = full;
+  const k = full ? 1 : 0;
+  for (const b of batches.values()) {
+    if (!b.mesh || b.ranged === k) continue;
+    b.ranged = k;
+    const n = full ? b.nAll : b.nNear;
+    b.mesh.geometry.setDrawRange(0, n); b.mesh.visible = n > 0;
+    if (b.pre) b.pre.visible = b.preOk && n > 0;
+  }
+}
+lights.onProbe = (on) => rangeBatches(on || renderer.shadowMap.needsUpdate || cullFull);
 
 // ---------------------------------------------------------------- operable things (E)
 // extras: {"operable": "swing"|"slide"|"drawer"|"rollup"|"bifold", "open_angle": deg, "axis": "z", "slide": [dx,dy,dz] (Blender metres, Z up)}
@@ -2165,6 +2250,7 @@ function frame() {
     renderer.shadowMap.needsUpdate = true;
   }
   const shadowDirtyNow = shadowDirty; shadowDirty = false;
+  updateCull();
   // room lights, window light, the room probe and the exposure indoors (lights.js)
   lights.openTop = sliced || !layerOn('Roof');
   renderer.toneMappingExposure = lights.update(raw, { sunOn: !night && sun.intensity > 0 }) || 1;
@@ -2207,8 +2293,10 @@ function frame() {
   }
 }
 let fpsBox = null, fpsT = 0, fpsN = 0, fpsIdle = false;
-let benchDue = /[?&]bench\b/.test(location.search);
-const benchMod = benchDue ? import('./bench.js' + new URL(import.meta.url).search).then((m) => { m.show(); return m; }) : null;
+let benchDue = /[?&]bench\b/.test(location.search) || location.hash === '#bench';     // or Graphics, Speed test (an installed home screen copy opens without the address's extras)
+const loadBench = () => import('./bench.js' + new URL(import.meta.url).search).then((m) => { m.show(); return m; });
+let benchMod = benchDue ? loadBench() : null;
+{ const g = $('gBench'); if (g) g.onclick = () => { if (benchMod) return; if (document.body.classList.contains('compact') && $('sheetClose')) $('sheetClose').click(); benchMod = loadBench(); benchDue = true; wake(); }; }
 if (/[?&]fps\b/.test(location.search)) {
   fpsBox = document.createElement('div');
   fpsBox.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:50;font:12px/1.4 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.6);padding:3px 7px;border-radius:4px;pointer-events:none';
@@ -2218,4 +2306,4 @@ renderer.setAnimationLoop(frame);
 
 loadAll().catch((e) => { console.error(e); $('loadmsg').textContent = 'The model could not be loaded.'; });
 window.__B = THREE.Box3; window.__T = THREE; window.__walk = { lights, airflow, frame, applyOp, orbit, resetView, setSlice, applyToggles, goRoom, closeModal,
-  simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, get pace() { return { dpr, moveDpr, economy, max: MAX_DPR, vsync, drawn: drawnFrames, skipped: skippedFrames, prepass: !prepassOff, calibration }; }, calibratePrepass, wake, setQuality, setPrepass(on) { prepassOff = !on; }, render: draw, post, setConceal(on) { concealOff = !on; applyToggles(); return concealWas; }, get concealed() { return concealed; }, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };
+  simWalk(codes, n, dt = 0.05) { keys.clear(); for (const c of codes) keys.add(c); for (let i = 0; i < n; i++) walk(dt); keys.clear(); const p = camera.position; return [p.x / F, p.z / F, (p.y - eyeH) / F, eyeH / F]; }, get eyeH() { return eyeH; }, setCrouch, openModal, targetAt, openSheet, act, inspectAt, showInfo, goTo, panOrbit, keys, get equip() { return equip; }, get house() { return house; }, getDpr: () => dpr, get pace() { return { dpr, moveDpr, economy, max: MAX_DPR, vsync, drawn: drawnFrames, skipped: skippedFrames, prepass: !prepassOff, calibration }; }, calibratePrepass, wake, setQuality, setPrepass(on) { prepassOff = !on; }, setCull(on, test = cullTest, full = false) { cullOff = !on; cullTest = test; cullFull = full; updateCull(); }, get cull() { return { mask: cullMask, zone: cullZone, off: cullOff }; }, batches, render: draw, post, setConceal(on) { concealOff = !on; applyToggles(); return concealWas; }, get concealed() { return concealed; }, get quality() { return quality; }, setNight, upperPlane, renderer, scene, camera, jump, setMode, operables, colliders, pickables, batches, toggle, opAt, setNoclip, measure, leaveOrbit };
