@@ -30,18 +30,47 @@
 // Units: lux times LUX gives three.js irradiance. 1 lm of a cone light spreads over its solid angle; a flat source of
 // flux lm shines lm / pi candela straight out of its face.
 const F = 0.3048;
+// A slim wafer is a flat glowing disc with no reflector: it shines in every direction below the ceiling, strongest
+// straight out and fading with the cosine of the angle (the shader's cone from 90 degrees with a full width soft edge is
+// within a few percent of that, and sends out the same total). Until 12/23/2026 wafers were 60 degree cones with a
+// hard edge, like deep recessed cans: bright scallops on the walls, a dark band above them, and paint that looked
+// brighter than its swatch in the scallop and nearly black above it.
+const WAFER = { angle: 90, inner: 1 };
 const LUX = 0.01;                  // 300 lux in a lit room reads as a bright wall at exposure 1
 const W = 6;                       // texels per light row (see pack)
 const MAX = 160;                   // rows in the texture: lights in the house plus every window
 const WARM = 0xffc690;             // about 3000 K: the Hue wafers and A19s at their evening setting
-const METER_KEY = 0.17;            // the frame's average brightness that comes out as a normally exposed room
-const METER_POWER = 0.8;           // how far the exposure follows the meter: 1 would make every room equally bright
-const METER_POWER_DAY = 0.92;      // by day eyes are wide awake to a room lit only through its windows: follow it nearly all the way
+// Exposure, the way eyes judge a room: they settle on how much light there is in the room, not on what they happen to
+// look at. So the exposure comes from the room's light level (its lamps and windows, the light through its open doors,
+// and how much its walls throw back), set so a white wall in average light comes out just under white and every other
+// surface at its own shade: a paint colour reads like its swatch. It does not change as you look around the room.
+// The old meter put the middle of each picture at a photographer's grey card (0.17), which is how a camera on auto turns
+// a white room grey: white walls came out mid grey and a floor that reflects a tenth of the light came out black in the
+// shade, a teal room came out pale, and the room's brightness pumped as the view turned (owner, 12/23/2026).
+const EXPO_WHITE = 0.65;           // where a white wall in the room's average light lands, linear, before the tone curve (walls a lamp or
+                                   // a window shines on directly get two or three times the average, and must not wash out)
+const EXPO_REF = 1.5;              // an ordinary lit room (150 lux): rooms dimmer or brighter than this follow by EXPO_POWER
+const EXPO_POWER = 0.85;           // at night: 1 would make every room equally bright, lit by one lamp or by ten
+const EXPO_POWER_DAY = 0.95;       // by day eyes are wide awake to a room lit only through its windows: follow it nearly all the way
+// The picture itself is still metered, as a guard: the bright end of the view (its 85th percentile) is kept between these
+// two, so facing a sunlit wall or a big window stops down a little and a corner the estimate got wrong is not left black.
+const METER_HI = 1.0, METER_LO = 0.2;
+// A room lit through its windows is a few hundred times dimmer than the yard outside them. A camera exposed for the
+// room burns the windows out to white; eyes do not, they adapt to each part of the view on its own. So when the camera
+// is indoors by day, what lies outdoors is drawn at an exposure part of the way back to the outdoor one (OUT_ADAPT), and
+// so is the sun's own patch on a floor or wall (SUN_ADAPT): both stay clearly brighter than the room without washing
+// out. The probes that work out each room's bounce see the real, unscaled light.
+const OUT_ADAPT = 0.62, SUN_ADAPT = 0.5;
+// Eyes also get used to the colour of the light: under 3000 K lamps a white wall still reads as white, a little warm,
+// not orange. A camera fixed on daylight shows the full orange, which is what made paint and the floor stain look
+// redder than their swatches at night. This much of the lamps' tint is taken out (1 would make them pure white).
+const WB_NIGHT = 0.75, WB_DAY = 0.3;
 const NZ = 32;                     // zones with a bounce (spherical harmonics) row pair in the texture
 const SHROW = MAX;                 // first of those rows
 const NPO = 80;                    // portals (door openings between rooms), one row each after the bounce rows
 const PROW = MAX + NZ * 2;
-const BOUNCE_GAIN = 1.8;           // the room's further bounces, on top of the probe's one
+const BOUNCE_GAIN = 1.8;           // the room's further bounces, on top of the probe's one, until the room has been measured (roomGain)
+const MAX_SHARE = 0.75;            // the most a room may throw back of the light that lands in it (gain 4)
 const PROBE = 128;                 // cube face size of the reflection probe (and of the sky's environment, so materials never recompile)
 const SHP = 32;                    // cube face size of a room's bounce probe: nine numbers come out of it, 32 px a face is plenty
 // Shadow maps: every light gets a small cube of depth, six tiles in one atlas, drawn once from the house as it stands
@@ -127,6 +156,7 @@ uniform vec4 uEnv[9];              // the house's shell: 3 boxes (min, max, roof
 uniform vec2 uTune;               // x: indoor bounce saturation kept, y: env specular left on rough surfaces
 uniform vec4 uMix;                 // x: flat fill indoors, y: bounce (each room's harmonics), z: reflections in the probe's room, w: environment outdoors
 uniform int uProbe;                // the probe's zone, -1 for none
+uniform vec2 uLoc;                 // local exposure seen from indoors by day: x scales everything outdoors, y the sun's light indoors
 uniform float uSoft;               // 1: four shadow taps (soft edge), 0: one tap (while moving on a device that cannot keep up)
 bool lzIn(vec3 p, vec4 mn, vec4 mx, vec4 pl) {
   return all(greaterThanEqual(p, mn.xyz)) && all(lessThanEqual(p, mx.xyz)) && dot(pl.xyz, p) + pl.w >= 0.0;
@@ -229,6 +259,10 @@ vec3 lwN = inverseTransformDirection(geometryNormal, viewMatrix);
   }
   lInProbe = lZone >= 0 && lZone == uProbe;
   #if defined( RE_Direct )
+  {   // so far only the sun (or moon) has been added: its local exposure (see OUT_ADAPT)
+    float lk = lIndoor ? uLoc.y : uLoc.x;
+    reflectedLight.directDiffuse *= lk; reflectedLight.directSpecular *= lk;
+  }
   // A glossy surface (floors, counters, steel) in the light's own room gets the full highlight; everything else the
   // diffuse part only: matte paint and drywall have no highlight worth its cost, and they are most of the picture.
   vec3 lCol, lL;
@@ -276,7 +310,8 @@ const MIX = /* glsl */`
     // the flat fill is the sky's environment and the ambient, all or nothing
     irradiance *= uMix.x;
     iblIrradiance *= uMix.x;
-    if (lZone >= 0 && uMix.y > 0.0) {      // this room's bounce
+    // (y = 2, roomGain's measurement: only the measured room's own surfaces carry bounce, and only its own)
+    if (lZone >= 0 && uMix.y > 0.0 && (uMix.y < 1.5 || lZone == uProbe)) {      // this room's bounce
       vec3 b = lSH(lZone, lwN);
       // Near an opening the two rooms' bounce blend, half and half in the opening itself, so the floor and the jambs
       // carry no line where one room's light stops and the next room's starts.
@@ -284,22 +319,22 @@ const MIX = /* glsl */`
         if (j >= int(uPR[lZone].y)) break;
         int q = ${PROW} + int(uPR[lZone].x) + j;
         vec4 pz = lTx(3, q);
-        if (pz.z < 0.01) continue;
+        if (pz.z < 0.01 || uMix.y > 1.5) continue;     // (y = 2: roomGain's measurement, see below)
         vec4 c = lTx(0, q), u = lTx(1, q), v = lTx(2, q);
         vec3 rel = lwp - c.xyz;
         rel -= u.xyz * clamp(dot(rel, u.xyz), -u.w, u.w) + v.xyz * clamp(dot(rel, v.xyz), -v.w, v.w);
         float w = 0.5 * pz.z * (1.0 - smoothstep(0.0, ${SH_BLEND.toFixed(2)}, length(rel)));
         if (w > 0.0) b = mix(b, lSH(int(pz.x), lwN), w);
       }
-      b *= uMix.y;
+      b *= min(uMix.y, 1.0);
       // a probe overstates colour bleed from one saturated surface (the red floor on a white ceiling): keep part of it
       b = mix(vec3(dot(b, vec3(0.2126, 0.7152, 0.0722))), b, uTune.x);
       iblIrradiance += b;
     }
-  } else iblIrradiance *= uMix.w;
+  } else { iblIrradiance *= uMix.w * uLoc.x; irradiance *= uLoc.x; }
   #endif
   #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
-  radiance *= lIndoor ? (lInProbe ? uMix.z : 0.0) : uMix.w;
+  radiance *= lIndoor ? (lInProbe ? uMix.z : 0.0) : uMix.w * uLoc.x;
   #ifdef STANDARD
   // matte paint and plaster: the probe's split sum still gives a grazing sheen, damp it on rough surfaces
   radiance *= mix(1.0, uTune.y, smoothstep(0.55, 0.85, material.roughness));
@@ -314,7 +349,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   const U = {
     uLtex: { value: tex }, uLsh: { value: null }, uPR: { value: Array.from({ length: NZ }, () => new THREE.Vector2()) },
     uZP: { value: Array.from({ length: NP * 3 }, () => new THREE.Vector4()) }, uZR: { value: Array.from({ length: NP }, () => new THREE.Vector2()) },
-    uNP: { value: 0 }, uOut: { value: new THREE.Vector2() }, uProbe: { value: -1 }, uSoft: { value: 1 },
+    uNP: { value: 0 }, uOut: { value: new THREE.Vector2() }, uProbe: { value: -1 }, uSoft: { value: 1 }, uLoc: { value: new THREE.Vector2(1, 1) },
     uEnv: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) },
     uMix: { value: new THREE.Vector4(0, 0, 0, 1) },
     uTune: { value: new THREE.Vector2(0.4, 0.15) },
@@ -350,6 +385,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   const shades = [];               // { op, windows: [] }
   let dirty = true;
   const winSky = new THREE.Color(0xc4d4e8);
+  const warmN = new THREE.Color(WARM); warmN.multiplyScalar(1 / (0.2126 * warmN.r + 0.7152 * warmN.g + 0.0722 * warmN.b));
 
   function makeZone(name) {
     const parts = Z[name] || Z.Outside, w = [];
@@ -412,7 +448,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         // A slim wafer is fixed flat on the drywall with no gimbal, so on a vaulted ceiling it shines square off the slope
         // (9.5 degrees off plumb under the south vault, 17.7 under the north), not straight down (owner, 11/30/2026).
         const zone = zoneOf(Z, x, y, z - 1), sl = it.slope || 0;       // rise per foot toward north
-        addLight({ id: it.id, kind: 'wafer', type: 'spot', pos: P(x, y, z - 0.08), dir: it.aim ? new THREE.Vector3(it.aim[0], it.aim[2], it.aim[1]).normalize() : new THREE.Vector3(0, -1, -sl).normalize(), angle: it.beam || 60, inner: 0.25, lm: it.lumens || lm * 0.85, zone, key: zone === 'Outside' ? 'Porch' : k, room: k, label: `${k} ceiling lights` });
+        addLight({ id: it.id, kind: 'wafer', type: 'spot', pos: P(x, y, z - 0.08), dir: it.aim ? new THREE.Vector3(it.aim[0], it.aim[2], it.aim[1]).normalize() : new THREE.Vector3(0, -1, -sl).normalize(), ...(it.beam ? { angle: it.beam, inner: 0.25 } : WAFER), lm: it.lumens || lm * 0.85, zone, key: zone === 'Outside' ? 'Porch' : k, room: k, label: `${k} ceiling lights` });
       } else if (it.builder === 'ceiling_fan' && it.light) {
         const m = near(x, y, 1.5); if (m) used.add(m[0]);
         const zk = m ? m[1].p[2] : it.light_z || z - 2.6;     // a built in light (light_z: just under the blades) or the light kit
@@ -709,9 +745,14 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   // Every light that is on, in view or not: a pixel only walks its own room's rows, so lights out of view cost nothing,
   // and packing only what was in view when something last changed left rooms dark until the next change (the window
   // that lit up as the owner walked toward it, 11/30/2026).
+  // the solid angle a cone light's lumens spread over (pi for a wafer: the cosine falloff's total)
+  const spotSolid = (l) => (l.angle >= 90 && l.inner >= 1 ? Math.PI : 2 * Math.PI * (1 - Math.cos(THREE.MathUtils.degToRad(l.angle * (1 - l.inner * 0.5)))));
   function pack() {
     const d = tex.image.data; let n = 0;
     const order = [...zoneIdx.keys(), 'Outside'];
+    // white balance: part of the lamps' warm tint taken out, the brightness kept (see WB_NIGHT)
+    const wa = night ? WB_NIGHT : WB_DAY, wr = 1 + (1 / warmN.r - 1) * wa, wg = 1 + (1 / warmN.g - 1) * wa, wb = 1 + (1 / warmN.b - 1) * wa;
+    const wl = 1 / (0.2126 * warmN.r * wr + 0.7152 * warmN.g * wg + 0.0722 * warmN.b * wb);
     for (const zn of order) {
       const start = n, out = zn === 'Outside';
       const zl = lights.filter((l) => (out ? l.zone.invert : !l.zone.invert && l.zoneName === zn));
@@ -722,15 +763,20 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         if (k <= 1e-3 || n >= MAX || n - start >= (out ? 16 : 64)) continue;
         const o = n * W * 4, c = l.color;
         let I;
-        if (l.type === 'spot') { const om = 2 * Math.PI * (1 - Math.cos(THREE.MathUtils.degToRad(l.angle * (1 - l.inner * 0.5)))); I = l.lm / om; }
+        if (l.type === 'spot') I = l.lm / spotSolid(l);
         else if (l.type === 'rect') I = l.window ? l.lum * l.area : l.lm / Math.PI;
         else I = l.lm / (4 * Math.PI) * (l.drum ? 1.3 : 1);   // a drum sends the side light up and down
         I *= k * (l.window ? 1 : LUX);
         const type = l.type === 'spot' ? 1 : l.type === 'rect' ? (l.kind === 'cove' ? 3 : 2) : 0;
         const cosO = Math.cos(THREE.MathUtils.degToRad(l.angle)), cosI = Math.cos(THREE.MathUtils.degToRad(l.angle * (1 - l.inner)));
-        const soft = l.type === 'rect' ? (4 * l.half[0] * l.half[1]) / Math.PI * 0.25 + 0.01 : 0.02;
+        // A flat source is not a point: close to it the light stops growing. Straight out from a glowing disc of area A the
+        // light is I / (d2 + A / pi), which never passes what an endless glowing wall would give. Until 12/23/2026 this
+        // was a quarter of that, so a wall beside a window got up to four times too much light and outshone the rest of
+        // the room (the wall the window sits in looked black next to it).
+        const soft = l.type === 'rect' ? (4 * l.half[0] * l.half[1]) / Math.PI + 0.01 : 0.02;
         d.set([l.pos.x, l.pos.y, l.pos.z, type], o);
-        d.set([c.r * I, c.g * I, c.b * I, l.range], o + 4);
+        if (l.window) d.set([c.r * I, c.g * I, c.b * I, l.range], o + 4);
+        else d.set([c.r * I * wr * wl, c.g * I * wg * wl, c.b * I * wb * wl, l.range], o + 4);
         d.set([l.dir.x, l.dir.y, l.dir.z, cosO], o + 8);
         d.set([cosI, l.half[0], l.half[1], soft], o + 12);
         d.set([l.u.x, l.u.y, l.u.z, l.type === 'point' ? (l.drum || 0) : 0], o + 16);
@@ -840,7 +886,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     // lights that are on first
     shQueue.sort((a, b) => (b.level > 0 || b.window ? 1 : 0) - (a.level > 0 || a.window ? 1 : 0));
     for (const l of shQueue.splice(0, api.shadowsPerFrame)) bakeLight(l);
-    if (!shQueue.length) { touchAll(); console.log(`lights: shadow maps drawn for ${lights.filter((l) => l.tile >= 0).length} lights from ${buildCasters.tris} triangles`); }
+    if (!shQueue.length) { roomGain.clear(); touchAll(); console.log(`lights: shadow maps drawn for ${lights.filter((l) => l.tile >= 0).length} lights from ${buildCasters.tris} triangles`); }
   }
 
   // ---- the probes. Bounce: a 32 px cube from each room's middle, boiled down to nine numbers (spherical harmonics in
@@ -897,10 +943,12 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   }
   function touchAll() { for (const zn of zoneIdx.keys()) queue.add(zn); for (const e of envSlots.values()) e.stale = true; }
   // the scene as a probe sees it: lit directly, no bounce (so one bounce comes out), no fog
-  function probeRender(cam, where) {
+  function probeRender(cam, where, withBounce = -1) {      // withBounce: a zone index whose surfaces carry their bounce
     const sceneEnvI = scene.environmentIntensity, fog = scene.fog;
     scene.environmentIntensity = 0; scene.fog = null;
-    const before = U.uMix.value.clone(); U.uMix.value.set(fill ? 1 : 0, 0, 0, 1);
+    const before = U.uMix.value.clone(); U.uMix.value.set(fill ? 1 : 0, withBounce >= 0 ? 2 : 0, 0, 1);
+    const pz = U.uProbe.value; U.uProbe.value = withBounce;
+    const loc = U.uLoc.value.clone(), bgI = scene.backgroundIntensity; U.uLoc.value.set(1, 1); scene.backgroundIntensity = 1;
     cam.position.copy(where); cam.updateMatrixWorld(true);
     const L0 = camera.layers.mask; cam.layers.mask = L0;
     for (const c of cam.children) c.layers.mask = L0;
@@ -908,7 +956,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     cam.update(renderer, scene);
     renderer.shadowMap.autoUpdate = sm;
     scene.environmentIntensity = sceneEnvI; scene.fog = fog;
-    U.uMix.value.copy(before);
+    U.uMix.value.copy(before); U.uProbe.value = pz; U.uLoc.value.copy(loc); scene.backgroundIntensity = bgI;
   }
   function captureEnv(zn) {
     const where = probePoint(zn); if (!where) return;
@@ -930,16 +978,15 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   // The six small pictures are read back without holding up drawing: the copy is asked for now and collected a frame
   // or two later (a plain read makes the browser wait for the graphics chip, a hitch at every switch and door).
   let shReading = 0; const shSeq = new Map();
-  function captureSH(zn) {
-    const where = probePoint(zn); if (!where) return;
-    const zi = zoneIdx.get(zn);
-    probeRender(shCubeCam, where);
-    const seq = (shSeq.get(zn) || 0) + 1; shSeq.set(zn, seq); shReading++;
+  // the room as its probe sees it, later: nine spherical harmonics of radiance. withBounce: a zone index whose walls
+  // also carry the bounce already in the texture (see roomGain)
+  function readSH(where, withBounce = -1) {
+    probeRender(shCubeCam, where, withBounce);
     const faces = [];
     for (let f = 0; f < 6; f++) faces.push(renderer.readRenderTargetPixelsAsync(shCubeRT, 0, 0, SHP, SHP, new Uint16Array(SHP * SHP * 4), f));
-    Promise.all(faces).then((bufs) => { if (shSeq.get(zn) === seq) projectSH(zi, bufs); }, () => {}).then(() => { shReading--; });
+    return Promise.all(faces).then(projectSH);
   }
-  function projectSH(zi, bufs) {
+  function projectSH(bufs) {
     // spherical harmonics (three.js LightProbeGenerator's projection)
     const sh = new Float32Array(27); let wsum = 0;
     const px = 2 / SHP, h = THREE.DataUtils.fromHalfFloat;
@@ -962,13 +1009,42 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         for (let k = 0; k < 9; k++) { const q = SHB[k] * w; sh[k * 3] += q * r; sh[k * 3 + 1] += q * g; sh[k * 3 + 2] += q * bl; }
       }
     }
-    // the probe sees the room lit once; light keeps bouncing between pale walls, floor and ceiling (about 1 / (1 - 0.45))
-    const norm = wsum ? (4 * Math.PI) / wsum * BOUNCE_GAIN : 0, d = tex.image.data;
+    const norm = wsum ? (4 * Math.PI) / wsum : 0;
+    for (let k = 0; k < 27; k++) sh[k] *= norm;
+    return sh;
+  }
+  function writeSH(zi, sh, gain) {
+    const d = tex.image.data;
     for (let k = 0; k < 9; k++) {
       const o = ((SHROW + zi * 2 + Math.floor(k / 5)) * W + (k % 5)) * 4;
-      d[o] = sh[k * 3] * norm; d[o + 1] = sh[k * 3 + 1] * norm; d[o + 2] = sh[k * 3 + 2] * norm; d[o + 3] = 0;
+      d[o] = sh[k * 3] * gain; d[o + 1] = sh[k * 3 + 1] * gain; d[o + 2] = sh[k * 3 + 2] * gain; d[o + 3] = 0;
     }
     tex.needsUpdate = true;
+  }
+  // The probe sees the room lit once. Light keeps bouncing: if the room's surfaces throw back a share r of what lands on
+  // them, all the bounces together are 1 / (1 - r) times the first. That share is very different from room to room (a
+  // white room about 0.65, a dark painted one 0.3, less with big windows the light leaves through), so it is measured,
+  // once per room: a second picture with the first bounce on the walls shows how much brighter the room got, and that
+  // ratio is r. The old fixed 1.8 was right for the beige grey walls of the time and left white rooms' shaded sides
+  // and floors too dark (owner, 12/23/2026).
+  const roomGain = new Map();
+  const lumOf = (sh) => 0.2126 * sh[0] + 0.7152 * sh[1] + 0.0722 * sh[2];
+  function captureSH(zn) {
+    const where = probePoint(zn); if (!where) return;
+    const zi = zoneIdx.get(zn);
+    const seq = (shSeq.get(zn) || 0) + 1; shSeq.set(zn, seq); shReading++;
+    readSH(where).then((sh) => {
+      if (shSeq.get(zn) !== seq) return null;
+      const gain = roomGain.get(zn), a = lumOf(sh);
+      writeSH(zi, sh, gain || BOUNCE_GAIN);
+      if (gain || a <= 1e-5) return null;
+      // not measured yet: the second picture, with the bounce just written (at the stand in gain) on this room's walls
+      return readSH(where, zi).then((sh2) => {
+        const g = 1 / (1 - THREE.MathUtils.clamp((lumOf(sh2) / a - 1) / BOUNCE_GAIN, 0.05, MAX_SHARE));
+        roomGain.set(zn, g); roomEStale = true;
+        if (shSeq.get(zn) === seq) writeSH(zi, sh, g);
+      });
+    }).catch(() => {}).then(() => { shReading--; });
   }
 
   // ---- the meter: the exposure follows the picture itself, like eyes or a camera on auto. A tiny copy of each frame's
@@ -988,7 +1064,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         float s = 0.0;
         for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
           vec3 c = texture2D(tMap, vUv + (vec2(float(i), float(j)) - 1.5) * vec2(${(1 / MW / 4).toFixed(6)}, ${(1 / MH / 4).toFixed(6)})).rgb;
-          s += log2(clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.0005, 16.0));
+          s += log2(clamp(max(dot(c, vec3(0.2126, 0.7152, 0.0722)), max(c.r, max(c.g, c.b)) * 0.8), 0.0005, 16.0));
         }
         gl_FragColor = vec4(vec3((s / 16.0 + 11.0) / 15.0), 1.0);
       }`,
@@ -997,7 +1073,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   const meterScene = new THREE.Scene(), meterCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   { const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), meterMat); q.frustumCulled = false; meterScene.add(q); }
   const meterBuf = new Uint8Array(MW * MH * 4);
-  let meterBusy = false, meterN = 0, frameLum = 0, frameLumAt = 0;
+  let meterBusy = false, meterN = 0, frameLum = 0, frameTop = 0, frameLumAt = 0;
   function meter(texture) {
     if (meterBusy || (meterN++ % api.meterEvery)) return;
     const rt = renderer.getRenderTarget(), ac = renderer.autoClear;
@@ -1016,10 +1092,43 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         v.push([meterBuf[(y * MW + x) * 4], w]); ws += w;
       }
       v.sort((a, b) => a[0] - b[0]);
-      let acc = 0, med = v[0][0];
-      for (const [b, w] of v) { acc += w; if (acc >= ws * 0.5) { med = b; break; } }
-      frameLum = Math.pow(2, med / 255 * 15 - 11); frameLumAt = performance.now(); meterBusy = false;
+      let acc = 0, med = -1, top = v[v.length - 1][0];
+      for (const [b, w] of v) { acc += w; if (med < 0 && acc >= ws * 0.5) med = b; if (acc >= ws * 0.85) { top = b; break; } }
+      frameLum = Math.pow(2, med / 255 * 15 - 11); frameTop = Math.pow(2, top / 255 * 15 - 11); frameLumAt = performance.now(); meterBusy = false;
     }, () => { meterBusy = false; });
+  }
+
+  // ---- how much light there is in each room: the average illuminance on its surfaces (three.js units, lux times LUX),
+  // for the exposure. Light given off into the room by its fixtures and windows, plus what comes through its open doors
+  // from the rooms next to it, spread over the room's surfaces and multiplied by the room's bounces (roomGain).
+  const roomE = new Map();
+  let roomEStale = true;
+  function roomLight(zn) {
+    if (roomEStale) {
+      roomEStale = false;
+      const own = new Map(), surf = new Map();
+      for (const zn of zoneIdx.keys()) {
+        let a = 0; for (const [b] of Z[zn] || []) a += (b[3] - b[0]) * (b[4] - b[1]) * F * F;
+        surf.set(zn, 2 * a + 4 * Math.sqrt(a) * 2.7); own.set(zn, 0);
+      }
+      for (const l of lights) {
+        if (l.zone.invert || !own.has(l.zoneName)) continue;
+        const f = l.window ? Math.PI * l.lum * l.area * l.shadeK * (l.sun || 0) : fixturesOff ? 0 : l.lm * LUX * l.level;
+        own.set(l.zoneName, own.get(l.zoneName) + f);
+      }
+      for (const zn of zoneIdx.keys()) roomE.set(zn, 0);
+      for (let it = 0; it < 3; it++) {       // three steps: light reaches a hall two doors away from a window
+        const next = new Map();
+        for (const zn of zoneIdx.keys()) {
+          let f = own.get(zn);
+          const zi = zoneIdx.get(zn);
+          for (const p of portals) if (p.open > 0.01 && (p.za === zi || p.zb === zi)) f += roomE.get(p.rooms[p.za === zi ? 1 : 0]) * p.hw * p.hh * 4 * p.open;
+          next.set(zn, f / surf.get(zn) * (roomGain.get(zn) || BOUNCE_GAIN));
+        }
+        for (const [k, v] of next) roomE.set(k, v);
+      }
+    }
+    return roomE.get(zn) || 0;
   }
 
   // ---- per frame
@@ -1051,7 +1160,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     if (sunOn !== wasSun) { wasSun = sunOn; touchAll(); }
     const state = `${fill}|${bounceOn}|${openTop}`;
     if (state !== wasState) { wasState = state; touchAll(); }
-    if (dirty) { dirty = false; pack(); sceneChanged(); }
+    if (dirty) { dirty = false; roomEStale = true; pack(); sceneChanged(); }
     shadowStep();
     // which room the camera is in
     const p = camera.position, zone = zoneOf(Z, p.x / F, p.z / F, p.y / F), inside = zone !== 'Outside' && !openTop && !outsideView;
@@ -1073,14 +1182,22 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     // outdoors keeps the sky's environment; indoors the flat fill, each room's bounce and, in this room, reflections
     U.uMix.value.set(fill ? 1 : 0, bounceOn ? 1 : 0, reflHere ? 1 : 0, envIsSky ? 1 : 0);
     scene.environmentIntensity = reflHere ? 1 : night ? 0.04 : 0.6;
-    // Exposure. Outdoors it is fixed (a little up at night, eyes used to the dark). Indoors it follows the meter: the
-    // picture's own brightness, so a room with the lights on at noon is held down instead of washing out and a dim hall
-    // comes up. Not all the way (METER_POWER): a dark room should still read darker than a bright one. Eyes take about
-    // half a second to stop down for something bright and a couple of seconds to open up in the dark.
+    // Exposure. Outdoors it is fixed (a little up at night, eyes used to the dark). Indoors it follows the room's light
+    // level (roomLight): a room with the lights on at noon is held down instead of washing out and a dim hall comes up.
+    // Not all the way (EXPO_POWER): a dark room should still read darker than a bright one. Eyes take about half a
+    // second to stop down for something bright and a couple of seconds to open up in the dark.
     let want = night && !inside ? 1.6 : 1;
-    if (inside && frameLum > 0) want = THREE.MathUtils.clamp(METER_KEY / Math.pow(frameLum, night ? METER_POWER : METER_POWER_DAY), night ? 0.6 : 0.3, night ? 2.5 : 12);
-    else if (inside) want = exposure;          // no reading yet: hold
+    if (inside) {
+      const E = roomLight(zone);
+      want = (EXPO_WHITE * Math.PI / 0.86 / EXPO_REF) * Math.pow(EXPO_REF / Math.max(E, 1e-4), night ? EXPO_POWER : EXPO_POWER_DAY);
+      if (frameTop > 0) want = Math.min(Math.max(want, METER_LO / frameTop), METER_HI / frameTop);
+      want = THREE.MathUtils.clamp(want, night ? 0.5 : 0.3, night ? 10 : 90);
+    }
     exposure += (want - exposure) * Math.min(1, dt / (want < exposure ? 0.4 : 1.5));
+    // local exposure (see OUT_ADAPT): only from indoors by day; the sky behind the windows follows the yard
+    const local = inside && !night && exposure > 1;
+    U.uLoc.value.set(local ? Math.max(Math.pow(exposure, -OUT_ADAPT), 0.04) : 1, local ? Math.max(Math.pow(exposure, -SUN_ADAPT), 0.06) : 1);
+    scene.backgroundIntensity = U.uLoc.value.x;
     return exposure;
   }
 
@@ -1097,7 +1214,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
       L.position.copy(l.pos);
       // same lumens as the normal view, in the same units
       if (l.type === 'rect') L.intensity = (l.lm * LUX * l.level) / (Math.PI * l.half[0] * l.half[1] * 4);
-      else if (l.type === 'spot') L.intensity = (l.lm * LUX * l.level) / (2 * Math.PI * (1 - Math.cos(THREE.MathUtils.degToRad(l.angle * (1 - l.inner * 0.5)))));
+      else if (l.type === 'spot') L.intensity = (l.lm * LUX * l.level) / spotSolid(l);
       else L.intensity = (l.lm * LUX * l.level) / (4 * Math.PI);
       out.push(L);
     }
@@ -1115,7 +1232,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     get reflections() { return reflectOn; }, set reflections(v) { reflectOn = !!v; },
     get openTop() { return openTop; }, set openTop(v) { openTop = !!v; },
     get fixturesOff() { return fixturesOff; }, set fixturesOff(v) { fixturesOff = !!v; dirty = true; touchAll(); },
-    get exposure() { return exposure; }, get probeZone() { return envZone; }, get frameLum() { return frameLum; },
+    get exposure() { return exposure; }, get probeZone() { return envZone; }, get frameLum() { return frameLum; }, get frameTop() { return frameTop; },
     // work still queued: rooms whose bounce is out of date, shadow maps not drawn yet
     get pending() { return queue.size + shReading + shQueue.length + (shAt ? 1 : 0); },
     get fading() { return activeNow; },
@@ -1126,7 +1243,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     // the meshes shadows are drawn from (a function, so parts that stream in later are picked up), and "draw them again"
     setCasters(fn) { casterSrc = fn; bakeShadows(); },
     bakeShadows, meter, meterEvery: 3, shadowsPerFrame: 6,
-    portals,
+    portals, roomGain, roomLight,
     zoneAt: (x, y, z) => zoneOf(Z, x, y, z), _cube: cubeRT, _shadow: shRT,
     skyColor: winSky,
     onChange: null,
