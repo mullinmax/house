@@ -1977,6 +1977,7 @@ export function buildEquipment(data) {
     const built = fn(it.size, it), rotor = built.userData.rotor;
     if (it.surface) for (const c of built.children) c.position.z += 2.0;      // plate on a box that sits on the face of a post
     if (BOXED[it.builder]) deviceBox(built, it);
+    if (it.deck_post) box(built, 3.5, it.deck_post, 1.5, mat('post lumber', 0xc9a26b, 0.8, 0), 0, it.deck_post / 2 - (it.post_below || 0), -0.75);   // a short 2x4 post standing on the deck, post_below inches below the plate
     const obj = place(bake(built), it);
     if (rotor) {                     // a ceiling fan's blades stay their own mesh so they can turn (E or a tap, like a door)
       const r = bake(rotor); r.name = it.id + ' blades'; r.position.set(...rotor.userData.hub);
