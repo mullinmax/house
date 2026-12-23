@@ -835,29 +835,44 @@ LEDGE = CFG["loft"].get("ladder_design") == "north_ledge"      # the loft stair'
 def drop_w(x, y0, ys):
     return [[XJ - 0.6, y0, DECK + 0.45], [x, y0, DECK + 0.45], [x, y0 + 0.25, ZT], [x, ys, ZT]]
 supply("s_laundry", "Laundry", 40, 6, drop_w(XL, 15.9, 19.0), dict(at=[XL, 19.0, CEIL - 0.02], size=[10, 6]))
-supply("s_living1", "Living", 70, 7, drop_w(bay(25.3) if LEDGE else XLV, 15.2, 21.4) + [[bay(23.7), 21.4, ZT], [bay(23.7), 22.62, ZT]], dict(at=[bay(23.7), 22.9, ZT], size=[10, 6], wall=S),
-       "Drops in the bay west of the laundry supply, then crosses the trusses west under the study returns to keep the register near where M-10 has it. "
+supply("s_living1", "Living", 70, 7, [[bay(23.7), YN + 0.5, DECK + 0.3], [bay(23.7), YN + 0.5, ZT], [bay(23.7), 22.62, ZT]], dict(at=[bay(23.7), 22.9, ZT], size=[10, 6], wall=S),
+       "Drops straight out of the bottom of the trunk into the truss bay its register sits in and runs south in that bay (owner, 12/23/2026: no runs on the attic deck). "
        "7 in (owner, 11/18/2026): at 6 in this was the weakest supply in the house. The owner measured the web openings (11/20/2026): a 7.4 in circle fits, so 7 in passes.")
-ducts[-1]["cross_ok"] = 7                          # tools/truss_clash.py: this run may cross the trusses at 7 in
-# Living 2 (owner, 12/22/2026): with the loft stair on the north wall its register sat under the corner ledge and blew into the ledge's frame.
-# Its truss bay is the only one under the ledge it could use, and the truss east of the ledge's west edge has no opening a 7 in duct can thread,
-# so the two living runs trade places: living 2 now drops in the bay living 1 used (straight down to the wall, no crossing) and living 1
-# moves one bay west on the deck and crosses one truss to its old register. Living 2's register sits about 1 1/2 ft above the stair's upper
-# treads and blows across them into the room.
+# Living 2 (owner, 12/22/2026): with the loft stair on the north wall its register sat under the corner ledge and blew into the ledge's frame,
+# so it moved west to the bay at x 26.66, about 1 1/2 ft above the stair's upper treads, blowing across them into the room.
 L2_X = XLV if LEDGE else bay(29.7)
-supply("s_living2", "Living", 70, 7, drop_w(XLV, 14.5, 22.62) if LEDGE else drop(bay(29.7), YS, 20.2, ztop(7)) + [[bay(29.7), 20.8, ZT], [bay(29.7), 22.62, ZT]], dict(at=[L2_X, 22.9, ZT], size=[12, 6], wall=S),
+supply("s_living2", "Living", 70, 7, [[XLV, YN + 0.5, DECK + 0.45], [XLV, 13.9, DECK + 0.45], [XLV, 14.15, ZT], [XLV, 22.62, ZT]], dict(at=[L2_X, 22.9, ZT], size=[12, 6], wall=S),
        "Hall 1 has no supply of its own (owner, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening. "
        + ("Since 12/22/2026 (owner) it sits west of the loft stair's corner ledge instead of under it, about 1 1/2 ft above the upper treads, so it blows across the stair into the room. "
-          "It leaves the trunk's west face about 9 in north of living 1, runs about 2 ft west on the deck, and drops into its bay." if LEDGE else ""))
+          "" if LEDGE else ""))
+# Living 1 and 2 (owner, 12/23/2026): nothing on the attic deck. Each drops straight out of the bottom of the trunk's north leg, which
+# lies right over the truss bays the two registers sit in, and runs south in its own bay to the wall with no truss crossings. Living 2
+# stays on the deck for about a foot, against the trunk's south face, so the study's cable conduit can cross its bay in the trusses at
+# y 13.3. The deck between the trunk and the living room wall stays clear for storage and the server rack, and the bay between them
+# (x 25.32) is left empty for the rack's cables.
 XC1 = bay(38.7)                                   # the closet's east bay (owner, 12/7/2026): it was over the west wall shelving; here it sits over the open floor of the
 supply("s_closet1", "Closet 1", 33, 6, drop(XC1, YS, 19.2, ztop(6)), dict(at=[XC1, 19.2, CEIL - 0.02], size=[6, 10]),   # east bay, next to the exterior wall, and its air crosses the closet on the way out
        "Over the open middle of the closet's east bay, by the exterior wall, so the air sweeps the whole closet on its way out through the doors (owner, 12/7/2026). "
        "Its own truss bay: the master shower exhaust is one bay east and the master bedroom supply takeoffs are on the trunk's other face.")
 XB1A, XB1 = bay(34.7), bay(36.0)                  # bath 1 and the loft in neighbouring bays (16 in trusses leave too little room for both in one)
 supply("s_bath1", "Bath 1", 49, 6, drop(XB1A, YS, 27.6, ztop(6)), dict(at=[XB1A, 27.6, CEIL - 0.02], size=[10, 6]), "Runs in the loft floor.")
-supply("s_loft", "Loft", 88, 8, oval_drop("s_loft", XB1, 24.6) + [[XB1, 24.6, DECK + 0.01]], dict(at=[XB1, 24.6, DECK + 0.01], size=[12, 4]),
-       "Floor register in the loft. 8 in, up from 6 in: the run stays in one truss bay, so the 6 in limit on crossing trusses does not apply (duct balance check, 11/18/2026).", el=6)
+# Loft (owner, 12/23/2026): a LOW wall register on the loft's north wall instead of the floor register. The 8 in run stops in its truss
+# bay under that wall and turns up a 14 x 3-1/4 in stack in a stud bay of the wall (2x6 framing, 6 3/4 in with drywall) to a 12 x 6
+# register about 1 ft above the loft floor, blowing south across it. Below the wall here is the bath 1 / closet 1 opening, so the only
+# plate it passes is the loft wall's own bottom plate.
+LOFT_WY = 22.611                                   # middle of the loft north wall's studs (loft face 22.918, attic side bare at 22.356)
+LOFT_STK = [14, 3.25]
+supply("s_loft", "Loft", 88, 8, oval_drop("s_loft", XB1, LOFT_WY), dict(at=[XB1, 22.9, DECK + 1.0], size=[12, 6], wall=S),
+       "Low wall register on the loft's north wall, blowing south across the floor (owner, 12/23/2026; it was a floor register). "
+       "The 8 in run stays in one truss bay to the foot of the wall, then a 14 x 3-1/4 in stack rises in a stud bay of the wall. "
+       "8 in, up from 6 in: the run stays in one truss bay, so the 6 in limit on crossing trusses does not apply (duct balance check, 11/18/2026).", el=36)
 ducts[-1]["info"]["notes"].append(OVAL_NOTE)
+ducts[-1]["info"]["specs"] = ducts[-1]["info"].get("specs", []) + [["Register", "12 x 6 in low sidewall, about 1 ft above the loft floor, blades level"],
+                                                                 ["Stack", "14 x 3-1/4 in in one stud bay of the loft north wall; frame the bay 14-1/2 in clear at x 36 ft"]]
+ducts.append(dict(id="s_loft_head", info_of="s_loft", type="supply", shape="rect", size=[11, 4],      # boot in the truss bay: the 8 in in its side, the stack on top
+                  points=[[XB1, LOFT_WY, ztop(8) - 0.36], [XB1, LOFT_WY, DECK - 0.01]]))
+ducts.append(dict(id="s_loft_stack", info_of="s_loft", type="supply", shape="rect", size=list(LOFT_STK),
+                  points=[[XB1, LOFT_WY, DECK + 0.01], [XB1, LOFT_WY, DECK + 1.0 + 0.25]]))
 for k, x in enumerate([31.7, 37.7]):
     supply(f"s_family{k+1}", "Entry / family", 112, 8, oval_drop(f"s_family{k+1}", bay(x), YC2 - 0.03), dict(at=[bay(x), YREG_S, ZT], size=[14, 6], wall=S), "Runs in the loft floor to a high sidewall register. 8 in, up from 7 in: 19 ft long but all in one truss bay, so it can be the full size the trusses allow (duct balance check, 11/18/2026).", el=6)
     ducts[-1]["info"]["notes"].append(OVAL_NOTE)
