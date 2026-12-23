@@ -208,7 +208,7 @@ def west_bed(mode, lay):
 # ---------------------------------------------------------------- living room + loft
 # living x 16.66-31.12, loft over the master bath x 31.12-42.5 at floor 10.052, y 22.87-34.62 both, vault above.
 # Supplies on the living north wall at z 9.49 blowing south: 10x6 at x 23.99 (58 CFM), 12x6 at x 26.66 (60 CFM; x 29.32 until the stair, 12/22/2026).
-# Loft: 12x4 floor register at (35.99, 24.6) blowing up, 80 CFM. No return today.
+# Loft: 12x6 low sidewall register on its north wall at x 35.99, z 11.05 blowing south, 77 CFM (a 12x4 floor register at y 24.6 until 12/23/2026). No return today.
 # Barn doors (6 ft pair, clerestory wall y 34.62, x 21.17-27.17) and the hall 1 pocket door (west wall y 23.7-26.2).
 # Clerestory windows 4-6 (living) and 7-8 (loft) z 16.05-18.95 on the south wall; loft window east wall y 26.7-30, z 13.7-16.4.
 # Loft stair (12/21/2026, ledge_geom.py): 13 oak treads 30 in wide, 1 3/4 in off the north wall, first nosing x 20.499, 7.45 in going,
@@ -225,9 +225,11 @@ def living(mode, lay):
     # XLV), CFMs from duct_balance.py with the new runs.
     # lay ending in 'U' (owner, 12/22/2026, cooling drafts): both north wall registers' blades tipped up 15 degrees
     tip = lay.endswith('U'); lay = lay[:-1] if tip else lay
-    sup = [dict(name='sup_l1', wall='N', at=[23.99, y0, 9.49], size=[10, 6], cfm=58.0, ak=0.72),
-           dict(name='sup_l2', wall='N', at=[26.66, y0, 9.49], size=[12, 6], cfm=60.0, ak=0.72),
-           dict(name='sup_loft', wall='plane', at=[35.99, 24.6, 10.052], size=[12, 4], cfm=80.0, ak=0.72)]
+    # 12/23/2026: living runs come straight out of the trunk (CFMs from duct_balance.py); the loft register moved from the floor at
+    # y 24.6 to a LOW sidewall register on the loft's north wall, 1 ft above the loft floor, blowing south (owner).
+    sup = [dict(name='sup_l1', wall='N', at=[23.99, y0, 9.49], size=[10, 6], cfm=63.0, ak=0.72),
+           dict(name='sup_l2', wall='N', at=[26.66, y0, 9.49], size=[12, 6], cfm=62.0, ak=0.72),
+           dict(name='sup_loft', wall='N', at=[35.99, y0, 11.052], size=[12, 6], cfm=77.0, ak=0.72)]
     if tip:
         for g in sup[:2]: g['dir'] = [0, 1, 0.268]
     q = sum(s['cfm'] for s in sup)

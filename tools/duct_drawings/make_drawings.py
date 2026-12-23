@@ -19,8 +19,8 @@ E = json.load(open(os.environ.get("EQ_JSON") or os.path.join(ROOT, "site", "mode
 H = json.load(open(os.path.join(ROOT, "site", "models", "house.json")))
 B = json.load(open(os.path.join(ROOT, "site", "models", "bom.json")))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out")
-DATE = os.environ.get("SET_DATE", "December 22, 2026")
-REV = os.environ.get("SET_REV", "P")
+DATE = os.environ.get("SET_DATE", "December 23, 2026")
+REV = os.environ.get("SET_REV", "Q")
 
 DU = {d["id"]: d for d in E["ducts"]}
 IT = {i["id"]: i for i in E["items"]}
@@ -622,10 +622,10 @@ def sheet_supply():
 <li>Design airflow {SYSTEM_CFM:,} CFM. One 18 x 16 in galvanized trunk on the attic deck, drawn at one size for its whole length. A bidder may offer a reduction on the east leg (about 520 CFM there) if the top stays wide enough to carry the 10 in return and the 6 in exhaust that ride on it.</li>
 <li>Every branch has a takeoff with a manual volume damper, reachable from the attic.</li>
 <li>Round branches are drawn as rigid pipe. Flex is fine with us where you prefer it.</li>
-<li><b class="hl">Truss rule:</b> anything crossing the floor trusses is round, 7 in maximum, through the web openings (7 in measured on site to fit). Rectangular duct runs along a truss bay only. Runs that cross trusses: {S_TAG["s_living1"]} (2 trusses) and {S_TAG["s_powder"]} (5 trusses).</li>
+<li><b class="hl">Truss rule:</b> anything crossing the floor trusses is round, 7 in maximum, through the web openings (7 in measured on site to fit). Rectangular duct runs along a truss bay only. Runs that cross trusses: {S_TAG["s_powder"]} (5 trusses).</li>
 <li>{S_TAG["s_closet2"]}, {S_TAG["s_closet3"]}: high sidewall registers through the attic wall into the closets, on short stubs off the trunk. <b>{S_TAG["s_bed2"]}, {S_TAG["s_study"]}, {S_TAG["s_bed1"]}, {S_TAG["s_bed1b"]}: LOW 12 x 6 in sidewall registers</b> (centerline 12 in above the floor, level blades) on 12 x 2-1/2 in wall stacks. North bedroom and study: an 8 in bottom takeoff into the truss bay to a stack head over the stack. Master bedroom: two 12 x 6 in side takeoffs off the trunk's north face, each straight down its own stack. {S_TAG["s_bath2"]}: low register on a 10 x 2-1/2 in wall stack. {S_TAG["s_kitchen1"]} to {S_TAG["s_kitchen3"]}: stubs through the clerestory wall into the kitchen.</li>
 <li>{S_TAG["s_family1"]}, {S_TAG["s_family2"]}: 8 in runs about 19 ft long in one loft floor truss bay to sidewall registers in the family room.</li>
-<li>{S_TAG["s_loft"]}: floor register in the loft. {S_TAG["s_living1"]}, {S_TAG["s_living2"]}: sidewall registers in the living room north wall, within the truss depth.</li>
+<li>{S_TAG["s_loft"]}: low sidewall register on the loft north wall, on a 14 x 3-1/4 in stack in the wall. {S_TAG["s_living1"]}, {S_TAG["s_living2"]}: sidewall registers in the living room north wall, within the truss depth.</li>
 <li>All ducts are inside the insulated shell, so supply duct insulation is not required by code.</li></ol>"""
     body = f'<div class="plan">{cv.svg()}</div><div class="side"><h3>Legend</h3>{legend("supply")}{notes}</div>'
     sheet("M-1", "Supply air plan", body, '1/4" = 1\'-0"')
@@ -1359,9 +1359,13 @@ def sheet_changes():
               "The 8 in insulated exhaust now drops at 45 degrees on the west wall and runs level about 13 ft 7 in above the slab, under the beam, to the hood. About 2 ft longer. It is now about 12 ft 6 in from the intake hood WC-1 (10 ft required)."],
         ["P", "Living room supplies clear the new loft stair", "M-1, M-2, M-7", f"A straight loft stair now climbs the living room's north wall to a small ledge in the north east corner. {s_('s_living2')} sat under that ledge, so it moves about 2 ft 8 in west, clear of it: "
               f"it now leaves the trunk's west face about 9 in north of {s_('s_living1')}, runs about 2 ft west on the attic deck and drops straight down its truss bay to the same 12 x 6 high register, which now blows across the stair's upper treads. "
-              f"{s_('s_living1')} moves one truss bay west (about 1 ft 4 in) so the two keep a bay each, and crosses one truss to its unchanged register. Same sizes and airflow."]]
+              f"{s_('s_living1')} moves one truss bay west (about 1 ft 4 in) so the two keep a bay each, and crosses one truss to its unchanged register. Same sizes and airflow."],
+        ["Q", "Living room supplies off the attic deck", "M-1, M-2, M-7", f"{s_('s_living1')} and {s_('s_living2')} no longer run across the attic deck to their truss bays. Each drops out of the bottom of the trunk's north leg, which lies over its bay, and runs south in that bay to its unchanged register; {s_('s_living2')} first runs about 1 ft on the deck against the trunk's south face. "
+              f"No truss crossings. The deck over the hall by the study is left clear for storage and a server rack. Same sizes; airflow within a few percent."],
+        ["Q", "Loft register moves to the wall", "M-1, M-2, M-7", f"{s_('s_loft')} was a 12 x 4 floor register. It is now a 12 x 6 LOW sidewall register on the loft's north wall, about 1 ft above the loft floor, blowing south. "
+              "The 8 in run stops in its truss bay under that wall, an 11 x 4 boot turns it up, and a 14 x 3-1/4 in stack rises in a stud bay of the 2x6 wall (frame the bay at x 36 ft, 14-1/2 in clear). Below the wall there is the bath to closet opening, so only the loft wall's bottom plate is cut."]]
     sm = [[J.get(i, "new"), S_TAG[i], room(DU[i]["room"])] for i in S_TAG if J.get(i) != S_TAG[i]]
-    DATES = {"K": "Dec 6", "L": "Dec 7", "M": "Dec 7", "N": "Dec 10", "O": "Dec 11", "P": "Dec 22"}
+    DATES = {"K": "Dec 6", "L": "Dec 7", "M": "Dec 7", "N": "Dec 10", "O": "Dec 11", "P": "Dec 22", "Q": "Dec 23"}
     allrows = [[f"<b>{r[0]}</b>", r[1], r[2], r[3]] for r in history_rows()] + \
               [[f"<b>{r[0]}</b>", DATES.get(r[0], ""), f"<b>{r[1]}.</b> " + r[3], r[2]] for r in rows]
     # two columns: split where the text is about half way, never inside a revision
