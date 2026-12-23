@@ -4837,7 +4837,9 @@ def web_bench(it):
     bench, shoe cubbies and coat hooks). No cabinets: full height end panels, beadboard back with stiles between the
     bays, a bench seat with nothing under it but bay dividers (no bottom shelf or toe kick, so rubber boot trays sit
     right on the floor), a hook rail with two double hooks per bay, open cubbies across the top holding lidded bins
-    (two per cubby), and a crown on top. u runs left to right seen from the front, v from the back wall out, z up."""
+    (two per cubby), and a crown on top. u runs left to right seen from the front, v from the back wall out, z up.
+    section = bay width on centres (owner 12/22/2026: four 2 ft sections); whatever width is left becomes a full height
+    cabinet with a single door on the cab_side end ("L" = west, seen from the front)."""
     W, Ztop = it.get("w", 8.0), it.get("top", 7.95)
     h, d = it.get("h", 1.5), it.get("d", 1.25)                  # seat top and case depth
     fr0 = frame_at(it["x"], it["y"] - d / 2, it["facing"])      # origin at the back wall, centre of the unit
@@ -4852,21 +4854,28 @@ def web_bench(it):
     def L(mat, u0, u1, v0, v1, z0, z1):
         lbox(mat, fr, u0, u1, v0, v1, z0, z1)
 
-    Wi = W - 2 * P
-    bw = (Wi - (n - 1) * P) / n                                 # clear width of a bay
-    bay0 = [P + k * (bw + P) for k in range(n)]                 # left edge of each bay
+    sec = it.get("section")
+    if sec:                                                     # fixed bays; the rest of the width is the cabinet
+        bw = sec - P
+        cabw = W - (n * bw + (n + 1) * P)                       # cabinet outer width, sharing the hall tree's end panel
+    else:
+        cabw = 0.0
+        bw = (W - 2 * P - (n - 1) * P) / n                      # clear width of a bay
+    cab_left = it.get("cab_side", "L") == "L"
+    U0, U1 = (cabw, W) if cab_left else (0.0, W - cabw)         # the hall tree's outer edges, end panels included
+    bay0 = [U0 + P + k * (bw + P) for k in range(n)]            # left edge of each bay
     # ---- case: end panels to the top, back panel, beadboard
     zp = it.get("head", Ztop) if it.get("flush") else zt      # flush: end panels up to the opening head
-    L(M, 0, P, 0, d, 0.0, zp); L(M, W - P, W, 0, d, 0.0, zp)
-    L(M, P, W - P, 0, 0.02, h - 0.1, zt)                        # backer, from the seat up (the wall and its outlets show under the bench)
+    L(M, U0, U0 + P, 0, d, 0.0, zp); L(M, U1 - P, U1, 0, d, 0.0, zp)
+    L(M, U0 + P, U1 - P, 0, 0.02, h - 0.1, zt)                  # backer, from the seat up (the wall and its outlets show under the bench)
     pw, gap = it.get("bead_in", 3.5) / 12, 0.02                 # beadboard: 3 1/2 in planks with a shadow line between
-    u = P
-    while u < W - P - 0.01:
-        L(M, u, min(u + pw - gap, W - P), 0.02, 0.04, h - 0.1, zt); u += pw
+    u = U0 + P
+    while u < U1 - P - 0.01:
+        L(M, u, min(u + pw - gap, U1 - P), 0.02, 0.04, h - 0.1, zt); u += pw
     # ---- bench: seat with a 1 in overhang, an apron under its front edge, bay dividers to the floor (no bottom shelf)
     flush = it.get("flush", False)                              # face flush with the wall around the opening: no seat overhang, no crown
-    L(S, P, W - P, 0.04, d + (0 if flush else 0.08), h - 0.1, h)
-    L(M, P, W - P, d - 0.06, d, h - 0.35, h - 0.1)              # apron
+    L(S, U0 + P, U1 - P, 0.04, d + (0 if flush else 0.08), h - 0.1, h)
+    L(M, U0 + P, U1 - P, d - 0.06, d, h - 0.35, h - 0.1)              # apron
     for a in bay0[1:]:
         L(M, a - P, a, 0.0, d - 0.06, 0.0, h - 0.1)             # dividers under the seat
     # rubber boot trays on the floor, one per bay, 1 1/4 in lip
@@ -4883,10 +4892,10 @@ def web_bench(it):
             L("Rubber", a0 + rim, a1 - rim, vv - 0.01, vv + 0.01, 0.02, 0.045)
     # ---- back above the bench: flat stiles between the bays, a bottom rail over the seat, the hook rail
     zr0, zr1 = zc0 - 0.55, zc0 - 0.2                            # hook rail, a little under the cubby shelf
-    L(M, P, W - P, 0.04, 0.09, h, h + 0.25)                     # bottom rail over the seat
+    L(M, U0 + P, U1 - P, 0.04, 0.09, h, h + 0.25)                     # bottom rail over the seat
     for a in bay0[1:]:
         L(M, a - P / 2 - 0.15, a - P / 2 + 0.15, 0.04, 0.09, h + 0.25, zr0)
-    L(M, P, W - P, 0.04, 0.11, zr0, zr1)                        # hook rail
+    L(M, U0 + P, U1 - P, 0.04, 0.11, zr0, zr1)                        # hook rail
     for a in bay0:
         for f in (0.25, 0.75):                                  # two double hooks per bay
             u = a + f * bw
@@ -4897,8 +4906,8 @@ def web_bench(it):
             L("Black Metal", u - 0.02, u + 0.02, 0.14, 0.22, zm - 0.12, zm - 0.08)          # short arm, below
             L("Black Metal", u - 0.02, u + 0.02, 0.19, 0.22, zm - 0.08, zm - 0.02)
     # ---- open cubbies across the top
-    L(M, P, W - P, 0.04, d, zc0, zc0 + 0.06)                    # cubby floor
-    L(M, P, W - P, 0.04, d, zc1, zt)                            # top board
+    L(M, U0 + P, U1 - P, 0.04, d, zc0, zc0 + 0.06)                    # cubby floor
+    L(M, U0 + P, U1 - P, 0.04, d, zc1, zt)                            # top board
     for a in bay0[1:]:
         L(M, a - P, a, 0.04, d, zc0 + 0.06, zc1)                # cubby dividers, in line with the stiles
     if flush:                                                   # a plain header band from the cubbies up past the opening head
@@ -4907,15 +4916,49 @@ def web_bench(it):
         L(M, 0, W, d - 0.04, d, zt, crown - 0.12)                  # frieze band (wall to wall, so no returns at the ends)
         L(M, 0, W, 0.0, d + 0.06, crown - 0.12, crown - 0.05)   # crown, stepped out
         L(M, 0, W, 0.0, d + 0.12, crown - 0.05, crown)
+    # ---- full height cabinet in the leftover width, one door
+    if cabw > 0.2:
+        C0, C1 = (0.0, cabw) if cab_left else (W - cabw, W)     # outer edges; the shared panel belongs to the hall tree
+        i0, i1 = (C0 + P, C1) if cab_left else (C0, C1 - P)     # inside faces
+        if cab_left:
+            L(M, C0, C0 + P, 0, d, 0.0, zp)                     # outer end panel
+        else:
+            L(M, C1 - P, C1, 0, d, 0.0, zp)
+        L(M, i0, i1, 0, 0.04, 0.0, zt)                          # back
+        L(M, i0, i1, 0.04, d - 0.08, 0.0, 0.33)                 # base under the bottom shelf, set back behind the door
+        L(M, i0, i1, 0.04, d - 0.08, 0.33, 0.39)                # bottom shelf
+        L(M, i0, i1, 0.04, d - 0.08, zt - 0.06, zt)             # top
+        ns = int(it.get("cab_shelves", 4))
+        for k_ in range(1, ns + 1):                             # adjustable shelves
+            zs = 0.39 + k_ * (zt - 0.06 - 0.39) / (ns + 1)
+            L(M, i0 + 0.005, i1 - 0.005, 0.04, d - 0.12, zs - 0.03, zs + 0.03)
+        # the door: inset, flush with the hall tree's face, shaker frame, hinged on the wall side
+        dz0, dz1 = 0.02, zt - 0.01
+        a0, a1 = i0 + 0.01, i1 - 0.01
+        hu = a0 if cab_left else a1
+        hx, hy = fr(hu, d)
+        r_ = RECS[-1]                                           # the hall tree record (bins are added after)
+        o_ = op(r_, f"{r_['id']}.cabdoor", "Hall tree cabinet door", "swing", (hx, hy, 0), angle=it.get("cab_swing", 95) * (-1 if cab_left else 1))
+        with into(o_["parts"]):
+            st_ = 0.21
+            L(M, a0, a1, d - 0.07, d - 0.04, dz0, dz1)                                                     # panel
+            for (p0, p1, q0, q1) in ((a0, a1, dz0, dz0 + st_), (a0, a1, dz1 - st_, dz1), (a0, a0 + st_, dz0, dz1), (a1 - st_, a1, dz0, dz1),
+                                     (a0, a1, (dz0 + dz1) / 2 - st_ / 2, (dz0 + dz1) / 2 + st_ / 2)):
+                L(M, p0, p1, d - 0.04, d - 0.005, q0, q1)                                              # stiles, rails and a mid rail
+            ku = a1 - 0.12 if cab_left else a0 + 0.12
+            L("Black Metal", ku - 0.025, ku + 0.025, d - 0.005, d + 0.06, 3.0, 3.9)                    # bar pull
     # ---- lidded bins in the cubbies (belongings, so they go with that layer)
     nb = int(it.get("bins_per_cubby", 2))
     if nb:
         bwid, bdep, bht = it.get("bin_in", [14.25, 10.25, 9.5])
         bwid, bdep, bht = bwid / 12, bdep / 12, bht / 12
+        turned = it.get("bins_handle_out", False)               # short end with the handle faces out
+        if turned:
+            bwid, bdep = bdep, bwid
         rec(f"furniture.{it['id']}.bins", "furniture", "Lidded storage bins", "furniture", room=room_at(it["x"], it["y"]),
             info=dict(model="Heritage Home Large Textured Bin with Lid, taupe (14 1/4 x 10 1/4 x 9 1/2 in)",
                       specs=[["Count", f"{nb * n}, {nb} in each cubby"], ["Cubby", f"{round(bw * 12, 1)} in wide, {round((zc1 - zc0 - 0.06) * 12, 1)} in tall, {round((d - 0.04) * 12, 1)} in deep"]],
-                      notes=["The owner's pick for the hall tree cubbies (12/11/2026). Long side faces out, so the end handles are at the sides."],
+                      notes=["The owner's pick for the hall tree cubbies (12/11/2026). " + ("Turned so the handle end faces out; two fit side by side in a 2 ft bay." if turned else "Long side faces out, so the end handles are at the sides.")],
                       links=[["Product page", "https://www.containerstore.com/s/bed-bath-and-beyond/bath-bed-bath-and-beyond/heritage-home-textured-bin-w--lid/12d?productId=11031976&skuId=10115866"]]))
         g = (bw - nb * bwid) / (nb + 1)
         z0 = zc0 + 0.06
