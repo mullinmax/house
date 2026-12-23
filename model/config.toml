@@ -1191,8 +1191,8 @@ z = [0.0, 8.99]
 holes = [ ["y", 15.543, 20.066, 22.733, 0.0, 6.83], ["x", 31.122, 15.209, 18.44, 0.0, 7.084],   # to the casing edges: the head casing sits a hair into the wall here
           ["y", 15.543, 29.016, 30.184, 3.052, 5.99] ]   # last: the flush breaker panel (equipment.json breaker_panel), paint stops at its edge
 
-# Master suite restyle (owner 12/12/2026): beige to match the shower microcement on the closet walls. Since
-# 12/22/2026 (owner) the master bath is off white #F6F2E8 and the bedroom Carolina Gull (was dark sage). These use panel skins (top = "flat" or
+# Master suite restyle (owner 12/12/2026): master bath and closet walls off white #F6F2E8 (owner 12/22 and
+# 12/23/2026, was beige to match the shower microcement), the bedroom Carolina Gull (was dark sage). These use panel skins (top = "flat" or
 # "north_roof", the vaulted ceiling) with the openings cut as holes. Face coordinates are the drywall faces after the 5/8 in growth of the partitions (make_house.py _grow_thin).
 [room_paint.bath1]
 room = "Bath 1"
@@ -1210,9 +1210,10 @@ holes = [ ["y", 22.9183, 34.372, 37.039, 0.0, 6.802], ["y", 28.949, 34.372, 37.0
 
 [room_paint.closet1]
 room = "Closet 1"
-name = "beige matched to the shower microcement (paint brand to pick)"
-color = "#D8C6B4"
-note = "Master closet walls in the same beige as the master bath (owner 12/12/2026). The ceiling stays white."
+name = "Off white #F6F2E8"
+color = "#F6F2E8"
+plaster = false                 # no plaster tint over it, so it matches the master bath walls
+note = "Master closet walls in #F6F2E8, the same as the master bath (owner 12/23/2026, was the beige of the microcement). The ceiling stays white."
 top = "flat"
 z = [0.0, 8.99]
 faces = [ ["x", 31.581, 1, 15.5433, 22.3558], ["y", 15.5433, 1, 31.581, 37.3413], ["y", 22.3558, -1, 31.581, 37.3413],
