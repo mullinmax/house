@@ -2088,11 +2088,11 @@ if SHOWER_WASH:
                 notes=["Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
                        "Replaces the 6 in wet rated wafer that was centred over the shower.", LIGHT_PLAN_NOTE],
                 placement=f"Shower ceiling, x {_x:.1f} ft, y {_y:.1f} ft.")))
-    light("shower_niche_led", "Niche LED strip, wet rated", "Bath 1 shower", "strip_light", [46.0, 0.5, 0.5], [round(_XC, 3), 32.80, 4.65], 0,
+    light("shower_niche_led", "Niche LED strip, wet rated", "Bath 1 shower", "strip_light", [46.0, 0.5, 0.5], [round(_XC, 3), 32.555, 4.64], 0,   # in the top front corner behind the lip of the furred wall (owner 12/23/2026)
           "Wet location listed 24 V LED tape in a small aluminium channel with an opal lens, tucked behind the front edge of the niche top (MOCKUP)",
           [["Strip", "2700 K, CRI 90, about 100 lm per foot (e.g. WAC InvisiLED Outdoor, IP65, wet listed)"], ["Length", "About 3 ft 10 in, wall to wall"],
            ["Driver", "24 V class 2, outside the shower: in the master bath cabinet beside it or in the loft floor, with an access panel. A BTF-Lighting LM052 Zigbee dimmer if it should dim with the room"],
-           ["Where", "Front edge of the niche top, so you see the lit bottles and back, never the strip"]],
+           ["Where", "In a small 45 degree aluminium corner channel (about 1/2 in) on the underside of the niche top, about 1 in back from the wall face, tucked behind a 3/4 in downturned lip and aimed at the back of the niche, so you see the lit bottles and back, never the strip"]],
           ["The lit niche is what the eye goes to in the first reference photo. It also works as a soft night light for the bath on its own.",
            "Schluter's LIPROTEC niche is the tile world's packaged version (UL 2108, IP67, but 3000 K and sized 12 x 20 in), not wall to wall."],
           lm=0, lumens=380, links=[_TAPE_LINK, LM052], key="Bath 1 niche", label="Shower niche light")
