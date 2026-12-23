@@ -2519,7 +2519,9 @@ class $87431ee93b037844$export$2489f9981ab0fa82 extends (0, $5Whe3$Pass1) {
         this._r.set(this.width, this.height);
         let trueRadius = this.configuration.aoRadius;
         if (this.configuration.halfRes && this.configuration.screenSpaceRadius) trueRadius *= 0.5;
-        if (this.frame < 1024 / this.configuration.aoSamples) {
+        // house walkthrough patch (12/22/2026): renderMode 2 shows the scene without AO, so do not work the AO out either.
+        // app.js uses it while the view moves on a device that cannot keep up.
+        if (this.configuration.renderMode !== 2 && this.frame < 1024 / this.configuration.aoSamples) {
             if (this.configuration.halfRes) {
                 renderer.setRenderTarget(this.depthDownsampleTarget);
                 this.depthDownsampleQuad.material.uniforms.sceneDepth.value = this.depthTexture;
@@ -3322,7 +3324,9 @@ class $05f6997e4b65da14$export$2d57db20b5eb5e0a extends (0, $5Whe3$Pass) {
         this._r.set(this.width, this.height);
         let trueRadius = this.configuration.aoRadius;
         if (this.configuration.halfRes && this.configuration.screenSpaceRadius) trueRadius *= 0.5;
-        if (this.frame < 1024 / this.configuration.aoSamples) {
+        // house walkthrough patch (12/22/2026): renderMode 2 shows the scene without AO, so do not work the AO out either.
+        // app.js uses it while the view moves on a device that cannot keep up.
+        if (this.configuration.renderMode !== 2 && this.frame < 1024 / this.configuration.aoSamples) {
             if (this.configuration.halfRes) {
                 renderer.setRenderTarget(this.depthDownsampleTarget);
                 this.depthDownsampleQuad.material.uniforms.sceneDepth.value = this.beautyRenderTarget.depthTexture;
