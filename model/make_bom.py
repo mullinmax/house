@@ -64,7 +64,7 @@ ORDER_GAPS = [
 SEPARATE_EQUIP = [
     ("heat_pump", "Secondary drain pan with float switch", "Under the heat pump, about 30 x 60 in, galvanized or plastic, with a float switch wired to stop the unit", 1, "", "Usual code answer for equipment over a finished ceiling (IRC M1411.3). Not drawn yet."),
     ("heat_pump", "Vibration isolation pad", "Under the heat pump, on the 6-1/2 in pad", 1, "", "Keeps compressor hum out of the trusses."),
-    ("heat_pump", "Condensate line", "3/4 in PVC from the EZ-Trap to a drain, sloped 1/4 in per ft, plus a pump if gravity cannot reach", 1, "", "Route not drawn yet."),
+    ("heat_pump", "Condensate line", "3/8 in tube from the condensate pump to the washer box in the laundry, about 55 ft, with clips and an anti siphon fitting", 1, "", "Route is drawn: attic ceiling, then down inside the laundry's south wall."),
     ("heat_pump", "Spare MERV 13 filters 18 x 36 x 2", "Two come with the order", 4, "", ""),
     ("heat_pump", "Flexible duct connectors (canvas)", "Supply and return collars at the heat pump, stops vibration carrying into the ducts", 2, "", ""),
 ]
