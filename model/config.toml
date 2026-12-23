@@ -397,9 +397,9 @@ south_height = 6.3              # ASSUMED
 [kitchen]
 island = [6.0, 42.52, 14.0, 46.27]      # 96" top (A-11), deepened to 45" for a 15" seating overhang (redline)
 island_overhang = 1.25                   # 15" seating overhang on the north side (owners asked for 12" or more)
-island_color = "#ABB198"                 # KraftMaid Muted Moss, read off the least glary of the owner's sample photos against white paper, a touch darker for the phone lifting highlights (owner 12/22/2026). Was Dried Thyme #7B8770
-island_rough = 0.36                          # the samples' sheen, from the width of the lamp's glare on them
-island_finish_name = "Painted shaker, KraftMaid Muted Moss"
+island_color = "#687460"                 # KraftMaid Evergreen, read off KraftMaid's swatch (owner 12/22/2026). Was Muted Moss #ABB198, before that Dried Thyme #7B8770
+island_rough = 0.36                          # the door samples' sheen
+island_finish_name = "Painted shaker, KraftMaid Evergreen"
 cabinet_map = "shortbread_oak.jpg"         # shortbread_oak.jpg = KraftMaid Short Bread oak from the owner's sample (owner 12/22/2026, tools/make_shortbread_oak.py) | white_oak_plain.jpg = the house white oak of the trim (until 12/22/2026)
 cabinet_normal = "shortbread_oak_normal.jpg" # goes with cabinet_map (white_oak_plain_normal.jpg for the house white oak)
 cabinet_tile_m = 0.5                         # metres the texture covers (0.8 for white_oak_plain.jpg)
@@ -778,7 +778,7 @@ items = [
   # Master: the west wall alcove is 73 in (closet wall face y 22.866 to the water closet wall face y 28.949). Moreno Bath Carla 72
   # in White Oak (owner 11/29/2026): 71 in top on two 36 in bases, freestanding, centred with about 1 in open at each end.
   # Replaced the VIV 72 picked 11/28/2026, which had replaced the 72 in navy Shaker from 11/26/2026.
-  { id = "vanity1", type = "vanity", web = true, style = "carla", finish = "paint", color = "#6D765B", color_name = "dark sage (Glidden Dark Sage PPG1124-6)", x = 32.4, y = 25.91, back = 31.581, span = [22.866, 28.949], facing = 90, mirror = { w = 1.6667, h = 2.75, bottom = 3.85, frame = "brass" }, cull = [[31.55, 22.9, 0.02, 33.45, 28.92, 7.6]], notes = ["Moreno Bath Carla 72 in White Oak, from the owner's link (11/29/2026). The spec sheet makes it two 36 in bases (894 mm each) under a 71 in top.", "The alcove is 73 in, so it fits with about 1 in open at each end, left open (owner 11/29/2026: no filler strips). Two brass framed mirrors, one over each sink, with Alyssa sconces either side (owner 12/12/2026); mirror maker ASSUMED.", "Sinks are about 21 in in from each end of the top (measured off the listing photo), about 28 3/4 in apart and about 22 1/4 in from each alcove wall. The 72 in Shaker had them about 21 3/8 in from each wall, so each drain and its supplies sit about 3/4 in further toward the middle.", "Counter is 35 1/2 in high (the Shaker was 34 1/2 in) and the vanity is 19 3/4 in deep (was 22 in).", "Dark sage with brass pulls and brass framed mirrors (owner 12/12/2026). Moreno sells the Carla only in rosewood, white oak, gloss black, gloss white, teak oak and French oak, so a sage one means painting it or a cabinet maker building the same shape."] },
+  { id = "vanity1", type = "vanity", web = true, style = "carla", finish = "paint", color = "#687460", rough = 0.36, color_name = "KraftMaid Evergreen", x = 32.4, y = 25.91, back = 31.581, span = [22.866, 28.949], facing = 90, mirror = { w = 1.6667, h = 2.75, bottom = 3.85, frame = "brass" }, cull = [[31.55, 22.9, 0.02, 33.45, 28.92, 7.6]], notes = ["Moreno Bath Carla 72 in White Oak, from the owner's link (11/29/2026). The spec sheet makes it two 36 in bases (894 mm each) under a 71 in top.", "The alcove is 73 in, so it fits with about 1 in open at each end, left open (owner 11/29/2026: no filler strips). Two brass framed mirrors, one over each sink, with Alyssa sconces either side (owner 12/12/2026); mirror maker ASSUMED.", "Sinks are about 21 in in from each end of the top (measured off the listing photo), about 28 3/4 in apart and about 22 1/4 in from each alcove wall. The 72 in Shaker had them about 21 3/8 in from each wall, so each drain and its supplies sit about 3/4 in further toward the middle.", "Counter is 35 1/2 in high (the Shaker was 34 1/2 in) and the vanity is 19 3/4 in deep (was 22 in).", "KraftMaid Evergreen (owner 12/22/2026, read off KraftMaid's swatch; was dark sage), with brass pulls and brass framed mirrors. Moreno sells the Carla only in rosewood, white oak, gloss black, gloss white, teak oak and French oak, so an Evergreen one means painting it or a cabinet maker building the same shape."] },
   { id = "mirror1", type = "mirror", x = 31.62, y = 26.0, z = 3.9, w = 4.8, h = 3.0, facing = 90 },   # baked; the vanity builds its own now
   { id = "toilet1", type = "toilet", web = true, x = 32.75, y = 31.1, back = 31.581, facing = 90, cull = [[31.58, 30.0, 0.0, 34.3, 32.2, 3.2]] },   # elongated (owner 11/27/2026); toilet room south of the D28-68 door (A-11 position)
   # Master shower microcement mockup (owner, 12/11/2026, two reference photos): finish = "microcement" (walls, floor, bench; "tile" brings the tile back), colour [furnishings] microcement_color.
@@ -1174,27 +1174,29 @@ z = [0.0, 12.5]
 slope = [0.5417, 9.1520, 0.31833]
 holes = [ ["y", 10.606, 16.667, 19.333, 0.0, 6.802], ["y", 0.5417, 17.539, 20.539, 6.08, 8.08] ]
 
-# Laundry mockup (owner 12/12/2026): #124A5A deep teal on every laundry wall, the open oak linen shelf alcove included.
+# Laundry mockup: #1E7A8A teal (owner 12/22/2026, was #124A5A) on every laundry wall, the open oak linen shelf alcove included.
 # The hall closet (Dyson) is a separate room behind the alcove and stays white inside.
 [room_paint.laundry]
 room = "Laundry"
-name = "Deep teal #124A5A"
-color = "#124A5A"
-note = "Laundry walls, with the open oak linen shelves, in #124A5A from the owner's palette screenshot (12/12/2026 mockup). Ceiling stays white."
+name = "Teal #1E7A8A"
+color = "#1E7A8A"
+plaster = false                 # no plaster tint over it, so the walls show the colour as given
+note = "Laundry walls, with the open oak linen shelves, in #1E7A8A (owner 12/22/2026 mockup, was #124A5A). Ceiling stays white."
 faces = [ ["y", 15.543, 1, 16.664, 31.122], ["x", 31.122, -1, 15.543, 22.356], ["y", 22.356, -1, 20.091, 31.122],
           ["x", 20.091, 1, 18.522, 22.356], ["y", 18.522, -1, 16.664, 20.091], ["x", 16.664, 1, 15.543, 18.522] ]
 z = [0.0, 8.99]
 holes = [ ["y", 15.543, 20.066, 22.733, 0.0, 6.83], ["x", 31.122, 15.209, 18.44, 0.0, 7.084],   # to the casing edges: the head casing sits a hair into the wall here
           ["y", 15.543, 29.016, 30.184, 3.052, 5.99] ]   # last: the flush breaker panel (equipment.json breaker_panel), paint stops at its edge
 
-# Master suite restyle (owner 12/12/2026): beige to match the shower microcement on the master bath and closet walls, dark
-# sage master bedroom walls. These use panel skins (top = "flat" or "north_roof", the vaulted ceiling) with the openings cut
-# as holes. Face coordinates are the drywall faces after the 5/8 in growth of the partitions (make_house.py _grow_thin).
+# Master suite restyle (owner 12/12/2026): beige to match the shower microcement on the closet walls. Since
+# 12/22/2026 (owner) the master bath is off white #F6F2E8 and the bedroom Carolina Gull (was dark sage). These use panel skins (top = "flat" or
+# "north_roof", the vaulted ceiling) with the openings cut as holes. Face coordinates are the drywall faces after the 5/8 in growth of the partitions (make_house.py _grow_thin).
 [room_paint.bath1]
 room = "Bath 1"
-name = "beige matched to the shower microcement (paint brand to pick)"
-color = "#D8C6B4"
-note = "Master bath walls outside the shower, in the beige of the microcement (owner 12/12/2026). The shower keeps its microcement; the ceiling stays white."
+name = "Off white #F6F2E8"
+color = "#F6F2E8"
+plaster = false                 # no plaster tint over it, so the walls show the colour as given
+note = "Master bath walls outside the shower in #F6F2E8 (owner 12/22/2026 mockup, was the beige of the microcement). The shower keeps its microcement; the ceiling stays white."
 top = "flat"
 z = [0.0, 8.99]
 faces = [ ["x", 31.6328, 1, 22.9183, 28.949], ["y", 22.9183, 1, 31.6328, 38.0706],
@@ -1219,12 +1221,27 @@ holes = [ ["x", 31.581, 15.5433, 18.158, 0.0, 6.802], ["y", 15.5433, 34.291, 36.
 
 [room_paint.bed1]
 room = "Bedroom 1"
-name = "Glidden Dark Sage PPG1124-6"
-color = "#6D765B"
-note = "Master bedroom walls in dark sage, the same paint as the master vanity and the closet drawers (owner 12/12/2026, from his swatch picture). The vaulted ceiling stays white."
+name = "Benjamin Moore Carolina Gull 2138-40"
+color = "#858D81"               # sampled from the owner's swatch screenshot
+plaster = false                 # no plaster tint over it, so the walls show the colour as sampled
+note = "Master bedroom walls in Carolina Gull (owner 12/22/2026 mockup, was Glidden Dark Sage PPG1124-6). The vaulted ceiling stays white."
 top = "north_roof"
 z = [0.0, 14.0]
 faces = [ ["y", 0.5417, 1, 31.4659, 42.5416], ["x", 42.5416, -1, 0.5417, 14.9808], ["y", 14.9808, -1, 30.544, 42.5416],
           ["x", 31.4659, 1, 0.5417, 11.0014], ["y", 11.0014, 1, 30.544, 31.4661], ["x", 30.544, 1, 11.0014, 14.9808] ]
 holes = [ ["y", 0.5417, 33.997, 39.997, 2.08, 8.08], ["x", 42.5416, 4.803, 10.803, 6.08, 8.08], ["y", 14.9808, 34.291, 36.958, 0.0, 6.802],
           ["x", 30.544, 11.428, 14.553, 0.0, 6.802] ]
+
+# West bedroom mockup (owner 12/22/2026): the muted plum at the bottom right of the owner's palette picture. Its closet
+# stays white inside. Skins like the master suite's, under the 9 ft ceiling.
+[room_paint.bed3]
+room = "Bedroom 3"
+name = "Muted plum #806868"
+color = "#806868"               # sampled from the owner's palette screenshot
+plaster = false                 # no plaster tint over it, so the walls show the colour as sampled
+note = "West bedroom walls in the muted plum from the owner's palette picture (12/22/2026 mockup). Ceiling and closet interior stay white."
+top = "flat"
+z = [0.0, 8.99]
+faces = [ ["x", 0.5417, 1, 11.0014, 22.3558], ["y", 22.3558, -1, 0.5417, 11.7786], ["x", 11.7786, -1, 11.0014, 22.3558], ["y", 11.0014, 1, 0.5417, 11.7786] ]
+holes = [ ["x", 0.5417, 12.033, 15.033, 2.08, 8.08], ["x", 0.5417, 18.033, 21.033, 2.08, 8.08],
+          ["x", 11.7786, 11.678, 14.303, 0.0, 6.802], ["y", 11.0014, 1.81, 4.268, 0.0, 6.802] ]
