@@ -2074,6 +2074,7 @@ addEventListener('resize', () => {
 const clock = new THREE.Timer();
 let promptFrame = 0;
 const snap = new THREE.Vector3(), lastSnap = new THREE.Vector3(1e9, 0, 0);
+let houseBox = null; const houseMid = new THREE.Vector3();
 // Resolution follows what you are doing (owner, 12/22/2026: frame rate first, and the picture may sharpen once you stand
 // still for a moment).
 // Moving: the render scale drops only as far as it takes to keep up with the screen, and climbs back when there is
@@ -2150,7 +2151,13 @@ function frame() {
   }
   // the sun and its shadow box follow the viewer
   const c = mode === 'walk' ? camera.position : orbit.target;
-  snap.set(Math.round(c.x / 4) * 4, Math.round(c.y / 4) * 4, Math.round(c.z / 4) * 4);
+  // In or beside the house the box sits still on the house's middle: it reaches 40 m each way, the same ground it
+  // covered before from any spot indoors, so walking from room to room no longer redraws every shadow caster each
+  // 4 m (a hitch on a phone). Out in the yard it follows the viewer in 4 m steps as before.
+  if (!houseBox && house && house.root.children.length) { houseBox = new THREE.Box3().setFromObject(house.root); houseBox.getCenter(houseMid); houseBox.expandByScalar(3); houseMid.set(Math.round(houseMid.x), 0, Math.round(houseMid.z)); }
+  if (houseBox && houseBox.containsPoint(c)) snap.copy(houseMid);
+  else snap.set(Math.round(c.x / 4) * 4, Math.round(c.y / 4) * 4, Math.round(c.z / 4) * 4);
+  if (shadowDirty) lights.sceneChanged();     // the sun, a layer or a door changed: rooms' kept reflection pictures are redone when next entered
   if (!snap.equals(lastSnap)) { lastSnap.copy(snap); shadowDirty = true; }
   if (shadowDirty) {                 // the moon casts shadows too
     sun.target.position.copy(snap); sun.position.copy(snap).addScaledVector(sunDir, 150);

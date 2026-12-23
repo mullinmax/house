@@ -183,8 +183,12 @@ float lShadow(float base, vec3 v) {
 // One light on a surface point: its colour there (falloff, cone and shadow in), or false when nothing arrives. k scales
 // it (an opening that is partly open). L comes back pointing at the light.
 bool lEval(int i, float k, bool own, vec3 lwp, vec3 lwN, out vec3 col, out vec3 L) {
-  vec4 t0 = lTx(0, i), t2 = lTx(2, i), t3 = lTx(3, i);
+  vec4 t0 = lTx(0, i), t1 = lTx(1, i);
   vec3 lp = t0.xyz;
+  // Most lights tried at a pixel cannot reach it: a point light out of range or behind the surface is dropped here,
+  // before the rest of its row is read (the same answer the full sum below would give).
+  if (t0.w < 1.5 && t1.w > 0.0) { vec3 q = lp - lwp; if (dot(q, q) >= t1.w * t1.w || dot(lwN, q) <= 0.0) return false; }
+  vec4 t2 = lTx(2, i), t3 = lTx(3, i);
   if (t0.w > 1.5) {                         // flat source: the nearest point of its rectangle
     vec4 t4 = lTx(4, i);
     vec3 rel = lwp - lp, v = cross(t2.xyz, t4.xyz);
@@ -204,7 +208,6 @@ bool lEval(int i, float k, bool own, vec3 lwp, vec3 lwN, out vec3 col, out vec3 
     float sd = lTx(4, i).w;
     if (sd > 0.0) att *= mix(sd, 1.0, smoothstep(0.3, 0.7, abs(L.y)));
   }
-  vec4 t1 = lTx(1, i);
   if (t1.w > 0.0) { float r = clamp(1.0 - pow(dist / t1.w, 4.0), 0.0, 1.0); att *= r * r; }
   if (att * max(t1.r, max(t1.g, t1.b)) < 2e-4) return false;     // outside the cone, or too far to matter
   float sb = lTx(5, i).x;
@@ -895,23 +898,33 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   const cubeCam = new THREE.CubeCamera(0.05, 60, cubeRT);
   const shCubeRT = new THREE.WebGLCubeRenderTarget(SHP, { type: THREE.HalfFloatType, generateMipmaps: false });
   const shCubeCam = new THREE.CubeCamera(0.05, 60, shCubeRT);
-  let envRT = null, skyCube = null, envIsSky = false, envZone = null, envStale = false, exposure = 1;
+  let envRT = null, skyCube = null, envIsSky = false, envZone = null, exposure = 1;
   const queue = new Set();         // rooms whose bounce is out of date
-  function envTarget() {
-    if (!envRT) {       // a PMREM of a black cube, so every material compiles once with an environment map of this size
-      const black = new THREE.WebGLCubeRenderTarget(PROBE, { type: THREE.HalfFloatType });
-      envRT = pmrem.fromCubemap(black.texture); black.dispose();
-    }
-    return envRT;
+  // A PMREM of a black cube: every environment map here has this size and kind, so materials compile once and
+  // swapping one map for another is only a texture bind.
+  function newEnvRT() {
+    const black = new THREE.WebGLCubeRenderTarget(PROBE, { type: THREE.HalfFloatType });
+    const rt = pmrem.fromCubemap(black.texture); black.dispose();
+    return rt;
   }
+  function envTarget() { return envRT || (envRT = newEnvRT()); }      // the sky's, and what the scene starts with
+  // Each room's reflection picture is kept once made (the last ENV_KEEP rooms), so walking back through a doorway
+  // shows it at once instead of drawing the house six more times in that frame. stale: redo now (a light in view of
+  // this room changed). old: redo when next entered (something changed while you were elsewhere).
+  const ENV_KEEP = 6, envSlots = new Map();
+  let skyDone = false;
+  const showEnv = (texture) => { if (scene.environment !== texture) scene.environment = texture; };
+  const staleEnv = (zn) => { const e = envSlots.get(zn); if (e) e.stale = true; };
+  function sceneChanged() { for (const e of envSlots.values()) e.old = true; }
   function setSky(equirect) {
     skyCube = skyCube || new THREE.WebGLCubeRenderTarget(PROBE, { type: THREE.HalfFloatType });
     skyCube.fromEquirectangularTexture(renderer, equirect);
-    envIsSky = false; envZone = null; touchAll();
+    skyDone = false; envIsSky = false; envZone = null; touchAll();
   }
   function useSky() {
     if (envIsSky || !skyCube) return;
-    pmrem.fromCubemap(skyCube.texture, envTarget()); envIsSky = true; envZone = null;
+    if (!skyDone) { pmrem.fromCubemap(skyCube.texture, envTarget()); skyDone = true; }     // filtered once per sky, not on every step outdoors
+    showEnv(envTarget().texture); envIsSky = true; envZone = null;
   }
   // where a room's probe stands: the middle of its first box, at eye height over its floor (under the ceiling)
   function probePoint(zn) {
@@ -926,9 +939,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     queue.add(zn);
     const zi = zoneIdx.get(zn);
     for (const p of portals) if (p.open > 0.01 && (p.za === zi || p.zb === zi)) queue.add(p.rooms[p.za === zi ? 1 : 0]);
-    if (envZone && queue.has(envZone)) envStale = true;
+    for (const q of queue) staleEnv(q);
   }
-  function touchAll() { for (const zn of zoneIdx.keys()) queue.add(zn); envStale = true; }
+  function touchAll() { for (const zn of zoneIdx.keys()) queue.add(zn); for (const e of envSlots.values()) e.stale = true; }
   // the scene as a probe sees it: lit directly, no bounce (so one bounce comes out), no fog
   function probeRender(cam, where, withBounce = -1) {      // withBounce: a zone index whose surfaces carry their bounce
     const sceneEnvI = scene.environmentIntensity, fog = scene.fog;
@@ -947,18 +960,38 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   }
   function captureEnv(zn) {
     const where = probePoint(zn); if (!where) return;
+    let e = envSlots.get(zn);
+    if (!e) {
+      if (envSlots.size >= ENV_KEEP) { const [k, oldest] = envSlots.entries().next().value; envSlots.delete(k); e = oldest; }     // reuse the room entered longest ago
+      else e = { rt: newEnvRT() };
+    }
+    envSlots.delete(zn); envSlots.set(zn, e);
     probeRender(cubeCam, where);
-    pmrem.fromCubemap(cubeRT.texture, envTarget()); envIsSky = false; envZone = zn; envStale = false;
+    pmrem.fromCubemap(cubeRT.texture, e.rt); e.stale = false; e.old = false;
+    showEnv(e.rt.texture); envIsSky = false; envZone = zn;
   }
-  const shBuf = new Uint16Array(SHP * SHP * 4), _d = new THREE.Vector3(), SHB = new Float32Array(9);
-  // the room as its probe sees it, as nine spherical harmonics of radiance (three.js LightProbeGenerator's projection).
-  // withBounce: the walls also carry the bounce already in the texture (see roomGain)
-  function projectSH(where, withBounce = -1) {
+  function recallEnv(zn) {
+    const e = envSlots.get(zn); envSlots.delete(zn); envSlots.set(zn, e);
+    showEnv(e.rt.texture); envIsSky = false; envZone = zn;
+  }
+  const _d = new THREE.Vector3(), SHB = new Float32Array(9);
+  // The six small pictures are read back without holding up drawing: the copy is asked for now and collected a frame
+  // or two later (a plain read makes the browser wait for the graphics chip, a hitch at every switch and door).
+  let shReading = 0; const shSeq = new Map();
+  // the room as its probe sees it, later: nine spherical harmonics of radiance. withBounce: a zone index whose walls
+  // also carry the bounce already in the texture (see roomGain)
+  function readSH(where, withBounce = -1) {
     probeRender(shCubeCam, where, withBounce);
+    const faces = [];
+    for (let f = 0; f < 6; f++) faces.push(renderer.readRenderTargetPixelsAsync(shCubeRT, 0, 0, SHP, SHP, new Uint16Array(SHP * SHP * 4), f));
+    return Promise.all(faces).then(projectSH);
+  }
+  function projectSH(bufs) {
+    // spherical harmonics (three.js LightProbeGenerator's projection)
     const sh = new Float32Array(27); let wsum = 0;
     const px = 2 / SHP, h = THREE.DataUtils.fromHalfFloat;
     for (let f = 0; f < 6; f++) {
-      renderer.readRenderTargetPixels(shCubeRT, 0, 0, SHP, SHP, shBuf, f);
+      const shBuf = bufs[f];
       for (let yy = 0; yy < SHP; yy++) for (let xx = 0; xx < SHP; xx++) {
         const i = (yy * SHP + xx) * 4;
         // a fixture's glowing lens or a bulb in view is a few very bright pixels: clamp them, the light they give is
@@ -999,19 +1032,19 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   function captureSH(zn) {
     const where = probePoint(zn); if (!where) return;
     const zi = zoneIdx.get(zn);
-    const sh = projectSH(where);
-    let gain = roomGain.get(zn);
-    if (!gain) {
-      gain = BOUNCE_GAIN;
-      const a = lumOf(sh);
-      if (a > 1e-5) {
-        writeSH(zi, sh, 1);
-        const b = lumOf(projectSH(where, zi));
-        gain = 1 / (1 - THREE.MathUtils.clamp(b / a - 1, 0.05, MAX_SHARE));
-        roomGain.set(zn, gain); roomEStale = true;
-      }
-    }
-    writeSH(zi, sh, gain);
+    const seq = (shSeq.get(zn) || 0) + 1; shSeq.set(zn, seq); shReading++;
+    readSH(where).then((sh) => {
+      if (shSeq.get(zn) !== seq) return null;
+      const gain = roomGain.get(zn), a = lumOf(sh);
+      writeSH(zi, sh, gain || BOUNCE_GAIN);
+      if (gain || a <= 1e-5) return null;
+      // not measured yet: the second picture, with the bounce just written (at the stand in gain) on this room's walls
+      return readSH(where, zi).then((sh2) => {
+        const g = 1 / (1 - THREE.MathUtils.clamp((lumOf(sh2) / a - 1) / BOUNCE_GAIN, 0.05, MAX_SHARE));
+        roomGain.set(zn, g); roomEStale = true;
+        if (shSeq.get(zn) === seq) writeSH(zi, sh, g);
+      });
+    }).catch(() => {}).then(() => { shReading--; });
   }
 
   // ---- the meter: the exposure follows the picture itself, like eyes or a camera on auto. A tiny copy of each frame's
@@ -1122,12 +1155,12 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
       for (const id of p.ops) { const op = doorOps.get(id); o = Math.max(o, op ? Math.min(1, op.t * 2) : 1); if (op && op.t !== op.target) moving = true; }
       if (o !== p.open) { p.open = o; dirty = true; p.stale = true; }
       // the two rooms' bounce again once the door has come to rest (each sees the other through it)
-      if (p.stale && !moving) { p.stale = false; queue.add(p.rooms[0]); queue.add(p.rooms[1]); if (envZone === p.rooms[0] || envZone === p.rooms[1]) envStale = true; }
+      if (p.stale && !moving) { p.stale = false; queue.add(p.rooms[0]); queue.add(p.rooms[1]); staleEnv(p.rooms[0]); staleEnv(p.rooms[1]); }
     }
     if (sunOn !== wasSun) { wasSun = sunOn; touchAll(); }
     const state = `${fill}|${bounceOn}|${openTop}`;
     if (state !== wasState) { wasState = state; touchAll(); }
-    if (dirty) { dirty = false; roomEStale = true; pack(); }
+    if (dirty) { dirty = false; roomEStale = true; pack(); sceneChanged(); }
     shadowStep();
     // which room the camera is in
     const p = camera.position, zone = zoneOf(Z, p.x / F, p.z / F, p.y / F), inside = zone !== 'Outside' && !openTop && !outsideView;
@@ -1137,7 +1170,11 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
       if (queue.size) {
         const zn = here && queue.has(zone) ? zone : queue.values().next().value;
         queue.delete(zn); captureSH(zn);
-      } else if (here && reflectOn && (envZone !== zone || envStale)) captureEnv(zone);
+      } else if (here && reflectOn) {
+        const e = envSlots.get(zone);
+        if (!e || e.stale || (e.old && envZone !== zone)) captureEnv(zone);
+        else if (envZone !== zone) recallEnv(zone);
+      }
     }
     if (!(inside && reflectOn && bounceOn && envZone === zone)) useSky();
     const reflHere = inside && reflectOn && bounceOn && envZone === zone && !envIsSky;
@@ -1197,8 +1234,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     get fixturesOff() { return fixturesOff; }, set fixturesOff(v) { fixturesOff = !!v; dirty = true; touchAll(); },
     get exposure() { return exposure; }, get probeZone() { return envZone; }, get frameLum() { return frameLum; }, get frameTop() { return frameTop; },
     // work still queued: rooms whose bounce is out of date, shadow maps not drawn yet
-    get pending() { return queue.size + shQueue.length + (shAt ? 1 : 0); },
+    get pending() { return queue.size + shReading + shQueue.length + (shAt ? 1 : 0); },
     get fading() { return activeNow; },
+    sceneChanged,
     invalidate() { dirty = true; touchAll(); },
     // the walkthrough's doors (operables, by their pivot's name = the door op's id), for how far each opening passes light
     setDoors(ops) { doorList = ops; },
