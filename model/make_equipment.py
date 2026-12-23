@@ -2088,7 +2088,7 @@ if SHOWER_WASH:
                 notes=["Microcement has no grout lines, so grazing light is what shows its trowelled texture and makes the walls glow, as in the reference photos.",
                        "Replaces the 6 in wet rated wafer that was centred over the shower.", LIGHT_PLAN_NOTE],
                 placement=f"Shower ceiling, x {_x:.1f} ft, y {_y:.1f} ft.")))
-    light("shower_niche_led", "Niche LED strip, wet rated", "Bath 1 shower", "strip_light", [46.0, 0.5, 0.5], [round(_XC, 3), 32.855, 4.64], 0,   # 1 in behind the wall face, tucked behind the niche lip (owner 12/23/2026)
+    light("shower_niche_led", "Niche LED strip, wet rated", "Bath 1 shower", "strip_light", [46.0, 0.5, 0.5], [round(_XC, 3), 32.555, 4.64], 0,   # in the top front corner behind the lip of the furred wall (owner 12/23/2026)
           "Wet location listed 24 V LED tape in a small aluminium channel with an opal lens, tucked behind the front edge of the niche top (MOCKUP)",
           [["Strip", "2700 K, CRI 90, about 100 lm per foot (e.g. WAC InvisiLED Outdoor, IP65, wet listed)"], ["Length", "About 3 ft 10 in, wall to wall"],
            ["Driver", "24 V class 2, outside the shower: in the master bath cabinet beside it or in the loft floor, with an access panel. A BTF-Lighting LM052 Zigbee dimmer if it should dim with the room"],

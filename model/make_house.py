@@ -1109,7 +1109,7 @@ def _wet_faces(it):
 # NICHE_CUTS: (x0, x1, wall face y, back y, z0, z1); the wall piece there is drawn around the hole.
 NICHE_CUTS = []
 for it_ in (FU.get("items", []) if FU.get("enabled") else []):
-    if it_.get("type") == "wetroom" and it_.get("niche"):
+    if it_.get("type") == "wetroom" and it_.get("niche") and "fur" not in it_["niche"]:   # a furred wall needs no stud cuts
         _f = _wet_faces(it_)
         _n = it_["niche"]
         _wall = [r_ for r_ in INT_RECTS if r_[2] - 0.01 <= _f[3] <= r_[2] + 0.01 and r_[0] < (_f[0] + _f[1]) / 2 < r_[1]]
@@ -4370,22 +4370,37 @@ for it in FURN:
     box(WM, fx1 - tt, fx1, fy0 + tt, fy1 - tt, zf, ztop)   # east
     box(WM, fx0 + tt, fx1 - tt, fy0, fy0 + tt, zf, ztop)   # north
     NI = it.get("niche") if MC else None
+    FUR = NI.get("fur") if NI else None
     if NI:
         cut = [c_ for c_ in NICHE_CUTS if abs(c_[2] - fy1) < 0.02]
         nb = cut[0][3] if cut else fy1 + 0.29                      # back of the stud bay: the far side's drywall
+        if FUR:   # owner 12/23/2026: fur the wall out instead of cutting the studs; the niche is the furring's depth
+            nb = fy1 + DW - 0.625 / 12 + tt                        # its back: 1/2 in board + finish on the stud face
+            fy1_ = fy1 + DW - FUR                                  # the furred, finished wall face
         nz0, nz1 = NI["z0"], NI["z0"] + NI["h"]
         led, lt = NI.get("ledge", 0.25), NI.get("ledge_t", 0.1667)
         rec(f"furniture.{it['id']}.niche", "furniture", "Shower niche with ledge", "furniture", tog="finish", room=room,
             info=dict(model=f"Recessed niche wall to wall across the south wall" + (", with a ledge out in front" if led > 0.05 else ", flush, through the stud bay, LED behind a lip at the top") + " (MOCKUP, owner 12/11/2026)",
-                      specs=[["Opening", f"{ftin(fx1 - fx0 - 2 * tt)} wide (wall to wall), {ftin(NI['h'])} tall"], ["Shelf", f"{ftin(led + (nb - tt - fy1))} deep" + (f": {ftin(nb - fy1 - tt)} recessed plus a {ftin(led)} ledge" if led > 0.05 else ", flush with the wall (no ledge, no furring)")],
+                      specs=[["Opening", f"{ftin(fx1 - fx0 - 2 * tt)} wide (wall to wall), {ftin(NI['h'])} tall"], ["Shelf", (f"{ftin(nb - tt - (fy1 + DW - FUR))} deep, the depth of the furring: the wall is furred {ftin(FUR)} out from the stud face (finished) with 2x4s on edge, the studs are not cut" if FUR else f"{ftin(led + (nb - tt - fy1))} deep" + (f": {ftin(nb - fy1 - tt)} recessed plus a {ftin(led)} ledge" if led > 0.05 else ", flush with the wall (no ledge, no furring)"))],
                              ["Height", f"shelf top {ftin(nz0)} off the floor"], ["Light", "Wet rated LED strip tucked behind the front edge of the niche top, lighting the bottles and the back"]],
-                      notes=(["Owner 12/22/2026: no undercuts. The wall under the shelf comes straight up from the bench to the shelf's edge, about 4 in out from the stud face; "
+                      notes=(["Owner 12/23/2026: fur the south wall out and cut the studs as little as possible; the bench front stays 18 in from the studs with a 14 in seat. "
+                              "2x4 furring on edge screwed to each stud, 2x4 blocks over and under the niche, 1/2 in cement board on the stud face for the niche back. The LED channel sits in the top front corner behind a 3/4 in lip."] if FUR else
+                             ["Owner 12/22/2026: no undercuts. The wall under the shelf comes straight up from the bench to the shelf's edge, about 4 in out from the stud face; "
                               f"the shelf is {ftin(led + (nb - tt - fy1))} deep, its finished back {ftin(nb - tt - fy1 - DW)} behind the stud face. With the backer board and finish behind it, the studs are notched about "
                               f"{ftin(nb - fy1 - DW + 0.5 / 12)} of their 3 1/2 in: check with the framer (or sister the notched studs) before relying on it."] if "cut_in" in NI else
                              ["The wall behind is a plain 2x4 partition (broom closet and mudroom cubbies on the far side), so the recess goes back through the stud bay to the far side's drywall; the studs are cut and a flat 2x header spans the 4 ft opening. "
                              "Going deeper would push into the broom closet and the cubbies."]) + [ "The ledge is a cement board box wrapped in the same microcement, its top pitched slightly toward the shower so it drains.",
                              "Check before framing: that nothing from the loft bears on this partition, and that no plumbing or wiring is in that bay."]))
-        if NI.get("lower_slope"):
+        if FUR:
+            yF = fy1_
+            box(WM, fx0 + tt, fx1 - tt, yF, fy1, zf, nz0 - lt - 0.002)                 # furred wall under the niche
+            box(WM, fx0 + tt, fx1 - tt, yF, nb, nz0 - lt, nz0)                         # shelf
+            box(WM, fx0 + tt, fx1 - tt, nb - tt, nb, nz0, nz1)                         # niche back on the stud face
+            if NI.get("lip"):
+                box(WM, fx0 + tt, fx1 - tt, yF, yF + 0.052, nz1 - NI["lip"], nz1 - 0.002)
+            box(WM, fx0 + tt, fx1 - tt, yF + 0.002, nb, nz1, nz1 + tt)                 # niche top
+            box(WM, fx0 + tt, fx1 - tt, yF, fy1, nz1 + tt + 0.002, ztop)               # furred wall over the niche
+        elif NI.get("lower_slope"):
             # owner 12/11/2026: open the lower wall too and let it slope up to the ledge's front edge, so feet and shins get
             # the stud bay back at the floor. Face at the floor 1 1/2 in in front of the far drywall (flat 2x4 backing).
             yr, yl, zl = nb - 0.125 - tt, fy1 - led, nz0 - lt
@@ -4399,21 +4414,24 @@ for it in FURN:
             box(WM, fx0 + tt, fx1 - tt, fy1 - led, fy1, zf, nz0 - lt)
         else:
             box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1, zf, nz0 - lt)              # south wall below the ledge
-        box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1, nz1, ztop)                     # and above the niche
-        box(WM, fx0 + tt, fx1 - tt, fy1 - led, nb, nz0 - lt, nz0)                 # the ledge, into the recess
-        box(WM, fx0 + tt, fx1 - tt, nb - tt, nb, nz0, nz1)                        # niche back
-        box(WM, fx0 + tt, fx1 - tt, fy1 - 0.003, nb, nz1, nz1 + tt)               # niche top
-        if NI.get("lip"):   # owner 12/23/2026: a downturned lip at the niche top hides the LED channel tucked behind it
-            box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1 + 0.05, nz1 - NI["lip"], nz1 - 0.002)
-        box(WM, fx0, fx0 + tt, fy1, nb, nz0, nz1 + tt)                            # niche ends: the west partition's face carried in
-        box(WM, fx1 - tt, fx1, fy1, nb, nz0, nz1 + tt)                            # and the outside wall's
-        box(WM, fx0, fx0 + tt, fy1 - led, fy1, nz0 - lt, nz0)                     # ends of the ledge are on the side walls already
+        if not FUR:
+            box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1, nz1, ztop)                     # and above the niche
+            box(WM, fx0 + tt, fx1 - tt, fy1 - led, nb, nz0 - lt, nz0)                 # the ledge, into the recess
+            box(WM, fx0 + tt, fx1 - tt, nb - tt, nb, nz0, nz1)                        # niche back
+            box(WM, fx0 + tt, fx1 - tt, fy1 - 0.003, nb, nz1, nz1 + tt)               # niche top
+            if NI.get("lip"):   # owner 12/23/2026: a downturned lip at the niche top hides the LED channel tucked behind it
+                box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1 + 0.05, nz1 - NI["lip"], nz1 - 0.002)
+            box(WM, fx0, fx0 + tt, fy1, nb, nz0, nz1 + tt)                            # niche ends: the west partition's face carried in
+            box(WM, fx1 - tt, fx1, fy1, nb, nz0, nz1 + tt)                            # and the outside wall's
+            box(WM, fx0, fx0 + tt, fy1 - led, fy1, nz0 - lt, nz0)                     # ends of the ledge are on the side walls already
     else:
         box(WM, fx0 + tt, fx1 - tt, fy1 - tt, fy1, zf, ztop)   # south
     FL = it.get("foot_ledge") if MC else None
     if FL:   # bench across the south end for a foot while shaving (owner, 12/11/2026), square or with a 45 degree prow
         fd, fh, shp = FL.get("d", 0.5), FL.get("h", 1.5), FL.get("shape", "square")
         wf = fy1 - tt                                                   # the old wall face it is measured from
+        if FUR:
+            wf = fy1 + DW - FUR                                         # the furred wall face
         w_ = fx1 - fx0 - 2 * tt
         if "base_from_studs" in FL and not FL.get("undercut"):
             fd = wf - (fy1 + DW - FL["base_from_studs"])
