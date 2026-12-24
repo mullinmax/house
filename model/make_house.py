@@ -4403,6 +4403,9 @@ for it in FURN:
                 box(WM, fx0 + tt, fx1 - tt, yF, yF + 0.052, nz1 - NI["lip"], nz1 - 0.002)
             box(WM, fx0 + tt, fx1 - tt, yF + 0.002, nb, nz1, nz1 + tt)                 # niche top
             box(WM, fx0 + tt, fx1 - tt, yF, fy1, nz1 + tt + 0.002, ztop)               # furred wall over the niche
+            if nb > fy1 + 0.005:   # a notched niche runs past the side walls' ends: carry them in to its back (owner 12/23/2026: gap in the corner)
+                box(WM, fx0, fx0 + tt, fy1, nb, nz0 - lt, nz1 + tt)
+                box(WM, fx1 - tt, fx1, fy1, nb, nz0 - lt, nz1 + tt)
         elif NI.get("lower_slope"):
             # owner 12/11/2026: open the lower wall too and let it slope up to the ledge's front edge, so feet and shins get
             # the stud bay back at the floor. Face at the floor 1 1/2 in in front of the far drywall (flat 2x4 backing).
