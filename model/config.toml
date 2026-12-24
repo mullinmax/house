@@ -1165,9 +1165,9 @@ pc_in_attic = true               # true: one study supply register, the high ret
 # ceiling. Ceilings stay white. records = painted all over (the range hood's drywall box).
 [wall_paint.living_space]
 label = "main living space"
-name = "Sherwin-Williams Creamy SW 7012"
-color = "#EFE8DB"
-note = "Cream in place of white in the kitchen, dining, family and living rooms and the loft open to them (owner 12/23/2026 mockup)."
+name = "Sherwin-Williams Antique White SW 6119"
+color = "#E8DCC6"
+note = "Cream in place of white in the kitchen, dining, family and living rooms and the loft open to them (owner 12/23/2026 mockup). Lighter choice: Sherwin-Williams Creamy SW 7012, #EFE8DB."
 rooms = ["Kitchen", "Dining", "Entry / family", "Living", "Loft"]
 records = ["kitchen.hood"]
 
