@@ -242,13 +242,13 @@ MATERIALS = {
     "Mug Blue": dict(color="#2F5A8A", rough=0.25), "Mug Mustard": dict(color="#C9952B", rough=0.25), "Mug Sage": dict(color="#8FA285", rough=0.25),
     "Mug Terracotta": dict(color="#B4583A", rough=0.25), "Mug Cream": dict(color="#EFE6D2", rough=0.25),
     "Dishware": dict(color="#F2F0EA", rough=0.2),                                                 # plates and mugs in the glass door upper
-    "Cabinet Pull": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),
+    "Cabinet Pull": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=0.45),      # part metal: full metal read dark copper on the small pulls
     # bathroom faucets, shower trim and toilet hardware. Part metal only: a fully metallic nickel picks up so much of a small warm
     # room that it looked like brass (owner 12/22/2026)
     "Bath Nickel": dict(color="#C6C7C6", rough=0.36, metal=0.45),
     # the same satin brass for the hall bath's pulls and faucet, part metal for the same reason: full metal went dark copper there
     "Hall Bath Brass": dict(color="#D2AE62", rough=0.34, metal=0.45),
-    "Bath Brass": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),       # satin brass bathroom hardware (owner 12/1/2026), same as the pulls        # satin brass bar pulls on every kitchen cabinet (owner 11/20/2026)
+    "Bath Brass": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),       # satin brass bathroom hardware (owner 12/1/2026), same as the pulls
     "Butcher Block": dict(color="#FFFFFF", rough=0.5, map=K.get("island_top_map", "butcher_block.jpg"), tile=0.8, grain="long"),   # island top (owner 11/20/2026)
     "Black Metal": dict(color="#151515", rough=0.4, metal=0.6),
     "Aluminum": dict(color="#B9BCBE", rough=0.35, metal=1.0),
@@ -2009,7 +2009,45 @@ UNIT_NAMES = {"blind": "Blind corner base", "door1": "Base cabinet, one door", "
               "tray": "Tray divider base", "beverage": "Beverage fridge bay", "panel": "End panel", "drawer_tall": "Tall utensil drawer",
               "pullout_drawer": "Drawer over a sheet pan pullout", "lazy_susan": "Lazy Susan corner base",
               "roomba": "Drawer over a robot vacuum bay"}
-PULL_NAME = K.get("pull_name", "Satin brass bar pulls")
+# Every cabinet pull is the Amerock Renown (owner 12/23/2026, https://www.amerock.com/BP36989CZ; Evolve, Blackrock and Westerly were
+# tried first the same day): a round bar, fullest in the middle, that turns down into round legs on flared round feet.
+# Maker's sizes, mm. Hole spacing -> (projection, bar width at the middle, foot diameter, part number, hole spacing, overall length).
+RENOWN = {128: (30, 14, 16, "BP36795CZ", "5 1/16 in", "5 11/16 in"), 160: (30, 14, 16, "BP36796CZ", "6 5/16 in", "7 in"),
+          320: (33, 17, 19, "BP36989CZ", "12 5/8 in", "13 3/8 in")}
+PULL_FIN = "champagne bronze (satin brass)"
+
+
+def pull_size(w):
+    """hole spacing (mm) for an ordinary front w ft wide; the wide kitchen drawers take the 320 one"""
+    return 160 if w >= 0.95 else 128
+
+
+def renown(mat, c, along, out, cc=160):
+    """one Renown pull as a single tube. c = plan (x, y, z) on the front's face midway between the screws, along = unit vector
+    from screw to screw, out = unit vector out of the front. The leg, the bend and the foot's flare are read off the maker's photos."""
+    mm = 1 / 304.8
+    pr_, w, foot = RENOWN[cc][:3]
+    s0, rc, rf, rl, bend = cc / 2, w / 2, foot / 2, w * 0.29, 11
+    h = pr_ - rc                                                # height of the bar's centre line
+    half = [(s0, 0, rf), (s0, 1.8, rf), (s0, 2.8, rf * 0.86), (s0, 4.8, rf * 0.64), (s0, h - bend, rl)]
+    half += [(s0 - bend * (1 - math.cos(q)), h - bend * (1 - math.sin(q)), rl) for q in (math.pi / 6, math.pi / 3)]
+    a = s0 - bend
+    half += [(a * k, h, rl + (rc - rl) * (1 - k ** 2)) for k in (1, 0.8, 0.55, 0.28)]
+    path = half + [(0, h, rc)] + [(-s_, t, r_) for s_, t, r_ in half[::-1]]
+    flat = []
+    for s_, t, r_ in path:
+        flat += [round(c[k] + (along[k] * s_ + out[k] * t) * mm, 5) for k in range(3)] + [round(r_ * mm, 5)]
+    across = [along[1] * out[2] - along[2] * out[1], along[2] * out[0] - along[0] * out[2], along[0] * out[1] - along[1] * out[0]]
+    CUR[0].append(["t", mat, flat, [rnd(v) for v in across], 10])
+
+
+def pull_on(P, mat, u, v, z, cc=160, vertical=False):
+    """a Renown pull through a cabinet's own P(u, v) -> plan (x, y): centred at u along the front, v = the front's face"""
+    p, a, b = P(u, v), P(u + 1, v), P(u, v + 1)
+    renown(mat, (p[0], p[1], z), (0, 0, 1) if vertical else (a[0] - p[0], a[1] - p[1], 0), (b[0] - p[0], b[1] - p[1], 0), cc)
+
+
+PULL_NAME = K.get("pull_name", f"Amerock Renown pulls, {PULL_FIN}, {RENOWN[160][4]} hole spacing (shorter on narrow drawers)")
 ISLAND_TOP = "Butcher Block" if K.get("island_top", "butcher") == "butcher" else "Counter"
 ISLAND_TOP_NAME = ("Edge grain butcher block, 1 1/2 in staves, oiled (species TBD)" if ISLAND_TOP == "Butcher Block"
                    else f"Quartz {K['counter_color']} (ASSUMED light quartz)")
@@ -2038,16 +2076,27 @@ class Run:
         return (0, f_ * dist) if self.run["axis"] == "x" else (f_ * dist, 0)
 
 
-def pull(run, uc, zc, length, d, vertical=False, mat="Cabinet Pull"):
-    """a bar pull. Cabinets get satin brass pulls (owner 11/20/2026); appliances pass their own metal."""
+def pull(run, uc, zc, length, d, vertical=False, mat=None):
+    """a pull on a kitchen front. Cabinets get the Renown in the size that suits a front `length` ft wide; appliances pass
+    their own metal and get a plain bar that long."""
+    if mat is None:
+        pull_on(run.at, "Cabinet Pull", uc, d, zc, pull_size(length), vertical)
+        return
     if vertical:
         run.box(mat, uc - 0.02, uc + 0.02, d, d + 0.07, zc - length / 2, zc + length / 2)
     else:
         run.box(mat, uc - length / 2, uc + length / 2, d, d + 0.07, zc - 0.02, zc + 0.02)
 
 
+def wide_pull_info(r):
+    row = ["Wide drawer pull", f"Amerock Renown {RENOWN[320][3]}, {PULL_FIN}, {RENOWN[320][4]} hole spacing, {RENOWN[320][5]} long"]
+    specs = r.get("info", {}).get("specs")
+    if specs is not None and row not in specs:
+        specs.append(row)
+
+
 def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, moves=None):
-    """five piece shaker front with a recessed panel and a bar pull. moves = 'drawer' | 'door' adds a moving part."""
+    """five piece shaker front with a recessed panel and a pull. moves = 'drawer' | 'door' adds a moving part."""
     u0, u1, z0, z1 = u0 + REV, u1 - REV, z0 + REV, z1 - REV
     w, h = u1 - u0, z1 - z0
     st = min(0.19, w / 4, h / 4)
@@ -2080,16 +2129,19 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
         dp = d + FRONT_T
         if kind == "drawer":
             zc = z1 - min(0.25, h / 2) if h > 0.62 else (z0 + z1) / 2
-            if w > 2.4 and K.get("wide_drawer_pulls", 2) == 2:
-                pull(run, u0 + w * 0.25, zc, 0.5, dp); pull(run, u0 + w * 0.75, zc, 0.5, dp)
-            else:      # one bar about half the drawer's width, as on the kitchen designer's 11/19/2026 rendering
-                pull(run, (u0 + u1) / 2, zc, max(0.33, min(1.6, w * 0.5)), dp)
+            if w > 2.4 and K.get("wide_drawer_pulls", 2) == 1:
+                pull_on(run.at, "Cabinet Pull", (u0 + u1) / 2, dp, zc, 320)
+                wide_pull_info(r)
+            elif w > 2.4 and K.get("wide_drawer_pulls", 2) == 2:
+                pull(run, u0 + w * 0.25, zc, w / 2, dp); pull(run, u0 + w * 0.75, zc, w / 2, dp)
+            else:
+                pull(run, (u0 + u1) / 2, zc, w, dp)
         elif kind == "door":
             uc = u1 - 0.12 if hinge == "L" else u0 + 0.12
             zc = z1 - 0.45 if z0 < 3.0 and z1 < 3.5 else z0 + 0.45
             if z1 - z0 > 3.5:
                 zc = 3.6 if z0 < 1 else z0 + 0.45
-            pull(run, uc, zc, 0.5, dp, vertical=True)
+            pull(run, uc, zc, h, dp, vertical=True)
 
 
 def hollow(run, u0, u1, d, z0, z1, mat, shelves=None):
@@ -4403,6 +4455,9 @@ for it in FURN:
                 box(WM, fx0 + tt, fx1 - tt, yF, yF + 0.052, nz1 - NI["lip"], nz1 - 0.002)
             box(WM, fx0 + tt, fx1 - tt, yF + 0.002, nb, nz1, nz1 + tt)                 # niche top
             box(WM, fx0 + tt, fx1 - tt, yF, fy1, nz1 + tt + 0.002, ztop)               # furred wall over the niche
+            if nb > fy1 + 0.005:   # a notched niche runs past the side walls' ends: carry them in to its back (owner 12/23/2026: gap in the corner)
+                box(WM, fx0, fx0 + tt, fy1, nb, nz0 - lt, nz1 + tt)
+                box(WM, fx1 - tt, fx1, fy1, nb, nz0 - lt, nz1 + tt)
         elif NI.get("lower_slope"):
             # owner 12/11/2026: open the lower wall too and let it slope up to the ledge's front edge, so feet and shins get
             # the stud bay back at the floor. Face at the floor 1 1/2 in in front of the far drywall (flat 2x4 backing).
@@ -4713,11 +4768,10 @@ GARMENTS = ["#2F3A4A", "#8C9AA6", "#E9E4DA", "#6B7F5E", "#B5533C", "#3D3D3D", "#
 if CL1.get("enabled"):
     import random as _rnd
     _rg = _rnd.Random(7)
-    # master suite restyle (owner 12/12/2026): every shelf white oak, the drawer banks dark sage, rods and knobs brass
+    # master suite restyle (owner 12/12/2026): every shelf white oak, the drawer banks dark sage, rods and pulls brass
     sh = "Cabinet Wood" if CL1.get("shelf_finish") == "white_oak" else paint(CL1.get("color", "#F1EFEA"))
     dr_ = paint(CL1["drawer_color"]) if CL1.get("drawer_color") else sh
     rod_ = "Bath Brass" if CL1.get("hardware") == "brass" else "Brushed Nickel"
-    knob_ = "Bath Brass" if CL1.get("hardware") == "brass" else "Black Metal"
     for u in CL1.get("units", []):
         x0u, y0u, x1u, y1u = u["rect"]
         along_x = (x1u - x0u) >= (y1u - y0u)
@@ -4791,7 +4845,7 @@ if CL1.get("enabled"):
         CORNER_Z = [CT + (k + 1) * (ZU - CT) / (EB.get("corner_shelves", 0) + 1) - 0.05 for k in range(EB.get("corner_shelves", 0))]
         xf = bx1 - HZ                                           # the drawers stop where the east wall's long clothes hang in front of the bank
         r_b = rec("closet1.bay_base", "furniture", "Closet drawers and counter", "furniture", tog="finish", room="Closet 1",
-            info=dict(model=f"Built-in drawer banks, {CL1.get('drawer_name', 'painted')}, white oak counter, {'brass' if CL1.get('hardware') == 'brass' else 'black'} knobs: {ftin(BD)} deep under a {ftin(CT)} counter on the north and south walls, wall to wall",
+            info=dict(model=f"Built-in drawer banks, {CL1.get('drawer_name', 'painted')}, white oak counter, {'Amerock Renown, ' + PULL_FIN if CL1.get('hardware') == 'brass' else 'black'} pulls: {ftin(BD)} deep under a {ftin(CT)} counter on the north and south walls, wall to wall",
                       specs=[["Drawers", f"four in each bank (two wide, two high), {ftin((xf - bx0 - 0.06) / 2)} wide, pulling out {ftin(PULL)}"],
                              ["East end of each bank", f"open shelves for the last {ftin(HZ)}, and floating shelves up the corner above the counter to rod level, open to the west and to the room"],
                              ["Floor between the banks", f"{ftin(by1 - by0 - 2 * BD)}; {ftin(by1 - by0 - 2 * BD - PULL)} with one drawer out, {ftin(by1 - by0 - 2 * BD - 2 * PULL)} with two facing drawers out"]],
@@ -4819,7 +4873,7 @@ if CL1.get("enabled"):
                     tgt = op(r_b, f"closet1.bay_base.drawer{'N' if sgn > 0 else 'S'}{c}{r_}", "Drawer", "drawer", ((dx0 + dx1) / 2, yf, (dz0 + dz1) / 2), slide=(0, sgn * PULL, 0))["parts"]
                     with into(tgt):
                         box(dr_, dx0, dx1, yf, yw + sgn * BD, dz0, dz1)                      # drawer front
-                        box(knob_, (dx0 + dx1) / 2 - 0.045, (dx0 + dx1) / 2 + 0.045, yw + sgn * BD, yw + sgn * (BD + 0.09), (dz0 + dz1) / 2 - 0.04, (dz0 + dz1) / 2 + 0.04)   # knob
+                        renown("Cabinet Pull" if CL1.get("hardware") == "brass" else "Black Metal", ((dx0 + dx1) / 2, yw + sgn * BD, (dz0 + dz1) / 2), (1, 0, 0), (0, sgn, 0), pull_size(dx1 - dx0))
                         yb_ = yw + sgn * 0.1                                                 # the drawer box behind the front
                         box("Cabinet Wood", dx0 + 0.06, dx0 + 0.1, yb_, yf - sgn * 0.005, dz0 + 0.06, dz1 - 0.1)
                         box("Cabinet Wood", dx1 - 0.1, dx1 - 0.06, yb_, yf - sgn * 0.005, dz0 + 0.06, dz1 - 0.1)
@@ -5082,7 +5136,7 @@ def web_bench(it):
                                      (a0, a1, (dz0 + dz1) / 2 - st_ / 2, (dz0 + dz1) / 2 + st_ / 2)):
                 L(M, p0, p1, d - 0.04, d - 0.005, q0, q1)                                              # stiles, rails and a mid rail
             ku = a1 - 0.12 if cab_left else a0 + 0.12
-            L("Black Metal", ku - 0.025, ku + 0.025, d - 0.005, d + 0.06, 3.0, 3.9)                    # bar pull
+            pull_on(fr, "Cabinet Pull", ku, d - 0.005, 3.45, 160, vertical=True)
     # ---- lidded bins in the cubbies (belongings, so they go with that layer)
     nb = int(it.get("bins_per_cubby", 2))
     if nb:
@@ -5545,7 +5599,7 @@ def web_vanity_carla(it):
     W0 = (WT - 2 * BW) / 2                        # top overhang past each end of the pair
     gap = ((s1 - s0) - WT) / 2                    # alcove left over at each end (open, it is freestanding)
     oak = paint(it["color"], it.get("rough", 0.45)) if it.get("finish") == "paint" else "Carla White Oak"   # painted KraftMaid Evergreen (owner 12/22/2026)
-    PULL = "Cabinet Pull"                         # satin brass bar pulls in place of the matte black ones it ships with (owner 12/1/2026)
+    PULL = "Cabinet Pull"                         # brass pulls in place of the matte black ones it ships with (owner 12/1/2026)
 
     def P(u, v):
         if fc == 90: return back + v, s1 - gap - u
@@ -5585,12 +5639,7 @@ def web_vanity_carla(it):
     sgn = 1 if axv[0] * outv[1] - axv[1] * outv[0] > 0 else -1
     nd = [0]
 
-    def hbar(u0, u1, cz):                         # horizontal bar pull on two posts
-        vb(PULL, u0, u1, VD + 0.7 * I, VD + 1.05 * I, cz - 0.17 * I, cz + 0.17 * I)
-        for q in (u0 + 0.4 * I, u1 - 0.4 * I):
-            vb(PULL, q - 0.14 * I, q + 0.14 * I, VD, VD + 0.75 * I, cz - 0.14 * I, cz + 0.14 * I)
-
-    def drawer(a0, a1, z0, z1, depth, pl):
+    def drawer(a0, a1, z0, z1, depth):
         nd[0] += 1
         x, y = P((a0 + a1) / 2, VD)
         sx, sy = P(0, PULLOUT)[0] - ax0[0], P(0, PULLOUT)[1] - ax0[1]
@@ -5598,7 +5647,7 @@ def web_vanity_carla(it):
         with into(tgt):
             vb(oak, a0 + GP, a1 - GP, VF, VD, z0 + GP, z1 - GP)          # slab front
             cu, cz = (a0 + a1) / 2, z1 - 1.4 * I                       # pull near the top edge (spec sheet)
-            hbar(cu - pl / 2, cu + pl / 2, cz)
+            pull_on(P, PULL, cu, VD, cz, pull_size(a1 - a0))
             b0, b1, bz0, bz1 = a0 + 0.6 * I, a1 - 0.6 * I, z0 + 0.6 * I, z1 - 1.0 * I
             bf, bb, t = VF - 0.05 * I, VF - depth, 0.5 * I
             vb("Cabinet Wood", b0, b1, bb, bb + t, bz0, bz1)
@@ -5626,13 +5675,13 @@ def web_vanity_carla(it):
         hb(oak, KE, BW, CT, CT + CT, 0, KICK)                                # back of the plinth
         for xe in ((KE, KE + CT), (BW - CT, BW)):
             hb(oak, xe[0], xe[1], CT + CT, BD - KR - CT, 0, KICK)
-        # drawer stack, four slab fronts with long bars near the top
+        # drawer stack, four slab fronts with the pulls near the top
         uc0, uc1 = sorted((U(0), U(COL)))
         for z0, z1 in stack:
-            drawer(uc0, uc1, z0, z1, 399 * M, 10.5 * I)
+            drawer(uc0, uc1, z0, z1, 399 * M)
         # door bay: two doors over a wide drawer
         ud0, ud1 = sorted((U(COL), U(BW)))
-        drawer(ud0, ud1, KICK, DZ, 399 * M, 12.5 * I)
+        drawer(ud0, ud1, KICK, DZ, 399 * M)
         hb(oak, COL + CT / 2, BW - CT, CT, VF, DZ - CT - 0.1 * I, DZ - 0.1 * I)   # shelf over the wide drawer
         m = (ud0 + ud1) / 2
         for d0, d1, side in ((ud0, m, 1), (m, ud1, -1)):
@@ -5643,10 +5692,7 @@ def web_vanity_carla(it):
             with into(o_["parts"]):
                 vb(oak, d0g, d1g, VF, VD, zz0, zz1)
                 pu = (d1g - 1.2 * I) if side == 1 else (d0g + 1.2 * I)
-                pz1, pz0 = zz1 - 2.0 * I, zz1 - 2.0 * I - 10.0 * I     # vertical bar, upper part of the door (photo)
-                vb(PULL, pu - 0.17 * I, pu + 0.17 * I, VD + 0.7 * I, VD + 1.05 * I, pz0, pz1)
-                for zp in (pz0 + 0.4 * I, pz1 - 0.4 * I):
-                    vb(PULL, pu - 0.14 * I, pu + 0.14 * I, VD, VD + 0.75 * I, zp - 0.14 * I, zp + 0.14 * I)
+                pull_on(P, PULL, pu, VD, zz1 - 5.5 * I, 160, vertical=True)     # upper part of the door (photo)
         sinks.append(SC if k == 0 else WT - SC)
     # the top: two halves meeting in the middle, each with an integral rectangular bowl
     for k, hc in enumerate(sinks):
@@ -5814,12 +5860,8 @@ def web_vanity(it):
             sx, sy = P(0, PULLOUT)[0] - ax0[0], P(0, PULLOUT)[1] - ax0[1]
             tgt = op(r, f"{r['id']}.drawer{nd[0]}", "Drawer", "drawer", (x, y, (z0 + z1) / 2), slide=(sx, sy, 0))["parts"]
         with into(tgt):
-            vb(paintc, a0 + GP, a1 - GP, VF, VD, z0 + GP, z1 - GP)       # slab drawer front with a short horizontal bar pull
-            pl = min(5 * I, (a1 - a0) * 0.55)
-            cu, cz = (a0 + a1) / 2, (z0 + z1) / 2
-            vb(PULL, cu - pl / 2, cu + pl / 2, VD + 0.75 * I, VD + 1.15 * I, cz - 0.2 * I, cz + 0.2 * I)
-            for e in (-1, 1):
-                vb(PULL, cu + e * (pl / 2 - 0.35 * I) - 0.17 * I, cu + e * (pl / 2 - 0.35 * I) + 0.17 * I, VD, VD + 0.8 * I, cz - 0.15 * I, cz + 0.15 * I)
+            vb(paintc, a0 + GP, a1 - GP, VF, VD, z0 + GP, z1 - GP)       # slab drawer front
+            pull_on(P, PULL, (a0 + a1) / 2, VD, (z0 + z1) / 2, 128)    # one size on the whole vanity
             if moving:                                   # white oak drawer box behind the front, clear of the case
                 b0, b1, bz0, bz1 = a0 + 0.5 * I, a1 - 0.5 * I, z0 + 0.6 * I, z1 - 1.0 * I
                 bf, bb, t = VF - 0.05 * I, VF - 17 * I, 0.5 * I
@@ -5852,10 +5894,7 @@ def web_vanity(it):
                     vb(paintc, d0g, d0g + R, VD - 0.25 * I, VD, zz0, zz1); vb(paintc, d1g - R, d1g, VD - 0.25 * I, VD, zz0, zz1)
                     vb(paintc, d0g + R, d1g - R, VD - 0.25 * I, VD, zz1 - R, zz1); vb(paintc, d0g + R, d1g - R, VD - 0.25 * I, VD, zz0, zz0 + R)
                     pu = (d1g - 1.3 * I) if side == 1 else (d0g + 1.3 * I)
-                    pz1 = zz1 - 2.0 * I
-                    vb(PULL, pu - 0.2 * I, pu + 0.2 * I, VD + 0.75 * I, VD + 1.15 * I, pz1 - 6 * I, pz1)
-                    for zp in (pz1 - 5.65 * I, pz1 - 0.35 * I):
-                        vb(PULL, pu - 0.15 * I, pu + 0.15 * I, VD, VD + 0.8 * I, zp - 0.17 * I, zp + 0.17 * I)
+                    pull_on(P, PULL, pu, VD, zz1 - 5.0 * I, 128, vertical=True)
         u += w
     vb(paintc, 0, W, VF, VF + 0.1 * I, zf1, ZC); vb(paintc, 0, W, VF, VF + 0.1 * I, FOOT, zf0)   # top and bottom rails
     # mirror over the sink(s): thin frame, black or brass, square or with rounded corners
@@ -6015,13 +6054,8 @@ def web_wall_cabinet(it):
             cb(M, d0 + R, d1 - R, VB, VD - 0.3 * I, z0 + R, z1 - R)              # flat panel
             cb(M, d0, d0 + R, VB, VD, z0, z1); cb(M, d1 - R, d1, VB, VD, z0, z1)
             cb(M, d0 + R, d1 - R, VB, VD, z1 - R, z1); cb(M, d0 + R, d1 - R, VB, VD, z0, z0 + R)
-            pu, pz, PL = (d1 - 1.1 * I) if side == 1 else (d0 + 1.1 * I), z0 + 4.0 * I, 5.0 * I
-            for zp in (pz - PL / 2, pz + PL / 2):                                # round feet of an arched pull
-                cb(PULL, pu - 0.3 * I, pu + 0.3 * I, VD, VD + 0.12 * I, zp - 0.35 * I, zp + 0.35 * I)
-            arc = [(PL * (k / 8 - 0.5), 0.1 * I + 0.95 * I * math.sin(math.pi * k / 8) ** 0.7) for k in range(9)]
-            for (y0, b0), (y1, b1) in zip(arc, arc[1:]):
-                h_ = 0.2 * I
-                pr(PULL, [(pu - h_, VD + b0, pz + y0), (pu - h_, VD + b0 + 0.22 * I, pz + y0), (pu - h_, VD + b1 + 0.22 * I, pz + y1), (pu - h_, VD + b1, pz + y1)], (2 * h_, 0, 0))
+            pu = (d1 - 1.1 * I) if side == 1 else (d0 + 1.1 * I)
+            pull_on(P, PULL, pu, VD, B + z0 + 4.0 * I, 128, vertical=True)   # same size as the vanity's
 
 
 def wall_cabinet_info(it):
@@ -6030,7 +6064,7 @@ def wall_cabinet_info(it):
                 specs=[["Size", f"{it['w_in']:g} in wide, {it['h_in']:g} in high, {it['d_in']:g} in deep plus 3/4 in doors"],
                        ["Hung at", f"bottom {it['bottom_in']:g} in, top {it['bottom_in'] + it['h_in']:g} in off the floor"],
                        ["Open shelf", f"{it.get('open_in', 11.4):g} in clear"],
-                       ["Pulls", {"brass": "satin brass", "nickel": "brushed nickel"}.get(it.get("pulls"), "dark bronze") + ", arched"]],
+                       ["Pulls", {"brass": "satin brass", "nickel": "brushed nickel"}.get(it.get("pulls"), "dark bronze") + f", Amerock Renown, {RENOWN[128][4]} hole spacing"]],
                 notes=list(it.get("notes", [])))
 
 
@@ -6047,7 +6081,7 @@ def vanity_info(it):
                            ["Each base, outside in", "four drawers (320 mm wide), then two doors (284 x 514 mm) over a wide drawer (570 mm)"],
                            ["Fronts", f"flat slab, {fin_}, on a recessed toe kick plinth 120 mm high"],
                            ["Sinks", "two rectangular acrylic bowls about 28 3/4 in apart, centre to centre (from the listing photo; bowl size ASSUMED)"],
-                           ["Pulls", "satin brass bars in place of the matte black ones it ships with (owner 12/1/2026): 256 mm (10 1/16 in) and 160 mm (6 5/16 in) hole spacing to reuse the holes"],
+                           ["Pulls", f"Amerock Renown, {PULL_FIN}, in place of the matte black bars it ships with, 160 mm (6 5/16 in) hole spacing. Any front drilled for a 256 mm (10 1/16 in) bar needs that spacing checked against the Renown sizes before ordering"],
                            ["Not included", f"faucets, drains, mirrors (brushed nickel single hole faucets and {frm_} framed mirrors shown, ASSUMED)"]],
                     notes=list(it.get("notes", [])))
     secs, wid = it["sections"], it["widths_in"]
@@ -6058,6 +6092,7 @@ def vanity_info(it):
     notes = list(it.get("notes", []))
     return dict(model=f"{W:g} in {'double' if sinks > 1 else 'single'} sink Shaker vanity, {colour}, {'brushed nickel' if it.get('hardware') == 'nickel' else 'satin brass'} pulls, white quartz top (style of the Wyndham Beckett; maker ASSUMED)",
                 specs=[["Size", f"{W:g} in wide, 22 in deep, 34 1/2 in to the counter"], ["Layout, left to right", lay],
+                       ["Pulls", f"Amerock Renown, {RENOWN[128][4]} hole spacing, {'satin nickel' if it.get('hardware') == 'nickel' else 'champagne bronze (satin brass)'}"],
                        ["Basin", f"{sinks} undermount rectangle, 16 x 12 in" if sinks > 1 else "undermount rectangle, 16 x 12 in"],
                        ["Faucet", "single hole, satin brass (owner 12/22/2026; model ASSUMED)" if it.get("faucet") == "brass" else "single hole, brushed nickel (owner 12/1/2026; model ASSUMED)"]],
                 notes=notes)
@@ -6498,6 +6533,9 @@ def shift_shape(s, d):
     elif s[0] == "q":
         for q in s[2]:
             q[0] = rnd(q[0] + d[0]); q[1] = rnd(q[1] + d[1])
+    elif s[0] == "t":
+        for k in range(0, len(s[2]), 4):
+            s[2][k] = rnd(s[2][k] + d[0]); s[2][k + 1] = rnd(s[2][k + 1] + d[1])
 
 
 def settle_off_drywall():

@@ -283,6 +283,30 @@ function screw(get, s, grainOf) {
   prism(get, 'Screw Head', ring(at(c, WT), s[12], 6), along(HT), 0, grainOf);
   prism(get, 'Screw Head', ring(c, SH, 4, Math.PI / 4), along(-s[10]), 0, grainOf);
 }
+// A round tube along a path with its own radius at every point (a cabinet pull): ['t', material, [x, y, z, r, ...], [bx, by, bz], sides]
+// (plan ft). b = the unit normal of the plane the path lies in. Shaded smooth; the ends are open, so they belong against a surface.
+function tube(get, mat, flat, b, seg) {
+  const bk = get(mat), B = V(...b), C = [], R = [];
+  for (let i = 0; i + 3 < flat.length; i += 4) { C.push(V(flat[i], flat[i + 1], flat[i + 2])); R.push(flat[i + 3] * F); }
+  const n = C.length, P = [], N = [];
+  for (let i = 0; i < n; i++) {
+    const a = Math.max(0, i - 1), c = Math.min(n - 1, i + 1), T = C[c].clone().sub(C[a]), len = T.length(); T.divideScalar(len);
+    const S = B.clone().cross(T).normalize(), k = (R[c] - R[a]) / len, p = [], q = [];
+    for (let j = 0; j < seg; j++) {
+      const t = (j / seg) * Math.PI * 2, d = S.clone().multiplyScalar(Math.cos(t)).addScaledVector(B, Math.sin(t));
+      p.push(C[i].clone().addScaledVector(d, R[i])); q.push(d.addScaledVector(T, -k).normalize());
+    }
+    P.push(p); N.push(q);
+  }
+  const put = (a, b2, c, na, nb, nc) => {
+    _e1.subVectors(b2, a); _e2.subVectors(c, a);
+    if (_e1.cross(_e2).dot(_n.copy(na).add(nb).add(nc)) >= 0) triN(bk, a, b2, c, [na, nb, nc]); else triN(bk, a, c, b2, [na, nc, nb]);
+  };
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < seg; j++) {
+    const k = (j + 1) % seg;
+    put(P[i][j], P[i + 1][j], P[i + 1][k], N[i][j], N[i + 1][j], N[i + 1][k]); put(P[i][j], P[i + 1][k], P[i][k], N[i][j], N[i + 1][k], N[i][k]);
+  }
+}
 function shape(get, s, grainOf) {
   switch (s[0]) {
     case 'b': hexa(get, boxPts(...s.slice(2, 8)), Array(6).fill(s[1]), grainOf); break;
@@ -295,6 +319,7 @@ function shape(get, s, grainOf) {
     case 'c': cylinder(get, s[1], ...s.slice(2, 8)); break;
     case 'p': prism(get, s[1], s[2], s[3], s[4], grainOf); break;
     case 's': screw(get, s, grainOf); break;
+    case 't': tube(get, s[1], s[2], s[3], s[4]); break;
     default: if (!shape.warned) { shape.warned = true; console.warn(`house.json has a shape kind this house.js does not know (${s[0]}): reload without the cache`); }
   }
 }
