@@ -407,9 +407,9 @@ cabinet_finish_name = "KraftMaid oak shaker, Short Bread finish"
 island_finish = "paint"                  # paint (island_color) | wood (same wood as the other cabinets)
 counter_color = "#ECE8E0"                # ASSUMED light quartz
 hardware_color = "#B8B8B4"               # brushed nickel: faucet, lever handles and appliance handles
-pull_color = "#C9A465"                   # satin brass for the cabinet pulls and the master bath and closet hardware (owner 11/20/2026). The pulls are Amerock Westerly in champagne bronze, which is this colour in the maker's photo (owner 12/23/2026)
+pull_color = "#C9A465"                   # satin brass for the cabinet pulls and the master bath and closet hardware (owner 11/20/2026). The pulls are Amerock Renown in champagne bronze, which is this colour in the maker's photo (owner 12/23/2026)
 island_top = "quartz"                    # quartz: same counter as the rest of the kitchen (owner 11/20/2026, was butcher block) | butcher (edge grain butcher block)
-wide_drawer_pulls = 1                    # one centred 14 in Amerock Westerly BP53726CZ on fronts over 29 in (the owners' redline 11/12, and again 12/23/2026); 2 = a pair of the small ones
+wide_drawer_pulls = 1                    # one centred 13 3/8 in Amerock Renown BP36989CZ on fronts over 29 in (the owners' redline 11/12, and again 12/23/2026); 2 = a pair of the small ones
 upper_bottom = 4.6                       # underside of the uppers on the fridge wall (from elevation)
 tall_height = 8.0                        # top of tall cabinets incl. crown (from elevation)
 oven_face_bottom = 1.22                  # bottom of the wall oven's face above the floor, ft. The drawer below and the doors above fit round it.
