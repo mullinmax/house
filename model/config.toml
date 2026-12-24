@@ -1161,6 +1161,16 @@ upper_in = 82                    # underside of the cubbies (just over the 6'-8"
 pc_in_attic = true               # true: one study supply register, the high return and one low return, and a 2 in cable conduit in the freed stack bay.
                                  # false: the 11/19/2026 layout for about 1 kW of computers in the room (two registers, three returns)
 
+# Walls painted by room, on the drywall itself (make_house.py): every wall that looks into one of these rooms, up to the
+# ceiling. Ceilings stay white. records = painted all over (the range hood's drywall box).
+[wall_paint.living_space]
+label = "main living space"
+name = "Sherwin-Williams Antique White SW 6119"
+color = "#E8DCC6"
+note = "Cream in place of white in the kitchen, dining, family and living rooms and the loft open to them (owner 12/23/2026 mockup). Lighter choice: Sherwin-Williams Creamy SW 7012, #EFE8DB."
+rooms = ["Kitchen", "Dining", "Entry / family", "Living", "Loft"]
+records = ["kitchen.hood"]
+
 # Painted walls (everything else is the default white drywall). faces = [axis, face, side, from, to] like bath_hardware's
 # walls; holes = [axis, face, from, to, z0, z1] left bare (door openings). A thin skin of the paint 1/32 in off the drywall.
 [room_paint.powder]
