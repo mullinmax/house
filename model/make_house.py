@@ -6529,6 +6529,140 @@ print("off the new drywall (in):", ", ".join(f"{i} {dx:+g},{dy:+g}" for i, dx, d
 
 NUDGED = nudge()
 
+# ------------------------------------------------------------------ paint by room, on the drywall itself
+# [wall_paint.<key>] in config.toml: every upright drywall face that looks into one of its rooms takes the colour, up to
+# the ceiling and round the openings, instead of a skin in front of it like [room_paint]. A wall that runs on past the
+# room is cut there, so the next room keeps its own colour. Ceilings stay white.
+PAINT_CUT = 0.02                                               # shorter leftovers than this are not worth a cut
+
+
+def paint_zones(rooms):
+    """[x0, y0, x1, y1, floor] of each named room"""
+    out_ = [(x0, y0, x1, y1, 0.0) for (n, x0, y0, x1, y1) in ROOMS if n in rooms]
+    if "Loft" in rooms:
+        out_.append((*LOFT["rect"], LOFT["floor_height"]))
+    assert len(out_) == len(rooms), f"wall_paint: a room of {rooms} is not in ROOMS"
+    return out_
+
+
+def runs(cuts, look):
+    """[a, b, look at the middle] for each stretch between the cuts, neighbours that look alike joined"""
+    out_ = []
+    for a, b in zip(cuts, cuts[1:]):
+        k = look((a + b) / 2)
+        if out_ and out_[-1][2] == k:
+            out_[-1][1] = b
+        else:
+            out_.append([a, b, k])
+    return out_
+
+
+def cuts_between(lo, hi, marks):
+    return [lo] + sorted(m for m in set(marks) if lo + PAINT_CUT < m < hi - PAINT_CUT) + [hi]
+
+
+def paint_panel(s, pm, zones):
+    """a "w" wall panel, cut along the wall and at the loft floor"""
+    _, mat, fr, v0, v1, zbot, top, holes = s
+    ox, oy, ux, uy, vx, vy = fr
+    ulo, uhi, zhi = min(t[0] for t in top), max(t[2] for t in top), max(max(t[1], t[3]) for t in top)
+
+    def seen(u, z):
+        return any(x0 <= ox + u * ux + v * vx <= x1 and y0 <= oy + u * uy + v * vy <= y1 and z >= fl
+                   for v in (v0 - 0.1, v1 + 0.1) for (x0, y0, x1, y1, fl) in zones)
+
+    k = 0 if ux else 1
+    levels = cuts_between(zbot, zhi, [z_[4] for z_ in zones])
+    out_ = []
+    for a, b, bands in runs(cuts_between(ulo, uhi, [z_[i] for z_ in zones for i in (k, k + 2)]), lambda u: runs(levels, lambda z: seen(u, z))):
+        for za, zb, hit in bands:
+            tops = []
+            for t in top:
+                c0, c1 = max(a, t[0]), min(b, t[2])
+                if c1 - c0 > 1e-6:
+                    zt = [t[1] + (t[3] - t[1]) * (c - t[0]) / (t[2] - t[0]) for c in (c0, c1)]
+                    if zb < zhi:
+                        assert min(zt) >= zb, "wall_paint: the loft floor meets a sloped wall top"
+                        zt = [zb, zb]
+                    tops.append([rnd(c0), rnd(zt[0]), rnd(c1), rnd(zt[1])])
+            hl = [h for h in holes if h[0] < b and h[1] > a]
+            out_.append(["w", pm if hit else mat, fr, v0, v1, rnd(za), tops, hl])
+    return out_
+
+
+HEX_SIDES = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]   # as site/house.js HEX_FACES
+
+
+def paint_solid(s, pm, zones):
+    """a partition ("b" or "x"), cut along its length: only the faces that look into a zone change"""
+    if s[0] == "b":
+        x0, x1, y0, y1, z0, z1 = s[2:8]
+        pts = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+        mats = [s[1]] * 6
+    else:
+        pts = [tuple(s[2][i * 3:i * 3 + 3]) for i in range(8)]
+        mats = list(s[3]) if len(s) > 3 and s[3] else [s[1]] * 6
+    lo, hi = [min(p[k] for p in pts) for k in range(3)], [max(p[k] for p in pts) for k in range(3)]
+    ax = 0 if hi[0] - lo[0] >= hi[1] - lo[1] else 1
+
+    def face_mats(q, ms):
+        c = [sum(p[k] for p in q) / 8 for k in range(3)]
+        out_ = []
+        for f, m in zip(HEX_SIDES, ms):
+            fc = [sum(q[i][k] for i in f) / 4 for k in range(3)]
+            flat = max(range(3), key=lambda k: abs(fc[k] - c[k]) / max(1e-9, hi[k] - lo[k]))
+            if m == "Drywall" and flat < 2:
+                at = list(fc)
+                at[flat] += 0.1 if fc[flat] > c[flat] else -0.1
+                if any(z_[0] <= at[0] <= z_[2] and z_[1] <= at[1] <= z_[3] and at[2] >= z_[4] for z_ in zones):
+                    m = pm
+            out_.append(m)
+        return out_
+
+    cuts = cuts_between(lo[ax], hi[ax], [z_[i] for z_ in zones for i in (ax, ax + 2)])
+    ends = [[all(abs(pts[i][ax] - e) < 1e-6 for i in f) for f in HEX_SIDES] for e in (lo[ax], hi[ax])]   # which side is each end of the wall
+    pieces = []
+    for n, (a, b) in enumerate(zip(cuts, cuts[1:])):
+        q = []
+        for i, p in enumerate(pts):
+            low = abs(p[ax] - lo[ax]) < 1e-6
+            mate = next(o for o in pts if abs(o[ax] - p[ax]) > 1e-6 and abs(o[1 - ax] - p[1 - ax]) < 1e-6 and (o in pts[:4]) == (i < 4))
+            t = ((a if low else b) - p[ax]) / (mate[ax] - p[ax])
+            q.append(tuple(p[k] + (mate[k] - p[k]) * t for k in range(3)))
+        ms = [None if (ends[0][i] and n > 0) or (ends[1][i] and n < len(cuts) - 2) else m for i, m in enumerate(mats)]
+        pieces.append((q, face_mats(q, ms)))
+    if not any(pm in ms for _, ms in pieces):
+        return [s]
+    joined = [pieces[0]]                                       # neighbours painted alike stay one piece
+    for q, ms in pieces[1:]:
+        q0, m0 = joined[-1]
+        if all(x == y for x, y, e0, e1 in zip(m0, ms, *ends) if not (e0 or e1)):
+            joined[-1] = ([p1 if abs(p0[ax] - max(o[ax] for o in q0)) < 1e-6 else p0 for p0, p1 in zip(q0, q)],
+                          [y if e1 else x for x, y, e1 in zip(m0, ms, ends[1])])
+        else:
+            joined.append((q, ms))
+    return [["x", s[1], [rnd(c) for p in q for c in p], ms] for q, ms in joined]
+
+
+for pk, pt in C.get("wall_paint", {}).items():
+    pm, zones, n_ = "Wall Paint " + pk, paint_zones(pt["rooms"]), 0
+    MATERIALS[pm] = dict(color=pt["color"], rough=0.84)
+    for r in RECS:
+        if not any(s[1] == "Drywall" for s in r.get("parts", [])):
+            continue
+        if r["id"] in pt.get("records", []):                   # painted all over (the range hood's drywall box)
+            new = [[s[0], pm, *s[2:]] if s[1] == "Drywall" else s for s in r["parts"]]
+        elif r["kind"] == "ceiling":
+            continue
+        else:
+            new = []
+            for s in r["parts"]:
+                new += (paint_panel(s, pm, zones) if s[0] == "w" else paint_solid(s, pm, zones)) if s[1] == "Drywall" and s[0] in "wxb" else [s]
+        if json.dumps(new) != json.dumps(r["parts"]):
+            r["parts"], n_ = new, n_ + 1
+            r["info"].setdefault("notes", []).append(f"Painted {pt['name']} ({pt['color']}) on the {pt['label']} side. {pt.get('note', '')}".strip())
+    print(f"wall paint {pk}: {n_} walls")
+
 # ------------------------------------------------------------------ write
 # the regraded ground near the buildings (model/grade.py): site/app.js adds dz to the baked Terrain mesh
 sys.path.insert(0, HERE)

@@ -11,3 +11,6 @@
 # The pantry's water bottles stand inside their case wrap, so the pair is never seen. The ray vote on it flipped when the master
 # shower niche split the wall behind the shower into pieces (12/11/2026), nowhere near the pantry.
 ^pantry_goods \(Equip water bottle\) vs pantry_goods \(Equip water case wrap\)$
+# The loft's north wall is two boxes that lap 1/8 in at the attic deck, z 9.98 to 9.99, and only the upper one looks into the
+# loft and takes its cream paint ([wall_paint]). The lap is below the loft floor's finish (z 10.05), so it is never seen.
+^wall\.int\.49 \(Drywall\) vs wall\.int\.49 \(Wall Paint living_space\)$
