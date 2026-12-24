@@ -407,9 +407,9 @@ cabinet_finish_name = "KraftMaid oak shaker, Short Bread finish"
 island_finish = "paint"                  # paint (island_color) | wood (same wood as the other cabinets)
 counter_color = "#ECE8E0"                # ASSUMED light quartz
 hardware_color = "#B8B8B4"               # brushed nickel: faucet, lever handles and appliance handles
-pull_color = "#C9A465"                   # satin brass bar pulls on every kitchen cabinet (owner 11/20/2026; was matte black #1A1A1A from the kitchen designer's 11/19/2026 rendering)
+pull_color = "#C9A465"                   # satin brass for the cabinet pulls and the master bath and closet hardware (owner 11/20/2026). The pulls are Amerock Evolve in champagne bronze, which is this colour in the maker's photo (owner 12/23/2026)
 island_top = "quartz"                    # quartz: same counter as the rest of the kitchen (owner 11/20/2026, was butcher block) | butcher (edge grain butcher block)
-wide_drawer_pulls = 1                    # The owners' redline 11/12: one long pull on wide drawers (2 = Carter drawing)
+wide_drawer_pulls = 1                    # The owners' redline 11/12: one pull on wide drawers (2 = Carter drawing). Evolve stops at 6 15/16 in overall, so it is no longer a long one
 upper_bottom = 4.6                       # underside of the uppers on the fridge wall (from elevation)
 tall_height = 8.0                        # top of tall cabinets incl. crown (from elevation)
 oven_face_bottom = 1.22                  # bottom of the wall oven's face above the floor, ft. The drawer below and the doors above fit round it.
@@ -1130,7 +1130,7 @@ color = "#F1EFEA"                # painted shelves (used when shelf_finish is no
 shelf_finish = "white_oak"       # every shelf, cubby, counter and floating shelf in the house white oak
 drawer_color = "#6D765B"         # Glidden Dark Sage PPG1124-6 (from the owner's swatch picture), drawer banks and their fronts
 drawer_name = "painted Glidden Dark Sage PPG1124-6"
-hardware = "brass"               # rods, brackets and drawer knobs in satin brass (was brushed nickel rods, black knobs)
+hardware = "brass"               # rods, brackets and drawer pulls in satin brass (was brushed nickel rods, black knobs)
 units = [ { id = "west", name = "Closet shelving, west wall", rect = [31.581, 18.4475, 33.581, 22.35], back = "W", kind = "hampers_shelves" } ]
 
 [closet1.east_bay]               # the east bay as a U of built-ins, after the owner's reference photo (12/11/2026) and his changes the same
