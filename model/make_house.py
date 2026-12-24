@@ -200,6 +200,10 @@ def panel(mat, frame, v0, v1, zbot, top, holes):
 
 # ------------------------------------------------------------------ materials (colours as the last Blender export showed them)
 K = C["kitchen"]
+# Amerock finishes for the cabinet pulls: name, colour, part number suffix. Golden champagne is the champagne bronze colour
+# shifted by the difference between the maker's two finish swatches (paler and less red).
+PULL_FINISHES = {"champagne_bronze": ("champagne bronze", "#C9A465", "CZ"), "golden_champagne": ("golden champagne", "#DBC27A", "BBZ")}
+PULL_FINISH = K.get("pull_finish", "golden_champagne")
 MATERIALS = {
     "Stained Concrete": dict(color=MM["floor_color"], color2=MM.get("floor_color_2", "#5A2A1A"), rough=MM.get("floor_gloss", 0.35) + 0.05,
                              canvas="slab", cut_pattern=MM.get("floor_cut_pattern", "diamond"), cut_spacing=MM.get("floor_cut_spacing", 9.0),
@@ -242,13 +246,13 @@ MATERIALS = {
     "Mug Blue": dict(color="#2F5A8A", rough=0.25), "Mug Mustard": dict(color="#C9952B", rough=0.25), "Mug Sage": dict(color="#8FA285", rough=0.25),
     "Mug Terracotta": dict(color="#B4583A", rough=0.25), "Mug Cream": dict(color="#EFE6D2", rough=0.25),
     "Dishware": dict(color="#F2F0EA", rough=0.2),                                                 # plates and mugs in the glass door upper
-    "Cabinet Pull": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=0.45),      # part metal: full metal read dark copper on the small pulls
+    "Cabinet Pull": dict(color=PULL_FINISHES[PULL_FINISH][1], rough=0.32, metal=0.45),      # part metal: full metal read dark copper on the small pulls
     # bathroom faucets, shower trim and toilet hardware. Part metal only: a fully metallic nickel picks up so much of a small warm
     # room that it looked like brass (owner 12/22/2026)
     "Bath Nickel": dict(color="#C6C7C6", rough=0.36, metal=0.45),
-    # the same satin brass for the hall bath's pulls and faucet, part metal for the same reason: full metal went dark copper there
+    # satin brass for the hall bath's faucet and mirror frame, part metal for the same reason: full metal went dark copper there
     "Hall Bath Brass": dict(color="#D2AE62", rough=0.34, metal=0.45),
-    "Bath Brass": dict(color=K.get("pull_color", "#C9A465"), rough=0.32, metal=1.0),       # satin brass bathroom hardware (owner 12/1/2026), same as the pulls
+    "Bath Brass": dict(color=K.get("brass_color", "#C9A465"), rough=0.32, metal=1.0),       # satin brass bathroom hardware (owner 12/1/2026)
     "Butcher Block": dict(color="#FFFFFF", rough=0.5, map=K.get("island_top_map", "butcher_block.jpg"), tile=0.8, grain="long"),   # island top (owner 11/20/2026)
     "Black Metal": dict(color="#151515", rough=0.4, metal=0.6),
     "Aluminum": dict(color="#B9BCBE", rough=0.35, metal=1.0),
@@ -2011,10 +2015,10 @@ UNIT_NAMES = {"blind": "Blind corner base", "door1": "Base cabinet, one door", "
               "roomba": "Drawer over a robot vacuum bay"}
 # Every cabinet pull is the Amerock Renown (owner 12/23/2026, https://www.amerock.com/BP36989CZ; Evolve, Blackrock and Westerly were
 # tried first the same day): a round bar, fullest in the middle, that turns down into round legs on flared round feet.
-# Maker's sizes, mm. Hole spacing -> (projection, bar width at the middle, foot diameter, part number, hole spacing, overall length).
-RENOWN = {128: (30, 14, 16, "BP36795CZ", "5 1/16 in", "5 11/16 in"), 160: (30, 14, 16, "BP36796CZ", "6 5/16 in", "7 in"),
-          320: (33, 17, 19, "BP36989CZ", "12 5/8 in", "13 3/8 in")}
-PULL_FIN = "champagne bronze (satin brass)"
+# Maker's sizes, mm. Hole spacing -> (projection, bar width at the middle, foot diameter, part number without its finish suffix, hole spacing, overall length).
+RENOWN = {128: (30, 14, 16, "BP36795", "5 1/16 in", "5 11/16 in"), 160: (30, 14, 16, "BP36796", "6 5/16 in", "7 in"),
+          320: (33, 17, 19, "BP36989", "12 5/8 in", "13 3/8 in")}
+PULL_FIN, _, PULL_SFX = PULL_FINISHES[PULL_FINISH]
 
 
 def pull_size(w):
@@ -2089,7 +2093,7 @@ def pull(run, uc, zc, length, d, vertical=False, mat=None):
 
 
 def wide_pull_info(r):
-    row = ["Wide drawer pull", f"Amerock Renown {RENOWN[320][3]}, {PULL_FIN}, {RENOWN[320][4]} hole spacing, {RENOWN[320][5]} long"]
+    row = ["Wide drawer pull", f"Amerock Renown {RENOWN[320][3]}{PULL_SFX}, {PULL_FIN}, {RENOWN[320][4]} hole spacing, {RENOWN[320][5]} long"]
     specs = r.get("info", {}).get("specs")
     if specs is not None and row not in specs:
         specs.append(row)
@@ -3154,7 +3158,7 @@ elif HSTYLE == "stainless":
     pucks(HT_ - WT - 0.02, d=0.8)
 elif HSTYLE == "steel":
     SL0, SL1 = HB + 0.33, HT_ + 0.6
-    wr.box("Cabinet Pull", HU0, HU1, HD_ - WT, HD_ + 0.02, HB, HB + 0.1)                                  # satin brass band, like the pulls
+    wr.box("Cabinet Pull", HU0, HU1, HD_ - WT, HD_ + 0.02, HB, HB + 0.1)                                  # metal band in the pulls' finish
     wr.box("Hood Steel", HU0, HU1, HD_ - WT, HD_, HB + 0.1, SL0)
     slab("Hood Steel", HU0, HU1, [(HD_ - WT, SL0), (HD_, SL0), (1.25, SL1), (1.25 - WT, SL1)])
     wr.box("Hood Steel", HU0, HU1, 0, 1.25, SL1 - WT, SL1)                                                # top
@@ -5748,7 +5752,7 @@ def web_vanity(it):
     W = sum(wid)
     gap = ((s1 - s0) - W) / 2                     # side splashes fill what is left of the alcove, if anything
     paintc = {"white_oak": "Cabinet Wood", "short_bread": "Kitchen Oak"}.get(it.get("finish")) or paint(it.get("color", "#2B3A55"), it.get("rough", 0.45))
-    PULL, TOP = {"nickel": "Bath Nickel", "brass": "Hall Bath Brass"}.get(it.get("hardware"), "Cabinet Pull"), "Counter"   # satin brass pulls (owner 12/1/2026)
+    PULL, TOP = "Bath Nickel" if it.get("hardware") == "nickel" else "Cabinet Pull", "Counter"   # the same finish as every other cabinet pull
     FAU = "Hall Bath Brass" if it.get("faucet") == "brass" else "Bath Nickel"                       # faucets brushed nickel (owner 12/1/2026)
 
     def P(u, v):                                  # u from your left as you face the vanity, v out from the wall
@@ -5992,7 +5996,7 @@ def web_wall_cabinet(it):
     B = it["bottom_in"] * I
     s0, s1 = it["at"] - W / 2, it["at"] + W / 2
     M = "Cabinet Wood" if it.get("finish") == "white_oak" else paint(it.get("color", "#8B9CA6"), it.get("rough", 0.45))
-    PULL = {"brass": "Hall Bath Brass", "nickel": "Bath Nickel"}.get(it.get("pulls"), "Dark Bronze")
+    PULL = {"brass": "Cabinet Pull", "nickel": "Bath Nickel"}.get(it.get("pulls"), "Dark Bronze")
     r = RECS[-1]
 
     def P(u, v):                                  # u from your left as you face it, v out from the wall
@@ -6064,7 +6068,7 @@ def wall_cabinet_info(it):
                 specs=[["Size", f"{it['w_in']:g} in wide, {it['h_in']:g} in high, {it['d_in']:g} in deep plus 3/4 in doors"],
                        ["Hung at", f"bottom {it['bottom_in']:g} in, top {it['bottom_in'] + it['h_in']:g} in off the floor"],
                        ["Open shelf", f"{it.get('open_in', 11.4):g} in clear"],
-                       ["Pulls", {"brass": "satin brass", "nickel": "brushed nickel"}.get(it.get("pulls"), "dark bronze") + f", Amerock Renown, {RENOWN[128][4]} hole spacing"]],
+                       ["Pulls", {"brass": PULL_FIN, "nickel": "brushed nickel"}.get(it.get("pulls"), "dark bronze") + f", Amerock Renown, {RENOWN[128][4]} hole spacing"]],
                 notes=list(it.get("notes", [])))
 
 
@@ -6090,9 +6094,9 @@ def vanity_info(it):
     lay = ", ".join(f"{'4 drawers' if s == 'drawers' else 'sink doors'} {w:g} in" for s, w in zip(secs, wid))
     colour = it.get("color_name", "navy")
     notes = list(it.get("notes", []))
-    return dict(model=f"{W:g} in {'double' if sinks > 1 else 'single'} sink Shaker vanity, {colour}, {'brushed nickel' if it.get('hardware') == 'nickel' else 'satin brass'} pulls, white quartz top (style of the Wyndham Beckett; maker ASSUMED)",
+    return dict(model=f"{W:g} in {'double' if sinks > 1 else 'single'} sink Shaker vanity, {colour}, {'brushed nickel' if it.get('hardware') == 'nickel' else PULL_FIN} pulls, white quartz top (style of the Wyndham Beckett; maker ASSUMED)",
                 specs=[["Size", f"{W:g} in wide, 22 in deep, 34 1/2 in to the counter"], ["Layout, left to right", lay],
-                       ["Pulls", f"Amerock Renown, {RENOWN[128][4]} hole spacing, {'satin nickel' if it.get('hardware') == 'nickel' else 'champagne bronze (satin brass)'}"],
+                       ["Pulls", f"Amerock Renown, {RENOWN[128][4]} hole spacing, {'satin nickel' if it.get('hardware') == 'nickel' else PULL_FIN}"],
                        ["Basin", f"{sinks} undermount rectangle, 16 x 12 in" if sinks > 1 else "undermount rectangle, 16 x 12 in"],
                        ["Faucet", "single hole, satin brass (owner 12/22/2026; model ASSUMED)" if it.get("faucet") == "brass" else "single hole, brushed nickel (owner 12/1/2026; model ASSUMED)"]],
                 notes=notes)
