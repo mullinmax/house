@@ -2024,14 +2024,35 @@ def evolve_size(w):
 def evolve(mat, c, along, out, cc=160):
     """one Evolve pull, a single solid. c = plan (x, y, z) on the front's face midway between the screws, along = unit vector
     from screw to screw, out = unit vector out of the front. The leg angle and bar thickness are read off the maker's photos."""
-    mm = 1 / 304.8
     L = EVOLVE_LEN[cc] / 2
     top = [(L, 0), (L - 12, 25)]                                                                  # outside, foot to bar
     under = [(L - 13, 0), (L - 18.5, 12), (L - 24, 17), (L - 42, 19.5)]                           # inside of the leg, then the bar's underside
     prof = top + [(-s, t) for s, t in top[::-1]] + [(-s, t) for s, t in under] + [(0, 20.5)] + under[::-1]
+    pull_solid(mat, c, along, out, prof, 12.7)
+
+
+# Evolve stops at 6 15/16 in, and the owner wants the one pull on each wide drawer "pretty large" (12/23/2026), so those get the
+# Amerock Blackrock in the same finish: the same flat bar on legs that splay toward the front. Hole spacing -> overall length,
+# projection, bar width, foot length (mm) and the maker's page.
+BLACKROCK = {320: (344, 32, 11, 17, "BP55284CZ", "12 5/8 in", "13 9/16 in"), 457: (492, 43, 16, 24, "BP55281CZ", "18 in", "19 3/8 in")}
+WIDE_CC = K.get("wide_drawer_cc_mm", 457)
+
+
+def blackrock(mat, c, along, out, cc):
+    """one long Blackrock pull, placed like evolve(). Leg taper and bar thickness are read off the maker's photos."""
+    full, pr_, w, foot = BLACKROCK[cc][:4]
+    L, tk = full / 2, pr_ * 0.27
+    top = [(L, 0), (L - foot * 0.25, pr_)]
+    under = [(L - foot, 0), (L - foot * 0.85, pr_ - tk)]
+    pull_solid(mat, c, along, out, top + [(-s, t) for s, t in top[::-1]] + [(-s, t) for s, t in under] + under[::-1], w)
+
+
+def pull_solid(mat, c, along, out, prof, w):
+    """a pull from its side profile, (along, out) points in mm, w mm wide"""
+    mm = 1 / 304.8
     across = [along[1] * out[2] - along[2] * out[1], along[2] * out[0] - along[0] * out[2], along[0] * out[1] - along[1] * out[0]]
-    q = [[c[k] + (along[k] * s + out[k] * t - across[k] * 6.35) * mm for k in range(3)] for s, t in prof]
-    prism(mat, q, [v * 12.7 * mm for v in across])
+    q = [[c[k] + (along[k] * s + out[k] * t - across[k] * w / 2) * mm for k in range(3)] for s, t in prof]
+    prism(mat, q, [v * w * mm for v in across])
 
 
 def evolve_on(P, mat, u, v, z, cc=160, vertical=False):
@@ -2081,6 +2102,14 @@ def pull(run, uc, zc, length, d, vertical=False, mat=None):
         run.box(mat, uc - length / 2, uc + length / 2, d, d + 0.07, zc - 0.02, zc + 0.02)
 
 
+def wide_pull_info(r):
+    b = BLACKROCK[WIDE_CC]
+    row = ["Wide drawer pull", f"Amerock Blackrock {b[4]}, champagne bronze, {b[5]} hole spacing, {b[6]} long"]
+    specs = r.get("info", {}).get("specs")
+    if specs is not None and row not in specs:
+        specs.append(row)
+
+
 def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, moves=None):
     """five piece shaker front with a recessed panel and a pull. moves = 'drawer' | 'door' adds a moving part."""
     u0, u1, z0, z1 = u0 + REV, u1 - REV, z0 + REV, z1 - REV
@@ -2115,7 +2144,12 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
         dp = d + FRONT_T
         if kind == "drawer":
             zc = z1 - min(0.25, h / 2) if h > 0.62 else (z0 + z1) / 2
-            if w > 2.4 and K.get("wide_drawer_pulls", 2) == 2:
+            if w > 2.4 and K.get("wide_drawer_pulls", 2) == 1 and WIDE_CC in BLACKROCK:
+                a_, b_ = run.at(0, 0), run.at(1, 0)
+                o_u = run.outward(1)
+                blackrock("Cabinet Pull", (*run.at((u0 + u1) / 2, dp), zc), (b_[0] - a_[0], b_[1] - a_[1], 0), (*o_u, 0), WIDE_CC)
+                wide_pull_info(r)
+            elif w > 2.4 and K.get("wide_drawer_pulls", 2) == 2:
                 pull(run, u0 + w * 0.25, zc, w / 2, dp); pull(run, u0 + w * 0.75, zc, w / 2, dp)
             else:
                 pull(run, (u0 + u1) / 2, zc, w, dp)

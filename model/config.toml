@@ -409,7 +409,8 @@ counter_color = "#ECE8E0"                # ASSUMED light quartz
 hardware_color = "#B8B8B4"               # brushed nickel: faucet, lever handles and appliance handles
 pull_color = "#C9A465"                   # satin brass for the cabinet pulls and the master bath and closet hardware (owner 11/20/2026). The pulls are Amerock Evolve in champagne bronze, which is this colour in the maker's photo (owner 12/23/2026)
 island_top = "quartz"                    # quartz: same counter as the rest of the kitchen (owner 11/20/2026, was butcher block) | butcher (edge grain butcher block)
-wide_drawer_pulls = 1                    # The owners' redline 11/12: one pull on wide drawers (2 = Carter drawing). Evolve stops at 6 15/16 in overall, so it is no longer a long one
+wide_drawer_pulls = 1                    # one centred pull on fronts over 29 in (the owners' redline 11/12, and again 12/23/2026); 2 = a pair of Evolve
+wide_drawer_cc_mm = 457                  # that one pull, "pretty large" (owner 12/23/2026): Amerock Blackrock, 457 (19 3/8 in appliance pull, about as long as the bars it replaces) or 320 (13 9/16 in long, a slimmer bar). 160 = Evolve, 6 15/16 in, the longest it comes
 upper_bottom = 4.6                       # underside of the uppers on the fridge wall (from elevation)
 tall_height = 8.0                        # top of tall cabinets incl. crown (from elevation)
 oven_face_bottom = 1.22                  # bottom of the wall oven's face above the floor, ft. The drawer below and the doors above fit round it.
