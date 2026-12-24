@@ -4593,7 +4593,7 @@ for it in FURN:
     if it.get("type") != "tub" or not it.get("curtain"):
         continue
     cu = it["curtain"]
-    RODM = "Bath Nickel" if cu.get("hardware") == "nickel" else "Bath Brass"
+    RODM = {"nickel": "Bath Nickel", "brass": "Hall Bath Brass"}.get(cu.get("hardware"), "Bath Brass")
     WEB_META["replace_nodes"].append(cu.get("replaces", "tub_glass_panel"))
     x0c, x1c = cu.get("x", [it["x0"], it["x1"]])
     yr, zr = cu.get("y", it["y1"] - 0.12), cu.get("rod_z", 6.6)
@@ -4601,7 +4601,7 @@ for it in FURN:
     MATERIALS[fab].update(rough=0.92)
     rec(f"furniture.{it['id']}.curtain", "furniture", "Shower curtain", "furniture", tog="finish", room=room_at((x0c + x1c) / 2, yr),
         info=dict(model="Fabric shower curtain (cotton or linen look, 72 x 72 in class, colour ASSUMED) on a straight " + ("brushed nickel" if cu.get("hardware") == "nickel" else "satin brass") + " rod, wall to wall",
-                  notes=["Fabric curtain instead of the fixed glass panel (owner, 11/21/2026). Shown drawn most of the way, open at the faucet end."]))
+                  notes=["Fabric curtain instead of the fixed glass panel (owner, 11/21/2026). Shown pushed toward the west end, open at the faucet end."]))
     box(RODM, x0c, x1c, yr - 0.035, yr + 0.035, zr - 0.035, zr + 0.035)
     for xe in (x0c, x1c):                                                           # wall flanges
         cx_ = xe + (0.02 if xe == x0c else -0.02)
@@ -4612,8 +4612,16 @@ for it in FURN:
     xs = [x0c + 0.03 + k * (span - 0.03) / n for k in range(n + 1)]
     pts = [(xx, yr + (amp if k % 2 else -amp) * (0.6 + 0.4 * (k % 3 == 1))) for k, xx in enumerate(xs)]
     zb = cu.get("bottom_z", 1.95)
+    zt_ = zr - 0.12
+    bands, z_ = [], zb                                                              # stripes = [[from, to], ...] ft above the hem, in stripe_color
+    for s0_, s1_ in cu.get("stripes", []):
+        bands += [(fab, z_, zb + s0_), (paint(cu["stripe_color"], 0.92), zb + s0_, zb + s1_)]
+        z_ = zb + s1_
+    bands.append((fab, z_, zt_))
     for k in range(n):
-        thin_panel(fab, pts[k], pts[k + 1], zb, zr - 0.12)
+        for fm_, z0_, z1_ in bands:
+            if z1_ - z0_ > 1e-4:
+                thin_panel(fm_, pts[k], pts[k + 1], z0_, z1_)
     for k in range(0, n + 1, 1):                                                    # rings on the rod
         box(RODM, xs[k] - 0.02, xs[k] + 0.02, yr - 0.05, yr + 0.05, zr - 0.13, zr + 0.06)
 
@@ -4682,42 +4690,46 @@ for it in FURN:
     zr = su.get("rim_z", 1.5)
     zt = zr + su.get("height_in", 76) / 12
     t = su.get("t_in", 0.25) / 12
+    SUBM, TRMM = "Subway Acrylic", "Acrylic Trim"
+    if su.get("color"):                                # a tinted sheet: the relief texture times the colour, edge caps to match
+        SUBM, TRMM = "Subway Acrylic " + su["color"], "Acrylic Trim " + su["color"]
+        MATERIALS[SUBM] = dict(MATERIALS["Subway Acrylic"], color=su["color"])
+    MATERIALS.setdefault(TRMM, dict(color=su.get("color", "#F6F6F3"), rough=0.12))
     g = 0.008                                          # off the drywall, and clear of the paint skins (0.6 to 1.4 mm off it), so neither flickers
     WEB_META["cull"].append(dict(box=[xw - 0.05, yb - 0.1, 0.0, xe + 0.05, yf + 0.1, 9.0], materials=["Tile Wall"]))
     rec(f"furniture.{it['id']}.surround", "furniture", "Tub surround", "furniture", tog="finish", room=room_at((xw + xe) / 2, (yb + yf) / 2),
         info=dict(model=su.get("model", "One piece thermoformed acrylic tub walls, 6 x 3 in subway relief, glossy white"),
                   specs=[["Height", f"{su.get('height_in', 76)} in above the tub rim"], ["Pieces", "back wall and two end walls, interlocking"],
                          ["Joints", "molded soft valleys in the sheet, no grout"]],
-                  notes=["Mockup for the owners to sign off (12/12/2026). Tub length and rim height still to be taped on site; "
+                  notes=su.get("notes", []) + ["Mockup for the owners to sign off (12/12/2026). Tub length and rim height still to be taped on site; "
                          "in the wet zone the window needs a matching acrylic or PVC window trim kit instead of the oak stool and casing."]))
     # the back panel stops g short of the end walls too: flush with them, its ends lay in the plane of the paint skin's back face and flickered
     win = su.get("window")                             # [x0, x1, z0]: the casing's outer edges and its bottom
     if win and win[2] < zt:
         wx0, wx1, wz0 = win
-        box("Subway Acrylic", xw + g, xe - g, yb + g, yb + g + t, zr, wz0)
-        box("Subway Acrylic", xw + g, wx0, yb + g, yb + g + t, wz0, zt)
-        box("Subway Acrylic", wx1, xe - g, yb + g, yb + g + t, wz0, zt)
+        box(SUBM, xw + g, xe - g, yb + g, yb + g + t, zr, wz0)
+        box(SUBM, xw + g, wx0, yb + g, yb + g + t, wz0, zt)
+        box(SUBM, wx1, xe - g, yb + g, yb + g + t, wz0, zt)
     else:
-        box("Subway Acrylic", xw + g, xe - g, yb + g, yb + g + t, zr, zt)
+        box(SUBM, xw + g, xe - g, yb + g, yb + g + t, zr, zt)
     for x0s, x1s in ((xw + g, xw + g + t), (xe - g - t, xe - g)):
-        box("Subway Acrylic", x0s, x1s, yb + g + t, yf, zr, zt)
+        box(SUBM, x0s, x1s, yb + g + t, yf, zr, zt)
     # finished edges (owner 12/13/2026: "missing a trim kit"): a rounded 1 in acrylic edge cap on the top of every
     # panel and down the front edge of both end walls, where the walls stop in the open room
-    MATERIALS.setdefault("Acrylic Trim", dict(color="#F6F6F3", rough=0.12))
     ew, ep = su.get("trim_in", [1.0, 0.375])
     ew, ep = ew / 12, ep / 12
     fx = yb + g + t                                    # back panel face
     tops = [(xw + g, wx0), (wx1, xe - g)] if (win and win[2] < zt) else [(xw + g, xe - g)]
     for a, b in tops:                                  # back wall top, cap faces +y and up
-        half_round("Acrylic Trim", (a, fx - t / 2, zt), (b - a, 0, 0), (0, 1, 0), t + 2 * ep, ep, (0, 0, 1))
+        half_round(TRMM, (a, fx - t / 2, zt), (b - a, 0, 0), (0, 1, 0), t + 2 * ep, ep, (0, 0, 1))
     for xs, nx in ((xw + g + t, 1), (xe - g - t, -1)):
-        half_round("Acrylic Trim", (xs - nx * t / 2, fx, zt), (0, yf - fx, 0), (1, 0, 0), t + 2 * ep, ep, (0, 0, 1))   # end wall top
-        half_round("Acrylic Trim", (xs - nx * t / 2, yf, zr), (0, 0, zt - zr), (1, 0, 0), t + 2 * ep, ep, (0, 1, 0))  # front edge
+        half_round(TRMM, (xs - nx * t / 2, fx, zt), (0, yf - fx, 0), (1, 0, 0), t + 2 * ep, ep, (0, 0, 1))   # end wall top
+        half_round(TRMM, (xs - nx * t / 2, yf, zr), (0, 0, zt - zr), (1, 0, 0), t + 2 * ep, ep, (0, 1, 0))  # front edge
     if win and win[2] < zt:                            # around the window cut: jambs and sill of the window trim kit flange
         wx0, wx1, wz0 = win
         for xs in (wx0, wx1):
-            half_round("Acrylic Trim", (xs, fx, wz0), (0, 0, zt - wz0), (1, 0, 0), ew, ep, (0, 1, 0))
-        half_round("Acrylic Trim", (wx0 - ew / 2, fx, wz0), (wx1 - wx0 + ew, 0, 0), (0, 0, 1), ew, ep, (0, 1, 0))
+            half_round(TRMM, (xs, fx, wz0), (0, 0, zt - wz0), (1, 0, 0), ew, ep, (0, 1, 0))
+        half_round(TRMM, (wx0 - ew / 2, fx, wz0), (wx1 - wx0 + ew, 0, 0), (0, 0, 1), ew, ep, (0, 1, 0))
     hw = su.get("hardware")
     if hw:
         tub_trim(it, su, hw, xe - g - t, xw + g + t)
@@ -5375,6 +5387,85 @@ def web_jute_rug(it):
     lbox("Jute Rug", fr, -it["l"] / 2, it["l"] / 2, -it["w"] / 2, it["w"] / 2, 0.003, 0.033)
 
 
+# Hall bath decor (owner 12/23/2026, from a photo of a blue and white bathroom)
+MATERIALS.update({
+    "Art Mat": dict(color="#F4F1EA", rough=0.9), "Wicker": dict(color="#A9824F", rough=0.9), "Cotton White": dict(color="#EFEAE0", rough=0.95),
+})
+
+
+def plant_pot(x, y, z, h=0.42, spread=0.3, pot="Stoneware", seed=1):
+    """a small potted plant standing at z: round pot and a ball of short leaves"""
+    import random
+    rg = random.Random(seed)
+    cyl(pot, x, y, z, z + h * 0.45, h * 0.2, h * 0.26)
+    for _ in range(46):
+        t, e, L = rg.uniform(0, 2 * math.pi), rg.uniform(0.15, 1.45), spread * rg.uniform(0.6, 1.0)
+        dx, dy, dz = math.cos(t) * math.cos(e) * L, math.sin(t) * math.cos(e) * L, math.sin(e) * L
+        w = 0.035
+        nx, ny = -math.sin(t) * w, math.cos(t) * w
+        b, m, q = (x, y, z + h * 0.45), (x + dx * 0.6, y + dy * 0.6, z + h * 0.45 + dz * 0.75), (x + dx, y + dy, z + h * 0.45 + dz * 0.9)
+        quad("Plant Leaf", [b, (m[0] + nx, m[1] + ny, m[2]), q, (m[0] - nx, m[1] - ny, m[2])])
+
+
+def web_wall_shelves(it):
+    """Floating shelves on the wall face `back`, centred on `at`, tops at tops_in. The things on them are in shelf_decor."""
+    I = 1 / 12
+    W_ = ("x" if it["facing"] in (90, 270) else "y", it["back"], 1 if it["facing"] in (90, 180) else -1)
+    for zt in it["tops_in"]:
+        _hb("Cabinet Wood", W_, it["at"] - it["w_in"] * I / 2, it["at"] + it["w_in"] * I / 2, 0.003, it["d_in"] * I, (zt - it.get("t_in", 1.5)) * I, zt * I)
+
+
+def web_shelf_decor(it):
+    I = 1 / 12
+    W_ = ("x" if it["facing"] in (90, 270) else "y", it["back"], 1 if it["facing"] in (90, 180) else -1)
+    a, (z0, z1, z2) = it["at"], [z * I for z in it["tops_in"]]
+    _hb("Wicker", W_, a - 0.5, a + 0.35, 0.08, 0.55, z0, z0 + 0.36)                         # basket of rolled towels
+    for k in range(4):
+        x, y = _wp(W_, a - 0.39 + k * 0.21, 0.12)
+        q = _wp(W_, 0, 0.5)[0] - _wp(W_, 0, 0.12)[0], _wp(W_, 0, 0.5)[1] - _wp(W_, 0, 0.12)[1]
+        rr = 0.1
+        pts = [(*_wp(W_, a - 0.39 + k * 0.21 + rr * math.cos(2 * math.pi * j / 14), 0.12), z0 + 0.4 + rr * math.sin(2 * math.pi * j / 14)) for j in range(14)]
+        prism("Cotton White", pts, (q[0], q[1], 0.0), True)
+    x, y = _wp(W_, a + 0.75, 0.3); plant_pot(x, y, z0, 0.4, 0.26, seed=3)
+    x, y = _wp(W_, a - 0.75, 0.3); plant_pot(x, y, z1, 0.45, 0.32, seed=5)
+    for k, c in enumerate(("#5E7F98", "#EFEAE0", "#A9BBC7")):                              # folded hand towels
+        _hb(_towel_mat(c), W_, a - 0.05, a + 0.75, 0.08, 0.56, z1 + 0.09 * k, z1 + 0.09 * k + 0.085)
+    x, y = _wp(W_, a + 0.6, 0.3); plant_pot(x, y, z2, 0.5, 0.36, seed=8)
+    x, y = _wp(W_, a - 0.35, 0.3); cyl("Stoneware", x, y, z2, z2 + 0.5, 0.13, 0.09)
+
+
+def web_framed_art(it):
+    """Oak framed prints on a wall: at = centres along the wall, z = centre height, an abstract blue wave under a pale sun"""
+    I = 1 / 12
+    W_ = ("x" if it["facing"] in (90, 270) else "y", it["back"], 1 if it["facing"] in (90, 180) else -1)
+    w, h, f = it["w_in"] * I, it["h_in"] * I, 0.75 * I
+    for n_, a in enumerate(it["at"]):
+        z = it["z"]
+        for a0, a1, z0, z1 in ((a - w / 2, a + w / 2, z - h / 2, z - h / 2 + f), (a - w / 2, a + w / 2, z + h / 2 - f, z + h / 2),
+                               (a - w / 2, a - w / 2 + f, z - h / 2 + f, z + h / 2 - f), (a + w / 2 - f, a + w / 2, z - h / 2 + f, z + h / 2 - f)):
+            _hb("Cabinet Wood", W_, a0, a1, 0.004, 0.075, z0, z1)
+        _hb("Art Mat", W_, a - w / 2 + f, a + w / 2 - f, 0.004, 0.04, z - h / 2 + f, z + h / 2 - f)
+        aw, ah = w / 2 - 0.2, h / 2 - 0.2                                                  # the picture inside the mat
+        for k, c in enumerate(("#A9BBC7", "#7F9BB0", "#5E7F98")):                         # three overlapping swells, front one lowest
+            crest = lambda t: z - ah + ah * (1.05 - 0.36 * k) + 0.055 * math.sin(2 * math.pi * (1.4 * t + 0.31 * k + 0.45 * n_))
+            _ring_seg(paint(c, 0.9), W_, [(a - aw, z - ah), (a + aw, z - ah)] + [(a + aw - 2 * aw * q / 16, crest(1 - q / 16)) for q in range(17)], 0.041 + 0.005 * k, 0.043 + 0.005 * k)
+        sa = a + (0.12 if n_ % 2 == 0 else -0.1)
+        _ring_seg(paint("#D9B98A", 0.9), W_, [(sa + 0.085 * math.cos(2 * math.pi * j / 24), z + ah * 0.55 + 0.085 * math.sin(2 * math.pi * j / 24)) for j in range(24)], 0.041, 0.043)
+
+
+def web_striped_rug(it):
+    """Flat woven runner, l along y: cream with slate stripes across it"""
+    x, y, w, l = it["x"], it["y"], it["w"], it["l"]
+    n = round(l * 12 / 1.5)
+    for k in range(n):
+        slate = (k % 9) in (2, 3, 5)
+        box(_towel_mat(it.get("stripe", "#7F95A6") if slate else it.get("color", "#DDD3C0")), x - w / 2, x + w / 2, y - l / 2 + k * l / n, y - l / 2 + (k + 1) * l / n, 0.003, 0.03)
+
+
+def web_potted_plant(it):
+    plant_pot(it["x"], it["y"], it["z"], it.get("h", 0.6), it.get("spread", 0.4), seed=it.get("seed", 1))
+
+
 MATERIALS.update({
     "Cognac Leather": dict(color="#8A4B2E", rough=0.42),
     "Leather Stitch": dict(color="#5C2F1C", rough=0.6),
@@ -5786,14 +5877,28 @@ def web_vanity(it):
                     evolve_on(P, PULL, pu, VD, zz1 - 5.0 * I, 128, vertical=True)
         u += w
     vb(paintc, 0, W, VF, VF + 0.1 * I, zf1, ZC); vb(paintc, 0, W, VF, VF + 0.1 * I, FOOT, zf0)   # top and bottom rails
-    # mirror over the sink(s): thin black frame
+    # mirror over the sink(s): thin frame, black or brass, square or with rounded corners
     mr = it.get("mirror")
     if mr:
         mc = mr.get("center_in")
         mc = mc * I if mc is not None else (sum((h0 + h1) / 2 for h0, h1 in holes) / len(holes) if len(holes) == 1 else W / 2)
         mw, mh, mz = mr["w"], mr["h"], mr.get("bottom", 3.5)
-        vb("Black Metal", mc - mw / 2, mc + mw / 2, 0, 0.75 * I, mz, mz + mh)
-        vb("Vanity Mirror", mc - mw / 2 + 0.75 * I, mc + mw / 2 - 0.75 * I, 0.75 * I, 0.8 * I, mz + 0.75 * I, mz + mh - 0.75 * I)
+        FRM = "Hall Bath Brass" if mr.get("frame") == "brass" else "Black Metal"
+        if mr.get("radius_in"):                   # rounded corners (hall bath)
+            def rounded(mat, e, rad, v0, v1):     # a rounded rectangle, e in from the frame's outside, pushed from v0 to v1 off the wall
+                pts = []
+                for sx, sz, t0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+                    for q in range(9):
+                        t = math.radians(t0 + q * 90 / 8)
+                        pts.append((*P(mc + sx * (mw / 2 - e - rad) + rad * math.cos(t), v0), mz + mh / 2 + sz * (mh / 2 - e - rad) + rad * math.sin(t)))
+                o, q_ = P(0, v0), P(0, v1)
+                prism(mat, pts if fc in (90, 180) else pts[::-1], (q_[0] - o[0], q_[1] - o[1], 0.0))
+            RD = mr["radius_in"] * I
+            rounded(FRM, 0, RD, 0, 0.75 * I)
+            rounded("Vanity Mirror", 0.6 * I, RD - 0.6 * I, 0.75 * I, 0.8 * I)
+        else:
+            vb(FRM, mc - mw / 2, mc + mw / 2, 0, 0.75 * I, mz, mz + mh)
+            vb("Vanity Mirror", mc - mw / 2 + 0.75 * I, mc + mw / 2 - 0.75 * I, 0.75 * I, 0.8 * I, mz + 0.75 * I, mz + mh - 0.75 * I)
     # the baked vanity, faucet and mirror make way
     for c in it.get("cull", []):
         WEB_META["cull"].append(dict(box=c, materials=["Cabinet Wood", "Counter", "Porcelain", "Brushed Nickel", "Black Glass", "Enamel White",
@@ -5819,7 +5924,7 @@ def web_toilet(it):
         box(mat, p[0], q[0], p[1], q[1], z0, z1)
 
     PC = "Sink Porcelain"
-    HWM = "Bath Nickel" if it.get("hardware") == "nickel" else "Bath Brass"
+    HWM = {"nickel": "Bath Nickel", "brass": "Hall Bath Brass"}.get(it.get("hardware"), "Bath Brass")
     # tank and lid
     tb(PC, -10 * I, 10 * I, 1.0 * I, 8.5 * I, 15 * I, 29.5 * I)
     tb(PC, -10.4 * I, 10.4 * I, 0.7 * I, 8.9 * I, 29.5 * I, 30.6 * I)
@@ -6007,7 +6112,7 @@ HW_MODEL = {"towel_bar": "24 in towel bar, satin brass, round posts", "towel_rin
 for hw in FU.get("bath_hardware", []):
     W_, a, z, k_ = hw["wall"], hw["at"], hw["z"], hw["kind"]
     nk_ = hw.get("hardware") == "nickel"
-    HWM_ = "Bath Nickel" if nk_ else BB_
+    HWM_ = {"nickel": "Bath Nickel", "brass": "Hall Bath Brass"}.get(hw.get("hardware"), BB_)
     rec(f"bath.hw.{hw['id']}", "furniture", HW_NAMES[k_], "furniture", room=hw.get("room") or room_at(*_wp(W_, a, 0.5)), tog="finish",
         info=dict(model=HW_MODEL[k_].replace("satin brass", "brushed nickel" if nk_ else "satin brass") + f" (maker ASSUMED; finish per the owner {'12/22/2026' if nk_ else '12/1/2026'})", notes=[hw.get("note", "")] if hw.get("note") else []))
     if k_ == "towel_bar":
@@ -6050,6 +6155,8 @@ for hw in FU.get("bath_hardware", []):
             w_ = hw.get("len_in", 24) / 12 - 0.35
             _hb(tm, W_, a - w_ / 2, a + w_ / 2, 0.16, 0.195, z - 1.55, z + 0.03)          # back half, longer
             _hb(tm, W_, a - w_ / 2, a + w_ / 2, 0.255, 0.29, z - 1.25, z + 0.03)          # front half
+            for s0_, s1_ in hw.get("towel_stripes", []):                                  # woven bands, ft above the front hem
+                _hb(_towel_mat(hw["stripe_color"]), W_, a - w_ / 2 - 0.002, a + w_ / 2 + 0.002, 0.253, 0.293, z - 1.25 + s0_, z - 1.25 + s1_)
             _hb(tm, W_, a - w_ / 2, a + w_ / 2, 0.16, 0.29, z + 0.025, z + 0.06)          # fold over the bar
         else:
             zb = z - 0.36 - 0.255 + 0.02                                                # resting on the inside of the ring's bottom
@@ -6112,9 +6219,15 @@ WEB_BUILD = {"bed": web_bed, "nightstand": web_nightstand, "table_lamp": web_tab
              "l_desk": web_l_desk, "office_chair": web_office_chair, "towel_warmer": web_towel_warmer, "bench": web_bench,
              "tv_console": web_tv_console, "l_couch": web_l_couch, "recliner_set": web_recliner_set, "dining_table": web_dining_table, "dining_chair": web_dining_chair,
              "fruit_bowl": web_fruit_bowl, "jute_rug": web_jute_rug,
-             "bar_stool": web_bar_stool, "seated_person": web_seated_person, "vanity": web_vanity, "toilet": web_toilet, "wall_cabinet": web_wall_cabinet}
+             "bar_stool": web_bar_stool, "seated_person": web_seated_person, "vanity": web_vanity, "toilet": web_toilet, "wall_cabinet": web_wall_cabinet,
+             "wall_shelves": web_wall_shelves, "shelf_decor": web_shelf_decor, "framed_art": web_framed_art, "striped_rug": web_striped_rug, "potted_plant": web_potted_plant}
 WEB_INFO = {
     "vanity": vanity_info,
+    "wall_shelves": lambda it: dict(model=f"{len(it['tops_in'])} floating shelves, clear white oak like the trim", specs=[["Size", f"{it['w_in']:g} in wide, {it['d_in']:g} in deep"], ["Tops at", ", ".join(f"{z:g} in" for z in it["tops_in"])]], notes=list(it.get("notes", []))),
+    "shelf_decor": lambda it: dict(model="Basket, towels and plants (decor)"),
+    "framed_art": lambda it: dict(model=f"Framed prints, {it['w_in']:g} x {it['h_in']:g} in, white oak frames (placeholder art)", notes=list(it.get("notes", []))),
+    "striped_rug": lambda it: dict(model=f"Flat woven runner, {it['w'] * 12:g} x {it['l'] * 12:g} in, cream with slate blue stripes (ASSUMED)"),
+    "potted_plant": lambda it: dict(model="Potted plant (decor)"),
     "wall_cabinet": wall_cabinet_info,
     "toilet": lambda it: dict(model="Two piece toilet, elongated bowl, comfort height (model ASSUMED)", specs=[["Bowl", "elongated, about 30 in from the wall to the front"], ["Seat", "about 17 in high"], ["Rough-in", "12 in (ASSUMED)"], ["Lever and hinges", "brushed nickel" if it.get("hardware") == "nickel" else "satin brass"]], notes=["Every toilet in the house has an elongated bowl (owner 11/27/2026)."]),
     "dining_table": lambda it: dict(model=f"Shaker style solid maple dining table, honey finish, {round(it.get('l', 7.0) * 12)} x {round(it.get('w', 40 / 12) * 12)} in, {round(it.get('h', 2.5) * 12)} in high (style from the owner's reference photo; maker and size ASSUMED)",
@@ -6163,9 +6276,10 @@ WEB_INFO = {
 }
 # Bolted down pieces show with the cabinets and trim, not with Belongings (owner, 11/20/2026: anything bolted down is
 # not a belonging).
-BUILT_IN = {"bench", "towel_warmer", "vanity", "toilet", "wall_cabinet"}
+BUILT_IN = {"bench", "wall_shelves", "towel_warmer", "vanity", "toilet", "wall_cabinet"}
 WEB_NAMES = {"bench": "Hall tree bench", "bed": "Queen bed", "nightstand": "Nightstand", "table_lamp": "Table lamp", "desk_lamp": "Desk lamp", "l_desk": "L-shaped standing desk", "office_chair": "Office chair", "towel_warmer": "Towel warmer", "tv_console": "TV console", "l_couch": "L sectional couch", "recliner_set": "Reclining couch",
-             "dining_table": "Dining table", "dining_chair": "Dining chair", "fruit_bowl": "Fruit bowl", "jute_rug": "Dining rug", "bar_stool": "Counter stool", "seated_person": "Seated person, 6 ft (mockup)", "vanity": "Vanity", "toilet": "Toilet", "wall_cabinet": "Cabinet over the toilet"}
+             "dining_table": "Dining table", "dining_chair": "Dining chair", "fruit_bowl": "Fruit bowl", "jute_rug": "Dining rug", "bar_stool": "Counter stool", "seated_person": "Seated person, 6 ft (mockup)", "vanity": "Vanity", "toilet": "Toilet", "wall_cabinet": "Cabinet over the toilet",
+             "wall_shelves": "Open shelves over the toilet", "shelf_decor": "Shelf decor", "framed_art": "Framed prints", "striped_rug": "Bath rug", "potted_plant": "Potted plant"}
 for it in FURN:
     if it.get("moved_from"):
         ox, oy, of = it["moved_from"]
