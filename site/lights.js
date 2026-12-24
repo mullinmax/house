@@ -77,6 +77,7 @@ const SHP = 32;                    // cube face size of a room's bounce probe: n
 // (doors, fixtures and glass left out). 16 bit depth: about 3 mm steps at 3 m, 2 cm at 8 m with this near plane.
 const SH_TILE = 128, SH_COLS = 24, SH_SIZE = SH_TILE * SH_COLS, SH_G = 1.04, SH_NEAR = 0.08, SH_FAR = 30;
 const SH_BLEND = 1.4;              // metres from an opening over which two rooms' bounce blend
+const REFL_FADE = 2.5;             // metres past an opening over which the viewer's room's reflections fade out in the next room
 
 // ---- plan feet geometry of the house (model/config.toml, house.json): ceilings and the rooms' fences
 const NORTH = [9.1624, 0.5417, 0.318338];     // vaulted ceiling north of the clerestory wall: z = z0 + s (y - y0)
@@ -334,7 +335,24 @@ const MIX = /* glsl */`
   } else { iblIrradiance *= uMix.w * uLoc.x; irradiance *= uLoc.x; }
   #endif
   #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
-  radiance *= lIndoor ? (lInProbe ? uMix.z : 0.0) : uMix.w * uLoc.x;
+  // Reflections come from the probe of the room the viewer stands in. They used to stop dead at that room's edge: a
+  // glossy floor carried the room's reflection up to the doorway and none beyond it, a hard line across the floor
+  // (owner, 12/23/2026). Past an opening they now fade out over the first ${REFL_FADE.toFixed(1)} m of the next room, as far as its
+  // door is open.
+  float lRf = lInProbe ? 1.0 : 0.0;
+  if (lIndoor && !lInProbe && lZone >= 0 && uProbe >= 0 && uMix.z > 0.0) {
+    for (int j = 0; j < 12; j++) {
+      if (j >= int(uPR[lZone].y)) break;
+      int q = ${PROW} + int(uPR[lZone].x) + j;
+      vec4 pz = lTx(3, q);
+      if (pz.z < 0.01 || int(pz.x) != uProbe) continue;
+      vec4 c = lTx(0, q), u = lTx(1, q), v = lTx(2, q);
+      vec3 rel = lwp - c.xyz;
+      rel -= u.xyz * clamp(dot(rel, u.xyz), -u.w, u.w) + v.xyz * clamp(dot(rel, v.xyz), -v.w, v.w);
+      lRf = max(lRf, min(pz.z * 2.0, 1.0) * (1.0 - smoothstep(0.0, ${REFL_FADE.toFixed(2)}, length(rel))));
+    }
+  }
+  radiance *= lIndoor ? lRf * uMix.z : uMix.w * uLoc.x;
   #ifdef STANDARD
   // matte paint and plaster: the probe's split sum still gives a grazing sheen, damp it on rough surfaces
   radiance *= mix(1.0, uTune.y, smoothstep(0.55, 0.85, material.roughness));
