@@ -2009,42 +2009,39 @@ UNIT_NAMES = {"blind": "Blind corner base", "door1": "Base cabinet, one door", "
               "tray": "Tray divider base", "beverage": "Beverage fridge bay", "panel": "End panel", "drawer_tall": "Tall utensil drawer",
               "pullout_drawer": "Drawer over a sheet pan pullout", "lazy_susan": "Lazy Susan corner base",
               "roomba": "Drawer over a robot vacuum bay"}
-# Every cabinet pull is the Amerock Evolve (owner 12/23/2026, BP37073CZ, https://www.amerock.com/BP37073CZ): a flat 1/2 in bar on
-# two legs that splay out to the drawer front, 1 in proud of it. Sizes from the maker's page: hole spacing -> overall length, mm.
-EVOLVE_LEN = {76: 92, 96: 112, 128: 144, 160: 176}       # 76 and 96: overall length ASSUMED from the same 16 mm the other two add
-EVOLVE_NAME = "Amerock Evolve, champagne bronze (satin brass)"
-EVOLVE_CC = {76: "3 in", 96: "3 3/4 in", 128: "5 1/16 in", 160: "6 5/16 in"}
+# Every cabinet pull is the Amerock Westerly, small and large (owner 12/23/2026, https://www.amerock.com/BP53726CZ; Evolve and a
+# long Blackrock were tried first the same day): a flat, slightly bowed bar on square legs, each on a
+# flat foot. Maker's sizes, mm. Hole spacing -> (overall length, projection, bar width, foot length, foot width, part number, words).
+# Bar width is 11 on the maker's page for the long one; the page lists wider than the foot on the small ones, so 10 there is ASSUMED.
+WESTERLY = {128: (159, 33, 10, 22, 14, "BP53721CZ", "5 1/16 in"), 160: (192, 35, 10, 22, 14, "BP53722CZ", "6 5/16 in"),
+            320: (356, 41, 11, 27, 17, "BP53726CZ", "12 5/8 in")}
+PULL_FIN = "champagne bronze (satin brass)"
 
 
-def evolve_size(w):
-    """hole spacing (mm) for a front w ft wide: the 6 5/16 in one the owner linked, a shorter one only where it would crowd the front"""
-    return 160 if w >= 0.95 else 128 if w >= 0.7 else 96 if w >= 0.55 else 76
+def westerly_size(w):
+    """hole spacing (mm) for an ordinary front w ft wide; the wide kitchen drawers take the 320 one"""
+    return 160 if w >= 0.95 else 128
 
 
-def evolve(mat, c, along, out, cc=160):
-    """one Evolve pull, a single solid. c = plan (x, y, z) on the front's face midway between the screws, along = unit vector
-    from screw to screw, out = unit vector out of the front. The leg angle and bar thickness are read off the maker's photos."""
-    L = EVOLVE_LEN[cc] / 2
-    top = [(L, 0), (L - 12, 25)]                                                                  # outside, foot to bar
-    under = [(L - 13, 0), (L - 18.5, 12), (L - 24, 17), (L - 42, 19.5)]                           # inside of the leg, then the bar's underside
-    prof = top + [(-s, t) for s, t in top[::-1]] + [(-s, t) for s, t in under] + [(0, 20.5)] + under[::-1]
-    pull_solid(mat, c, along, out, prof, 12.7)
-
-
-# Evolve stops at 6 15/16 in, and the owner wants the one pull on each wide drawer "pretty large" (12/23/2026), so those get the
-# Amerock Blackrock in the same finish: the same flat bar on legs that splay toward the front. Hole spacing -> overall length,
-# projection, bar width, foot length (mm) and the maker's page.
-BLACKROCK = {320: (344, 32, 11, 17, "BP55284CZ", "12 5/8 in", "13 9/16 in"), 457: (492, 43, 16, 24, "BP55281CZ", "18 in", "19 3/8 in")}
-WIDE_CC = K.get("wide_drawer_cc_mm", 457)
-
-
-def blackrock(mat, c, along, out, cc):
-    """one long Blackrock pull, placed like evolve(). Leg taper and bar thickness are read off the maker's photos."""
-    full, pr_, w, foot = BLACKROCK[cc][:4]
-    L, tk = full / 2, pr_ * 0.27
-    top = [(L, 0), (L - foot * 0.25, pr_)]
-    under = [(L - foot, 0), (L - foot * 0.85, pr_ - tk)]
-    pull_solid(mat, c, along, out, top + [(-s, t) for s, t in top[::-1]] + [(-s, t) for s, t in under] + under[::-1], w)
+def westerly(mat, c, along, out, cc=160):
+    """one Westerly pull: the bar and legs as one solid, plus two feet. c = plan (x, y, z) on the front's face midway between the
+    screws, along = unit vector from screw to screw, out = unit vector out of the front. The bow, leg and bar thickness are read
+    off the maker's photos."""
+    full, pr_, w, foot, fw = WESTERLY[cc][:5]
+    L, FT = full / 2, 3.5
+    a = L - foot                                                # inner end of the foot, where the leg stands
+    bow, tk, leg = pr_ * 0.13, pr_ * 0.21, foot * 0.45
+    e = pr_ - bow                                               # height of the bar where it meets the leg
+    n = 6
+    arc = lambda s_: bow * (1 - (s_ / a) ** 2)                  # gentle bow, highest in the middle
+    half = [(a + leg + 3, FT), (a + leg, FT + 5), (a + leg, e - 4), (a + leg - 1.5, e - 1), (a + leg - 4, e)]
+    top = [(a * k / n, e + arc(a * k / n)) for k in range(n - 1, -n, -1)]
+    under = [(a * k / n * 0.98, e - tk + arc(a * k / n)) for k in range(-n + 1, n)]
+    inner = [(a + 1, e - tk - 3), (a + 1, FT)]
+    pull_solid(mat, c, along, out, half + top + [(-s_, t) for s_, t in half[::-1]] + [(-s_, t) for s_, t in inner[::-1]] + under + inner, w)
+    for sg in (-1, 1):
+        x0, x1 = sorted((sg * a, sg * L))
+        pull_solid(mat, c, along, out, [(x1, 0), (x1, FT), (x0, FT), (x0, 0)], fw)
 
 
 def pull_solid(mat, c, along, out, prof, w):
@@ -2055,13 +2052,13 @@ def pull_solid(mat, c, along, out, prof, w):
     prism(mat, q, [v * w * mm for v in across])
 
 
-def evolve_on(P, mat, u, v, z, cc=160, vertical=False):
-    """an Evolve pull through a cabinet's own P(u, v) -> plan (x, y): centred at u along the front, v = the front's face"""
+def westerly_on(P, mat, u, v, z, cc=160, vertical=False):
+    """a Westerly pull through a cabinet's own P(u, v) -> plan (x, y): centred at u along the front, v = the front's face"""
     p, a, b = P(u, v), P(u + 1, v), P(u, v + 1)
-    evolve(mat, (p[0], p[1], z), (0, 0, 1) if vertical else (a[0] - p[0], a[1] - p[1], 0), (b[0] - p[0], b[1] - p[1], 0), cc)
+    westerly(mat, (p[0], p[1], z), (0, 0, 1) if vertical else (a[0] - p[0], a[1] - p[1], 0), (b[0] - p[0], b[1] - p[1], 0), cc)
 
 
-PULL_NAME = K.get("pull_name", EVOLVE_NAME + " pulls, 6 5/16 in hole spacing (shorter on narrow drawers)")
+PULL_NAME = K.get("pull_name", f"Amerock Westerly pulls, {PULL_FIN}, {WESTERLY[160][6]} hole spacing (shorter on narrow drawers)")
 ISLAND_TOP = "Butcher Block" if K.get("island_top", "butcher") == "butcher" else "Counter"
 ISLAND_TOP_NAME = ("Edge grain butcher block, 1 1/2 in staves, oiled (species TBD)" if ISLAND_TOP == "Butcher Block"
                    else f"Quartz {K['counter_color']} (ASSUMED light quartz)")
@@ -2091,10 +2088,10 @@ class Run:
 
 
 def pull(run, uc, zc, length, d, vertical=False, mat=None):
-    """a pull on a kitchen front. Cabinets get the Evolve in the size that suits a front `length` ft wide; appliances pass
+    """a pull on a kitchen front. Cabinets get the Westerly in the size that suits a front `length` ft wide; appliances pass
     their own metal and get a plain bar that long."""
     if mat is None:
-        evolve_on(run.at, "Cabinet Pull", uc, d, zc, evolve_size(length), vertical)
+        westerly_on(run.at, "Cabinet Pull", uc, d, zc, westerly_size(length), vertical)
         return
     if vertical:
         run.box(mat, uc - 0.02, uc + 0.02, d, d + 0.07, zc - length / 2, zc + length / 2)
@@ -2103,8 +2100,7 @@ def pull(run, uc, zc, length, d, vertical=False, mat=None):
 
 
 def wide_pull_info(r):
-    b = BLACKROCK[WIDE_CC]
-    row = ["Wide drawer pull", f"Amerock Blackrock {b[4]}, champagne bronze, {b[5]} hole spacing, {b[6]} long"]
+    row = ["Wide drawer pull", f"Amerock Westerly {WESTERLY[320][5]}, {PULL_FIN}, {WESTERLY[320][6]} hole spacing, 14 in long"]
     specs = r.get("info", {}).get("specs")
     if specs is not None and row not in specs:
         specs.append(row)
@@ -2144,10 +2140,8 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
         dp = d + FRONT_T
         if kind == "drawer":
             zc = z1 - min(0.25, h / 2) if h > 0.62 else (z0 + z1) / 2
-            if w > 2.4 and K.get("wide_drawer_pulls", 2) == 1 and WIDE_CC in BLACKROCK:
-                a_, b_ = run.at(0, 0), run.at(1, 0)
-                o_u = run.outward(1)
-                blackrock("Cabinet Pull", (*run.at((u0 + u1) / 2, dp), zc), (b_[0] - a_[0], b_[1] - a_[1], 0), (*o_u, 0), WIDE_CC)
+            if w > 2.4 and K.get("wide_drawer_pulls", 2) == 1:
+                westerly_on(run.at, "Cabinet Pull", (u0 + u1) / 2, dp, zc, 320)
                 wide_pull_info(r)
             elif w > 2.4 and K.get("wide_drawer_pulls", 2) == 2:
                 pull(run, u0 + w * 0.25, zc, w / 2, dp); pull(run, u0 + w * 0.75, zc, w / 2, dp)
@@ -4859,7 +4853,7 @@ if CL1.get("enabled"):
         CORNER_Z = [CT + (k + 1) * (ZU - CT) / (EB.get("corner_shelves", 0) + 1) - 0.05 for k in range(EB.get("corner_shelves", 0))]
         xf = bx1 - HZ                                           # the drawers stop where the east wall's long clothes hang in front of the bank
         r_b = rec("closet1.bay_base", "furniture", "Closet drawers and counter", "furniture", tog="finish", room="Closet 1",
-            info=dict(model=f"Built-in drawer banks, {CL1.get('drawer_name', 'painted')}, white oak counter, {EVOLVE_NAME if CL1.get('hardware') == 'brass' else 'black'} pulls: {ftin(BD)} deep under a {ftin(CT)} counter on the north and south walls, wall to wall",
+            info=dict(model=f"Built-in drawer banks, {CL1.get('drawer_name', 'painted')}, white oak counter, {'Amerock Westerly, ' + PULL_FIN if CL1.get('hardware') == 'brass' else 'black'} pulls: {ftin(BD)} deep under a {ftin(CT)} counter on the north and south walls, wall to wall",
                       specs=[["Drawers", f"four in each bank (two wide, two high), {ftin((xf - bx0 - 0.06) / 2)} wide, pulling out {ftin(PULL)}"],
                              ["East end of each bank", f"open shelves for the last {ftin(HZ)}, and floating shelves up the corner above the counter to rod level, open to the west and to the room"],
                              ["Floor between the banks", f"{ftin(by1 - by0 - 2 * BD)}; {ftin(by1 - by0 - 2 * BD - PULL)} with one drawer out, {ftin(by1 - by0 - 2 * BD - 2 * PULL)} with two facing drawers out"]],
@@ -4887,7 +4881,7 @@ if CL1.get("enabled"):
                     tgt = op(r_b, f"closet1.bay_base.drawer{'N' if sgn > 0 else 'S'}{c}{r_}", "Drawer", "drawer", ((dx0 + dx1) / 2, yf, (dz0 + dz1) / 2), slide=(0, sgn * PULL, 0))["parts"]
                     with into(tgt):
                         box(dr_, dx0, dx1, yf, yw + sgn * BD, dz0, dz1)                      # drawer front
-                        evolve("Cabinet Pull" if CL1.get("hardware") == "brass" else "Black Metal", ((dx0 + dx1) / 2, yw + sgn * BD, (dz0 + dz1) / 2), (1, 0, 0), (0, sgn, 0), evolve_size(dx1 - dx0))
+                        westerly("Cabinet Pull" if CL1.get("hardware") == "brass" else "Black Metal", ((dx0 + dx1) / 2, yw + sgn * BD, (dz0 + dz1) / 2), (1, 0, 0), (0, sgn, 0), westerly_size(dx1 - dx0))
                         yb_ = yw + sgn * 0.1                                                 # the drawer box behind the front
                         box("Cabinet Wood", dx0 + 0.06, dx0 + 0.1, yb_, yf - sgn * 0.005, dz0 + 0.06, dz1 - 0.1)
                         box("Cabinet Wood", dx1 - 0.1, dx1 - 0.06, yb_, yf - sgn * 0.005, dz0 + 0.06, dz1 - 0.1)
@@ -5150,7 +5144,7 @@ def web_bench(it):
                                      (a0, a1, (dz0 + dz1) / 2 - st_ / 2, (dz0 + dz1) / 2 + st_ / 2)):
                 L(M, p0, p1, d - 0.04, d - 0.005, q0, q1)                                              # stiles, rails and a mid rail
             ku = a1 - 0.12 if cab_left else a0 + 0.12
-            evolve_on(fr, "Cabinet Pull", ku, d - 0.005, 3.45, 160, vertical=True)
+            westerly_on(fr, "Cabinet Pull", ku, d - 0.005, 3.45, 160, vertical=True)
     # ---- lidded bins in the cubbies (belongings, so they go with that layer)
     nb = int(it.get("bins_per_cubby", 2))
     if nb:
@@ -5661,7 +5655,7 @@ def web_vanity_carla(it):
         with into(tgt):
             vb(oak, a0 + GP, a1 - GP, VF, VD, z0 + GP, z1 - GP)          # slab front
             cu, cz = (a0 + a1) / 2, z1 - 1.4 * I                       # pull near the top edge (spec sheet)
-            evolve_on(P, PULL, cu, VD, cz, evolve_size(a1 - a0))
+            westerly_on(P, PULL, cu, VD, cz, westerly_size(a1 - a0))
             b0, b1, bz0, bz1 = a0 + 0.6 * I, a1 - 0.6 * I, z0 + 0.6 * I, z1 - 1.0 * I
             bf, bb, t = VF - 0.05 * I, VF - depth, 0.5 * I
             vb("Cabinet Wood", b0, b1, bb, bb + t, bz0, bz1)
@@ -5706,7 +5700,7 @@ def web_vanity_carla(it):
             with into(o_["parts"]):
                 vb(oak, d0g, d1g, VF, VD, zz0, zz1)
                 pu = (d1g - 1.2 * I) if side == 1 else (d0g + 1.2 * I)
-                evolve_on(P, PULL, pu, VD, zz1 - 5.5 * I, 160, vertical=True)     # upper part of the door (photo)
+                westerly_on(P, PULL, pu, VD, zz1 - 5.5 * I, 160, vertical=True)     # upper part of the door (photo)
         sinks.append(SC if k == 0 else WT - SC)
     # the top: two halves meeting in the middle, each with an integral rectangular bowl
     for k, hc in enumerate(sinks):
@@ -5875,7 +5869,7 @@ def web_vanity(it):
             tgt = op(r, f"{r['id']}.drawer{nd[0]}", "Drawer", "drawer", (x, y, (z0 + z1) / 2), slide=(sx, sy, 0))["parts"]
         with into(tgt):
             vb(paintc, a0 + GP, a1 - GP, VF, VD, z0 + GP, z1 - GP)       # slab drawer front
-            evolve_on(P, PULL, (a0 + a1) / 2, VD, (z0 + z1) / 2, 128)    # one size on the whole vanity
+            westerly_on(P, PULL, (a0 + a1) / 2, VD, (z0 + z1) / 2, 128)    # one size on the whole vanity
             if moving:                                   # white oak drawer box behind the front, clear of the case
                 b0, b1, bz0, bz1 = a0 + 0.5 * I, a1 - 0.5 * I, z0 + 0.6 * I, z1 - 1.0 * I
                 bf, bb, t = VF - 0.05 * I, VF - 17 * I, 0.5 * I
@@ -5908,7 +5902,7 @@ def web_vanity(it):
                     vb(paintc, d0g, d0g + R, VD - 0.25 * I, VD, zz0, zz1); vb(paintc, d1g - R, d1g, VD - 0.25 * I, VD, zz0, zz1)
                     vb(paintc, d0g + R, d1g - R, VD - 0.25 * I, VD, zz1 - R, zz1); vb(paintc, d0g + R, d1g - R, VD - 0.25 * I, VD, zz0, zz0 + R)
                     pu = (d1g - 1.3 * I) if side == 1 else (d0g + 1.3 * I)
-                    evolve_on(P, PULL, pu, VD, zz1 - 5.0 * I, 128, vertical=True)
+                    westerly_on(P, PULL, pu, VD, zz1 - 5.0 * I, 128, vertical=True)
         u += w
     vb(paintc, 0, W, VF, VF + 0.1 * I, zf1, ZC); vb(paintc, 0, W, VF, VF + 0.1 * I, FOOT, zf0)   # top and bottom rails
     # mirror over the sink(s): thin frame, black or brass, square or with rounded corners
@@ -6069,7 +6063,7 @@ def web_wall_cabinet(it):
             cb(M, d0, d0 + R, VB, VD, z0, z1); cb(M, d1 - R, d1, VB, VD, z0, z1)
             cb(M, d0 + R, d1 - R, VB, VD, z1 - R, z1); cb(M, d0 + R, d1 - R, VB, VD, z0, z0 + R)
             pu = (d1 - 1.1 * I) if side == 1 else (d0 + 1.1 * I)
-            evolve_on(P, PULL, pu, VD, B + z0 + 4.0 * I, 128, vertical=True)   # same size as the vanity's
+            westerly_on(P, PULL, pu, VD, B + z0 + 4.0 * I, 128, vertical=True)   # same size as the vanity's
 
 
 def wall_cabinet_info(it):
@@ -6078,7 +6072,7 @@ def wall_cabinet_info(it):
                 specs=[["Size", f"{it['w_in']:g} in wide, {it['h_in']:g} in high, {it['d_in']:g} in deep plus 3/4 in doors"],
                        ["Hung at", f"bottom {it['bottom_in']:g} in, top {it['bottom_in'] + it['h_in']:g} in off the floor"],
                        ["Open shelf", f"{it.get('open_in', 11.4):g} in clear"],
-                       ["Pulls", {"brass": "satin brass", "nickel": "brushed nickel"}.get(it.get("pulls"), "dark bronze") + f", Amerock Evolve, {EVOLVE_CC[128]} hole spacing"]],
+                       ["Pulls", {"brass": "satin brass", "nickel": "brushed nickel"}.get(it.get("pulls"), "dark bronze") + f", Amerock Westerly, {WESTERLY[128][6]} hole spacing"]],
                 notes=list(it.get("notes", [])))
 
 
@@ -6095,7 +6089,7 @@ def vanity_info(it):
                            ["Each base, outside in", "four drawers (320 mm wide), then two doors (284 x 514 mm) over a wide drawer (570 mm)"],
                            ["Fronts", f"flat slab, {fin_}, on a recessed toe kick plinth 120 mm high"],
                            ["Sinks", "two rectangular acrylic bowls about 28 3/4 in apart, centre to centre (from the listing photo; bowl size ASSUMED)"],
-                           ["Pulls", f"{EVOLVE_NAME} in place of the matte black bars it ships with, 160 mm (6 5/16 in) hole spacing. Evolve comes no longer than that, so any front drilled for a 256 mm (10 1/16 in) bar has to be ordered undrilled or have its holes filled"],
+                           ["Pulls", f"Amerock Westerly, {PULL_FIN}, in place of the matte black bars it ships with, 160 mm (6 5/16 in) hole spacing. Westerly also comes in 256 mm (10 1/16 in), so fronts drilled for either size can keep their holes"],
                            ["Not included", f"faucets, drains, mirrors (brushed nickel single hole faucets and {frm_} framed mirrors shown, ASSUMED)"]],
                     notes=list(it.get("notes", [])))
     secs, wid = it["sections"], it["widths_in"]
@@ -6106,7 +6100,7 @@ def vanity_info(it):
     notes = list(it.get("notes", []))
     return dict(model=f"{W:g} in {'double' if sinks > 1 else 'single'} sink Shaker vanity, {colour}, {'brushed nickel' if it.get('hardware') == 'nickel' else 'satin brass'} pulls, white quartz top (style of the Wyndham Beckett; maker ASSUMED)",
                 specs=[["Size", f"{W:g} in wide, 22 in deep, 34 1/2 in to the counter"], ["Layout, left to right", lay],
-                       ["Pulls", f"Amerock Evolve, {EVOLVE_CC[128]} hole spacing, {'satin nickel' if it.get('hardware') == 'nickel' else 'champagne bronze (satin brass)'}"],
+                       ["Pulls", f"Amerock Westerly, {WESTERLY[128][6]} hole spacing, {'satin nickel' if it.get('hardware') == 'nickel' else 'champagne bronze (satin brass)'}"],
                        ["Basin", f"{sinks} undermount rectangle, 16 x 12 in" if sinks > 1 else "undermount rectangle, 16 x 12 in"],
                        ["Faucet", "single hole, satin brass (owner 12/22/2026; model ASSUMED)" if it.get("faucet") == "brass" else "single hole, brushed nickel (owner 12/1/2026; model ASSUMED)"]],
                 notes=notes)
