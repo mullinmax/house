@@ -886,7 +886,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     // lights that are on first
     shQueue.sort((a, b) => (b.level > 0 || b.window ? 1 : 0) - (a.level > 0 || a.window ? 1 : 0));
     for (const l of shQueue.splice(0, api.shadowsPerFrame)) bakeLight(l);
-    if (!shQueue.length) { roomGain.clear(); touchAll(); console.log(`lights: shadow maps drawn for ${lights.filter((l) => l.tile >= 0).length} lights from ${buildCasters.tris} triangles`); }
+    if (!shQueue.length) { for (const zn of zoneIdx.keys()) gainTodo.add(zn); touchAll(); console.log(`lights: shadow maps drawn for ${lights.filter((l) => l.tile >= 0).length} lights from ${buildCasters.tris} triangles`); }
   }
 
   // ---- the probes. Bounce: a 32 px cube from each room's middle, boiled down to nine numbers (spherical harmonics in
@@ -1029,24 +1029,47 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   // once per room: a second picture with the first bounce on the walls shows how much brighter the room got, and that
   // ratio is r. The old fixed 1.8 was right for the beige grey walls of the time and left white rooms' shaded sides
   // and floors too dark (owner, 12/23/2026).
-  const roomGain = new Map();
+  // Measuring is kept out of loading: a room's first picture is shown at once with the gain it had on the last visit
+  // (kept in the browser) or the stand in, and the second picture is taken later, one room at a time with the room you
+  // are in first, only when nothing else is waiting. At first every room was measured as it loaded, and again whenever
+  // more parts streamed in: six more drawings of the house per room, which made the page load half as slow again
+  // (owner, 12/23/2026).
+  const roomGain = new Map(), gainTodo = new Set(), lastSH = new Map();
+  try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem('roomGain') || '{}'))) if (v >= 1 && v <= 1 / (1 - MAX_SHARE) + 0.01) roomGain.set(k, v); } catch (err) { /* private window or old data: measure afresh */ }
   const lumOf = (sh) => 0.2126 * sh[0] + 0.7152 * sh[1] + 0.0722 * sh[2];
+  let gainAt = 0, gainBusy = false, gainLanded = false;
   function captureSH(zn) {
     const where = probePoint(zn); if (!where) return;
     const zi = zoneIdx.get(zn);
     const seq = (shSeq.get(zn) || 0) + 1; shSeq.set(zn, seq); shReading++;
     readSH(where).then((sh) => {
-      if (shSeq.get(zn) !== seq) return null;
-      const gain = roomGain.get(zn), a = lumOf(sh);
-      writeSH(zi, sh, gain || BOUNCE_GAIN);
-      if (gain || a <= 1e-5) return null;
-      // not measured yet: the second picture, with the bounce just written (at the stand in gain) on this room's walls
-      return readSH(where, zi).then((sh2) => {
-        const g = 1 / (1 - THREE.MathUtils.clamp((lumOf(sh2) / a - 1) / BOUNCE_GAIN, 0.05, MAX_SHARE));
-        roomGain.set(zn, g); roomEStale = true;
-        if (shSeq.get(zn) === seq) writeSH(zi, sh, g);
-      });
+      if (shSeq.get(zn) !== seq) return;
+      const gain = roomGain.get(zn) || BOUNCE_GAIN;
+      writeSH(zi, sh, gain);
+      lastSH.set(zn, { sh, gain, seq });
+      if (!roomGain.has(zn)) gainTodo.add(zn);
     }).catch(() => {}).then(() => { shReading--; });
+  }
+  // one room's second picture, with the bounce now in the texture on that room's walls. Not counted as pending work:
+  // the page may go idle around it.
+  function gainStep(zone) {
+    const now = performance.now();
+    if (gainBusy || shReading || now - gainAt < 400) return;
+    gainAt = now;
+    measureGain(zone && gainTodo.has(zone) ? zone : gainTodo.values().next().value);
+  }
+  function measureGain(zn) {
+    gainTodo.delete(zn);
+    const last = lastSH.get(zn), where = probePoint(zn), a = last ? lumOf(last.sh) : 0;
+    if (!where || a <= 1e-5) return;          // dark for now: it is listed again at its next picture
+    gainBusy = true;
+    readSH(where, zoneIdx.get(zn)).then((sh2) => {
+      if (shSeq.get(zn) !== last.seq) { gainTodo.add(zn); return; }      // the room was retaken meanwhile
+      const g = 1 / (1 - THREE.MathUtils.clamp((lumOf(sh2) / a - 1) / last.gain, 0.05, MAX_SHARE));
+      roomGain.set(zn, g);
+      try { localStorage.setItem('roomGain', JSON.stringify(Object.fromEntries(roomGain))); } catch (err) { /* private window */ }
+      if (Math.abs(g - last.gain) > last.gain * 0.03) { writeSH(zoneIdx.get(zn), last.sh, g); last.gain = g; roomEStale = true; gainLanded = true; }
+    }).catch(() => {}).then(() => { gainBusy = false; });
   }
 
   // ---- the meter: the exposure follows the picture itself, like eyes or a camera on auto. A tiny copy of each frame's
@@ -1149,7 +1172,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
       const t = s.obj.userData._op ? s.obj.userData._op.t : 0, k = 1 - t * (s.blackout ? 0.97 : 0.85);
       for (const w of s.wins) if (w.shadeK !== k) { w.shadeK = k; dirty = true; touch(w.zoneName); }
     }
-    activeNow = dirty;               // something about the lights changed since the last frame: the page must draw
+    activeNow = dirty || gainLanded; gainLanded = false;               // something about the lights changed since the last frame: the page must draw
     if (doorList && doorList.length !== doorN) { doorN = doorList.length; doorOps = new Map(doorList.filter((o) => o.obj && o.obj.name).map((o) => [o.obj.name, o])); }
     for (const p of portals) {
       if (!p.ops.length) continue;
@@ -1176,7 +1199,8 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         const e = envSlots.get(zone);
         if (!e || e.stale || (e.old && envZone !== zone)) captureEnv(zone);
         else if (envZone !== zone) recallEnv(zone);
-      }
+        else if (gainTodo.size) gainStep(zone);
+      } else if (gainTodo.size) gainStep(null);
     }
     if (!(inside && reflectOn && bounceOn && envZone === zone)) useSky();
     const reflHere = inside && reflectOn && bounceOn && envZone === zone && !envIsSky;
@@ -1245,7 +1269,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     // the meshes shadows are drawn from (a function, so parts that stream in later are picked up), and "draw them again"
     setCasters(fn) { casterSrc = fn; bakeShadows(); },
     bakeShadows, meter, meterEvery: 3, shadowsPerFrame: 6,
-    portals, roomGain, roomLight, onProbe: null,
+    portals, roomGain, roomLight, get gainPending() { return gainTodo.size + (gainBusy ? 1 : 0); }, onProbe: null,
     get zones() { return Z; }, shell: { house: HOUSE, roofs: [[34.9, ROOFN], [Infinity, ROOFS]] },      // for app.js, rooms in view
 
     zoneAt: (x, y, z) => zoneOf(Z, x, y, z), _cube: cubeRT, _shadow: shRT,
