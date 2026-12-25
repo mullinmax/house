@@ -46,7 +46,10 @@ CAP_W, CAP_T, OT_PK = 3.5, 2.0, 0.75
 PF_D, PF_T, PF_SOCK, PF_H, PF_BC = 5.5, 0.4, 2.6, 2.6, 4.25
 FF_T, FF_H, FF_HUB = 0.3, 1.0, 2.6
 PS_D, PC_H = 2.6, 2.4
+LIP_W, LIP_GAP = L.get("loft_lip_in", 0.0), 0.2      # oak lip under the bottom rails: width (0 = none), gap to the rail
 N_CLER = 140.35                                   # the clerestory wall's north face
+ZR = FL + 3.9                                    # loft and ledge bottom rails' centre
+LIP_TOP = ZR + R_R                               # lip and rail together close the edge up to here
 U_LR = UW + 2.85                                  # loft railing line
 U_FP, U_NW = 0.95, UE + 3.9                       # foot post, newel on the ledge
 
@@ -223,7 +226,7 @@ def build():
         u = U_FP + i * (U_NW - U_FP) / np_
         part(f"stair_picket_{i}", ST, pipe((u, NG, bz_(u)), (u, NG, hz_(u)), PK_R), nest=["handrail", "stair_bottom_rail"])
 
-    zo, zr = G_TOP - CAP_T, FL + 3.9          # underside of the oak top, bottom rails' centre
+    zo, zr = G_TOP - CAP_T, ZR          # underside of the oak top, bottom rails' centre
     posts = [NG, NG + 35.0, NG + 70.0, N_CLER - 2.85]
     half = CAP_W / 2
     uend = U_NW + PS_D / 2 + E                      # just past the handrail's fitting
@@ -251,6 +254,35 @@ def build():
     collar("collar_newel_ledge", "newel", ["ledge_bottom_rail"], zr)
     for i in range(len(posts)):
         collar(f"collar_loft_{i}", f"post_loft_{i}", ["loft_bottom_rail"] + (["ledge_bottom_rail"] if i == 0 else []), zr)
+
+    # the lip (owner 12/25/2026): white oak standing on the floor under the bottom rails, so nothing rolls or gets kicked off the loft or the
+    # ledge into the living room. It fills the space from the floor to within 1/4 in of the rail, post to post, notched over the flange plates.
+    # House code (IRC R312) asks for no toe board; the numbers follow OSHA 1910.29(k): closed 3 1/2 in up or more (lip and rail together
+    # reach the rail's top), gaps of 1/4 in at most, 50 lb outward
+    if LIP_W:
+        lz0, lz1, ln = FL + E, zr - R_R - LIP_GAP, FL + PF_T + E          # bottom, top, underside of the notch
+        ends = PF_SOCK / 2 + E                                             # its ends stop at the flange's socket
+        plate = PF_D / 2 + E
+
+        def lip(name, a, b, at, d, floor):
+            """from post centre a to post centre b; at(s, z) places a point on the lip's near side, d is its width; floor(s) = the part or ground under s"""
+            s0, s1 = a + ends, b - ends
+            part(name, OAK, ("prism", [at(*q) for q in ((s0, ln), (a + plate, ln), (a + plate, lz0), (b - plate, lz0), (b - plate, ln), (s1, ln), (s1, lz1), (s0, lz1))], d, False))
+            m = max(2, math.ceil((b - a - 2 * plate - 3) / 12) + 1)        # screws 12 in apart at most, put in before the bottom rail
+            for i in range(m):
+                s = a + plate + 1.5 + (b - a - 2 * plate - 3) * i / (m - 1)
+                on = floor(s)
+                q = lambda z: tuple(x + y / 2 for x, y in zip(at(s, z), d))
+                bolt(q(lz1), q(FL - (1.3 if on == "ledge_deck" else 2.5)), [name] + ([on] if on != "loft" else []), r=0.125, head="trim", nut=False, ground="loft" if on == "loft" else None)
+
+        lip("lip_ledge", U_NW, U_LR, lambda s, z: (s, NG - LIP_W / 2, z), (0, LIP_W, 0), lambda s: "ledge_deck" if s < UW else "loft")
+        for j, (a, b) in enumerate(zip(posts, posts[1:])):
+            lip(f"lip_loft_{j}", a, b, lambda s, z: (U_LR - LIP_W / 2, s, z), (LIP_W, 0, 0), lambda s: "loft")
+        # the last inch and a half, from the end post to the clerestory wall: a block over the flange plate, screwed to the wall before the post goes in
+        part("lip_loft_end", OAK, box(U_LR - LIP_W / 2, U_LR + LIP_W / 2, posts[-1] + ends, N_CLER - E, ln, lz1))
+        for sg in (-1, 1):
+            q = (U_LR + sg * 0.5, FL + 1.6 + sg * 0.6)
+            bolt((q[0], posts[-1] + ends, q[1]), (q[0], N_CLER + 2.0, q[1]), ["lip_loft_end"], r=0.08, head="trim", nut=False, ground="wall_s")
 
     def pickets(name, p0, p1, rail, top):
         ln = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
