@@ -264,20 +264,23 @@ def build():
         ends = PF_SOCK / 2 + E                                             # its ends stop at the flange's socket
         plate = PF_D / 2 + E
 
-        def lip(name, a, b, at, d, floor):
-            """from post centre a to post centre b; at(s, z) places a point on the lip's near side, d is its width; floor(s) = the part or ground under s"""
+        def lip(name, a, b, at, d, on, top, screws):
+            """from post centre a to post centre b; at(s, z) places a point on the lip's near side, d is its width; on = the floor under it, screws at s"""
             s0, s1 = a + ends, b - ends
-            part(name, OAK, ("prism", [at(*q) for q in ((s0, ln), (a + plate, ln), (a + plate, lz0), (b - plate, lz0), (b - plate, ln), (s1, ln), (s1, lz1), (s0, lz1))], d, False))
-            m = max(2, math.ceil((b - a - 2 * plate - 3) / 12) + 1)        # screws 12 in apart at most, put in before the bottom rail
-            for i in range(m):
-                s = a + plate + 1.5 + (b - a - 2 * plate - 3) * i / (m - 1)
-                on = floor(s)
+            part(name, OAK, ("prism", [at(*q) for q in ((s0, ln), (a + plate, ln), (a + plate, lz0), (b - plate, lz0), (b - plate, ln), (s1, ln), (s1, top), (s0, top))], d, False))
+            for s in screws:                                               # put in before the rails and pickets
                 q = lambda z: tuple(x + y / 2 for x, y in zip(at(s, z), d))
-                bolt(q(lz1), q(FL - (1.3 if on == "ledge_deck" else 2.5)), [name] + ([on] if on != "loft" else []), r=0.125, head="trim", nut=False, ground="loft" if on == "loft" else None)
+                bolt(q(top), q(FL - (1.3 if on == "ledge_deck" else 2.5)), [name] + ([] if on == "loft" else [on]), r=0.125, head="trim", nut=False, ground="loft" if on == "loft" else None)
 
-        lip("lip_ledge", U_NW, U_LR, lambda s, z: (s, NG - LIP_W / 2, z), (0, LIP_W, 0), lambda s: "ledge_deck" if s < UW else "loft")
+        # the ledge: with no bottom rail over it the lip is a full 3 1/2 in and the pickets run down through it
+        railed = any(p["name"] == "ledge_bottom_rail" for p in parts)
+        m = math.ceil((U_LR - U_NW) / 4.4)                                 # picket spaces: the screws go midway between pickets
+        lip("lip_ledge", U_NW, U_LR, lambda s, z: (s, NG - LIP_W / 2, z), (0, LIP_W, 0), "ledge_deck", lz1 if railed else FL + 3.5,
+            [U_NW + (i + 0.5) * (U_LR - U_NW) / m for i in range(1, m - 1, 2)])
         for j, (a, b) in enumerate(zip(posts, posts[1:])):
-            lip(f"lip_loft_{j}", a, b, lambda s, z: (U_LR - LIP_W / 2, s, z), (LIP_W, 0, 0), lambda s: "loft")
+            c0, c1 = a + plate + 1.5, b - plate - 1.5
+            k = max(1, math.ceil((c1 - c0) / 12))                          # 12 in apart at most
+            lip(f"lip_loft_{j}", a, b, lambda s, z: (U_LR - LIP_W / 2, s, z), (LIP_W, 0, 0), "loft", lz1, [c0 + (c1 - c0) * i / k for i in range(k + 1)])
         # the last inch and a half, from the end post to the clerestory wall: a block over the flange plate, screwed to the wall before the post goes in
         part("lip_loft_end", OAK, box(U_LR - LIP_W / 2, U_LR + LIP_W / 2, posts[-1] + ends, N_CLER - E, ln, lz1))
         for sg in (-1, 1):
@@ -291,6 +294,10 @@ def build():
             q = (p0[0] + (p1[0] - p0[0]) * i / m, p0[1] + (p1[1] - p0[1]) * i / m)
             part(f"{name}_{i}", ST, pipe((*q, zr), (*q, zo + OT_PK), PK_R), nest=[rail, top])
     pickets("ledge_picket", (U_NW, NG), (U_LR, NG), "ledge_bottom_rail", "oak_top_ledge")
+    if LIP_W and not railed:
+        for p in parts:
+            if p["name"].startswith("ledge_picket"):
+                p["nest"].add("lip_ledge")
     for j, (a, b) in enumerate(zip(posts, posts[1:])):
         pickets(f"loft_picket_{j}", (U_LR, a), (U_LR, b), "loft_bottom_rail", "oak_top_loft")
 
