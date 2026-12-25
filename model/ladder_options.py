@@ -838,8 +838,10 @@ def _ladder_options():
                                   ["Angle", f"{math.degrees(G.ANG):.0f}\u00b0"], ["Width", f"{ftin(G.WN / 12)} treads, {ftin(G.GAP / 12)} off the wall"],
                                   ["Foot", f"first nosing {ftin(ox - 16.664)} from the hall wall"], ["Ledge", f"{ftin(G.LEN / 12)} x {ftin(G.ND / 12)} at loft level"],
                                   ["Headroom on the ledge", f"{hd(G.N0)} at the wall edge, {hd(G.NC)} at the middle, {hd(G.N1)} at the open side"], ["Handrails", f"both sides, {ftin(G.HR / 12)} above the nosings"]]
-        if G.LIP_T:
-            r_lad["info"]["specs"].append(["Lip", f"white oak board, {ftin(G.LIP_T / 12)} thick, outside the loft and ledge railings, {ftin(G.LIP_UP / 12)} above the floor"])
+        edge_ = dict(board="white oak board outside the railings, 3 1/2 in above the floor", curb="solid white oak curb under the railings, 6 1/2 in wide and 3 1/2 in high",
+                     wall="the living room wall carried up 4 1/2 in past the loft floor, oak cap, railing on top", steel="black steel angle, 4 in high, bolted down under the railing posts").get(G.EDGE)
+        if edge_:
+            r_lad["info"]["specs"].append(["Lip", edge_])
         r_lad["info"]["notes"] = [LAD_INFO[DESIGN][1], "Steeper than a normal stair, so it follows the ships ladder rules (IRC R311.7.12: riser 9 1/2 in max, going 5 in min, handrails both sides, loft of 200 sq ft or less).",
                                   "The ledge needs solid blocking behind its bolts in the north wall, the loft edge and the bath wall. PRELIMINARY: an engineer must check it before it is built."]
         print("north ledge stair: foot x", round(ox, 3), "headroom in", [round((north_roof_z(YW + n / 12) - FL) * 12, 1) for n in (0, G.N0, G.NC, G.N1)])

@@ -20,7 +20,7 @@ WN, GAP = L.get("ledge_width_in", 30.0), L.get("ledge_wall_gap_in", 1.75)
 LEN = L.get("ledge_length_in", 30.0)              # the ledge, east to west
 RI = FL / NR
 assert RI <= 9.5 and GO >= 5 and TD >= 8.5 and GO + 1.25 >= TD, "outside the ships ladder rules (R311.7.12)"
-OAK, ST, ZN = "White Oak", "Black Metal", "Stainless"
+OAK, ST, ZN, WALL_PAINT = "White Oak", "Black Metal", "Stainless", "Wall Paint living_space"
 E = 0.03                                          # parts that touch are drawn this far apart
 TT, TTD, RT = 1.75, 1.44, 0.75                    # tread oak, ledge deck oak, riser lip
 RH = RI - TT - 3.875                              # riser lip: leaves 3 7/8 in, under the 4 in sphere
@@ -42,7 +42,11 @@ ND = NG + 2.75                                    # ledge deck's south edge: the
 HR, G_TOP = 34.0, FL + 36.75
 P_R, R_R, H_R, PK_R = 0.95, 0.83, 0.95, 0.25      # 1 1/2 sch 80 posts, 1 1/4 rails, open side handrail 1 1/2 sch 80 (12 ft span), 1/2 in pickets
 WEB0, WEB_T, SEAT_TAB, BRKT_T = 4.5, 0.1875, 1.5, 0.25
-LIP_T, LIP_UP = L.get("loft_lip_in", 0.0), 3.5       # oak lip outside the railing: thickness (0 = none), height above the floor
+EDGE = os.environ.get("LOFT_EDGE") or L.get("loft_edge", "none")      # what stops things rolling off the loft (owner 12/25/2026): board | curb | wall | steel | none
+LIP_T, LIP_UP = 0.75, 3.5                         # board: thickness, height above the floor
+CURB_W, CURB_H = 6.5, dict(curb=3.5, wall=4.5).get(EDGE, 0.0)      # curb under the railing: width, height
+ANG_T, ANG_L, ANG_H = 0.375, 6.0, 4.0             # steel: stock angle L 6 x 4 x 3/8, long leg flat under the post flanges
+BASE = CURB_H + (E if CURB_H else 0) if EDGE != "steel" else ANG_T + E      # the loft posts' flanges stand this far above the floor
 CAP_W, CAP_T, OT_PK = 3.5, 2.0, 0.75
 PF_D, PF_T, PF_SOCK, PF_H, PF_BC = 5.5, 0.4, 2.6, 2.6, 4.25
 FF_T, FF_H, FF_HUB = 0.3, 1.0, 2.6
@@ -228,14 +232,15 @@ def build():
     zo, zr = G_TOP - CAP_T, FL + 3.9          # underside of the oak top, loft bottom rail's centre
     posts = [NG, NG + 35.0, NG + 70.0, N_CLER - 2.85]
     half = CAP_W / 2
+    under = dict(curb=["curb_loft"], wall=["curb_cap_loft", "curb_loft"], steel=["angle_loft"]).get(EDGE, [])     # what the loft flanges are bolted through
     uend = U_NW + PS_D / 2 + E                      # just past the handrail's fitting
     part("oak_top_ledge", OAK, flat([(uend, NG - half), (U_LR + half - E, NG - half), (U_LR - half - E, NG + half), (uend, NG + half)], zo, G_TOP))   # mitred at the corner post
     part("oak_top_loft", OAK, flat([(U_LR + half, NG - half + E), (U_LR + half, N_CLER - 0.05), (U_LR - half, N_CLER - 0.05), (U_LR - half, NG + half + E)], zo, G_TOP))
     for i, n in enumerate(posts):
         f, p, t = f"flange_loft_{i}", f"post_loft_{i}", f"top_flange_{i}"
-        for a in flange(f, U_LR, n, FL):
-            bolt((*a, FL + PF_T), (*a, FL - 3.0), [f], head="hex", nut=False, ground="loft")
-        part(p, ST, pipe((U_LR, n, FL + PF_T + E), (U_LR, n, zo - FF_T), P_R), nest=[f, t])
+        for a in flange(f, U_LR, n, FL + BASE):
+            bolt((*a, FL + BASE + PF_T), (*a, FL - 3.0), [f, *under], head="hex", nut=False, ground="loft")
+        part(p, ST, pipe((U_LR, n, FL + BASE + PF_T + E), (U_LR, n, zo - FF_T), P_R), nest=[f, t])
         part(t, ST, pipe((U_LR, n, zo - FF_T), (U_LR, n, zo - E), half - E), pipe((U_LR, n, zo - FF_H), (U_LR, n, zo - FF_T), FF_HUB / 2))
         for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)) if i else ():      # the corner flange's screws are below
             q = (U_LR + a * 1.05, n + b * 1.05)
@@ -248,8 +253,9 @@ def build():
     bolt((ut + 0.25, NG, zo - 1.2), (U_NW - P_R, NG, zo - 1.2), ["oak_clip", "newel"], r=0.125, head="small")
     for b in (-0.5, 0.5):
         bolt((ut + 1.4, NG + b, zo - 0.25), (ut + 1.4, NG + b, zo + 1.0), ["oak_clip", "oak_top_ledge"], r=0.08, head="trim", nut=False)
-    part("loft_bottom_rail", ST, pipe((U_LR, posts[0], zr), (U_LR, posts[-1], zr), R_R), nest=[f"post_loft_{i}" for i in range(len(posts))])
-    for i in range(len(posts)):
+    if not under:                                    # on a curb or the steel edge the pickets go straight down into it, with no bottom rail
+        part("loft_bottom_rail", ST, pipe((U_LR, posts[0], zr), (U_LR, posts[-1], zr), R_R), nest=[f"post_loft_{i}" for i in range(len(posts))])
+    for i in range(0 if under else len(posts)):
         collar(f"collar_loft_{i}", f"post_loft_{i}", ["loft_bottom_rail"], zr)
 
     def pickets(name, p0, p1, rail, top, z=zr):
@@ -257,17 +263,39 @@ def build():
         m = math.ceil(ln / 4.4)
         for i in range(1, m):
             q = (p0[0] + (p1[0] - p0[0]) * i / m, p0[1] + (p1[1] - p0[1]) * i / m)
-            part(f"{name}_{i}", ST, pipe((*q, z), (*q, zo + OT_PK), PK_R), nest=[rail, top])
+            part(f"{name}_{i}", ST, pipe((*q, z), (*q, zo + OT_PK), PK_R), nest=[*rail, top])
     # the ledge's pickets stand in holes in the oak deck, with no bottom rail: its fitting on the newel would sit where the stair's bottom rail lands
-    pickets("ledge_picket", (U_NW, NG), (U_LR, NG), "ledge_deck", "oak_top_ledge", FL - OT_PK)
+    pt = FL + BASE - OT_PK                           # foot of a picket set in a curb
+    pickets("ledge_picket", (U_NW, NG), (U_LR, NG), dict(curb=["curb_ledge"], wall=["curb_ledge"], steel=["angle_ledge", "ledge_deck"]).get(EDGE, ["ledge_deck"]), "oak_top_ledge",
+            pt if CURB_H else FL - OT_PK)
     for j, (a, b) in enumerate(zip(posts, posts[1:])):
-        pickets(f"loft_picket_{j}", (U_LR, a), (U_LR, b), "loft_bottom_rail", "oak_top_loft")
+        pickets(f"loft_picket_{j}", (U_LR, a), (U_LR, b), dict(curb=["curb_loft"], wall=["curb_cap_loft"], steel=["angle_loft", "loft"]).get(EDGE, ["loft_bottom_rail"]), "oak_top_loft",
+                pt if CURB_H else FL - OT_PK if under else zr)
+    mids = [U_NW + (i + 0.5) * (U_LR - U_NW) / 7 for i in (1, 3, 5)]        # midway between ledge pickets
+    zc, cn, us = FL + CURB_H, CURB_W / 2, U_NW + PF_D / 2 + 0.1              # curb top; half width; the ledge's part starts just clear of the newel flange
+    if CURB_H:
+        u0, u1, n1 = U_LR - cn, U_LR + cn, N_CLER - E
+        if EDGE == "curb":                           # solid oak, 6 1/2 x 3 1/2, the posts stand on it and the pickets sit in it
+            part("curb_loft", OAK, box(u0, u1, NG - cn, n1, FL + E, zc))
+        else:                                        # the living room wall carried up past the floor (2 x 6 plates, drywall both sides) with an oak cap
+            part("curb_loft", WALL_PAINT, box(UW - 0.04, u1 - 0.6, NG - cn + 0.6, n1, FL + E, zc - 1.0 - E), box(UW - 0.04, UW - 0.01, ND + 0.5, n1, FL - 1.5, FL + E))
+            part("curb_cap_loft", OAK, box(u0, u1, NG - cn, n1, zc - 1.0, zc))
+        part("curb_ledge", OAK, box(us, u0 - E, NG - cn, NG + cn, FL + E, zc))
+        for s in mids:
+            bolt((s, NG, zc), (s, NG, FL - 1.3), ["curb_ledge", "ledge_deck"], r=0.125, head="trim", nut=False)
+    if EDGE == "steel":                              # black angle: the flanges are bolted through the leg on the floor, the other leg is the lip
+        a0, b1 = UW - 0.4, NG + PF_D / 2 + 0.05 + ANG_T
+        part("angle_loft", ST, box(a0, a0 + ANG_L, b1 - ANG_L, N_CLER - E, FL + E, FL + ANG_T), box(a0, a0 + ANG_T, b1 - ANG_T, N_CLER - E, FL + E, FL + ANG_H))
+        part("angle_ledge", ST, box(us, a0 - E, b1 - ANG_L, b1, FL + E, FL + ANG_T), box(UE, a0 - E, b1 - ANG_T, b1, FL + E, FL + ANG_H))
+        for s in mids:
+            for n in (NG - 1.8, NG + 1.8):
+                bolt((s, n, FL + ANG_T), (s, n, FL - 1.3), ["angle_ledge", "ledge_deck"], r=0.125, head="trim", nut=False)
 
     # the lip (owner 12/25/2026): a white oak board on the outside of the railing, standing up past the floor so nothing rolls or gets kicked
     # into the living room. It is screwed to the loft's edge wall and to the ledge deck's south edge, just outside the post flanges, so it runs
     # unbroken and touches no post, rail or picket (the first version sat under the rails, notched over the flanges, and read as clipping).
     # House code (IRC R312) asks for no toe board; sized to OSHA 1910.29(k): 3 1/2 in up, no gap over 1/4 in
-    if LIP_T:
+    if EDGE == "board":
         zt = FL + LIP_UP
         n0, n1 = ND + LIP_T + 2 * E, N_CLER - E
         part("lip_loft", OAK, box(UW - E - LIP_T, UW - E, n0, n1, FL - 2.0, zt))                     # a 1 x 6
