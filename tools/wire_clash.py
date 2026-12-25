@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Planned cables against ducts and solid truss ends: python3 tools/wire_clash.py  (from the repo root, after model/build.py)
+"""Planned cables against ducts, solid truss ends and door headers: python3 tools/wire_clash.py  (from the repo root, after model/build.py)
 
 Every power and ethernet cable in site/models/equipment.json is walked in short steps. It fails when a cable runs through a
 duct or crosses a floor truss where that truss is solid (owner, 11/20/2026: nothing crosses a truss inside a solid end).
-model/make_wiring.py uses the same tests to pick its routes. Exit 1 if anything clashes.
+model/make_wiring.py uses the same tests to pick its routes. Doorways count too: no cable
+runs through a header, or through an opening or the pocket its door slides into. Exit 1 if anything clashes.
 """
 import json, math, os, sys
 
@@ -33,6 +34,17 @@ class Space:
                 lo = [min(a[k], b[k]) - r for k in range(3)]
                 hi = [max(a[k], b[k]) + r for k in range(3)]
                 self.segs.append((d["id"], a, v, L2, r, half, lo, hi))
+            for g in d.get("grilles", ()):       # the boot behind each grille, a box about 5 in deep
+                at, (w, h) = g["at"], [(v - 1) / 24 for v in g["size"][:2]]
+                if not g.get("wall"):            # in the ceiling, longest side drawn east west
+                    z = at[2] if at[2] < 9.9 else at[2] - 0.45
+                    lo, hi = [at[0] - w, at[1] - h, z], [at[0] + w, at[1] + h, z + 0.45]
+                elif g["wall"] == "S":
+                    lo, hi = [at[0] - w, at[1] - 0.45, at[2] - h], [at[0] + w, at[1], at[2] + h]
+                else:
+                    continue
+                c = [(lo[k] + hi[k]) / 2 for k in range(3)]
+                self.segs.append((d["id"], c, [0.0, 0.0, 0.0], 1.0, max(w, h), tuple((hi[k] - lo[k]) / 2 for k in range(3)), lo, hi))
         self.bins = {}                           # 1 ft plan squares: the duct pieces near each
         for g in self.segs:
             for i in range(math.floor(g[6][0] - 0.1), math.floor(g[7][0] + 0.1) + 1):
@@ -84,6 +96,13 @@ class Space:
 
 if __name__ == "__main__":
     eq = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "models", "equipment.json")))
+    house = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "models", "house.json")))
+    doors = []                               # plan boxes: each header, and under it the rough opening with any pocket
+    for h in house["meta"]["framing"]["headers"]:
+        x0, x1, y0, y1, z0, z1 = h["box"]
+        doors.append((f"the header {h['name']}", (x0, x1, y0, y1, z0, z1)))
+        r = h["ro"]
+        doors.append((f"the doorway or pocket {h['name']}", (r[0], r[1], y0, y1, 0.0, z0) if h["axis"] == "x" else (x0, x1, r[0], r[1], 0.0, z0)))
     sp, found = Space(eq), {}
     for key in ("wiring", "ethernet"):
         for run in eq.get(key, []):
@@ -92,7 +111,11 @@ if __name__ == "__main__":
                     c = sp.clash(p, q)
                     if c:
                         found.setdefault((run["circuit"], c[0]), c[1])
+                    lo, hi = [min(p[k], q[k]) for k in range(3)], [max(p[k], q[k]) for k in range(3)]
+                    for what, b in doors:        # every run is level or upright and square to the walls, so its box will do
+                        if all(lo[k] < b[2 * k + 1] - 0.02 and hi[k] > b[2 * k] + 0.02 for k in range(3)) and hi[2] > 0.1:
+                            found.setdefault((run["circuit"], what), [max(lo[k], b[2 * k]) for k in range(3)])
     for (cid, what), pt in sorted(found.items()):
         print(f"CLASH {cid} runs through {what} near x {pt[0]:.2f} y {pt[1]:.2f} z {pt[2]:.2f}")
-    print(f"{len(found)} cable clashes with ducts or solid truss ends")
+    print(f"{len(found)} cable clashes with ducts, solid truss ends or doorways")
     sys.exit(1 if found else 0)

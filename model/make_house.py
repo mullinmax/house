@@ -6723,6 +6723,7 @@ out = dict(
               climbs=(LADDER_CLIMBS if LADDER_CLIMBS is not None else [dict(id="loft.ladder", rect=list(LOFT["ships_ladder"]), axis="x", z0=0.0, z1=LOFT["floor_height"])]) if LOFT.get("enabled") else [],
               framing=FRAMING_META, deck_cuts=DECK_CUTS,
               grade=GRADE_GRID,
+              breeze_ceiling=[rnd(ptop(0.0)), round(ptop(0.0) - ptop(1.0), 5)] if PO.get("enabled") else None,      # underside of the breezeway (and garage) roof: height at y 0, fall per ft south
               partitions=[dict(a11=[rnd(v) for v in a], built=[rnd(v) for v in b]) for a, b in zip(INT_RECTS_A11, INT_RECTS) if a != b],
               **WEB_META),
     materials=MATERIALS,
