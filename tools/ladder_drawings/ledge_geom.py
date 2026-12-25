@@ -42,14 +42,12 @@ ND = NG + 2.75                                    # ledge deck's south edge: the
 HR, G_TOP = 34.0, FL + 36.75
 P_R, R_R, H_R, PK_R = 0.95, 0.83, 0.95, 0.25      # 1 1/2 sch 80 posts, 1 1/4 rails, open side handrail 1 1/2 sch 80 (12 ft span), 1/2 in pickets
 WEB0, WEB_T, SEAT_TAB, BRKT_T = 4.5, 0.1875, 1.5, 0.25
+LIP_W, LIP_GAP = L.get("loft_lip_in", 0.0), 0.2      # oak lip under the bottom rails: width (0 = none), gap to the rail
 CAP_W, CAP_T, OT_PK = 3.5, 2.0, 0.75
 PF_D, PF_T, PF_SOCK, PF_H, PF_BC = 5.5, 0.4, 2.6, 2.6, 4.25
 FF_T, FF_H, FF_HUB = 0.3, 1.0, 2.6
 PS_D, PC_H = 2.6, 2.4
-LIP_W, LIP_GAP = L.get("loft_lip_in", 0.0), 0.2      # oak lip under the bottom rails: width (0 = none), gap to the rail
 N_CLER = 140.35                                   # the clerestory wall's north face
-ZR = FL + 3.9                                    # loft and ledge bottom rails' centre
-LIP_TOP = ZR + R_R                               # lip and rail together close the edge up to here
 U_LR = UW + 2.85                                  # loft railing line
 U_FP, U_NW = 0.95, UE + 3.9                       # foot post, newel on the ledge
 
@@ -226,7 +224,7 @@ def build():
         u = U_FP + i * (U_NW - U_FP) / np_
         part(f"stair_picket_{i}", ST, pipe((u, NG, bz_(u)), (u, NG, hz_(u)), PK_R), nest=["handrail", "stair_bottom_rail"])
 
-    zo, zr = G_TOP - CAP_T, ZR          # underside of the oak top, bottom rails' centre
+    zo, zr = G_TOP - CAP_T, FL + 3.9          # underside of the oak top, bottom rails' centre
     posts = [NG, NG + 35.0, NG + 70.0, N_CLER - 2.85]
     half = CAP_W / 2
     uend = U_NW + PS_D / 2 + E                      # just past the handrail's fitting
@@ -254,6 +252,16 @@ def build():
     collar("collar_newel_ledge", "newel", ["ledge_bottom_rail"], zr)
     for i in range(len(posts)):
         collar(f"collar_loft_{i}", f"post_loft_{i}", ["loft_bottom_rail"] + (["ledge_bottom_rail"] if i == 0 else []), zr)
+
+    def pickets(name, p0, p1, rail, top):
+        ln = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+        m = math.ceil(ln / 4.4)
+        for i in range(1, m):
+            q = (p0[0] + (p1[0] - p0[0]) * i / m, p0[1] + (p1[1] - p0[1]) * i / m)
+            part(f"{name}_{i}", ST, pipe((*q, zr), (*q, zo + OT_PK), PK_R), nest=[rail, top])
+    pickets("ledge_picket", (U_NW, NG), (U_LR, NG), "ledge_bottom_rail", "oak_top_ledge")
+    for j, (a, b) in enumerate(zip(posts, posts[1:])):
+        pickets(f"loft_picket_{j}", (U_LR, a), (U_LR, b), "loft_bottom_rail", "oak_top_loft")
 
     # the lip (owner 12/25/2026): white oak standing on the floor under the bottom rails, so nothing rolls or gets kicked off the loft or the
     # ledge into the living room. It fills the space from the floor to within 1/4 in of the rail, post to post, notched over the flange plates.
@@ -286,20 +294,10 @@ def build():
         for sg in (-1, 1):
             q = (U_LR + sg * 0.5, FL + 1.6 + sg * 0.6)
             bolt((q[0], posts[-1] + ends, q[1]), (q[0], N_CLER + 2.0, q[1]), ["lip_loft_end"], r=0.08, head="trim", nut=False, ground="wall_s")
-
-    def pickets(name, p0, p1, rail, top):
-        ln = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-        m = math.ceil(ln / 4.4)
-        for i in range(1, m):
-            q = (p0[0] + (p1[0] - p0[0]) * i / m, p0[1] + (p1[1] - p0[1]) * i / m)
-            part(f"{name}_{i}", ST, pipe((*q, zr), (*q, zo + OT_PK), PK_R), nest=[rail, top])
-    pickets("ledge_picket", (U_NW, NG), (U_LR, NG), "ledge_bottom_rail", "oak_top_ledge")
-    if LIP_W and not railed:
-        for p in parts:
-            if p["name"].startswith("ledge_picket"):
-                p["nest"].add("lip_ledge")
-    for j, (a, b) in enumerate(zip(posts, posts[1:])):
-        pickets(f"loft_picket_{j}", (U_LR, a), (U_LR, b), "loft_bottom_rail", "oak_top_loft")
+        if not railed:
+            for p in parts:
+                if p["name"].startswith("ledge_picket"):
+                    p["nest"].add("lip_ledge")
 
     # wall side handrail (a ships ladder needs both): 1 1/4 pipe 1 1/2 in off the wall, returned to the wall at both ends, three brackets
     nw = 1.5 + R_R
