@@ -2229,8 +2229,7 @@ def tray_goods(run, rid, u, slot, dt, slots, df, z0):
         info=dict(model="Sheet pans, cooling rack, cutting boards and trays (stand ins)", notes=["Belongings, so they go with that layer."]))
     # per slot: (material, thickness in, length front to back in, height in)
     goods = [[("Stainless", 1.0, 18, 13), ("Stainless", 1.0, 18, 13)], [("Stainless", 1.0, 21, 15)], [("Stainless", 1.0, 13, 9.5), ("Black Metal", 0.8, 16, 12)],
-             [("Black Metal", 0.8, 17, 12)], [("White Oak", 1.25, 20, 15)], [("White Oak", 0.75, 18, 12), ("Mug Cream", 0.4, 15, 11)],
-             [("Mug Sage", 0.4, 14, 10), ("Mug Cream", 0.4, 17, 11)], [("White Oak", 1.5, 21, 16)]]
+             [("White Oak", 1.25, 20, 15), ("White Oak", 0.75, 18, 12)], [("Mug Sage", 0.4, 14, 10), ("Mug Cream", 0.4, 17, 11)], [("White Oak", 1.5, 21, 16)]]
     for j in range(slots):
         ua = u + j * (slot + dt) + 0.03
         for mt, t, ln, h in goods[j % len(goods)]:
@@ -2322,7 +2321,7 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
     if typ == "tray":
         # Drawer over a pair of butt doors, with full height dividers behind them for sheet pans and cutting boards on edge
         # (owner 12/25/2026; was open slots). No centre post, so with both doors open every slot is clear.
-        bt, ct, n_ = zt - 0.5, 0.06, K.get("tray_dividers", 7)
+        bt, ct, n_ = zt - 0.5, 0.06, K.get("tray_dividers", 5)
         db = 0.46                                                      # the case starts 5 1/2 in off the island's back panel: behind it run the cable and box of the west end outlet
         dt = 0.5 / 12                                                  # 1/2 in dividers
         run.box(mat, u0, u1, 0, d - 0.25, 0, KK)
@@ -2337,7 +2336,7 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         stack(run, r, u0, u1, bt, zt, d, mat, [1])
         doors(run, r, u0, u1, KK, bt, d, mat, 2)
         r["info"]["specs"].append(["Inside", f"{n_} vertical dividers, {n_ + 1} slots about {slot * 12:.1f} in wide, {(bt - KK - 2 * ct) * 12:.0f} in high, {(d - db - ct) * 12:.0f} in deep"])
-        r["info"]["notes"].append("Sheet pans, cutting boards and trays stand on edge between the dividers (the owner, 12/25/2026). Divider count and spacing ASSUMED.")
+        r["info"]["notes"].append("Sheet pans, cutting boards and trays stand on edge between the dividers (the owner, 12/25/2026). The owner picked 5 dividers.")
         tray_goods(run, rid, u0 + ct, slot, dt, n_ + 1, d - 0.12, KK + ct)
         return
     if typ not in ("beverage", "dishwasher"):        # an undercounter appliance stands in an open bay, floor to counter: no box or kick behind it
