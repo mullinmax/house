@@ -2010,7 +2010,7 @@ RUNS = K["runs"]
 UNIT_NAMES = {"blind": "Blind corner base", "door1": "Base cabinet, one door", "doors2": "Sink base, two doors", "drawers2": "Two drawer base",
               "drawers3": "Three drawer base", "drawer_door": "Drawer over a door", "drawer_doors2": "Drawer over two doors", "dishwasher": "Dishwasher bay",
               "pullout": "Pullout base", "oven_tower": "Oven tower", "tall_pantry": "Tall pantry", "fridge": "Fridge bay with over fridge cabinet",
-              "tray": "Tray divider base", "beverage": "Beverage fridge bay", "panel": "End panel", "drawer_tall": "Tall utensil drawer",
+              "tray": "Drawer over two doors, tray dividers inside", "beverage": "Beverage fridge bay", "panel": "End panel", "drawer_tall": "Tall utensil drawer",
               "pullout_drawer": "Drawer over a sheet pan pullout", "lazy_susan": "Lazy Susan corner base",
               "roomba": "Drawer over a robot vacuum bay"}
 # Every cabinet pull is the Amerock Renown (owner 12/23/2026, https://www.amerock.com/BP36989CZ; Evolve, Blackrock and Westerly were
@@ -2148,19 +2148,20 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
             pull(run, uc, zc, h, dp, vertical=True)
 
 
-def hollow(run, u0, u1, d, z0, z1, mat, shelves=None):
+def hollow(run, u0, u1, d, z0, z1, mat, shelves=None, back=0.0):
     """an open cabinet case (back, sides, bottom, top, shelves) behind doors that open, so it reads as storage inside.
-    shelves: heights, or None for one shelf when the box is over 1.4 ft tall (owner 11/19/2026)."""
+    shelves: heights, or None for one shelf when the box is over 1.4 ft tall (owner 11/19/2026).
+    back: how far off the wall the case starts, for a cable chase behind it."""
     ct = 0.06
-    run.box(mat, u0, u1, 0, ct, z0, z1)
+    run.box(mat, u0, u1, back, back + ct, z0, z1)
     for (b0, b1) in ((u0, u0 + ct), (u1 - ct, u1)):
-        run.box(mat, b0, b1, ct, d, z0, z1)
-    run.box(mat, u0 + ct, u1 - ct, ct, d, z0, z0 + ct)
-    run.box(mat, u0 + ct, u1 - ct, ct, d, z1 - ct, z1)
+        run.box(mat, b0, b1, back + ct, d, z0, z1)
+    run.box(mat, u0 + ct, u1 - ct, back + ct, d, z0, z0 + ct)
+    run.box(mat, u0 + ct, u1 - ct, back + ct, d, z1 - ct, z1)
     if shelves is None:
         shelves = [(z0 + z1) / 2] if z1 - z0 > 1.4 else []
     for zz in shelves:
-        run.box(mat, u0 + ct, u1 - ct, ct, d - 0.05, zz, zz + 0.06)
+        run.box(mat, u0 + ct, u1 - ct, back + ct, d - 0.05, zz, zz + 0.06)
 
 
 def stack(run, r, u0, u1, z0, z1, d, mat, heights):
@@ -2220,6 +2221,22 @@ def lazy_susan(run, r, u0, u1, mat):
             for j, (ang, rr, h, m) in enumerate(((40, 0.3, 0.55, "Stainless"), (110, 0.3, 0.45, "Black Metal"), (175, 0.32, 0.4, "Mug Sage"), (235, 0.28, 0.5, "Stainless"))):
                 cx_, cy_ = px + 0.55 * math.cos(math.radians(ang)), py + 0.55 * math.sin(math.radians(ang))
                 cyl(m, cx_, cy_, zz + 0.05, zz + 0.05 + h, rr * 0.85, rr)
+
+
+def tray_goods(run, rid, u, slot, dt, slots, df, z0):
+    """stand in sheet pans, boards and trays on edge in the divided island base, front edges near the doors at depth df (Belongings)"""
+    rec(f"{rid}.goods", "furniture", "Sheet pans and cutting boards", "furniture", room="Kitchen",
+        info=dict(model="Sheet pans, cooling rack, cutting boards and trays (stand ins)", notes=["Belongings, so they go with that layer."]))
+    # per slot: (material, thickness in, length front to back in, height in)
+    goods = [[("Stainless", 1.0, 18, 13), ("Stainless", 1.0, 18, 13)], [("Stainless", 1.0, 21, 15)], [("Stainless", 1.0, 13, 9.5), ("Black Metal", 0.8, 16, 12)],
+             [("White Oak", 1.25, 20, 15), ("White Oak", 0.75, 18, 12)], [("Mug Sage", 0.4, 14, 10), ("Mug Cream", 0.4, 17, 11)], [("White Oak", 1.5, 21, 16)]]
+    for j in range(slots):
+        ua = u + j * (slot + dt) + 0.03
+        for mt, t, ln, h in goods[j % len(goods)]:
+            if ua + t / 12 > u + j * (slot + dt) + slot:
+                break
+            run.box(mt, ua, ua + t / 12, df - ln / 12, df, z0 + 0.003, z0 + 0.003 + h / 12)
+            ua += t / 12 + 0.04
 
 
 def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
@@ -2301,6 +2318,27 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         stack(run, r, u0, u1, bt, zt, d, mat, [1])
         doors(run, r, u0, u1, KK, bt, d, mat, 2)
         return
+    if typ == "tray":
+        # Drawer over a pair of butt doors, with full height dividers behind them for sheet pans and cutting boards on edge
+        # (owner 12/25/2026; was open slots). No centre post, so with both doors open every slot is clear.
+        bt, ct, n_ = zt - 0.5, 0.06, K.get("tray_dividers", 5)
+        db = 0.46                                                      # the case starts 5 1/2 in off the island's back panel: behind it run the cable and box of the west end outlet
+        dt = 0.5 / 12                                                  # 1/2 in dividers
+        run.box(mat, u0, u1, 0, d - 0.25, 0, KK)
+        run.box(mat, u0, u1, 0, d, bt, zt)
+        hollow(run, u0, u1, d, KK, bt, mat, shelves=[], back=db)
+        slot = (u1 - u0 - 2 * ct - n_ * dt) / (n_ + 1)
+        for j in range(n_):
+            ua = u0 + ct + slot + j * (slot + dt)
+            run.box("Kitchen Oak", ua, ua + dt, db + ct, d - 0.08, KK + ct, bt - ct)      # 1 in back from the doors
+        if counter:
+            run.box("Counter", u0, u1, 0, cd, zt, CTR_Z)
+        stack(run, r, u0, u1, bt, zt, d, mat, [1])
+        doors(run, r, u0, u1, KK, bt, d, mat, 2)
+        r["info"]["specs"].append(["Inside", f"{n_} vertical dividers, {n_ + 1} slots about {slot * 12:.1f} in wide, {(bt - KK - 2 * ct) * 12:.0f} in high, {(d - db - ct) * 12:.0f} in deep"])
+        r["info"]["notes"].append("Sheet pans, cutting boards and trays stand on edge between the dividers (the owner, 12/25/2026). The owner picked 5 dividers.")
+        tray_goods(run, rid, u0 + ct, slot, dt, n_ + 1, d - 0.12, KK + ct)
+        return
     if typ not in ("beverage", "dishwasher"):        # an undercounter appliance stands in an open bay, floor to counter: no box or kick behind it
         run.box(mat, u0, u1, 0, d, KK, zt)
         run.box(mat, u0, u1, 0, d - 0.25, 0, KK)
@@ -2317,15 +2355,6 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         run.box("Stainless", u0 + REV, u1 - REV, d - 0.02, d + 0.03, KK, zt - 0.02)
         run.box("Black Glass", u0 + 0.12, u1 - 0.12, d + 0.03, d + 0.04, KK + 0.25, zt - 0.15)
         pull(run, u0 + 0.18, (KK + zt) / 2, 1.4, d + 0.04, vertical=True, mat="Brushed Nickel"); return
-    if typ == "tray":
-        shaker(run, r, u0, u1, zt - 0.5, zt, d, mat, "drawer")
-        run.box("Appliance Interior", u0 + 0.06, u1 - 0.06, 0.1, 0.15, KK, zt - 0.5)
-        for j in range(1, 5):
-            uu = u0 + (u1 - u0) * j / 5
-            run.box(mat, uu - 0.02, uu + 0.02, 0.15, d, KK, zt - 0.52)
-        for (b0, b1) in ((u0, u0 + 0.06), (u1 - 0.06, u1)):
-            run.box(mat, b0, b1, 0, d + FRONT_T, KK, zt - 0.5)
-        return
     h = {"drawers3": [1, 2, 2], "drawers2": [1, 1]}
     if typ in ("drawers3", "drawers2"):
         stack(run, r, u0, u1, KK, zt, d, mat, h[typ])

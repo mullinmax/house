@@ -410,6 +410,7 @@ hardware_color = "#B8B8B4"               # brushed nickel: faucet, lever handles
 pull_finish = "golden_champagne"         # cabinet pulls, the hood's metal band and the spice rack rail: golden_champagne (owner 12/23/2026) | champagne_bronze (tried first the same day)
 brass_color = "#C9A465"                  # satin brass for the master bath and closet hardware (owner 11/20/2026); not the cabinet pulls
 island_top = "quartz"                    # quartz: same counter as the rest of the kitchen (owner 11/20/2026, was butcher block) | butcher (edge grain butcher block)
+tray_dividers = 5                        # vertical dividers in the island's southwest base, for sheet pans and cutting boards: 6 slots, about 4 7/8 in each (owner 12/25/2026)
 wide_drawer_pulls = 1                    # one centred 13 3/8 in Amerock Renown BP36989 on fronts over 29 in (the owners' redline 11/12, and again 12/23/2026); 2 = a pair of the small ones
 upper_bottom = 4.6                       # underside of the uppers on the fridge wall (from elevation)
 tall_height = 8.0                        # top of tall cabinets incl. crown (from elevation)
@@ -487,7 +488,7 @@ axis = "x"
 back = 43.77
 facing = 1
 depth = 2.39
-units = [[6.1, 8.9, "tray"], [8.9, 11.8, "drawers2"]]
+units = [[6.1, 8.9, "tray"], [8.9, 11.8, "drawers2"]]   # tray: drawer over a pair of butt doors, tray_dividers behind them (owner 12/25/2026)
 [kitchen.runs.island_east]               # beverage fridge in the east end, door facing the dining room (redline)
 axis = "y"
 back = 11.8
