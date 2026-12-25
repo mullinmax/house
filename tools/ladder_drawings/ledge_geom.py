@@ -42,7 +42,7 @@ ND = NG + 2.75                                    # ledge deck's south edge: the
 HR, G_TOP = 34.0, FL + 36.75
 P_R, R_R, H_R, PK_R = 0.95, 0.83, 0.95, 0.25      # 1 1/2 sch 80 posts, 1 1/4 rails, open side handrail 1 1/2 sch 80 (12 ft span), 1/2 in pickets
 WEB0, WEB_T, SEAT_TAB, BRKT_T = 4.5, 0.1875, 1.5, 0.25
-LIP_W, LIP_GAP = L.get("loft_lip_in", 0.0), 0.2      # oak lip under the bottom rails: width (0 = none), gap to the rail
+LIP_T, LIP_UP = L.get("loft_lip_in", 0.0), 3.5       # oak lip outside the railing: thickness (0 = none), height above the floor
 CAP_W, CAP_T, OT_PK = 3.5, 2.0, 0.75
 PF_D, PF_T, PF_SOCK, PF_H, PF_BC = 5.5, 0.4, 2.6, 2.6, 4.25
 FF_T, FF_H, FF_HUB = 0.3, 1.0, 2.6
@@ -263,41 +263,23 @@ def build():
     for j, (a, b) in enumerate(zip(posts, posts[1:])):
         pickets(f"loft_picket_{j}", (U_LR, a), (U_LR, b), "loft_bottom_rail", "oak_top_loft")
 
-    # the lip (owner 12/25/2026): white oak standing on the floor under the bottom rails, so nothing rolls or gets kicked off the loft or the
-    # ledge into the living room. It fills the space from the floor to within 1/4 in of the rail, post to post, notched over the flange plates.
-    # House code (IRC R312) asks for no toe board; the numbers follow OSHA 1910.29(k): closed 3 1/2 in up or more (lip and rail together
-    # reach the rail's top), gaps of 1/4 in at most, 50 lb outward
-    if LIP_W:
-        lz0, lz1, ln = FL + E, zr - R_R - LIP_GAP, FL + PF_T + E          # bottom, top, underside of the notch
-        ends = PF_SOCK / 2 + E                                             # its ends stop at the flange's socket
-        plate = PF_D / 2 + E
-
-        def lip(name, a, b, at, d, on, top, screws):
-            """from post centre a to post centre b; at(s, z) places a point on the lip's near side, d is its width; on = the floor under it, screws at s"""
-            s0, s1 = a + ends, b - ends
-            part(name, OAK, ("prism", [at(*q) for q in ((s0, ln), (a + plate, ln), (a + plate, lz0), (b - plate, lz0), (b - plate, ln), (s1, ln), (s1, top), (s0, top))], d, False))
-            for s in screws:                                               # put in before the rails and pickets
-                q = lambda z: tuple(x + y / 2 for x, y in zip(at(s, z), d))
-                bolt(q(top), q(FL - (1.3 if on == "ledge_deck" else 2.5)), [name] + ([] if on == "loft" else [on]), r=0.125, head="trim", nut=False, ground="loft" if on == "loft" else None)
-
-        # the ledge: with no bottom rail over it the lip is a full 3 1/2 in and the pickets run down through it
-        railed = any(p["name"] == "ledge_bottom_rail" for p in parts)
-        m = math.ceil((U_LR - U_NW) / 4.4)                                 # picket spaces: the screws go midway between pickets
-        lip("lip_ledge", U_NW, U_LR, lambda s, z: (s, NG - LIP_W / 2, z), (0, LIP_W, 0), "ledge_deck", lz1 if railed else FL + 3.5,
-            [U_NW + (i + 0.5) * (U_LR - U_NW) / m for i in range(1, m - 1, 2)])
-        for j, (a, b) in enumerate(zip(posts, posts[1:])):
-            c0, c1 = a + plate + 1.5, b - plate - 1.5
-            k = max(1, math.ceil((c1 - c0) / 12))                          # 12 in apart at most
-            lip(f"lip_loft_{j}", a, b, lambda s, z: (U_LR - LIP_W / 2, s, z), (LIP_W, 0, 0), "loft", lz1, [c0 + (c1 - c0) * i / k for i in range(k + 1)])
-        # the last inch and a half, from the end post to the clerestory wall: a block over the flange plate, screwed to the wall before the post goes in
-        part("lip_loft_end", OAK, box(U_LR - LIP_W / 2, U_LR + LIP_W / 2, posts[-1] + ends, N_CLER - E, ln, lz1))
-        for sg in (-1, 1):
-            q = (U_LR + sg * 0.5, FL + 1.6 + sg * 0.6)
-            bolt((q[0], posts[-1] + ends, q[1]), (q[0], N_CLER + 2.0, q[1]), ["lip_loft_end"], r=0.08, head="trim", nut=False, ground="wall_s")
-        if not railed:
-            for p in parts:
-                if p["name"].startswith("ledge_picket"):
-                    p["nest"].add("lip_ledge")
+    # the lip (owner 12/25/2026): a white oak board on the outside of the railing, standing up past the floor so nothing rolls or gets kicked
+    # into the living room. It is screwed to the loft's edge wall and to the ledge deck's south edge, just outside the post flanges, so it runs
+    # unbroken and touches no post, rail or picket (the first version sat under the rails, notched over the flanges, and read as clipping).
+    # House code (IRC R312) asks for no toe board; sized to OSHA 1910.29(k): 3 1/2 in up, no gap over 1/4 in
+    if LIP_T:
+        zt = FL + LIP_UP
+        n0, n1 = ND + LIP_T + 2 * E, N_CLER - E
+        part("lip_loft", OAK, box(UW - E - LIP_T, UW - E, n0, n1, FL - 2.0, zt))                     # a 1 x 6
+        part("lip_ledge", OAK, box(UE, UW - E, ND + E, ND + E + LIP_T, ZF1, zt))                     # laps the loft board's end at the corner
+        for a, b, step, at in ((n0 + 2, n1 - 2, 12, "loft"), (UE + 2, UW - 2.5, 8, "ledge")):
+            k = math.ceil((b - a) / step)
+            for i in range(k + 1):
+                s = a + (b - a) * i / k
+                if at == "loft":
+                    bolt((UW - E - LIP_T, s, FL - 1.3), (UW + 2.5, s, FL - 1.3), ["lip_loft"], r=0.08, head="trim", nut=False, ground="wall_e")
+                else:
+                    bolt((s, ND + E + LIP_T, FL - 0.75), (s, ND - 1.75, FL - 0.75), ["lip_ledge", "ledge_deck"], r=0.08, head="trim", nut=False)
 
     # wall side handrail (a ships ladder needs both): 1 1/4 pipe 1 1/2 in off the wall, returned to the wall at both ends, three brackets
     nw = 1.5 + R_R
