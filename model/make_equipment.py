@@ -30,7 +30,8 @@ LOFT = CFG["loft"]["rect"]
 # Partitions A-11 draws as a bare 3 1/2 in stud are built 2x4 plus 5/8 in drywall each side (make_house.py, the owner
 # 11/21/2026), so their faces sit about 5/8 in further into the rooms than the plan lines. built_face(plan face, axis,
 # point along the wall) gives the finished face for a plan face: axis "x" for a wall face at x = const, "y" for y = const.
-_PARTS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "models", "house.json")))["meta"].get("partitions", [])
+_HOUSE_META = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "models", "house.json")))["meta"]
+_PARTS = _HOUSE_META.get("partitions", [])
 def built_face(v, axis, along):
     k = 0 if axis == "x" else 2
     for p_ in _PARTS:
@@ -2020,6 +2021,9 @@ for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
     if _L["room"] == "Garage":       # pole barn (owner 11/22/2026): no ceiling, the lights hang flat under the truss bottom chords
         _PB = CFG["garage"].get("pole_barn", {}); _PV1 = (_PB.get("siding_in", 0.75) + 1.5 + _PB.get("post_in", 5.5)) / 12
         _z, _sl = round(G_FLOOR + CFG["garage"]["south_wall_height"] + _PV1 * CFG["garage"]["pitch"] / 12 - 0.05 - 3.5 / 12, 3), 0.0
+    if _L["room"] == "Porch":        # the breezeway ceiling is the liner under its one slope roof
+        _bz, _sl = _HOUSE_META["breeze_ceiling"]
+        _z = round(_bz - _sl * _y, 3)
     _rm = _CL_ROOM.get(_L["room"], _L["room"])
     _ceil = ["Ceiling", f"{_z:.2f} ft" + (f", sloped {abs(_sl) * 12:.2f}:12" if abs(_sl) > 0.001 else ", flat")]
     _n_cl += 1
@@ -2786,7 +2790,8 @@ if SL.get("enabled"):
     _trench = [[SLX + (-0.35 - SLX) * k / _n, SLY + (SLE_Y - SLY) * k / _n] for k in range(_n + 1)]
     _trench = [[x, y, (ground(x, y) if k < _n else _gw) - _bury] for k, (x, y) in enumerate(_trench)]
     SL_BURIED = [[SLX, SLY, _gz + SL["post_height_in"] / 12 - 0.1]] + _trench + [[-0.35, SLE_Y, SLE_Z]]
-    SL_INSIDE = [[-0.35, SLE_Y, SLE_Z], [0.58, SLE_Y, SLE_Z], [0.58, SLE_Y, 8.6], [SLP_X, SLE_Y, 8.6], [SLP_X, UN + 0.06, 8.6], [SLP_X, UN + 0.06, SLP_Z + 0.63]]
+    SL_INSIDE = [[-0.35, SLE_Y, SLE_Z], [0.27, SLE_Y, SLE_Z], [0.27, SLE_Y, 9.25], [1.32, SLE_Y, 9.25], [1.32, UN - 0.28, 9.25], [1.32, UN - 0.28, 8.62],     # up a chase in the west wall, over the ceiling in the first truss bay,
+                 [SLP_X, UN - 0.28, 8.62], [SLP_X, UN - 0.28, SLP_Z + 0.4], [SLP_X, UN + 0.03, SLP_Z + 0.4]]                                      # then through the north wall's studs (under the ducts) to the power supply
     _len = lambda q: sum(math.dist(u, v) for u, v in zip(q, q[1:]))
     SL_LEN = _len(SL_BURIED) + _len(SL_INSIDE) + 10
     _bits = "Trench about %d ft" % round(_len(_trench))

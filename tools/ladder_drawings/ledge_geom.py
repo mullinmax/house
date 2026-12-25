@@ -48,6 +48,7 @@ PF_D, PF_T, PF_SOCK, PF_H, PF_BC = 5.5, 0.4, 2.6, 2.6, 4.25
 FF_T, FF_H, FF_HUB = 0.3, 1.0, 2.6
 PS_D, PC_H = 2.6, 2.4
 N_CLER = 140.35                                   # the clerestory wall's north face
+BR_UP = 1.5                                       # stair bottom rail's centre above the nosing line, so its underside just clears the nosings: the triangle under it stays below the 6 in sphere (R312.1.3). At 3.5 a 6 1/2 in ball got through (owner asked 12/24/2026)
 U_LR = UW + 2.85                                  # loft railing line
 U_FP, U_NW = 0.95, UE + 3.9                       # foot post, newel on the ledge
 
@@ -207,7 +208,7 @@ def build():
         part(name, ST, pipe((p[0], p[1], z - PC_H / 2), (p[0], p[1], z + PC_H / 2), PS_D / 2), nest=[post, *rail])
 
     hz_ = lambda u: zn(u) + HR - H_R / CA            # handrail centreline
-    bz_ = lambda u: zn(u) + 3.5                      # stair guard's bottom rail
+    bz_ = lambda u: zn(u) + BR_UP                    # stair guard's bottom rail
     for a in flange("flange_foot", U_FP, NG, 0.0):
         bolt((*a, PF_T), (*a, -3.0), ["flange_foot"], head="hex", nut=False, ground="slab")
     part("post_foot", ST, pipe((U_FP, NG, PF_T + E), (U_FP, NG, hz_(U_FP) + 1.6), P_R), nest=["flange_foot"])
@@ -224,7 +225,7 @@ def build():
         u = U_FP + i * (U_NW - U_FP) / np_
         part(f"stair_picket_{i}", ST, pipe((u, NG, bz_(u)), (u, NG, hz_(u)), PK_R), nest=["handrail", "stair_bottom_rail"])
 
-    zo, zr = G_TOP - CAP_T, FL + 3.9          # underside of the oak top, bottom rails' centre
+    zo, zr = G_TOP - CAP_T, FL + 3.9          # underside of the oak top, loft bottom rail's centre
     posts = [NG, NG + 35.0, NG + 70.0, N_CLER - 2.85]
     half = CAP_W / 2
     uend = U_NW + PS_D / 2 + E                      # just past the handrail's fitting
@@ -247,19 +248,18 @@ def build():
     bolt((ut + 0.25, NG, zo - 1.2), (U_NW - P_R, NG, zo - 1.2), ["oak_clip", "newel"], r=0.125, head="small")
     for b in (-0.5, 0.5):
         bolt((ut + 1.4, NG + b, zo - 0.25), (ut + 1.4, NG + b, zo + 1.0), ["oak_clip", "oak_top_ledge"], r=0.08, head="trim", nut=False)
-    part("ledge_bottom_rail", ST, pipe((U_NW, NG, zr), (U_LR, NG, zr), R_R), nest=["newel", "post_loft_0"])
-    part("loft_bottom_rail", ST, pipe((U_LR, posts[0], zr), (U_LR, posts[-1], zr), R_R), nest=[f"post_loft_{i}" for i in range(len(posts))] + ["ledge_bottom_rail"])
-    collar("collar_newel_ledge", "newel", ["ledge_bottom_rail"], zr)
+    part("loft_bottom_rail", ST, pipe((U_LR, posts[0], zr), (U_LR, posts[-1], zr), R_R), nest=[f"post_loft_{i}" for i in range(len(posts))])
     for i in range(len(posts)):
-        collar(f"collar_loft_{i}", f"post_loft_{i}", ["loft_bottom_rail"] + (["ledge_bottom_rail"] if i == 0 else []), zr)
+        collar(f"collar_loft_{i}", f"post_loft_{i}", ["loft_bottom_rail"], zr)
 
-    def pickets(name, p0, p1, rail, top):
+    def pickets(name, p0, p1, rail, top, z=zr):
         ln = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
         m = math.ceil(ln / 4.4)
         for i in range(1, m):
             q = (p0[0] + (p1[0] - p0[0]) * i / m, p0[1] + (p1[1] - p0[1]) * i / m)
-            part(f"{name}_{i}", ST, pipe((*q, zr), (*q, zo + OT_PK), PK_R), nest=[rail, top])
-    pickets("ledge_picket", (U_NW, NG), (U_LR, NG), "ledge_bottom_rail", "oak_top_ledge")
+            part(f"{name}_{i}", ST, pipe((*q, z), (*q, zo + OT_PK), PK_R), nest=[rail, top])
+    # the ledge's pickets stand in holes in the oak deck, with no bottom rail: its fitting on the newel would sit where the stair's bottom rail lands
+    pickets("ledge_picket", (U_NW, NG), (U_LR, NG), "ledge_deck", "oak_top_ledge", FL - OT_PK)
     for j, (a, b) in enumerate(zip(posts, posts[1:])):
         pickets(f"loft_picket_{j}", (U_LR, a), (U_LR, b), "loft_bottom_rail", "oak_top_loft")
 
