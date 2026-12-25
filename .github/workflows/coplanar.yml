@@ -39,3 +39,5 @@ jobs:
         run: python3 tools/drywall_check.py
       - name: Look around every room for ducts showing through a wall or ceiling
         run: node tools/duct_visible.mjs
+      - name: Check that no planned cable shows or goes through a cabinet, appliance or register
+        run: node tools/wire_visible.mjs

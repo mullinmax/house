@@ -9,13 +9,16 @@ Everything here is a plan to walk through with the electrician, not as built (ow
 How a path is drawn:
   - Wall boxes: straight up inside their wall to the ceiling plane, across, and down to the next box.
   - The ceiling plane is the attic floor truss space (9 ft 5 in) wherever there is one, and the furring strip space
-    just under the drywall on the vaulted ceilings (the owner: furring strips along the ceiling only, 12/22/2026).
+    over the drywall on the vaulted ceilings (the owner: furring strips along the ceiling only, 12/22/2026).
   - Attic and loft boxes drop through the deck into the same truss space.
   - Kitchen loads on the four slab conduits follow the conduit, then run behind the base cabinets (14 in up).
   - The range hood comes up the back of the oven tower and south between the shelves behind a furred drywall strip
     (owner, 12/21/2026).
   - The clerestory wall is 2x6 studs up to the low roof and a SIP only above it (owner, 12/21/2026): cables enter it over
     the powder room or the loft, run along it through the studs and climb or drop in its bays.
+  - Nothing shows in a room (owner, 12/25/2026): hidden() says where a cable may run (walls, floor trusses, the roof's depth,
+    never a door or window), and clear() sends any path that leaves those places back to the router. Only the attic, the
+    garage and the last few inches to a machine are open. tools/wire_visible.mjs looks for leaks from every room.
   - Boxes on the SIP outside walls need a vertical chase in the panel; whether Insulspan cut any is not known yet.
 Boxes on one circuit are chained nearest first, each leg turning once in plan (whichever way keeps more of it
 in the truss space).
@@ -49,10 +52,16 @@ DECK = CEIL + (E["trusses"]["depth_in"] + E["trusses"]["deck_in"]) / 12
 Z_TRUSS = 9.165                            # cables lie on the trusses' bottom chords, so they pass under the round ducts in the same bays
 Z_CLER = 9.235                             # through the clerestory wall, just over the plates at 9 ft 2 in
 Z_LOW = round(14 / 12, 3)                  # behind the kitchen base cabinets
-Z_PORCH, Z_GARAGE = 9.4, 8.7               # porch ceiling and garage ceiling (ASSUMED)
-FURR = 0.06                                # in the furring strip space just under a vaulted ceiling
+FURR = -0.08                               # over a vaulted ceiling's drywall. Its furring strips are not drawn (the drywall sits right on the roof panels), so neither is their gap
+Z_GARAGE = 8.74                            # stapled under the garage trusses' bottom chords (no ceiling there)
 WALL_IN = 0.2                              # a wall box's cable runs this far behind the box face, inside the wall
 GAR_X0 = CFG["garage"]["rect"][0]
+
+
+def z_east(y):
+    """The breezeway and garage roof, an inch or two over its liner."""
+    z0, fall = HOUSE["meta"]["breeze_ceiling"]
+    return round(z0 - fall * y + 0.12, 3)
 
 
 def inside(rects, x, y):
@@ -72,7 +81,7 @@ def plane(x, y):
     if x > GAR_X0:
         return Z_GARAGE
     if x > _HW:
-        return Z_PORCH
+        return z_east(y)
     if any(a - 0.5 <= x <= c + 0.5 and b - 0.5 <= y <= d + 0.5 for a, b, c, d in TRUSS + FLAT) and not (YC2 - 0.6 < y < YC2 + 0.6 and inside(TRUSS, x, y - 1) is False):
         return Z_TRUSS
     c = _R["north_wall_height"] + y * _PN if y <= YC2 else _R["south_wall_height"] + (_HD - y) * _PS
@@ -85,12 +94,12 @@ in_ceiling = lambda it: it.get("builder") in CEILING_BUILDERS or (it.get("builde
 
 
 # Lights on the attic's sloped ceiling: up the nearest wall that reaches the roof, then along the roof to the light.
-ATTIC_RISE = {"attic_light_1": [21.0, 22.637], "attic_light_2": [33.5, 22.637], "attic_light_3": [11.976, 27.3]}
+ATTIC_RISE = {"attic_light_1": [21.0, 22.637], "attic_light_2": [32.6, 22.637], "attic_light_3": [11.976, 27.3]}
 
 
 def attic_tail(it):
-    (x, y), roof = ATTIC_RISE[it["id"]], lambda v: CFG["roof"]["north_wall_height"] + v * CFG["roof"]["north_pitch"] / 12 - 0.1
-    return [[x, y, Z_TRUSS], [x, y, round(roof(y), 3)], [it["at"][0], it["at"][1], round(roof(it["at"][1]), 3)]]
+    (x, y), roof = ATTIC_RISE[it["id"]], lambda v: CFG["roof"]["north_wall_height"] + v * CFG["roof"]["north_pitch"] / 12 + 0.12
+    return [[x, y, Z_TRUSS], [x, y, round(roof(y), 3)], [x, it["at"][1], round(roof(it["at"][1]), 3)] if x > 12.5 else [it["at"][0], y, round(roof(y), 3)], [it["at"][0], it["at"][1], round(roof(it["at"][1]), 3)]]
 
 
 def feed(it):
@@ -100,13 +109,15 @@ def feed(it):
         return ATTIC_RISE[it["id"]] + [Z_TRUSS]           # the foot of the wall it climbs; attic_tail() goes on up to the light
     b = it.get("builder", "")
     if it["id"].startswith("shade_clerestory"):
-        return [x, round(YC - 0.03, 3), z]                # behind the shade's valance, from the ceiling just over it
+        return [x, round(YC + 0.12, 3), round(z + 0.2, 3)]  # inside the wall behind the shade's valance, over the window's head
+    if it["id"] == "kitchen_undercab":
+        return [x, round(YC2 - 0.15, 3), z]               # in the wall behind the upper cabinets, level with the light under them
     if in_ceiling(it) or it.get("layer") == "fans":
         return [x, y, round(z + 0.15, 3)]                 # into the ceiling box above the fixture
     if it.get("layer") in ("electrical", "lighting", "lowvolt", "ethernet") and it.get("facing") in FRONT and b not in ("breaker_panel", "ceiling_ap"):
         fx, fy = FRONT[it["facing"]]
         zc = z + (it["size"][1] / 24 if b in ("outlet", "switch_plate", "data_jack") else 0)
-        wi = -0.05 if it.get("surface") else WALL_IN     # a surface box: its cable comes down the face of the post
+        wi = -0.1 if it.get("surface") else WALL_IN      # a surface box: its cable comes down the face of the post
         return [round(x - fx * wi, 3), round(y - fy * wi, 3), round(zc, 3)]
     # equipment: floor standing gets its connection about 18 in up, the rest at its own height
     if abs(z - DECK) < 0.3:
@@ -288,6 +299,49 @@ for _it in E["items"]:                               # the short wall over a doo
 CORES = [(a + 0.095 * (b - a < 0.7), b - 0.095 * (b - a < 0.7), c + 0.095 * (d - c < 0.7), d - 0.095 * (d - c < 0.7)) for a, b, c, d in IWALLS]
 
 
+# Walls that go on up past the 9 ft ceilings to the roof (plan boxes): the bedroom wing's south wall, the master bedroom's west and
+# south walls, the wall between the living room and loft and the attic, and the front hall's west wall.
+TALL = [(0.5, 31.5, 10.61, 11.0), (30.25, 30.54, 10.9, 15.1), (30.25, 42.55, 14.98, 15.54), (11.6, 42.55, 22.36, 22.92), (11.61, 12.17, 22.87, 34.62)]
+SKIN = 0.06                                          # a cable's middle stays this far inside a wall's drywall face
+
+
+def in_tall(x, y):
+    return any(a + SKIN <= x <= b - SKIN and c + SKIN <= y <= d - SKIN for a, b, c, d in TALL)
+
+
+def in_shell(x, y):
+    """Inside a SIP outside wall of the house."""
+    return -0.01 <= x <= _HW and -0.01 <= y <= _HD and (x < 0.54 - SKIN or y < 0.54 - SKIN or x > _HW - 0.54 + SKIN or y > _HD - 0.54 + SKIN)
+
+
+def in_opening(p):
+    """In a door or window: anywhere between its trims, so a cable never crosses the glass or a pocket."""
+    return any(b[0] < p[0] < b[1] and b[2] < p[1] < b[3] and b[4] - 0.05 < p[2] < b[5] + 0.02 for b in OPENINGS)
+
+
+def hidden(p):
+    """Inside a wall, the floor trusses, a ceiling or a roof, where a cable belongs and nobody sees it."""
+    x, y, z = p
+    if x > _HW:
+        return x > GAR_X0 or z > z_east(y) - 0.1              # the garage has no inside finish
+    if in_opening(p):
+        return False
+    if CEIL < z < DECK and in_bay(x, y):
+        return True
+    if in_shell(x, y) or in_tall(x, y) or (in_core(x, y) and z < DECK):
+        return True
+    if in_cler(x, y):
+        if not YC + SKIN <= y <= YC2 - SKIN:
+            return False
+        return z < H_LOW + 1.7 or z > _R["north_wall_height"] + YC * _PN - 0.75      # not up through the SIP between the clerestory windows
+    return -0.06 < z - _vault(x, y) < 0.8                     # in the roof's depth
+
+
+def in_bay(x, y):
+    """In the floor trusses' depth, and not a hair over the edge into a room open to the roof."""
+    return _truss(x, y) and (inside(TRUSS + FLAT, x, y) or in_core(x, y) or in_tall(x, y) or x < 0.6 or x > _HW - 0.6)
+
+
 def in_core(x, y):
     """Between the drywall sheets of an interior wall, clear of both faces."""
     return any(a - 0.001 <= x <= b + 0.001 and c - 0.001 <= y <= d + 0.001 for a, b, c, d in CORES)
@@ -307,12 +361,26 @@ def _vault(x, y):
     return (_R["north_wall_height"] + y * _PN if y <= YC2 else _R["south_wall_height"] + (_HD - y) * _PS) - FURR
 
 
-ROUTER = SimpleNamespace(sp=SPACE, size=(_HW, _HD), z_t=Z_TRUSS, z_cler=Z_CLER, z_w=8.7, z_l=0.45, z_k=DECK + 0.3, in_truss=_truss, clerestory=in_cler,
+ROUTER = SimpleNamespace(cler_y=(YC, YC2), skin=SKIN, sp=SPACE, size=(_HW, _HD), z_t=Z_TRUSS, z_cler=Z_CLER, z_w=8.7, z_l=0.45, z_k=DECK + 0.3, in_truss=in_bay, clerestory=lambda x, y: in_cler(x, y) and YC + SKIN <= y <= YC2 - SKIN,
     wall=in_core, cores=CORES, blocked=lambda p, q: blocked(p, q, OPENINGS),
-    face=lambda x, y: any(a - 0.25 <= x <= b + 0.25 and c - 0.25 <= y <= d + 0.25 for a, b, c, d in IWALLS),
+    face=lambda x, y: any(a - 0.65 <= x <= b + 0.65 and c - 0.65 <= y <= d + 0.65 for a, b, c, d in IWALLS),
     attic=lambda x, y: inside([(a - 0.3, b - 0.3, c + 0.3, d + 0.3) for a, b, c, d in TRUSS], x, y), vault_z=_vault,
     vaulted_beside=lambda x, y: any(not _truss(x + dx, y + dy) for dx, dy in ((0.9, 0), (-0.9, 0), (0, 0.9), (0, -0.9))),
-    loft_wall=lambda x, y: any(a < x < c and abs(y - b) < 0.5 for a, b, c, d in E["trusses"]["loft_regions"]))      # between the loft and the attic
+    tall=in_tall, shell=in_shell, opening=in_opening, exposed=lambda u, v, ends: shows(u, v, ends), z_low_roof=H_LOW, z_south=lambda y: _R["south_wall_height"] + (_HD - y) * _PS - FURR,
+    loft=lambda x, y: inside(E["trusses"]["loft_regions"], x, y))
+
+
+def bundled(p, off):
+    """A point moved to its circuit's slot in the bundle. Along a wall it keeps the full spread; across one, or beside a door, there is room for a quarter of it."""
+    x, y = p[0], p[1]
+    if x > GAR_X0:
+        return [x + off[0] * 0.5, y + off[1] * 0.5, p[2] + off[2]]
+    wall = lambda u, v: in_shell(u, v) or in_core(u, v) or in_tall(u, v) or (in_cler(u, v) and YC + SKIN <= v <= YC2 - SKIN)
+    door = lambda u, v: any(b[0] < u < b[1] and b[2] < v < b[3] for b in OPENINGS)
+    fx, fy = (0.25 if wall(x, y) and (not wall(u, v) or door(u, v) and not door(x, y)) else 1.0 for u, v in ((x + off[0], y), (x, y + off[1])))
+    return [x + off[0] * fx, y + off[1] * fy, p[2] + off[2]]
+
+
 UNROUTED, MOVED = [], set()                          # MOVED: circuits with a box so close to a duct that its cable stops beside it
 
 
@@ -342,12 +410,27 @@ def beside(p, cid):
     return p
 
 
+def shows(u, v, ends=()):
+    """True where the step from u to v leaves the walls, floors and ceilings, more than END away from the path's ends."""
+    n = max(1, int(math.dist(u, v) / 0.1))
+    at = [[u[k] + (v[k] - u[k]) * t / n for k in range(3)] for t in range(n + 1)]
+    return any(not hidden(p) and all(math.dist(p, e) > END for e in ends) for p in at)
+
+
+END = 0.7                                            # ft of cable that may show where it comes out of a wall or ceiling to its box or machine
+
+
+def exposed(q):
+    """Index of the first step of a cable path that leaves the walls, floors and ceilings, not counting its last bit at each end."""
+    return next((k for k, (u, v) in enumerate(zip(q, q[1:])) if shows(u, v, (q[0], q[-1]))), None)
+
+
 def clear(paths, off, cid):
     """Any path that runs through a duct or a solid truss end is routed again to the same box, from its old start or from
     the nearest point on the circuit's cables so far. paths[0] is the way from the panel (or rack); it keeps the part before the
     clash and loses any tail nothing tees off."""
     def bad(q):
-        return next((k for k, (u, v) in enumerate(zip(q, q[1:])) if SPACE.clash(u, v)), None)
+        return next((k for k, (u, v) in enumerate(zip(q, q[1:])) if SPACE.clash(u, v) or cid not in SLAB and shows(u, v, (q[0], q[-1]))), None)
     if all(bad(q) is None for q in paths):
         return paths
     k, out = bad(paths[0]), []
@@ -355,7 +438,7 @@ def clear(paths, off, cid):
         u, v = paths[0][k], paths[0][k + 1]
         n = max(1, int(math.dist(u, v) / 0.1))
         at = lambda t: [u[i] + (v[i] - u[i]) * t / n for i in range(3)]
-        t = next((t for t in range(1, n + 1) if SPACE.clash(at(t - 1), at(t), 0.05)), n)
+        t = next((t for t in range(1, n + 1) if SPACE.clash(at(t - 1), at(t), 0.05) or not hidden(at(t))), n)
         out.append(paths[0][:k + 1] + ([at(t - 2)] if t > 2 else []))
     for q in paths[len(out):]:
         joined = not out or on_run(q[0], out)
@@ -365,9 +448,10 @@ def clear(paths, off, cid):
         if q[-1][0] < _HW + 0.4:
             new = route(q[0] if joined else None, beside(q[-1], cid), off, ROUTER, out)
         else:                                                  # breezeway: out through the east wall on the clerestory line, past the solid truss ends
-            y = 35.0 + off[1]
+            y = 35.0 + off[1] * 0.3
             new = route(q[0] if joined else None, [_HW - 0.2, y, Z_CLER + off[2]], off, ROUTER, out)
-            new = new and new + [[_HW + 0.5, y, Z_PORCH + off[2]], [q[-1][0], y, Z_PORCH + off[2]], [q[-1][0], q[-1][1], Z_PORCH + off[2]], q[-1]]
+            up = lambda v: z_east(v) + off[2]
+            new = new and new + [[_HW - 0.2, y, up(y)], [q[-1][0], y, up(y)], [q[-1][0], q[-1][1], up(q[-1][1])], q[-1]]
         if not new:
             UNROUTED.append((cid, [round(v, 1) for v in q[0]], [round(v, 1) for v in q[-1]]))
         out.append(simplify(new) if new else q)
@@ -469,6 +553,33 @@ def trunk(target, start=None, ty0=None, off=0.0):
     return simplify(pts)
 
 
+WEST_LOW, SOUTH_LOW = 0.34, _HD - 0.34               # the kitchen's low wiring line: in the outside walls behind the base cabinets
+
+
+def low(x, y):
+    return Z_LOW
+
+
+def low_leg(a, b):
+    """Kitchen: from a to the wall behind the base cabinets, along it and out to b, so nothing crosses a drawer or a machine."""
+    near_w = lambda p: p[0] - WEST_LOW < SOUTH_LOW - p[1]
+    wall = lambda p: [WEST_LOW, p[1], Z_LOW] if near_w(p) else [p[0], SOUTH_LOW, Z_LOW]
+    turn = [[WEST_LOW, SOUTH_LOW, Z_LOW]] if near_w(a) != near_w(b) else []
+    return simplify([a, [a[0], a[1], Z_LOW], wall(a)] + turn + [wall(b), [b[0], b[1], Z_LOW], b])
+
+
+def under_girder(q):
+    """Garage: a drop on the south wall passes under the girder that carries the trusses."""
+    out = [q[0]]
+    for u, v in zip(q, q[1:]):
+        if v[0] > GAR_X0 and v[1] > 42.05 and out[-1][2] - v[2] > 0.5:
+            while len(out) > 1 and out[-1][1] > 41.95:
+                out.pop()                                     # it came down the bay: stop short of the girder
+            out += [[v[0], 41.95, u[2]], [v[0], 41.95, 8.0], [v[0], v[1], 8.0]]
+        out.append(v)
+    return out
+
+
 def est(p, q, zfun):
     """Quick cable length estimate for a ceiling (or behind the cabinet) leg, used to pick the tree."""
     if on_top(p) and on_top(q):
@@ -507,7 +618,7 @@ def tree(root, devs, zfun):
         d = min(best, key=lambda k: best[k][0])
         c, sl, par = best.pop(d)
         a = root if par is None else pt[par]
-        paths.append(sl or leg(a, pt[d], zfun))
+        paths.append(sl or (low_leg if zfun is low and pt[d][1] > 46.5 or zfun is low and pt[d][0] < 1 else lambda p, q: leg(p, q, zfun))(a, pt[d]))
         order.append(d)
         for o in best:
             c2, sl2 = cost(d, o)
@@ -532,16 +643,18 @@ for k_c, ci in enumerate(C):
     notes = ["PLANNED route for the walkthrough with the electrician (owner, 12/22/2026). Field routes win; check every box once rough in is done."]
     if cid == "G0":
         top = [PNL["at"][0] + 0.25, PNL_WALL_Y, PNL_TOP]
-        pts = [top, [top[0], top[1], Z_TRUSS], [top[0], 21.6, Z_TRUSS], [41.0, 21.6, Z_TRUSS], [41.0, 30.0, Z_TRUSS], [42.2, 30.0, Z_TRUSS],
-               [42.2, 30.0, 11.3], [GAR_X0 + 0.4, 30.0, 11.3], [GAR_X0 + 0.4, 33.0, 11.3], [GAR_X0 + 0.4, 33.0, 3.5 + 28 / 12]]
+        y = 33.0                                               # in the loft's east wall, south of its window, and in the breezeway roof
+        pts = [top, [top[0], top[1], Z_TRUSS], [top[0], 21.6, Z_TRUSS], [41.0, 21.6, Z_TRUSS], [41.0, y, Z_TRUSS], [_HW - 0.25, y, Z_TRUSS],
+               [_HW - 0.25, y, z_east(y) + 0.3], [GAR_X0 + 0.4, y, z_east(y) + 0.3], [GAR_X0 + 0.4, y, 3.5 + 28 / 12]]
         order = ["garage_subpanel"]
         paths = [pts]
-        notes.append("Up from the panel into the truss space, east over the master closet, south into the loft floor trusses, out through the east wall "
-                     "into the breezeway roof (about 11 ft 4 in, inside its 16 in depth, ASSUMED) and along it to the garage, down to the subpanel. "
+        notes.append("Up from the panel into the truss space, east over the master closet, south into the loft floor trusses, up inside the east wall "
+                     "and out into the breezeway roof (about 11 ft 3 in, inside its 16 in depth, ASSUMED) and along it to the garage, down to the subpanel. "
                      "Run it in a 2 in conduit with a spare beside it for the future whole house inverter feeder.")
     elif cid in ("GA", "GB", "GC", "GD"):
         g = GSP["at"]
         paths, order = tree([g[0] + 0.15, g[1], g[2] + 28 / 12], devs, plane)
+        paths = [under_girder(q) for q in paths]
     elif cid in SLAB:
         cp = conduit[f"panel_conduit_{SLAB[cid]}"]
         pts = [list(p) for p in reversed(cp)]                        # panel bottom, under the slab, up at the stub
@@ -557,8 +670,16 @@ for k_c, ci in enumerate(C):
             paths = [pts]
             notes.append("Owner's route (12/22/2026): up the back of the oven tower, then south between the lower and upper shelf. North of the hood box the drywall stops about 3/4 in off its normal face, so a thin furring strip hides the cable. Shares slab conduit 1 with the oven.")
         else:
-            low = lambda x, y: Z_LOW
-            more, order = tree(stub, devs, low)
+            if cid == "K5":                                    # the island: along the back of the drinks fridge, never through it
+                bx, by, ry = 11.6, items["beverage"]["at"][1], 46.06       # behind it, its middle, and past its south side
+                back = lambda y: [bx, y, Z_LOW]
+                e, w = feed(items["elec_outlet_10"]), feed(items["elec_outlet_11"])
+                order = ["beverage", "elec_outlet_10", "elec_outlet_11"]
+                more = [[stub, [stub[0], stub[1], Z_LOW], back(stub[1]), back(by), [items["beverage"]["at"][0], by, Z_LOW]],
+                        [back(by), back(ry), [e[0], ry, Z_LOW], [e[0], ry, e[2]], e],
+                        [stub, [stub[0], stub[1], Z_LOW], [w[0], stub[1], Z_LOW], [w[0], w[1], Z_LOW], w]]
+            else:
+                more, order = tree(stub, devs, low)
             paths = [pts] + more
             notes.append(f"Shares slab conduit {SLAB[cid]} (already in the slab) as individual wires to a box in the cabinet, then cable behind the base cabinets.")
     else:
@@ -570,7 +691,12 @@ for k_c, ci in enumerate(C):
     # Each circuit keeps one slot in the bundle: a different offset across an east west run (oy), across a north south run
     # (ox) and in height (oz), so the cables lie side by side in the trunks instead of on top of each other.
     ox, oy, oz = ((k_c % 13) - 6) * 0.035, (((k_c * 5) % 13) - 6) * 0.035, ((k_c // 13) - 1) * 0.03
-    paths = clear([[[p[0] + ox, p[1] + oy, p[2] + oz] for p in q] for q in paths], (ox, oy, oz), cid)
+    if cid == "K5":
+        ox = oy = 0.0                                          # alone in its conduit, and an inch or two is all it has beside the drinks fridge
+    paths = [[bundled(p, (ox, oy, oz)) for p in q] for q in paths]
+    if cid not in ("GA", "GB", "GC", "GD"):
+        paths[0][0][2] += (k_c % 5) * 0.006                    # cut to slightly different lengths in the panel, so their ends don't sit on one plane
+    paths = clear(paths, (ox, oy, oz), cid)
     crossings = {round(p[0], 1) for pts in paths for p in pts for q in pts if cid not in SLAB and abs(p[0] - q[0]) < 0.01 and p[1] <= CLER_N + 0.3 and YC < q[1] < YC2 and 9 < q[2] < 10}
     if crossings:
         notes.append("Passes from the attic truss space into the clerestory wall just over its 9 ft top plates. That wall is 2x6 studs up to the low roof (owner, 12/21/2026), "
@@ -631,14 +757,15 @@ for k_n, dr in enumerate(NET):
     if items[did]["builder"] == "ceiling_ap":
         f = [f[0], f[1], f[2] + 0.15]
     if items[did]["at"][0] > _HW + 1:              # garage: the loft floor, out in the breezeway roof beside the feeder
-        ex = [GAR_X0 + 0.4, 28.6, 11.3]
-        tr = trunk([41.0, 28.6], RACK, NET_Y)
-        paths = [tr + [[tr[-1][0], 28.6, 11.3], ex, [ex[0], ex[1], Z_GARAGE]], leg([ex[0], ex[1], Z_GARAGE], f, plane)]
+        y = 31.8                                   # like the feeder: up inside the loft's east wall, then the breezeway roof
+        ex = [GAR_X0 + 0.4, y, z_east(y)]
+        tr = trunk([41.0, y], RACK, NET_Y)
+        paths = [tr + [[_HW - 0.25, y, Z_TRUSS], [_HW - 0.25, y, z_east(y)], ex], under_girder(leg(ex, f, plane))]
     else:
         tr = trunk(f, RACK, NET_Y, 0.4 if f[1] < YC else 0.0)
         paths = [tr, leg(tr[-1], f, plane) + stub]
     ox, oy, oz = ((k_n % 7) - 3) * 0.035, (((k_n * 3) % 7) - 3) * 0.035, ((k_n // 7) - 1) * 0.03
-    paths = clear([[[p[0] + ox, p[1] + oy, p[2] + oz] for p in simplify(q)] for q in paths], (ox, oy, oz), dr["tag"])
+    paths = clear([[bundled(p, (ox, oy, oz)) for p in simplify(q)] for q in paths], (ox, oy, oz), dr["tag"])
     L = sum(length(q) for q in paths) * 1.1 + 10                                     # slack at the rack and the box
     net_total += L * dr["cables"]
     notes = ["PLANNED route, not as built. Pulled by the owner, separate from the electrician's work.", "Keep it a couple of inches off power cables and cross them square."]
@@ -659,11 +786,10 @@ if "starlink" in E:
     network.append(dict(id="wire_SLC", name="Starlink cable: post in the yard to the utility room", category="Ethernet (planned)", system="low_voltage", layer="ethernet",
         mat="nm8", dia=0.35, points=q[0], paths=q, circuit="SLC", devices=["starlink_dish", "starlink_psu"],
         info=dict(model="Starlink's own cable, in buried conduit (PLANNED)", specs=[["Length", f"About {E['starlink']['length_ft']} ft with slack, of the 45 m (147 ft) cable"], ["Power", "Carries the dish's power"]],
-                  notes=["PLANNED route, not as built.", "Seal the conduit where it comes through the insulated wall panel, and slope it down toward the yard."])))
+                  notes=["PLANNED route, not as built.", "Inside, it goes up a chase in the west wall (or in conduit up the outside if there is none), over the ceiling and down inside the utility room's north wall.", "Seal the conduit where it comes through the insulated wall panel, and slope it down toward the yard."])))
     # A spare Cat6 in the same conduit for a cellular receiver on the post (owner, 12/22/2026), ending beside the power supply.
     q2 = [[[round(p[0] + 0.04, 3), round(p[1] + 0.04, 3), p[2]] for p in r] for r in q]
-    end = q2[1][-1]
-    q2[1] = q2[1][:-1] + [[end[0], end[1], end[2] + 0.4], [end[0] - 0.4, end[1], end[2] + 0.4], [end[0] - 0.4, end[1], end[2]]]
+    q2[1] = q2[1][:-3] + [[p[0] - 0.4, p[1], p[2]] for p in q2[1][-3:]]
     net_total += E["starlink"]["length_ft"]
     network.append(dict(id="wire_SLX", name="Spare Cat6: post in the yard to the utility room", category="Ethernet (planned)", system="low_voltage", layer="ethernet",
         mat="cat6", dia=0.25, points=q2[0], paths=q2, circuit="SLX", devices=["starlink_dish", "starlink_psu"],
