@@ -57,6 +57,9 @@ async function measure() {
   const grey = new T.MeshBasicMaterial({ color: 0x888888 });
   const direct = () => { R.setRenderTarget(null); R.render(W.scene, W.camera); };       // the scene straight to the screen
   const layers0 = W.camera.layers.mask;
+  const b0 = L.bounce, r0 = L.reflections;
+  // a few frames of the page's own loop so a lighting switch takes hold (probes drawn) before it is timed
+  async function calm() { for (let i = 0; i < 200 && (i < 4 || L.pending > 0); i++) { W.frame(); await sleep(16); } }
   // each: name, set up, put back, and optionally its own way to draw and whether the chip is waited for
   const VARIANTS = [
     ['as drawn', () => {}, () => {}],
@@ -68,15 +71,15 @@ async function measure() {
     ['script time only, as drawn (chip not waited for)', () => {}, () => {}, W.render, false],
     ['nothing drawn (post processing and fixed costs only)', () => { W.camera.layers.mask = 1 << 31; }, () => { W.camera.layers.mask = layers0; }],
     ['no post processing (scene straight to the screen)', () => {}, () => {}, direct],
-    ['shape only, no post processing', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); }, () => { W.scene.overrideMaterial = null; scale(dpr0); }, direct],
-    ['shape only, no post processing, script time only', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); }, () => { W.scene.overrideMaterial = null; scale(dpr0); }, direct, false],
-    ['shape only, no post processing, every object rechecked each frame (the old way)', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); W.scene.matrixWorldAutoUpdate = true; }, () => { W.scene.overrideMaterial = null; scale(dpr0); W.scene.matrixWorldAutoUpdate = false; }, direct],
+    ['bounced light ' + (b0 ? 'off' : 'on'), async () => { L.bounce = !b0; await calm(); }, async () => { L.bounce = b0; await calm(); }],
+    ['reflections ' + (r0 ? 'off' : 'on') + (b0 ? '' : ' (with bounced light on)'), async () => { L.bounce = true; L.reflections = !r0; await calm(); }, async () => { L.bounce = b0; L.reflections = r0; await calm(); }],
+    ['hard shadow edges from the house lights', () => { L.uniforms.uSoft.value = 0; }, () => { L.uniforms.uSoft.value = 1; }],
   ];
   const VIEWS = [['kitchen, night, lights on', [9, 46, 5.6, 60, 0], true], ['living room, day', [24, 25, 5.6, 180, 0], false], ['outside, day', [62, 72, 6, 41, 0], false]];
   const cal = W.pace.calibration;
-  const lines = [`house bench 4 | ${new Date().toISOString().slice(0, 16)}`,
+  const lines = [`house bench 5 | ${new Date().toISOString().slice(0, 16)}`,
     `chip: ${(() => { try { const e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (err) { return '?'; } })()}`,
-    `screen: ${innerWidth}x${innerHeight} css, device ratio ${devicePixelRatio}, drawn at ${dpr0.toFixed(2)} (${R.domElement.width}x${R.domElement.height}) | quality ${q0} | depth first ${pre0 ? 'on' : 'off'}${cal ? ` (${cal.on} vs ${cal.off} ms)` : ''}`];
+    `screen: ${innerWidth}x${innerHeight} css, device ratio ${devicePixelRatio}, drawn at ${dpr0.toFixed(2)} (${R.domElement.width}x${R.domElement.height}) | quality ${q0} | depth first ${pre0 ? 'on' : 'off'} | bounced light ${b0 ? 'on' : 'off'} | reflections ${r0 ? 'on' : 'off'}${cal ? ` (${cal.on} vs ${cal.off} ms)` : ''}`];
   const ROUNDS = 3;                 // every line is timed in each round, the rounds interleaved, so a phone warming up or a stray pause shows as spread instead of as a false difference
   let step = 0; const total = VIEWS.length * VARIANTS.length * ROUNDS;
   let objects = 0; W.scene.traverse(() => { objects++; });
@@ -91,9 +94,9 @@ async function measure() {
     for (let r = 0; r < ROUNDS; r++) for (let k = 0; k < VARIANTS.length; k++) {
       const [, on, off, draw, wait] = VARIANTS[k];
       status(`Measuring this device: ${++step} of ${total}. Keep this tab in front.`);
-      on(); await sleep(20);
+      await on(); await sleep(20);
       try { got[k].push(time(draw || W.render, wait !== false)); } catch (err) { note(`${VARIANTS[k][0]}: ${err && err.message || err}`); }
-      off(); await sleep(0);
+      await off(); await sleep(0);
     }
     VARIANTS.forEach(([vn], k) => { const g = got[k]; lines.push(g.length ? `  ${Math.min(...g).toFixed(1).padStart(7)} ms (${Math.max(...g).toFixed(1)})  ${vn}` : `      n/a      ${vn}`); });
   }
