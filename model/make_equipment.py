@@ -1915,7 +1915,11 @@ _SIMPLE = dict(style="simple", model="Minka Aire Simple 44 in, F786-CL (coal), w
 # Master bedroom (owner 12/12/2026): a koa wood propeller fan to go with the dark sage walls and brass. He linked the Light Wave 44
 # (F845-DK, AC, 3 speeds, reverse by a switch on the motor, fixed 3000 K light); the Twist 52 is the same look with a DC motor,
 # 6 speeds and reverse from the remote and Home Assistant (Minka's smart app is Bond inside). Twist shown until he picks.
-fan("fan_bed1", "Bedroom 1", 37.6, 6.6, 52, 8.5, 1300, style="koa", notes=["Over the middle of the bed, so on a warm night the downdraft reaches the bed.",
+# In the middle of the room east to west and on the centreline of the bed and the window over it (owner, 12/25/2026; it was at 37.6, 6.6).
+# That line is also the middle of the room north to south, within 1/2 in.
+_bw = next(o for o in CFG["openings"] if o["id"] == "W60-20 Bed 1 east")
+_bwc = (_bw["start"] + _bw["end"]) / 2
+fan("fan_bed1", "Bedroom 1", round((31.459 + 42.542) / 2, 3), round(_bwc, 3), 52, 8.5, 1300, style="koa", notes=["In the middle of the room, on the centreline of the bed and the window over it (owner, 12/25/2026). It hangs over the bed, so on a warm night the downdraft reaches it.",
     "Koa wood to go with the dark sage walls and the brass (owner 12/12/2026). His link was the Light Wave 44 in (F845-DK): same look, but AC, 3 speeds and a reverse switch on the motor. Its built in light is a fixed colour (owner 12/12/2026: use it), and the room keeps its tunable wafer."],
     model="Minka Aire Twist 52 in, F678L-DK distressed koa, Smart by Bond (Bond built in), DC, built in 20 W LED light",
     extra=[_FANLIGHT, ["Speeds", "6, reverse from the remote or Home Assistant when stopped"], ["Power", "About 21 W average, 34 W on high (maker's figures)"], ["Slope", "Needs Minka's sloped ceiling adapter on the north roof"]],
@@ -2225,8 +2229,6 @@ if "corner" in _HL:
 _sc = ("Wall sconce, black arm and linen drum shade, E26 socket (style to pick)", [["Bulb", "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"], ["Control", "Bound to the room switch with the wafers"]],
        ["Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall."])
 # The master bedroom's pair is centred on the window over the bed, like the bed itself (owner 12/25/2026)
-_bw = next(o for o in CFG["openings"] if o["id"] == "W60-20 Bed 1 east")
-_bwc = (_bw["start"] + _bw["end"]) / 2
 for _id, _rm, _x, _y, _z, _f, _note in (
         ("sconce_living_w", "Living", *((20.0, built_face(22.866, "y", 20.0)) if LEDGE else (24.2, built_face(22.866, "y", 24.2))), 5.25, 180,
          "Between the hall pocket door and the foot of the loft stair, lighting the first treads (moved from x 24.2, where the treads now pass, owner 12/21/2026). Moved about 1 1/2 ft east 12/23/2026: the hall pocket door slides into the wall where its box was. Its box shares a stud bay with the light switch and outlet under it." if LEDGE else "Over the couch, west of the picture."),
