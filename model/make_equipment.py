@@ -2210,12 +2210,15 @@ if "corner" in _HL:
 # wall: the barn door leaves slide over that wall when open. Bedside ones sit above the table lamps (centre about 5 ft 3 in).
 _sc = ("Wall sconce, black arm and linen drum shade, E26 socket (style to pick)", [["Bulb", "Hue White Ambiance A19, tunable, 810 lm, CRI 80+"], ["Control", "Bound to the room switch with the wafers"]],
        ["Soft light at eye level: Evening scenes lean on sconces, lamps and the coves with the wafers low or off. Box goes in before drywall."])
+# The master bedroom's pair is centred on the window over the bed, like the bed itself (owner 12/25/2026)
+_bw = next(o for o in CFG["openings"] if o["id"] == "W60-20 Bed 1 east")
+_bwc = (_bw["start"] + _bw["end"]) / 2
 for _id, _rm, _x, _y, _z, _f, _note in (
         ("sconce_living_w", "Living", *((20.0, built_face(22.866, "y", 20.0)) if LEDGE else (24.2, built_face(22.866, "y", 24.2))), 5.25, 180,
          "Between the hall pocket door and the foot of the loft stair, lighting the first treads (moved from x 24.2, where the treads now pass, owner 12/21/2026). Moved about 1 1/2 ft east 12/23/2026: the hall pocket door slides into the wall where its box was. Its box shares a stud bay with the light switch and outlet under it." if LEDGE else "Over the couch, west of the picture."),
         ("sconce_living_e", "Living", 28.6, built_face(22.866, "y", 28.6), 5.25, 180, "Over the couch, under the loft stair's ledge." if LEDGE else "Over the couch, east of the picture."),
-        ("sconce_bed1_n", "Bedroom 1", 42.542, 2.55, 4.75, 270, "Bedside, over the north nightstand, reading height."),
-        ("sconce_bed1_s", "Bedroom 1", 42.542, 9.45, 4.75, 270, "Bedside, over the south nightstand, reading height."),
+        ("sconce_bed1_n", "Bedroom 1", 42.542, round(_bwc - 3.45, 3), 4.75, 270, "Bedside, over the north nightstand, reading height. The pair is centred on the window over the bed."),
+        ("sconce_bed1_s", "Bedroom 1", 42.542, round(_bwc + 3.45, 3), 4.75, 270, "Bedside, over the south nightstand, reading height. The pair is centred on the window over the bed."),
         ("sconce_bed2", "Bedroom 2", 15.904, 6.6, 4.75, 270, "Bedside, over the nightstand."),
         ("sconce_bed3", "Bedroom 3", 11.779, 16.38, 4.75, 270, "Bedside, over the nightstand.")):
     _fx, _fy = {180: (0, 0.5), 270: (-0.5, 0)}[_f]

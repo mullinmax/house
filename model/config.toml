@@ -732,12 +732,15 @@ items = [
   { id = "island_pendant_e", type = "pendant", model = "modern_ceiling_lamp_01", x = 12.0, y = 44.4, z = 7.3, len = 1.05 },
   { id = "plant_counter", type = "model", model = "potted_plant_04", x = 13.3, y = 50.6, z = 3.0, facing = 0, len = 0.7 },
   # headboards kept inside the room faces (bed 1 east face 42.54, bed 2 west face 5.87, bed 3 east face 11.83)
-  # ---- bedroom 1 (x 31.4-42.5, y 0.5-11.0): bed headboard on the east wall under the high awning windows
-  { id = "bed1", type = "bed", x = 38.8, y = 6.0, w = 5.3, l = 7.0, facing = 270, color = "#F1EEE8", accent = "#56614A" },
-  { id = "ns1_n", type = "model", model = "painted_wooden_nightstand", x = 41.75, y = 2.55, facing = 270, len = 1.7 },
-  { id = "ns1_s", type = "model", model = "painted_wooden_nightstand", x = 41.75, y = 9.45, facing = 270, len = 1.7 },   # the master keeps both (owner 11/17/2026)
-  { id = "lamp1_n", type = "table_lamp", x = 41.75, y = 2.55, on = "ns1_n" },
-  { id = "lamp1_s", type = "table_lamp", x = 41.75, y = 9.45, on = "ns1_s" },
+  # ---- bedroom 1 (x 31.4-42.5, y 0.5-15.0): bed headboard on the east wall, centred under the high awning windows
+  # ("W60-20 Bed 1 east", centre y 7.803), nightstands and lamps 3.45 ft either side (owner 12/25/2026; were centred on y 6.0).
+  # The two sconces in make_equipment.py take their y from the same window. slide_old = [x0, y0, x1, y1, z_top]: the bed,
+  # headboard and lamps are merged into the export's per material meshes, so everything in this box slides with the bed.
+  { id = "bed1", type = "bed", x = 38.8, y = 7.803, w = 5.3, l = 7.0, facing = 270, color = "#F1EEE8", accent = "#56614A", moved_from = [38.8, 6.0, 270], slide_old = [34.8, 1.7, 42.54, 10.3, 5.0] },
+  { id = "ns1_n", type = "model", model = "painted_wooden_nightstand", x = 41.75, y = 4.353, facing = 270, len = 1.7, moved_from = [41.75, 2.55, 270] },
+  { id = "ns1_s", type = "model", model = "painted_wooden_nightstand", x = 41.75, y = 11.253, facing = 270, len = 1.7, moved_from = [41.75, 9.45, 270] },   # the master keeps both (owner 11/17/2026)
+  { id = "lamp1_n", type = "table_lamp", x = 41.75, y = 4.353, on = "ns1_n", moved_from = [41.75, 2.55, 0] },
+  { id = "lamp1_s", type = "table_lamp", x = 41.75, y = 11.253, on = "ns1_s", moved_from = [41.75, 9.45, 0] },
   { id = "dresser1", type = "model", model = "modern_wooden_cabinet", x = 32.3, y = 5.0, facing = 90, len = 5.0 },
   { id = "art_bed1", type = "model", model = "hanging_picture_frame_02", x = 31.45, y = 5.0, z = 4.9, facing = 90, len = 2.6, wall = true },
   # ---- bedroom 2 (x 5.9-16.0, y 0.5-10.7). The owner 11/16: queen bed, nightstands clear of the doors. Headboard on the

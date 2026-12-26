@@ -1837,13 +1837,15 @@ function buildDuct(dc) {
 // ---------------------------------------------------------------- baked geometry removal
 // The Blender model has generic appliance boxes (stainless fridge, oven fronts, washer, ...). Triangles of those
 // materials whose centre falls inside an item's cull box are dropped at load, so the real models replace them.
+// A box with by = [dx, dy] (plan ft) slides its triangles that far instead: pieces that only moved but were merged into
+// per material meshes. The box has to hold whole pieces, so no triangle is left stretched between old and new.
 export function cullBaked(roots, items) {
   const names = new Set(items.flatMap((it) => it.replaces_nodes || []));
   if (names.size) for (const r of roots) { const gone = []; r.traverse((o) => { if (names.has(o.name)) gone.push(o); }); for (const o of gone) o.removeFromParent(); }
   const boxes = [];
   for (const it of items) for (const c of it.cull || []) {
     const [x0, y0, z0, x1, y1, z1] = c.box;
-    boxes.push({ b: new THREE.Box3(plan(Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)), plan(Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1))), mats: new Set(c.materials) });
+    boxes.push({ b: new THREE.Box3(plan(Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)), plan(Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1))), mats: new Set(c.materials), by: c.by && plan(c.by[0], c.by[1], 0) });
   }
   if (!boxes.length) return 0;
   let dropped = 0;
@@ -1854,20 +1856,33 @@ export function cullBaked(roots, items) {
     const mn = o.material.name || '';
     const hits = boxes.filter((bx) => bx.mats.has(mn));
     if (!hits.length) return;
-    const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+    let g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
     const wb = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
     const near = hits.filter((bx) => bx.b.intersectsBox(wb));
     if (!near.length) return;
     const P = g.attributes.position, I = g.index;
-    const n = I ? I.count : P.count, keep = [];
+    const n = I ? I.count : P.count, keep = [], slide = new Map();
     for (let k = 0; k < n; k += 3) {
       const ia = I ? I.getX(k) : k, ib = I ? I.getX(k + 1) : k + 1, ic = I ? I.getX(k + 2) : k + 2;
       a.fromBufferAttribute(P, ia).applyMatrix4(o.matrixWorld);
       b.fromBufferAttribute(P, ib).applyMatrix4(o.matrixWorld);
       c.fromBufferAttribute(P, ic).applyMatrix4(o.matrixWorld);
       ctr.copy(a).add(b).add(c).divideScalar(3);
-      if (near.some((bx) => bx.b.containsPoint(ctr))) { dropped++; continue; }
+      const inside = near.filter((bx) => bx.b.containsPoint(ctr));
+      if (inside.some((bx) => !bx.by)) { dropped++; continue; }
+      if (inside.length) for (const i of [ia, ib, ic]) slide.set(i, inside[0].by);
       keep.push(ia, ib, ic);
+    }
+    if (slide.size) {                                        // on its own copy: the export shares geometry between twins
+      const inv = o.matrixWorld.clone().invert(), pos = new Float32Array(P.count * 3);     // floats: the export's are quantized to the old bounds
+      for (let i = 0; i < P.count; i++) {
+        a.fromBufferAttribute(P, i);
+        if (slide.has(i)) a.applyMatrix4(o.matrixWorld).add(slide.get(i)).applyMatrix4(inv);
+        a.toArray(pos, i * 3);
+      }
+      o.geometry = g = g.clone();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.computeBoundingBox(); g.computeBoundingSphere();
     }
     if (keep.length === n) return;
     if (!keep.length) { emptied.push(o); return; }           // nothing left of it
