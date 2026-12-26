@@ -2008,7 +2008,7 @@ KICK, CTR_Z, CTR_T = 0.33, 3.0, 0.125
 TALL = K.get("tall_height", 8.0)
 RUNS = K["runs"]
 UNIT_NAMES = {"blind": "Blind corner base", "door1": "Base cabinet, one door", "doors2": "Sink base, two doors", "drawers2": "Two drawer base",
-              "drawers3": "Three drawer base", "drawer_door": "Drawer over a door", "drawer_doors2": "Drawer over two doors", "dishwasher": "Dishwasher bay",
+              "drawers3": "Three drawer base", "drawer_door": "Drawer over a door", "trash_pullout": "Drawer over the trash pull out", "drawer_doors2": "Drawer over two doors", "dishwasher": "Dishwasher bay",
               "pullout": "Pullout base", "oven_tower": "Oven tower", "tall_pantry": "Tall pantry", "fridge": "Fridge bay with over fridge cabinet",
               "tray": "Drawer over two doors, tray dividers inside", "beverage": "Beverage fridge bay", "panel": "End panel", "drawer_tall": "Tall utensil drawer",
               "pullout_drawer": "Drawer over a sheet pan pullout", "lazy_susan": "Lazy Susan corner base",
@@ -2365,6 +2365,9 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         doors(run, r, u0, u1, KK, zt, d, mat, 1)
     elif typ == "drawer_tall":                         # the utensil pull out: a Shaker front, to match the lazy Susan's doors (owner 12/26/2026)
         shaker(run, r, u0, u1, KK, zt, d, mat, "drawer_shaker", moves="drawer")
+    elif typ == "trash_pullout":                       # a drawer over the trash pull out, both flat slabs (owner 12/26/2026)
+        stack(run, r, u0, u1, zt - 0.5, zt, d, mat, [1])
+        stack(run, r, u0, u1, KK, zt - 0.5, d, mat, [1])
     elif typ == "pullout_drawer":
         stack(run, r, u0, u1, zt - 0.5, zt, d, mat, [1])
         doors(run, r, u0, u1, KK, zt - 0.5, d, mat, 1)
