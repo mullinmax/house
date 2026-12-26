@@ -432,6 +432,7 @@ function mergeEquipEdits() {
   const em = (equipData && equipData.meta) || {};
   if (em.replace_nodes) houseMeta.replace_nodes = [...(houseMeta.replace_nodes || []), ...em.replace_nodes];
   if (em.lights_moved) houseMeta.lights_moved = { ...(houseMeta.lights_moved || {}), ...em.lights_moved };
+  if (em.lights_removed) houseMeta.lights_removed = [...(houseMeta.lights_removed || []), ...em.lights_removed];
   if (em.lights_added) houseMeta.lights_added = [...(houseMeta.lights_added || []), ...em.lights_added];
 }
 

@@ -164,12 +164,12 @@ def master(mode, lay):
 
 # ---------------------------------------------------------------- west bedroom (model Bedroom 3), flat 9 ft ceiling
 # x 0.5-12.12, y 10.95-22.41. Windows on the west wall y 12.12-14.94 and 18.12-20.94, z 2.13-8.03. Door on the east
-# wall y 11.75-14.23. Supply 14x8 ceiling register at (3.99, 16.6), 114 CFM, ASSUMED 4 way. Returns two low 14x8 on the
+# wall y 11.75-14.23. Supply 14x8 ceiling register at (3.99, 20.9), 114 CFM, ASSUMED 4 way. Returns two low 14x8 on the
 # north wall at x 6.6 and 7.94 (78% ducted). Horizontal option: one ceiling return in the far (SE) corner.
 def west_bed(mode, lay):
     q = 114.0
     x0, y0, x1, y1 = 0.5, 10.95, 12.12, 22.41
-    cx, cy = 3.99, 16.6
+    cx, cy = 3.99, 20.9                                # 16.6 until 12/25/2026: moved south, clear of the centred fan
     sup = []
     # pinwheel: each quadrant of the core blows its own way along the ceiling, a little down (ASSUMED 4 way)
     for k, (qx, qy, dx_, dy_) in enumerate(((1, -1, 1, 0), (-1, -1, 0, -1), (-1, 1, -1, 0), (1, 1, 0, 1))):
@@ -461,7 +461,7 @@ for mode in ('heat', 'cool', 'vent'):
 LOW_CFM = {44: 1626.0, 54: 1700.0, 60: 1807.0, 65: 3364.0}
 def v_low(d):
     return round(0.7 * LOW_CFM[d] * 0.000471947 / (math.pi * (d * 0.0254 / 2) ** 2), 3)
-FANS = {'master': ([37.6, 6.6, 8.50], 54), 'north_bed': ([11.0, 5.6, 8.50], 44), 'west_bed': ([8.7, 17.0, 8.15], 44),
+FANS = {'master': ([37.6, 6.6, 8.50], 54), 'north_bed': ([10.914, 5.574, 8.50], 44), 'west_bed': ([6.16, 16.678, 8.15], 44),
         'study': ([27.4, 5.6, 8.50], 44), 'living': ([23.89, 28.75, 12.5], 60), 'great': ([23.9, 43.3, 9.0], 65)}
 
 
