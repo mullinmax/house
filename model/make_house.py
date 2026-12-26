@@ -6340,6 +6340,11 @@ for it in FURN:
         WEB_META["move_nodes"][it["id"]] = mv
         if it.get("move_node"):
             WEB_META["move_nodes"][it["move_node"]] = mv   # the mesh node when the named node is an empty beside it
+        if it.get("slide_old"):                                 # merged into per material meshes: slide what the box holds
+            x0, y0, x1, y1, zt = it["slide_old"]
+            WEB_META["cull"].append(dict(box=[x0, y0, 0.0, x1, y1, zt], materials=[m for m in FURN_MATS if m != "painted_wooden_nightstand"], by=mv[:2]))
+        if it["type"] == "table_lamp":                          # and its night light (3.507 ft up in the export)
+            WEB_META.setdefault("lights_moved", {})[f"{it['id']} bulb"] = [it["x"], it["y"], it.get("bulb_z", 3.507)]
     if it.get("removed"):                       # taken out of the house: drop the baked piece, build nothing
         WEB_META["replace_nodes"].append(it["id"])
         if it["type"] in ("table_lamp", "desk_lamp", "pendant"):            # and its night light
