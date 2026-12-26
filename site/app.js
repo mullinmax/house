@@ -539,7 +539,7 @@ function prepare(roots, first) {
   else if (mode === 'walk') $('hint').hidden = false;
   $('cross').hidden = mode !== 'walk';
   console.log(`walkthrough ready: ${colliders.length} colliders, ${operables.length} operable, ${Object.keys(spawns).length} spawns`);
-  if (!openSharedView()) openLinkedRoom();
+  if (!openSharedView() && !openLinkedRoom()) goHome();
   viewReady = true;
 }
 
@@ -549,10 +549,11 @@ function prepare(roots, first) {
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function openLinkedRoom() {
   const q = new URLSearchParams(location.search), want = q.get('room');
-  if (!want) return;
+  if (!want) return false;
   const R = planRooms().find((r) => slug(r.name) === slug(want));
-  if (!R) { console.warn('no room called', want); return; }
+  if (!R) { console.warn('no room called', want); return false; }
   goRoom(R, q.get('view') === 'orbit' ? 'orbit' : 'walk');
+  return true;
 }
 function linkRoom(R, how) {
   try {
@@ -684,9 +685,7 @@ function resetView() {
   setSlice(SLICE_MAX);
   if (noclip) setNoclip(false);
   if (crouch) setCrouch(false);
-  if (mode !== 'orbit') setMode('orbit');
-  orbitHome();
-  lastRoom = 'Outside_SW';
+  goHome();
   try {
     const q = new URLSearchParams(location.search);
     for (const k of [...SHARE_KEYS, 'room', 'view']) q.delete(k);
@@ -1208,7 +1207,7 @@ function toast(msg, ms = 2200) {
 function toggle(op) { if (op) op.target = op.target ? 0 : 1; }
 
 // ---------------------------------------------------------------- camera modes
-let mode = 'orbit';             // orbit by default (owner, 11/16/2026); Walk is a button away
+let mode = 'orbit';             // only while the house loads: the page then opens walking, in the dining area (goHome)
 let lastRoom = null, jumping = false, noclip = false;
 const look = new PointerLockControls(camera, renderer.domElement);
 const orbit = new OrbitControls(camera, renderer.domElement);
@@ -1604,6 +1603,17 @@ for (const b of document.querySelectorAll('#bar [data-sheet]')) b.onclick = () =
 $('sheetClose').onclick = () => openSheet(null);
 setCompact();
 
+// How the page opens, and where Reset view goes: walking, in the dining area (owner, 12/26/2026). The spot is by the
+// sliding doors in the southeast corner, clear of the table and chairs when Belongings is on, facing the kitchen.
+const HOME = { x: 30.3, y: 49, yaw: 74, pitch: -4 };       // plan feet; degrees, 0 north and 90 west
+function goHome() {
+  if (mode !== 'walk') { jumping = true; setMode('walk'); jumping = false; }
+  if (noclip) setNoclip(false);
+  eyeH = crouch ? CROUCH : EYE; vel.set(0, 0, 0); lastRoom = null;
+  const at = plan(HOME.x, HOME.y); at.y = eyeH; at.y = groundAt(at, STEP) + eyeH;
+  camera.position.copy(at);
+  camera.quaternion.setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(HOME.pitch), THREE.MathUtils.degToRad(HOME.yaw), 0, 'YXZ'));
+}
 function orbitHome() {
   orbit.target.copy(plan(21.5, 26, 4)); camera.position.copy(plan(-60, 110, 70)); orbit.update();
 }
