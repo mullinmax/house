@@ -2008,7 +2008,7 @@ KICK, CTR_Z, CTR_T = 0.33, 3.0, 0.125
 TALL = K.get("tall_height", 8.0)
 RUNS = K["runs"]
 UNIT_NAMES = {"blind": "Blind corner base", "door1": "Base cabinet, one door", "doors2": "Sink base, two doors", "drawers2": "Two drawer base",
-              "drawers3": "Three drawer base", "drawer_door": "Drawer over a door", "drawer_doors2": "Drawer over two doors", "dishwasher": "Dishwasher bay",
+              "drawers3": "Three drawer base", "drawer_door": "Drawer over a door", "trash_pullout": "Drawer over the trash pull out", "drawer_doors2": "Drawer over two doors", "dishwasher": "Dishwasher bay",
               "pullout": "Pullout base", "oven_tower": "Oven tower", "tall_pantry": "Tall pantry", "fridge": "Fridge bay with over fridge cabinet",
               "tray": "Drawer over two doors, tray dividers inside", "beverage": "Beverage fridge bay", "panel": "End panel", "drawer_tall": "Tall utensil drawer",
               "pullout_drawer": "Drawer over a sheet pan pullout", "lazy_susan": "Lazy Susan corner base",
@@ -2118,7 +2118,7 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
         o_ = op(r, f"{r['id']}.door{len(r.get('ops', []))}", "Cabinet door", "swing", run.at(hu, d + FRONT_T) + (0,), angle=ang * sgn)
         tgt = o_["parts"]
     with into(tgt):
-        if kind == "drawer":                        # every drawer a flat slab, every door Shaker, throughout the house (owner 12/26/2026; drawers over 7 1/2 in were five piece)
+        if kind == "drawer":                        # every drawer a flat slab, every door Shaker, throughout the house (owner 12/26/2026; drawers over 7 1/2 in were five piece). The one exception is "drawer_shaker"
             run.box(mat, u0, u1, d, d + FRONT_T, z0, z1)
         else:
             # the grain runs along a box's long side: a door panel wider than it is tall is drawn as two boards, so it stays vertical
@@ -2131,7 +2131,7 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
             run.box(mat, u0 + st, u1 - st, d, d + FRONT_T, z1 - st, z1)
             run.box(mat, u0 + st, u1 - st, d, d + FRONT_T, z0, z0 + st)
         dp = d + FRONT_T
-        if kind == "drawer":
+        if kind in ("drawer", "drawer_shaker"):
             zc = z1 - min(0.25, h / 2) if h > 0.62 else (z0 + z1) / 2
             if w > 2.4 and K.get("wide_drawer_pulls", 2) == 1:
                 pull_on(run.at, "Cabinet Pull", (u0 + u1) / 2, dp, zc, 320)
@@ -2363,8 +2363,11 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         doors(run, r, u0, u1, KK, zt - 0.5, d, mat, 1 if typ == "drawer_door" else 2)
     elif typ in ("door1", "pullout"):
         doors(run, r, u0, u1, KK, zt, d, mat, 1)
-    elif typ == "drawer_tall":
-        stack(run, r, u0, u1, KK, zt, d, mat, [1])
+    elif typ == "drawer_tall":                         # the utensil pull out: a Shaker front, to match the lazy Susan's doors (owner 12/26/2026)
+        shaker(run, r, u0, u1, KK, zt, d, mat, "drawer_shaker", moves="drawer")
+    elif typ == "trash_pullout":                       # a drawer over the trash pull out, both flat slabs (owner 12/26/2026)
+        stack(run, r, u0, u1, zt - 0.5, zt, d, mat, [1])
+        stack(run, r, u0, u1, KK, zt - 0.5, d, mat, [1])
     elif typ == "pullout_drawer":
         stack(run, r, u0, u1, zt - 0.5, zt, d, mat, [1])
         doors(run, r, u0, u1, KK, zt - 0.5, d, mat, 1)
@@ -2378,6 +2381,18 @@ for rn, run_ in RUNS.items():
     for k, (u0, u1, typ) in enumerate(run_["units"]):
         base_unit(run, rn, k, u0, u1, typ, mat, run_.get("depth", BASE_D), counter=not rn.startswith("island"))
 nr = Run("north", RUNS["north"]); UB = K.get("upper_bottom", 4.6)
+# the filler strip between the fridge's end panel and the drawers beside it, below and above (the kitchen designer's 11/24/2026
+# plan, about 1 in), with the toe kick and the counter carried across it
+_f0, _f1 = RUNS["north"]["units"][0][1], RUNS["north"]["units"][1][0]
+if 0.02 < _f1 - _f0 < 0.3:
+    _fd, _fk = RUNS["north"].get("depth", BASE_D), RUNS["north"].get("kick_in", KICK * 12) / 12
+    rec("cabinet.north.filler", "cabinet", "Filler strip beside the fridge", "interior", room="Kitchen",
+        info=dict(model=f"{ftin(_f1 - _f0)} wide", specs=[["Finish", FINISH("Kitchen Oak")]], notes=["Lets the drawers clear the fridge's end panel. From the kitchen designer's 11/24/2026 plan."]))
+    nr.box("Kitchen Oak", _f0, _f1, _fd - 0.06, _fd, _fk, CTR_Z - CTR_T)
+    nr.box("Kitchen Oak", _f0, _f1, _fd - 0.31, _fd - 0.25, 0, _fk)
+    nr.box("Counter", _f0, _f1, 0, RUNS["north"].get("counter_depth", _fd + 0.18), CTR_Z - CTR_T, CTR_Z)
+    _ud = RUNS["north"]["uppers"][0][3] if len(RUNS["north"].get("uppers", [[0] * 3])[0]) > 3 else 1.1
+    nr.box("Kitchen Oak", _f0, _f1, _ud - 0.06, _ud, UB, TALL - 0.25)
 for k, up in enumerate(RUNS["north"].get("uppers", [])):
     u0, u1, typ = up[:3]; ud = up[3] if len(up) > 3 else 1.1
     r = rec(f"cabinet.north.upper.{k}", "cabinet", "Glass door upper, fridge wall" if typ == "glass" else "Microwave upper, fridge wall", "interior", room="Kitchen",
@@ -5802,7 +5817,7 @@ def web_vanity(it):
         x, y = P(u, v)
         cyl(mat, x, y, z0, z1, r)
 
-    FOOT, ZC, ZT = 4 * I, 33.25 * I, 34.5 * I     # feet, carcass top, counter top (34 1/2 in, like the Beckett)
+    FOOT, ZC, ZT = 4 * I, 33.25 * I, 34.5 * I     # toe kick, carcass top, counter top (34 1/2 in, like the Beckett)
     VF, VD, VO = 20.25 * I, 21.0 * I, 22.0 * I    # face frame front, fronts' face, top's front edge
     ST, TR, BR, GP = 1.5 * I, 1.5 * I, 2.5 * I, REV
     r = RECS[-1]                                  # the vanity's record: drawers and doors become its moving parts
@@ -5861,9 +5876,11 @@ def web_vanity(it):
             vb("Stainless", su - 0.35 * I, su + 0.35 * I, CT, 2.75 * I, zf0 + 9 * I, zf0 + 9.7 * I)
             vc("Stainless", su, 2.5 * I, zf0 + 9.7 * I, zs[3], 0.2 * I)   # supply riser up to the faucet
             vb("Plastic Grey", su - 0.4 * I, su + 0.4 * I, 2.75 * I, 3.4 * I, zf0 + 8.9 * I, zf0 + 9.8 * I)   # handle
-    for u in [0.75 * I, W - 2.75 * I] + ([W / 2 - I] if W > 4.5 else []):
-        vb(paintc, u, u + 2 * I, VF - 2.2 * I, VF, 0, FOOT)
-        vb(paintc, u, u + 2 * I, 1.0 * I, 3.0 * I, 0, FOOT)
+    # recessed toe kick in place of the four square feet, the same setbacks as the master vanity's (owner 12/26/2026)
+    KF, KE = VD - 60 * VAN_MM, 1.4 * I            # its face, back from the fronts; in from each end
+    vb(paintc, KE, W - KE, KF - CT, KF, 0, FOOT)
+    for u in (KE, W - KE - CT):
+        vb(paintc, u, u + CT, 1.0 * I, KF - CT, 0, FOOT)
     # counter, cut round each basin; backsplash and side splashes
     cuts = [-gap] + [c for h in holes for c in h] + [W + gap]
     for k in range(0, len(cuts), 2):
