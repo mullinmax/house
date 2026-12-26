@@ -19,8 +19,8 @@ E = json.load(open(os.environ.get("EQ_JSON") or os.path.join(ROOT, "site", "mode
 H = json.load(open(os.path.join(ROOT, "site", "models", "house.json")))
 B = json.load(open(os.path.join(ROOT, "site", "models", "bom.json")))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "out")
-DATE = os.environ.get("SET_DATE", "December 23, 2026")
-REV = os.environ.get("SET_REV", "Q")
+DATE = os.environ.get("SET_DATE", "December 25, 2026")
+REV = os.environ.get("SET_REV", "R")
 
 DU = {d["id"]: d for d in E["ducts"]}
 IT = {i["id"]: i for i in E["items"]}
@@ -1363,9 +1363,10 @@ def sheet_changes():
         ["Q", "Living room supplies off the attic deck", "M-1, M-2, M-7", f"{s_('s_living1')} and {s_('s_living2')} no longer run across the attic deck to their truss bays. Each drops out of the bottom of the trunk's north leg, which lies over its bay, and runs south in that bay to its unchanged register; {s_('s_living2')} first runs about 1 ft on the deck against the trunk's south face. "
               f"No truss crossings. The deck over the hall by the study is left clear for storage and a server rack. Same sizes; airflow within a few percent."],
         ["Q", "Loft register moves to the wall", "M-1, M-2, M-7", f"{s_('s_loft')} was a 12 x 4 floor register. It is now a 12 x 6 LOW sidewall register on the loft's north wall, about 1 ft above the loft floor, blowing south. "
-              "The 8 in run stops in its truss bay under that wall, an 11 x 4 boot turns it up, and a 14 x 3-1/4 in stack rises in a stud bay of the 2x6 wall (frame the bay at x 36 ft, 14-1/2 in clear). Below the wall there is the bath to closet opening, so only the loft wall's bottom plate is cut."]]
+              "The 8 in run stops in its truss bay under that wall, an 11 x 4 boot turns it up, and a 14 x 3-1/4 in stack rises in a stud bay of the 2x6 wall (frame the bay at x 36 ft, 14-1/2 in clear). Below the wall there is the bath to closet opening, so only the loft wall's bottom plate is cut."],
+        ["R", "West bedroom register clears the ceiling fan", "M-1, M-2, M-7", f"The ceiling fan moves to the middle of the west bedroom, so {s_('s_bed3')} moves 4 ft 4 in south in the same truss bay, clear of the blades. Same takeoff, 8 in duct and 14 x 8 register; the run is that much longer. No truss crossings. Airflow within about 1%."]]
     sm = [[J.get(i, "new"), S_TAG[i], room(DU[i]["room"])] for i in S_TAG if J.get(i) != S_TAG[i]]
-    DATES = {"K": "Dec 6", "L": "Dec 7", "M": "Dec 7", "N": "Dec 10", "O": "Dec 11", "P": "Dec 22", "Q": "Dec 23"}
+    DATES = {"K": "Dec 6", "L": "Dec 7", "M": "Dec 7", "N": "Dec 10", "O": "Dec 11", "P": "Dec 22", "Q": "Dec 23", "R": "Dec 25"}
     allrows = [[f"<b>{r[0]}</b>", r[1], r[2], r[3]] for r in history_rows()] + \
               [[f"<b>{r[0]}</b>", DATES.get(r[0], ""), f"<b>{r[1]}.</b> " + r[3], r[2]] for r in rows]
     # two columns: split where the text is about half way, never inside a revision

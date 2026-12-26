@@ -791,8 +791,9 @@ supply("s_hall2a", "Hall 2", 15, 6, drop(bay(14.4), YN + 0.75, 17.8), dict(at=[b
 supply("s_hall2b", "Hall 2", 16, 6, drop(bay(20.5), YN + 0.75, 13.8), dict(at=[bay(20.5), 13.8, CEIL - 0.02], size=[8, 6]))
 # west leg
 XB3 = bay(3.7)                                    # bottom takeoff under the trunk, in the truss bay below it
-supply("s_bed3", "Bedroom 3", 127, 8, [[XB3, 13.4, DECK + 0.3], [XB3, 13.4, ZT], [XB3, 16.6, ZT]], dict(at=[XB3, 16.6, CEIL - 0.02], size=[14, 8]),
-       "Bottom takeoff from the trunk into the truss bay below it, then about 3 ft south in that same bay to a ceiling register. It crosses no truss, so it can be 8 in: "
+YB3 = 20.9                                        # its register, south of the fan (owner, 12/25/2026: fan in the middle of the room, no duct over it). At y 16.6 the centred blades swept under it
+supply("s_bed3", "Bedroom 3", 127, 8, [[XB3, 13.4, DECK + 0.3], [XB3, 13.4, ZT], [XB3, YB3, ZT]], dict(at=[XB3, YB3, CEIL - 0.02], size=[14, 8]),
+       "Bottom takeoff from the trunk into the truss bay below it, then about 7 1/2 ft south in that same bay to a ceiling register, clear of the fan in the middle of the room (moved 4.3 ft south 12/25/2026). It crosses no truss, so it can be 8 in: "
        "the 6 in run that crossed one truss carried only about three quarters of this room's air (duct balance check, 11/18/2026).")
 # south main: drops from the west side of the supply plenum into the first truss bay at the west wall and runs south in it. Each kitchen and powder
 # register then gets its own round branch through the truss webs (a rectangular main cannot cross the trusses).
@@ -1869,7 +1870,7 @@ def ceiling_at(x, y):
     if y <= YC2:
         return _R["north_wall_height"] + y * _PN, -_PN
     return _R["south_wall_height"] + (_HD - y) * _PS, _PS
-FAN_META = dict(replace_nodes=[], lights_moved={})
+FAN_META = dict(replace_nodes=[], lights_moved={}, lights_removed=[])
 SLOPE_NOTE = ("On the sloped ceiling the fan needs a fan rated box fixed to the roof panel and a canopy that takes the slope (about 18 degrees under the "
               "3.82:12 north roof; most fans allow 30). In a SIP roof the box and the wire chase to it have to be planned with the panel maker before the "
               "panels are cut, because there is no stud cavity to fish a cable through later. ASSUMED until the electrician and the SIP maker agree.")
@@ -1903,7 +1904,9 @@ def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3,
 # tunable Hue Slim wafer of their own, moved clear of the blades (LIGHT_SHIFT), in place of the old Hue light kits.
 # Bedroom fan lights (owner 12/12/2026, card): fixed 3000 K built in fan lights, dimmable from Home Assistant through Bond (the
 # Bond integration does on, off and brightness only, no colour temperature), with each room's tunable Hue wafer kept beside them.
+# Since 12/25/2026 (owner) the north and west bedrooms have the fan light alone: no wafer, no sconce. The study and master keep theirs.
 _FANLIGHT = ["Built in light", "LED, 3000 K fixed, dimmable, on and off and brightness from Home Assistant through Bond (no colour temperature). The room's tunable Hue wafer stays for tunable white"]
+_FANLIGHT_ONLY = ["Built in light", "LED, 3000 K fixed, dimmable, the room's only built in light (owner 12/25/2026: no ceiling wafer, no sconce). On, off and brightness from Home Assistant through Bond; no colour temperature"]
 _SIMPLE = dict(style="simple", model="Minka Aire Simple 44 in, F786-CL (coal), with the K9787L-CL LED light kit, remote RC400 run through a Bond Bridge Pro",
                extra=[_FANLIGHT, ["Light kit", "Minka Aire K9787L-CL, about 1,300 lm, 3000 K, 5 in etched glass (owner 12/12/2026)"], ["Airflow", "About 1,626 CFM at 3.7 W on low (maker's figure); 6 speeds and reverse"], ["Control", "RC400 remote codes learned by the Bond Bridge Pro (Home Assistant)"],
                       ["Slope", "A245 slope kit on the north roof"]],
@@ -1917,10 +1920,15 @@ fan("fan_bed1", "Bedroom 1", 37.6, 6.6, 52, 8.5, 1300, style="koa", notes=["Over
     model="Minka Aire Twist 52 in, F678L-DK distressed koa, Smart by Bond (Bond built in), DC, built in 20 W LED light",
     extra=[_FANLIGHT, ["Speeds", "6, reverse from the remote or Home Assistant when stopped"], ["Power", "About 21 W average, 34 W on high (maker's figures)"], ["Slope", "Needs Minka's sloped ceiling adapter on the north roof"]],
     links=[["Minka Aire Twist 52 distressed koa (Lamps Plus)", "https://www.lampsplus.com/p/854F2"], ["Minka Aire Light Wave 44 F845-DK (owner's link)", "https://www.beeslighting.com/products/minka-aire-f845-dk-light-wave-44-inch-modern-propeller-ceiling-fan-with-light-and-remote-distressed-koa-finish"]])
-fan("fan_bed2", "Bedroom 2", 11.0, 5.6, 44, 8.5, 1300, ["Where the ceiling light was, just off the foot of the bed. 44 in suits a room of about 100 sq ft. The room's wafer light moved 3.4 ft south, clear of the blades."], **_SIMPLE)
-fan("fan_bed3", "Bedroom 3", 8.7, 17.0, 44, 8.15, 1300, ["On a fan rated pancake box screwed to the bottom chord of the truss at x 8.7. The bay beside it (x 7.7) "
-    "carries the 10 in bedroom 2 and 3 return right on top of the drywall, so a deeper box cannot go there. Moved about 2 ft east of the old light so the blade tips "
-    "stay about 2 1/2 ft clear of the ceiling supply register at x 3.7: blades passing through a register's jet push its air back up and make it sound louder."], **_SIMPLE)
+# Both fans hang in the exact middle of the room, drywall to drywall (owner, 12/25/2026).
+_SIMPLE_ONLY = dict(_SIMPLE, extra=[_FANLIGHT_ONLY] + _SIMPLE["extra"][1:])
+def room_mid(x0, y0, x1, y1):
+    return round((x0 + x1) / 2, 3), round((y0 + y1) / 2, 3)
+fan("fan_bed2", "Bedroom 2", *room_mid(5.924, 0.541, 15.904, 10.606), 44, 8.5, 1300, ["In the middle of the room (owner, 12/25/2026), just off the foot of the bed. 44 in suits a room of about 100 sq ft. "
+    "No duct runs in this sloped ceiling: the return grille is high on the south wall, about 5 ft away."], **_SIMPLE_ONLY)
+fan("fan_bed3", "Bedroom 3", *room_mid(0.542, 11.001, 11.779, 22.356), 44, 8.15, 1300, ["In the middle of the room (owner, 12/25/2026; it hung 2 1/2 ft further east). On a fan rated pancake box on 2x blocking tight against the "
+    "east side of the truss at x 5.99, which is 2 in off the room's middle. Nothing runs above it: the 10 in return is about 1 1/2 ft east, one truss bay over. The supply register moved south "
+    "so the blade tips stay about 2 1/2 ft clear of it: blades passing through a register's jet push its air back up and make it sound louder."], **_SIMPLE_ONLY)
 fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 44, 8.5, 1300, [
     "A smaller fan, over the desk chair, in place of the ceiling light. It hangs about 5 ft out from the door wall, where the two supply registers and the "
     "returns are, and the blades are about 2 1/2 ft lower than the registers.",
@@ -1964,7 +1972,9 @@ _CL_ROOM = {"Bath1": "Bath 1", "Bath1 shower": "Bath 1 shower", "Bath1 toilet": 
 LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 0.0],
                "Light Pantry 19": [0.67, 0.0],     # out from under the south supply trunk, which left no room for its box (12/22/2026)
                # bedroom and study wafers, clear of the fan blades by about 1-1/2 ft so the blades do not strobe them (12/11/2026, fans without light kits)
-               "Light Bed1 10": [-3.0, 0.0], "Light Bed2 11": [0.0, 3.4], "Light Bed3 12": [2.2, 4.1], "Light Study 13": [0.4, 3.4]}
+               "Light Bed1 10": [-3.0, 0.0], "Light Study 13": [0.4, 3.4]}
+# No wafer in these rooms, the fan light is the room light (owner, 12/25/2026). They still take their can_light number, so no other light's id moves.
+LIGHT_DROP = {"Light Bed2 11", "Light Bed3 12"}
 # Hood box mockup (owner, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
 # centred on the hood box about 2-1/2 ft off the wall, so the deep upper shelf's edge shadows the whole box face. The ceiling there
 # slopes down to the south, so the wafer drops with it (1 ft south is 0.1667 ft lower).
@@ -2027,6 +2037,10 @@ for _L in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
     _rm = _CL_ROOM.get(_L["room"], _L["room"])
     _ceil = ["Ceiling", f"{_z:.2f} ft" + (f", sloped {abs(_sl) * 12:.2f}:12" if abs(_sl) > 0.001 else ", flat")]
     _n_cl += 1
+    if _nm in LIGHT_DROP:
+        FAN_META["lights_removed"].append(_nm)
+        FAN_META["replace_nodes"] += [f"{_nm} {p_}".replace(" ", "_") for p_ in ("base", "lens", "trim")]
+        continue
     _P = LIGHT_PRODUCT[_light_kind(_L["room"])]
     if _nm == "Light Bath1 shower 15" and SHOWER_WASH:     # the shower's wafer gives way to the wall washers below
         FAN_META["replace_nodes"] += [f"{_nm} {p_}".replace(" ", "_") for p_ in ("base", "lens", "trim")]
@@ -2215,9 +2229,7 @@ for _id, _rm, _x, _y, _z, _f, _note in (
          "Between the hall pocket door and the foot of the loft stair, lighting the first treads (moved from x 24.2, where the treads now pass, owner 12/21/2026). Moved about 1 1/2 ft east 12/23/2026: the hall pocket door slides into the wall where its box was. Its box shares a stud bay with the light switch and outlet under it." if LEDGE else "Over the couch, west of the picture."),
         ("sconce_living_e", "Living", 28.6, built_face(22.866, "y", 28.6), 5.25, 180, "Over the couch, under the loft stair's ledge." if LEDGE else "Over the couch, east of the picture."),
         ("sconce_bed1_n", "Bedroom 1", 42.542, 2.55, 4.75, 270, "Bedside, over the north nightstand, reading height."),
-        ("sconce_bed1_s", "Bedroom 1", 42.542, 9.45, 4.75, 270, "Bedside, over the south nightstand, reading height."),
-        ("sconce_bed2", "Bedroom 2", 15.904, 6.6, 4.75, 270, "Bedside, over the nightstand."),
-        ("sconce_bed3", "Bedroom 3", 11.779, 16.38, 4.75, 270, "Bedside, over the nightstand.")):
+        ("sconce_bed1_s", "Bedroom 1", 42.542, 9.45, 4.75, 270, "Bedside, over the south nightstand, reading height.")):   # the north and west bedrooms have none (owner, 12/25/2026)
     _fx, _fy = {180: (0, 0.5), 270: (-0.5, 0)}[_f]
     light(_id, "Wall sconce", _rm, "sconce", [6, 10, 7], [_x, _y, _z], _f, _sc[0], _sc[1], [_note] + _sc[2],
           glow=[[round(_x + _fx, 2), round(_y + _fy, 2), round(_z + 0.5, 2)]], lm=400, price=PRICE_PRIVATE, links=[HUE_A19])
@@ -2868,7 +2880,15 @@ ROUGH_NOTE = "At rough in: a deep box and a neutral here, and 3 wire cable (14/3
 FAN_NOTE = "The fan needs unswitched power: its speed and light run by radio (Bond), so never put a dimmer or a wall switch in its feed."
 FAN_SWITCH = {"elec_switch_02": "one of these two", "elec_switch_03": "one of these two", "elec_switch_04": "one of these two", "elec_switch_05": "one of these two",
               "elec_switch_06": "one of these two", "elec_switch_07": "one of these two", "elec_switch_08": "one of the two", "elec_switch_01": "two of the three"}
+# The north and west bedrooms' only built in light is the fan's (owner, 12/25/2026), and that runs by radio, so the paddle has no Hue bulb to bind to.
+FAN_LIGHT_SWITCH = {"elec_switch_02", "elec_switch_03", "elec_switch_04", "elec_switch_05"}
+FAN_LIGHT_NOTE = ("The room's only built in light is the fan's (owner, 12/25/2026), and it runs by radio. To work it from the wall with Home Assistant down, put Minka's WC400 wall "
+                  "control in one of the two spots here (a lighting dealer lists it as an option for this fan; its wiring is to be confirmed). An Inovelli in the other spot can run the fan and its light through Home Assistant and Bond. "
+                  "Electrical code asks for a wall switched light or outlet in every bedroom: the electrician should confirm the wall control counts, or switch the table lamp's outlet here.")
 for _it in items:
+    if _it["id"] in FAN_LIGHT_SWITCH:
+        _it["info"]["notes"] = [n for n in _it["info"]["notes"] if n != LIGHT_PLAN_NOTE and not n.startswith("Bindings are set once")] + [FAN_LIGHT_NOTE]
+        _it["info"]["specs"] = [q if q[0] != "Mode" else ["Mode", "Fan and fan light by radio: no Zigbee lights to bind in this room"] for q in _it["info"]["specs"]]
     if _it["builder"] == "switch_plate":
         _it["info"]["notes"].append(ROUGH_NOTE)
         if _it["id"] in FAN_SWITCH:

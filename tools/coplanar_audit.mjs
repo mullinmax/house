@@ -123,7 +123,7 @@ for (const part of man.parts || []) {
   const buf = fs.readFileSync(`site/models/${part.file}`);
   const gl = await loader.parseAsync(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), '');
   const r = gl.scene; r.name = name; baked.push(r);
-  const gone = new Set(hd.meta.replace_nodes || []), moves = hd.meta.move_nodes || {}, drop = [];
+  const gone = new Set([...(hd.meta.replace_nodes || []), ...((eq.meta || {}).replace_nodes || [])]), moves = hd.meta.move_nodes || {}, drop = [];
   r.traverse((o) => {
     if (gone.has(o.name)) drop.push(o);
     const mv = moves[o.name];

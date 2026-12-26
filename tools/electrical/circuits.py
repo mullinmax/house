@@ -84,9 +84,9 @@ c("B3", "Master bath and master closet lights", 15, 1, "AFCI", "later",
 # ---- bedrooms (AFCI)
 c("R1", "Master bedroom", 15, 1, "AFCI", "later", o(50, 51, 52, 53, 54, 55) + s(8) + L("can_light_11", "sconce_bed1_n", "sconce_bed1_s", "shade_bed1", "fan_bed1"),
   "attic over the master closet, down the bedroom's south wall, then sideways through the studs (vaulted ceiling, no attic above)")
-c("R2", "North bedroom", 15, 1, "AFCI", "later", o(41, 42, 43, 44) + s(4, 5, 10) + L("can_light_12", "sconce_bed2", "fan_bed2", "closet_light_north"),
+c("R2", "North bedroom", 15, 1, "AFCI", "later", o(41, 42, 43, 44) + s(4, 5, 10) + L("fan_bed2", "closet_light_north"),
   "attic, down the bedroom hall north wall, sideways through the studs")
-c("R3", "West bedroom", 15, 1, "AFCI", "later", o(36, 37, 38, 39, 40) + s(2, 3, 9) + L("can_light_13", "sconce_bed3", "fan_bed3", "closet_light_west"), "attic over the room")
+c("R3", "West bedroom", 15, 1, "AFCI", "later", o(36, 37, 38, 39, 40) + s(2, 3, 9) + L("fan_bed3", "closet_light_west"), "attic over the room")
 c("R4", "Study", 20, 1, "AFCI", "keep", o(45, 46, 47, 48, 49) + s(6, 7) + L("can_light_14", "shade_study", "fan_study"),
   "attic, down the bedroom hall north wall, sideways through the studs")
 
