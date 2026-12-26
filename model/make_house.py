@@ -5802,7 +5802,7 @@ def web_vanity(it):
         x, y = P(u, v)
         cyl(mat, x, y, z0, z1, r)
 
-    FOOT, ZC, ZT = 4 * I, 33.25 * I, 34.5 * I     # feet, carcass top, counter top (34 1/2 in, like the Beckett)
+    FOOT, ZC, ZT = 4 * I, 33.25 * I, 34.5 * I     # toe kick, carcass top, counter top (34 1/2 in, like the Beckett)
     VF, VD, VO = 20.25 * I, 21.0 * I, 22.0 * I    # face frame front, fronts' face, top's front edge
     ST, TR, BR, GP = 1.5 * I, 1.5 * I, 2.5 * I, REV
     r = RECS[-1]                                  # the vanity's record: drawers and doors become its moving parts
@@ -5861,9 +5861,11 @@ def web_vanity(it):
             vb("Stainless", su - 0.35 * I, su + 0.35 * I, CT, 2.75 * I, zf0 + 9 * I, zf0 + 9.7 * I)
             vc("Stainless", su, 2.5 * I, zf0 + 9.7 * I, zs[3], 0.2 * I)   # supply riser up to the faucet
             vb("Plastic Grey", su - 0.4 * I, su + 0.4 * I, 2.75 * I, 3.4 * I, zf0 + 8.9 * I, zf0 + 9.8 * I)   # handle
-    for u in [0.75 * I, W - 2.75 * I] + ([W / 2 - I] if W > 4.5 else []):
-        vb(paintc, u, u + 2 * I, VF - 2.2 * I, VF, 0, FOOT)
-        vb(paintc, u, u + 2 * I, 1.0 * I, 3.0 * I, 0, FOOT)
+    # recessed toe kick in place of the four square feet, the same setbacks as the master vanity's (owner 12/26/2026)
+    KF, KE = VD - 60 * VAN_MM, 1.4 * I            # its face, back from the fronts; in from each end
+    vb(paintc, KE, W - KE, KF - CT, KF, 0, FOOT)
+    for u in (KE, W - KE - CT):
+        vb(paintc, u, u + CT, 1.0 * I, KF - CT, 0, FOOT)
     # counter, cut round each basin; backsplash and side splashes
     cuts = [-gap] + [c for h in holes for c in h] + [W + gap]
     for k in range(0, len(cuts), 2):
