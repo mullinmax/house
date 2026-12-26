@@ -1794,10 +1794,10 @@ function setNight(on) {
 }
 $('tTime').onclick = () => setNight(!night);
 // Graphics: house lights, bounce, reflections and flat fill (off: realistic), the last three remembered on this device.
-// Low quality starts without bounce and reflections.
+// Low quality starts without reflections. Bounce is on everywhere: without it rooms look flat and too dark.
 function lightPref(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : v === '1'; } catch (err) { return def; } }
 function setLightPref(k, v) { try { localStorage.setItem(k, v ? '1' : '0'); } catch (err) { /* private window */ } }
-lights.fill = lightPref('fillLight', false); lights.bounce = lightPref('bounceLight', quality !== 'low'); lights.reflections = lightPref('reflections', quality !== 'low');
+lights.fill = lightPref('fillLight', false); lights.bounce = lightPref('bounceLight', true); lights.reflections = lightPref('reflections', quality !== 'low');
 function syncGraphics() {
   $('gFill').checked = lights.fill; $('gBounce').checked = lights.bounce; $('gReflect').checked = lights.reflections; $('gReflect').disabled = !lights.bounce;
   $('gLights').checked = [...lights.groups.values()].some((g) => g.on && g.key !== 'Outside lights' && g.key !== 'Porch');
