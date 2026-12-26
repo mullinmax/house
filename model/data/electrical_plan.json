@@ -485,13 +485,14 @@
   },
   {
    "kind": "outlet",
-   "x": 7.328,
+   "x": 6.33,
    "y": 28.541,
    "z_in": 44,
    "facing": 180,
    "level": "main",
    "src": "U-11 #56",
-   "gfi": true
+   "gfi": true,
+   "note": "Moved 12 in west, into the back corner of the counter, away from the hand towel ring (owner 12/26/2026)."
   },
   {
    "kind": "outlet",
