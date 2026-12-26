@@ -5680,7 +5680,7 @@ def web_vanity_carla(it):
         with into(tgt):
             vb(oak, a0 + GP, a1 - GP, VF, VD, z0 + GP, z1 - GP)          # slab front
             cu, cz = (a0 + a1) / 2, z1 - 1.4 * I                       # pull near the top edge (spec sheet)
-            pull_on(P, PULL, cu, VD, cz, pull_size(a1 - a0))
+            pull_on(P, PULL, cu, VD, cz, 128)                          # a size down (owner 12/26/2026; was 160)
             b0, b1, bz0, bz1 = a0 + 0.6 * I, a1 - 0.6 * I, z0 + 0.6 * I, z1 - 1.0 * I
             bf, bb, t = VF - 0.05 * I, VF - depth, 0.5 * I
             vb("Cabinet Wood", b0, b1, bb, bb + t, bz0, bz1)
@@ -5725,7 +5725,7 @@ def web_vanity_carla(it):
             with into(o_["parts"]):
                 vb(oak, d0g, d1g, VF, VD, zz0, zz1)
                 pu = (d1g - 1.2 * I) if side == 1 else (d0g + 1.2 * I)
-                pull_on(P, PULL, pu, VD, zz1 - 5.5 * I, 160, vertical=True)     # upper part of the door (photo)
+                pull_on(P, PULL, pu, VD, zz1 - 5.0 * I, 128, vertical=True)     # upper part of the door (photo)
         sinks.append(SC if k == 0 else WT - SC)
     # the top: two halves meeting in the middle, each with an integral rectangular bowl
     for k, hc in enumerate(sinks):
@@ -6114,7 +6114,7 @@ def vanity_info(it):
                            ["Each base, outside in", "four drawers (320 mm wide), then two doors (284 x 514 mm) over a wide drawer (570 mm)"],
                            ["Fronts", f"flat slab, {fin_}, on a recessed toe kick plinth 120 mm high"],
                            ["Sinks", "two rectangular acrylic bowls about 28 3/4 in apart, centre to centre (from the listing photo; bowl size ASSUMED)"],
-                           ["Pulls", f"Amerock Renown, {PULL_FIN}, in place of the matte black bars it ships with, 160 mm (6 5/16 in) hole spacing. Any front drilled for a 256 mm (10 1/16 in) bar needs that spacing checked against the Renown sizes before ordering"],
+                           ["Pulls", f"Amerock Renown, {PULL_FIN}, in place of the matte black bars it ships with, 128 mm ({RENOWN[128][4]}) hole spacing, a size down (owner 12/26/2026). Any front drilled for a 256 mm (10 1/16 in) bar needs that spacing checked against the Renown sizes before ordering"],
                            ["Not included", f"faucets, drains, mirrors (brushed nickel single hole faucets and {frm_} framed mirrors shown, ASSUMED)"]],
                     notes=list(it.get("notes", [])))
     secs, wid = it["sections"], it["widths_in"]
