@@ -97,7 +97,7 @@ export function createPhoto({ renderer, scene, camera, sun, sky = () => null, ro
 #photoPanel .pgpu { color: var(--muted); font-size: .72rem; overflow-wrap: anywhere; }
 #photoPanel [data-p="go"] { font-weight: 600; }
 body.photo #panel, body.photo #bar, body.photo #info, body.photo #cross, body.photo #prompt, body.photo #stick, body.photo #hint,
-body.photo #measure, body.photo #mLabel, body.photo #fCrouch, body.photo #hold { display: none !important; }`;
+body.photo #measure, body.photo #mLabel, body.photo #top, body.photo #fab, body.photo #coach, body.photo #hold { display: none !important; }`;
   document.head.append(css);
   const shield = document.createElement('div'); shield.id = 'photoShield'; shield.hidden = true;
   const panel = document.createElement('div'); panel.id = 'photoPanel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Photo');
