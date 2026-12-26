@@ -178,7 +178,7 @@ export function createMeasure({ scene, camera, renderer, pickables, cutY, F, onC
         + `<dt>East to west</dt><dd>${feetInches(m.ew)}</dd><dt>North to south</dt><dd>${feetInches(m.ns)}</dd></dl>`
         + `<p class="mhint">${pts.length === 2 ? `${Click} again to start a new measurement.${touch ? '' : ' Esc clears.'}` : `${Click} the second point.`}</p>`;
     } else {
-      card.innerHTML = `<div class="mtot">Measure</div><p class="mhint">${pts.length ? `${Click} the second point.` : `${Click} a corner to start. Points snap to the nearest corner.`}${touch ? ' Turn it off under More.' : ' Esc clears, M turns it off.'}</p>`;
+      card.innerHTML = `<div class="mtot">Measure</div><p class="mhint">${pts.length ? `${Click} the second point.` : `${Click} a corner to start. Points snap to the nearest corner.`}${touch ? ' Done puts the tape away.' : ' Esc clears, M turns it off.'}</p>`;
     }
   }
   function setActive(v) {

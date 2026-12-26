@@ -174,14 +174,6 @@ kbd { font: 500 .75rem ui-monospace, Menlo, Consolas, monospace; border: 1px sol
 #info .brk i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
 @media (min-width: 1100px) { body.brk:not(.compact) #info { right: 454px; } }
 @media (max-width: 1099px) { body.brk:not(.compact) #info { z-index: 6; } }
-body.compact #breakers { top: auto; left: 8px; right: 8px; width: auto; bottom: calc(var(--bar) + 8px); max-height: 58dvh; border-radius: 14px; z-index: 8; }
-body.compact .bk { min-height: 42px; }
-body.compact .bk .more { width: 28px; padding: 0; }
-body.compact .bk .nm { font-size: .68rem; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
-body.compact .bk .tag { width: 27px; }
-body.compact #breakers header button { min-height: 36px; }
-body.compact .bk.blank { min-height: 14px; }
-@media (max-height: 520px) { body.compact #breakers { left: auto; width: min(420px, calc(100vw - 16px)); max-height: calc(100dvh - var(--bar) - 16px); } }
 /* the menu folds into its hamburger button */
 .phead { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 #collapse { padding: 5px 7px; line-height: 0; }
@@ -211,7 +203,6 @@ body.compact .bk.blank { min-height: 14px; }
 #info details { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 8px 0 0; margin-top: 10px; }
 #info details > summary { padding: 4px 0; }
 #info details ul { margin-top: 4px; }
-#info .links a { color: var(--accent); }
 /* tape measure: the readout card and the distance on the line */
 #measure { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--scrim); color: #fff;
   padding: 8px 14px; border-radius: 8px; font-size: .82rem; pointer-events: none; min-width: 220px; max-width: calc(100vw - 24px); z-index: 6; }
@@ -222,66 +213,189 @@ body.compact .bk.blank { min-height: 14px; }
 #mLabel { position: fixed; transform: translate(-50%, -140%); background: #ffb000; color: #1b1b1b; font: 600 .82rem var(--display);
   padding: 2px 7px; border-radius: 5px; pointer-events: none; white-space: nowrap; z-index: 5; }
 body.measuring canvas { cursor: crosshair; }
-body.compact #measure { bottom: calc(var(--bar) + 8px); }
 #toast { position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); background: var(--scrim); color: #fff;
   padding: 7px 14px; border-radius: 999px; font-size: .85rem; pointer-events: none; z-index: 8; max-width: calc(100vw - 24px); text-align: center; }
-.sheethead, #bar, #fCrouch { display: none; }
-.biglist { display: none; }
-canvas, #bar, #stick, #fCrouch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.sheethead, #bar, #top, #fab, #coach, .psec, .tiles, #fineBtn { display: none; }
+#fine, #fineBody { display: contents; }
+canvas, #bar, #top, #stick, #fab { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 
-/* ---- compact layout: phones, and tablets or phones held sideways. The model fills the screen, a toolbar sits along
-   the bottom, and Layers and More open as sheets above it. */
-body.compact { --bar: calc(58px + env(safe-area-inset-bottom)); }
-body.compact #bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  height: var(--bar); padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
-  background: var(--panel); border-top: 1px solid var(--line); backdrop-filter: blur(8px); touch-action: manipulation; }
-#bar button { border: 0; border-radius: 10px; margin: 5px 2px; padding: 0; display: grid; justify-items: center; align-content: center; gap: 2px;
-  font-size: .68rem; color: var(--muted); min-width: 0; }
-#bar button .ic { width: 22px; height: 22px; color: inherit; }
-#bar button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+/* ---- compact layout: phones, and tablets or phones held sideways. The model fills the screen. Along the top: the room
+   you are in (tap it to go elsewhere) and the Walk or Overhead switch. Along the bottom: four tabs. Rooms opens the plan,
+   Show, Find and More open as sheets above the tabs. Nothing here blurs what is behind it: a blur over the 3D view is
+   redone on every frame, and a phone has no frames to spare. */
+body.compact { --bar: calc(60px + env(safe-area-inset-bottom)); --panel: var(--bg); --card: color-mix(in srgb, var(--fg) 5%, var(--bg));
+  --soft: color-mix(in srgb, var(--accent) 16%, var(--bg)); --lift: 0 6px 24px rgba(0, 0, 0, .22), 0 1px 3px rgba(0, 0, 0, .16); }
+body.compact #panel, body.compact #info, body.compact #breakers, body.compact #bar { backdrop-filter: none; }
+body.touch #cross { display: none; }               /* a finger taps what it touches: no aiming dot */
 body.compact .desk, body.compact #collapse { display: none !important; }
-body.compact #panel { display: none; top: auto; left: 8px; right: 8px; width: auto; bottom: calc(var(--bar) + 8px);
-  max-height: 66dvh; border-radius: 14px; padding: 10px 14px 14px; gap: 12px; z-index: 9; touch-action: pan-y; overscroll-behavior: contain; }
-body.compact #panel[data-sheet="layers"], body.compact #panel[data-sheet="more"] { display: grid; }
+
+/* tabs */
+body.compact #bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 32;
+  height: var(--bar); padding: 0 max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg) 97%, transparent); border-top: 1px solid var(--line); touch-action: manipulation; }
+/* (not fully opaque on purpose: a solid bar over the 3D view let Chromium's software compositor cut a matching strip out of the top of the view) */
+#bar button { border: 0; border-radius: 12px; margin: 0; padding: 0; display: grid; justify-items: center; align-content: center; gap: 3px;
+  font: 500 .72rem var(--body); color: var(--muted); min-width: 0; background: none; }
+#bar button .ic { width: 60px; height: 30px; padding: 4px 19px; border-radius: 999px; color: inherit; stroke-width: 1.5; }
+#bar button[aria-pressed="true"] { background: none; color: var(--fg); font-weight: 600; }
+#bar button[aria-pressed="true"] .ic { background: var(--soft); color: var(--accent); }
+
+/* top: where you are, and how you move */
+body.compact #top { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: fixed; z-index: 6; pointer-events: none;
+  top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); }
+#top > * { pointer-events: auto; box-shadow: var(--lift); touch-action: manipulation; }
+#where { display: flex; align-items: center; gap: 6px; min-width: 0; height: 42px; padding: 0 10px 0 12px; border: 0; border-radius: 999px;
+  background: var(--bg); font: 600 .95rem var(--display); }
+#where .ic { flex: none; width: 17px; height: 17px; color: var(--accent); stroke-width: 1.6; }
+#where .ic:last-child { width: 15px; height: 15px; color: var(--muted); }
+#whereTxt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seg { display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--card); min-width: 0; }
+.seg button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px;
+  font: 500 .88rem var(--body); color: var(--muted); white-space: nowrap; }
+.seg button .ic { width: 17px; height: 17px; color: inherit; stroke-width: 1.5; flex: none; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+#modes { flex: none; background: var(--bg); }
+#modes button { min-height: 36px; padding: 0 12px; }
+
+/* sheets */
+body.compact #panel { display: none; top: auto; left: 8px; right: 8px; width: auto; bottom: calc(var(--bar) + 8px); border: 0; box-shadow: var(--lift);
+  max-height: min(62dvh, calc(100dvh - var(--bar) - 76px)); border-radius: 18px; padding: 6px 14px 14px; gap: 12px; z-index: 9; touch-action: pan-y; overscroll-behavior: contain;
+  align-content: start; }
+body.compact #panel[data-sheet="show"], body.compact #panel[data-sheet="find"], body.compact #panel[data-sheet="more"] { display: grid; }
+body.compact #panel[data-sheet="find"] { height: 62dvh; grid-template-rows: auto 1fr; overflow: hidden; }
 body.compact #panel > [data-sec] { display: none; }
-body.compact #panel[data-sheet="layers"] > [data-sec="layers"], body.compact #panel[data-sheet="more"] > [data-sec="more"] { display: grid; }
-body.compact .sheethead { display: flex; align-items: center; }
-.sheethead h2 { font: 600 1rem var(--display); margin: 0; flex: 1; }
-#sheetClose { font-size: 1.2rem; line-height: 1; padding: 6px 12px; }
-body.compact #panel button, body.compact #modal button { min-height: 40px; padding: 8px 14px; font-size: .9rem; }
-body.compact #panel .row { gap: 8px; }
-body.compact #detents { display: grid; grid-template-columns: 1fr 1fr; }
-body.compact #detents button { font-size: .85rem; }
+body.compact #panel[data-sheet="show"] > [data-sec="show"], body.compact #panel[data-sheet="more"] > [data-sec="more"] { display: grid; }
+body.compact #panel[data-sheet="find"] > [data-sec="find"] { display: grid; grid-template-rows: auto 1fr; min-height: 0; }
+body.compact .sheethead { display: flex; align-items: center; min-height: 40px; margin: 0 -6px -4px 0; }
+.sheethead h2 { font: 600 1.05rem var(--display); margin: 0; flex: 1; }
+body.compact #sheetClose, body.compact #modalClose, body.compact #infoClose { width: 36px; height: 36px; min-height: 0; padding: 0; border: 0; border-radius: 50%;
+  font-size: 1.35rem; line-height: 1; color: var(--muted); background: var(--card); }
+body.compact #panel button, body.compact #modal button { min-height: 40px; font-size: .9rem; }
+.psec { gap: 10px; min-width: 0; }
+.prow { display: flex; gap: 8px; align-items: center; }
+.prow .seg { flex: 1; }
+.pill { display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+body.compact #panel .pill { min-height: 44px; }
+.pill .ic { width: 17px; height: 17px; color: inherit; }
+.pill[aria-pressed="true"] .ic { fill: currentColor; fill-opacity: .25; }
+.plabel { font: 600 .7rem var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 4px 0 -4px; }
+.plabel span { font-weight: 400; letter-spacing: 0; text-transform: none; margin-left: 4px; }
+.presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.presets button, .tiles button { display: grid; justify-items: center; align-content: center; gap: 5px; padding: 8px 4px; border: 0; border-radius: 14px;
+  background: var(--card); font: 500 .8rem var(--body); line-height: 1.15; }
+body.compact #panel .presets button { min-height: 68px; font-size: .82rem; }
+body.compact #panel .tiles button { min-height: 72px; font-size: .78rem; }
+.presets .ic, .tiles .ic { width: 24px; height: 24px; color: var(--accent); stroke-width: 1.3; }
+.presets button[aria-pressed="true"], .tiles button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.presets button[aria-pressed="true"] .ic, .tiles button[aria-pressed="true"] .ic { color: inherit; }
+.tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.cuts button { border: 0; border-radius: 10px; background: var(--card); }
+.cuts button[aria-pressed="true"] { background: var(--accent); }
+body.compact #panel .cuts button { min-height: 38px; padding: 4px 8px; font-size: .85rem; }
+body.compact #fine { display: none; gap: 10px; border-top: 1px solid var(--line); margin-top: 2px; padding-top: 4px; }
+body.compact #panel[data-sheet="show"] > #fine { display: grid; }
+body.compact #fineBtn { display: flex; align-items: center; gap: 8px; border: 0; padding: 0 2px; text-align: left; font-weight: 500; }
+#fineBtn span:first-child { flex: 1; }
+#fineBtn .ct { color: var(--accent); font-size: .78rem; }
+#fineBtn .ic { width: 16px; height: 16px; transition: transform .15s; }
+#fineBtn[aria-expanded="true"] .ic { transform: rotate(90deg); }
+body.compact #fineBody { display: none; }
+body.compact #fine.open #fineBody { display: grid; gap: 12px; }
+body.compact #fineBody #detents { display: none; }
 body.compact input[type=range] { height: 32px; }
 body.compact details#layers { border: 0; padding: 0; }
 body.compact details#layers > summary { display: none; }
+body.compact details#layers > summary::-webkit-details-marker { display: none; }
 body.compact #panel fieldset { border: 0; padding: 0; gap: 4px; position: relative; }
 body.compact #slicelbl { position: absolute; right: 0; top: -21px; }
 body.compact #panel fieldset legend { padding: 0; }
-body.compact #detents { gap: 6px; }
-body.compact #detents button { min-height: 36px; padding: 4px 8px; }
-body.compact details#layers > summary::-webkit-details-marker { display: none; }
 body.compact .layers { grid-template-columns: 1fr 1fr; gap: 2px 8px; }
-body.compact .layer { min-height: 36px; padding: 4px 6px; font-size: .9rem; }
+body.compact .layer { min-height: 38px; padding: 4px 6px; font-size: .9rem; }
 body.compact .lgroup.open { grid-column: 1 / -1; }
 body.compact .lkids { margin-left: 12px; padding-left: 6px; border-left: 1px solid var(--line); grid-template-columns: 1fr 1fr; gap: 2px 8px; }
-body.compact #panel .lexp { width: 40px; min-height: 36px; padding: 0; }
+body.compact #panel .lexp { width: 40px; min-height: 38px; padding: 0; }
 body.compact .layer input { width: 20px; height: 20px; }
-body.compact .biglist { display: grid; gap: 8px; }
-body.compact .biglist button { text-align: left; }
-body.compact #info { top: auto; left: 8px; right: 8px; width: auto; bottom: calc(var(--bar) + 8px); max-height: 42dvh; border-radius: 14px; z-index: 9; overscroll-behavior: contain; }
-body.compact #infoClose { padding: 6px 12px; font-size: 1.2rem; line-height: 1; }
+
+/* find */
+.search { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; border-radius: 999px; background: var(--card); }
+.search .ic { flex: none; color: var(--muted); }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--fg); font: 400 16px var(--body); }   /* 16px: smaller makes a phone zoom the page */
+.search input::placeholder { color: var(--muted); }
+.search:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+#found { overflow: auto; min-height: 0; margin: 0 -6px; overscroll-behavior: contain; touch-action: pan-y; align-content: start; }
+#found button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; width: 100%; border: 0; border-radius: 10px; padding: 7px 8px;
+  text-align: left; min-height: 46px; }
+#found button b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#found button small { grid-column: 1; color: var(--muted); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#found button i { grid-column: 2; grid-row: 1 / span 2; font-style: normal; color: var(--muted); font-size: .78rem; display: flex; align-items: center; gap: 4px; }
+#found button i .ic { width: 14px; height: 14px; transition: transform .15s; }
+#found button[aria-expanded="true"] i .ic { transform: rotate(90deg); }
+#found button:active { background: var(--card); }
+#found .kids { margin: 0 0 6px 10px; padding-left: 6px; border-left: 2px solid var(--line); }
+#found .none { color: var(--muted); padding: 18px 8px; margin: 0; }
+#found h3 { font: 600 .7rem var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 10px 8px 2px; }
+
+/* info card, breaker panel, plan and lists: sheets too */
+body.compact #info { top: auto; left: 8px; right: 8px; width: auto; bottom: calc(var(--bar) + 8px); max-height: 44dvh; border: 0; border-radius: 18px; box-shadow: var(--lift);
+  z-index: 9; overscroll-behavior: contain; }
+body.compact #infoClose { top: 10px; right: 10px; }
 body.compact #info h2 { margin-right: 44px; }
-body.compact #stick { bottom: calc(var(--bar) + 18px); left: max(18px, env(safe-area-inset-left)); touch-action: none; }
-body.compact #fCrouch:not([hidden]) { display: block; position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(var(--bar) + 18px); z-index: 4;
-  min-height: 44px; padding: 8px 16px; border-radius: 999px; background: var(--panel); backdrop-filter: blur(6px); }
-body.compact #modal { padding: 8px; align-items: end; }
+#info .links a, #info a { color: var(--accent); }
+body.compact #breakers { top: auto; left: 8px; right: 8px; width: auto; bottom: calc(var(--bar) + 8px); max-height: 58dvh; border: 0; border-radius: 18px; box-shadow: var(--lift); z-index: 8; }
+body.compact .bk { min-height: 42px; }
+body.compact .bk .more { width: 28px; padding: 0; }
+body.compact .bk .nm { font-size: .68rem; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+body.compact .bk .tag { width: 27px; }
+body.compact #breakers header button { min-height: 36px; }
+body.compact .bk.blank { min-height: 14px; }
+body.compact #modal { inset: 0 0 var(--bar) 0; padding: 8px; align-items: end; }
+body.compact #modal .sheet { max-height: calc(100dvh - var(--bar) - 16px - env(safe-area-inset-top)); padding: 8px 14px 14px; border: 0; border-radius: 18px; }
+body.compact .mhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; min-height: 40px; }
+body.compact .mhead h2 { font-size: 1.05rem; }
+body.compact #modalTools { grid-row: 2; grid-column: 1 / -1; }
+body.compact #modalTools:empty { display: none; }
 body.compact .plan text { font-size: 1.7px; }
 body.compact .plan text.small { font-size: 1.25px; }
-body.compact #modal .sheet { max-height: calc(100dvh - 16px - env(safe-area-inset-top)); padding: 12px; }
-body.compact #modalClose { font-size: 1.3rem; padding: 4px 14px; }
+body.compact .plan .rm { fill: var(--card); stroke: var(--bg); stroke-width: .35; }
+body.compact .plan .out { stroke: none; }
+.plan .rm.here { fill: var(--accent) !important; }
+.plan .rm.here + text { fill: var(--accent-fg); font-weight: 600; }
+body.compact .places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+body.compact .places button { border: 0; border-radius: 10px; background: var(--card); padding: 4px; }
+body.compact .places button[aria-current="true"] { background: var(--accent); color: var(--accent-fg); }
 body.compact .keys td:first-child { white-space: normal; }
-@media (max-height: 520px) { body.compact #panel, body.compact #info { left: auto; width: min(380px, calc(100vw - 16px)); max-height: calc(100dvh - var(--bar) - 16px); } }
+
+/* on the view: thumb stick, Land while flying, the tape readout, messages, the first visit card */
+body.compact #stick { width: 116px; height: 116px; bottom: calc(var(--bar) + 20px); left: max(20px, env(safe-area-inset-left)); touch-action: none;
+  border: 1.5px solid rgba(255, 255, 255, .6); background: rgba(20, 22, 18, .22); }
+body.compact #stick > div { background: rgba(255, 255, 255, .88); box-shadow: 0 1px 6px rgba(0, 0, 0, .3); }
+body.compact #panel[data-sheet]:not([data-sheet=""]) ~ #stick { visibility: hidden; }
+body.compact #fab:not([hidden]) { display: flex; align-items: center; gap: 6px; position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(var(--bar) + 20px); z-index: 4;
+  min-height: 46px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font: 600 .92rem var(--body); box-shadow: var(--lift); }
+#fab .ic { color: inherit; stroke-width: 1.7; }
+body.compact #measure { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 52px); }
+body.compact #toast { top: calc(max(10px, env(safe-area-inset-top)) + 52px); border-radius: 14px; background: rgba(23, 26, 21, .88); }
+body.compact #coach:not([hidden]) { display: grid; gap: 12px; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 12; width: min(340px, calc(100vw - 32px));
+  padding: 18px 18px 16px; border-radius: 20px; background: var(--bg); box-shadow: var(--lift), 0 0 0 100vmax rgba(23, 26, 21, .35); }
+#coach h2 { font: 600 1.2rem var(--display); margin: 0; }
+#coach ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+#coach li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; font-size: .92rem; line-height: 1.35; }
+#coach li .ic { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: var(--soft); color: var(--accent); }
+#coach b { font-weight: 600; }
+#coachOK { min-height: 46px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font: 600 .95rem var(--body); margin-top: 2px; }
+
+/* a phone on its side: the sheets dock on the right and the view stays open beside them */
+@media (max-height: 520px) {
+  body.compact #panel, body.compact #info, body.compact #breakers { left: auto; width: min(400px, calc(100vw - 16px)); max-height: calc(100dvh - var(--bar) - 16px); }
+  body.compact #panel[data-sheet="find"] { height: calc(100dvh - var(--bar) - 16px); }
+  body.compact #modal { justify-items: end; }
+  body.compact #modal .sheet { width: min(560px, 100%); }
+  body.compact .plan { max-height: calc(100dvh - var(--bar) - 124px); }
+  body.compact #top { right: auto; }
+  body.compact #coach:not([hidden]) { width: min(520px, calc(100vw - 32px)); padding: 12px 16px; gap: 8px; }
+  body.compact #coach ul { gap: 6px; }
+}
 </style>
 <script type="importmap">
 { "imports": {
@@ -312,7 +426,7 @@ body.compact .keys td:first-child { white-space: normal; }
     <button data-act="breakers" title="The breaker panel: every breaker with its color and what it feeds. Switch breakers off to take them out of the electric x-ray" hidden>Breakers</button>
   </div>
   <div class="sheethead"><h2 id="sheetTitle"></h2><button id="sheetClose" aria-label="Close">×</button></div>
-  <fieldset data-sec="more">
+  <fieldset class="desk">
     <legend>View</legend>
     <div class="row">
       <button class="desk" data-mode="orbit" aria-pressed="true" title="Drag to turn, scroll to zoom, W A S D to slide, Space and Shift to rise and sink">Orbit</button>
@@ -332,7 +446,7 @@ body.compact .keys td:first-child { white-space: normal; }
       <button data-act="reset" title="Back to the view the page opens with: orbit from the southwest, day, whole house, default layers"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-4px;margin-right:4px;color:inherit"><path d="M3 8a5 5 0 1 0 1.5-3.6"/><path d="M3.2 2.2v3h3"/></svg>Reset view</button>
     </div>
   </fieldset>
-  <details id="graphics" data-sec="more">
+  <details id="graphics" class="desk">
     <summary>Graphics</summary>
     <div class="layers">
       <label class="layer" title="Every room light in the house on or off together. Switch one room at a time with E, or a click or tap on a fixture or its wall switch"><input type="checkbox" id="gLights">  <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 10.5a4 4 0 1 1 5 0V12h-5z"/><path d="M6 14h4"/></svg> <span>House lights</span></label>
@@ -347,16 +461,36 @@ body.compact .keys td:first-child { white-space: normal; }
       <button data-quality="low" aria-pressed="false" title="For slow devices: low resolution, no antialiasing, no shadows, no far woods (reloads the page)">Low</button>
     </div>
     <div class="row">
-      <button id="gBench" title="Times a frame on this device with one feature taken away at a time, about a minute. Shows text to copy. Reload the page afterwards">Speed test</button>
+      <button data-act="bench" title="Times a frame on this device with one feature taken away at a time, about a minute. Shows text to copy. Reload the page afterwards">Speed test</button>
     </div>
   </details>
-  <fieldset data-sec="layers">
+  <div class="psec" data-sec="show">
+    <div class="prow">
+      <div class="seg" role="group" aria-label="Time of day">
+        <button data-time="day" aria-pressed="true"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.2v1.8M8 13v1.8M1.2 8H3M13 8h1.8M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M12.8 3.2l-1.3 1.3M4.5 11.5l-1.3 1.3"/></svg>Day</button>
+        <button data-time="night" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.6A5.6 5.6 0 1 1 6.4 2.8a4.6 4.6 0 0 0 6.8 6.8z"/></svg>Night</button>
+      </div>
+      <button class="pill" data-act="lights" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 10.5a4 4 0 1 1 5 0V12h-5z"/><path d="M6 14h4"/></svg>Lights</button>
+    </div>
+    <h3 class="plabel">What to show</h3>
+    <div class="presets" id="presets"></div>
+    <h3 class="plabel">Cut the house open</h3>
+    <div class="detents cuts" role="group" aria-label="Levels"></div>
+  </div>
+  <div class="psec" data-sec="find">
+    <label class="search"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></svg><input id="q" type="search" placeholder="Search rooms, appliances, equipment" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search the house"></label>
+    <div id="found"></div>
+  </div>
+  <div id="fine" data-sec="show">
+    <button id="fineBtn" class="disclose" aria-expanded="false" aria-controls="fineBody"><span>All layers</span><span class="ct" id="fineCt"></span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+    <div id="fineBody">
+  <fieldset>
     <legend>Height slice</legend>
     <label class="stack"><input id="slice" type="range" min="0.5" max="23" step="0.05" value="23" list="sliceticks" aria-label="Cut the house at this height"> <span id="slicelbl">Whole house</span></label>
     <datalist id="sliceticks"></datalist>
-    <div class="row" id="detents" role="group" aria-label="Levels"></div>
+    <div class="row detents" id="detents" role="group" aria-label="Levels"></div>
   </fieldset>
-  <details id="layers" open data-sec="layers">
+  <details id="layers" open>
     <summary>Layers</summary>
     <div class="layers">
       <label class="layer" id="rowRoof" title="Roof, fascia, gutters and ceilings"><input type="checkbox" id="lRoof" checked> <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8.5 8 2.5l6.5 6"/><path d="M4 7.5V13h8V7.5"/></svg> <span>Roof</span></label>
@@ -391,22 +525,54 @@ body.compact .keys td:first-child { white-space: normal; }
       <label class="layer" id="rowUtil" title="Geothermal loops and septic"><input type="checkbox" id="lUtil"> <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5h14"/><path d="M2 10h12" stroke-dasharray="2 1.6"/><path d="M3 5v2M8 5v2M13 5v2" stroke-width="1"/></svg> <span>Buried lines</span></label>
     </div>
   </details>
-  <div class="biglist" data-sec="more">
-    <button data-act="equip" hidden>Find equipment</button>
-    <button data-act="controls">Controls and gestures</button>
-    <button data-act="bom">Bill of materials</button>
-    <button data-act="breakers" hidden>Breaker panel</button>
+    </div>
+  </div>
+  <div class="tiles" data-sec="more">
+    <button data-act="measure" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 10.5 10.5 1.5l4 4-9 9z"/><path d="M4.5 7.5l1.5 1.5M6.5 5.5l1 1M8.5 3.5l1.5 1.5"/></svg><span>Measure</span></button>
+    <button data-act="photo"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h2.6l1-1.5h4.8l1 1.5H14v8H2z"/><circle cx="8" cy="8.8" r="2.4"/></svg><span>Photo</span></button>
+    <button data-act="share"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.2M5 5 8 2l3 3"/><path d="M3.5 8v5.5h9V8"/></svg><span>Share</span></button>
+    <button data-act="fly" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5M5 5.5l3-3 3 3"/><path d="M2.5 13.5c2-1.6 3.5-1.6 5.5 0s3.5 1.6 5.5 0"/></svg><span>Fly</span></button>
+    <button data-act="breakers" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1.8" width="10" height="12.4" rx="1.2"/><path d="M5.5 5h5M5.5 8h5M5.5 11h5"/></svg><span>Breakers</span></button>
+    <button data-act="bom"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2h9v12h-9z"/><path d="M5.8 5.2h4.4M5.8 8h4.4M5.8 10.8h2.6"/></svg><span>HVAC parts</span></button>
+    <button data-act="controls"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.7 1.8c-.6.3-.9.7-.9 1.4"/><circle cx="8" cy="11.6" r=".4"/></svg><span>Help</span></button>
+    <button data-act="reset"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6"/><path d="M3.2 2.2v3h3"/></svg><span>Start over</span></button>
+  </div>
+  <div class="psec" data-sec="more">
+    <h3 class="plabel">Picture quality <span>on this device</span></h3>
+    <div class="prow">
+      <div class="seg" role="group" aria-label="Picture quality">
+        <button data-quality="high" aria-pressed="true">High</button>
+        <button data-quality="medium" aria-pressed="false">Medium</button>
+        <button data-quality="low" aria-pressed="false">Low</button>
+      </div>
+      <button class="pill" data-act="bench">Speed test</button>
+    </div>
   </div>
 </div>
 
+<div id="top">
+  <button id="where" data-act="rooms" aria-label="Where you are. Tap to go to another room"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.2s4.3-4 4.3-7.4a4.3 4.3 0 0 0-8.6 0c0 3.4 4.3 7.4 4.3 7.4z"/><circle cx="8" cy="6.7" r="1.5"/></svg><span id="whereTxt">House</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button>
+  <div id="modes" class="seg" role="group" aria-label="How you move">
+    <button data-mode="walk" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8.5" cy="2.8" r="1.3"/><path d="M8.5 5v4.5l2 4.5M8.5 9.5 6 14M5.5 7.8l3-2.3 2.6 2.4"/></svg>Walk</button>
+    <button data-mode="orbit" aria-pressed="true"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 1.8 5.2 8 8.4l6.2-3.2z"/><path d="M1.8 8.6 8 11.8l6.2-3.2"/></svg>Overhead</button>
+  </div>
+</div>
 <nav id="bar" aria-label="Tools">
-  <button data-mode="orbit" aria-pressed="true"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="1.8"/><ellipse cx="8" cy="8" rx="6.5" ry="3"/></svg><span>Orbit</span></button>
-  <button data-mode="walk" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8.5" cy="2.8" r="1.3"/><path d="M8.5 5v4.5l2 4.5M8.5 9.5 6 14M5.5 7.8l3-2.3 2.6 2.4"/></svg><span>Walk</span></button>
-  <button data-act="rooms"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11"/><path d="M8 2.5v5M2 8.5h4M10 8.5h4M8 10.5v3"/></svg><span>Rooms</span></button>
-  <button data-sheet="layers" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 1.8 5.2 8 8.4l6.2-3.2z"/><path d="M1.8 8 8 11.2 14.2 8M1.8 10.8 8 14l6.2-3.2"/></svg><span>Layers</span></button>
+  <button data-act="rooms" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11"/><path d="M8 2.5v5M2 8.5h4M10 8.5h4M8 10.5v3"/></svg><span>Rooms</span></button>
+  <button data-sheet="show" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8s2.4-4.3 6.5-4.3S14.5 8 14.5 8s-2.4 4.3-6.5 4.3S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg><span>Show</span></button>
+  <button data-sheet="find" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></svg><span>Find</span></button>
   <button data-sheet="more" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r=".8"/><circle cx="8" cy="8" r=".8"/><circle cx="12.5" cy="8" r=".8"/></svg><span>More</span></button>
 </nav>
-<button id="fCrouch" data-act="crouch" aria-pressed="false" hidden>Crouch</button>
+<button id="fab" hidden></button>
+<div id="coach" hidden role="dialog" aria-label="How to get around">
+  <h2>Welcome in</h2>
+  <ul>
+    <li><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.2"/></svg><span><b>Left thumb</b> on the circle walks. <b>Drag</b> anywhere else to look around.</span></li>
+    <li><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14V2h8v12"/><circle cx="10" cy="8.5" r=".6"/></svg><span><b>Tap</b> a door, a drawer, a light or a fan to work it.</span></li>
+    <li><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".4"/></svg><span><b>Press and hold</b> anything to read about it.</span></li>
+  </ul>
+  <button id="coachOK">Got it</button>
+</div>
 <div id="toast" hidden role="status"></div>
 <div id="hold" hidden></div>
 
