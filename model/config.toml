@@ -826,7 +826,7 @@ bath_hardware = [
   { id = "hook_bath1_a", kind = "robe_hook", room = "Bath 1", wall = ["x", 38.07, -1], at = 27.6, z = 5.5, note = "Robe hooks beside the shower opening, on the wall south of it." },
   { id = "hook_bath1_b", kind = "robe_hook", room = "Bath 1", wall = ["x", 38.07, -1], at = 28.4, z = 5.5, note = "Robe hooks beside the shower opening, on the wall south of it." },
   { id = "tp_powder", kind = "tp_holder", room = "Powder", wall = ["y", 34.616, -1], at = 8.05, z = 2.17, note = "Guest bath, on the clerestory wall beside the toilet, about 24 in from its centre." },
-  { id = "towel_ring_powder", kind = "towel_ring", room = "Powder", wall = ["y", 28.585, 1], at = 7.1, z = 4.4, towel = "#D9CFBF", replaces = ["towel002", "towel_p"], cull_old = [8.9, 28.55, 3.8, 10.3, 29.0, 4.5], note = "Hand towel ring on the north wall above the end of the vanity. The old towel spot further east was in the door's swing (it opens back against this wall)." },
+  { id = "towel_ring_powder", kind = "towel_ring", room = "Powder", wall = ["y", 28.585, 1], at = 8.3, z = 4.4, towel = "#D9CFBF", replaces = ["towel002", "towel_p"], cull_old = [8.9, 28.55, 3.8, 10.3, 29.0, 4.5], note = "Hand towel ring on the north wall just past the front of the vanity, moved 14 in east so the towel hangs clear of the counter and the outlet (owner 12/26/2026). The old towel spot further east was in the door's swing (it opens back against this wall)." },
 ]
 
 # window treatments: opening id -> kind (roller shade drop fraction, or curtain panels)

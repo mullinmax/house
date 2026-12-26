@@ -2118,7 +2118,7 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
         o_ = op(r, f"{r['id']}.door{len(r.get('ops', []))}", "Cabinet door", "swing", run.at(hu, d + FRONT_T) + (0,), angle=ang * sgn)
         tgt = o_["parts"]
     with into(tgt):
-        if h < 0.62 and kind == "drawer":
+        if kind == "drawer":                        # every drawer a flat slab, every door Shaker, throughout the house (owner 12/26/2026; drawers over 7 1/2 in were five piece)
             run.box(mat, u0, u1, d, d + FRONT_T, z0, z1)
         else:
             # the grain runs along a box's long side: a door panel wider than it is tall is drawn as two boards, so it stays vertical
@@ -5622,7 +5622,8 @@ def web_vanity_carla(it):
     """Moreno Bath Carla 72 in White Oak (owner 11/29/2026): two Carla 36 bases side by side (36L on your left with
     its drawer stack on the outside, 36R mirrored) under one 71 in reinforced acrylic double sink top. Flat slab
     fronts on a recessed toe kick plinth. Sizes from the Moreno Carla spec sheet (36L, mm): base 894 wide, 495 deep,
-    850 high; plinth 120 high; fronts 730 high; drawer stack 320 wide with fronts 185, 176, 176, 176 high; two doors
+    850 high; plinth 120 high; fronts 730 high (the doors are Shaker here, slab on the Carla); drawer stack 320 wide with fronts 185, 176, 176, 176 high
+    (here the bottom two are one double height drawer, owner 12/26/2026); two doors
     284 x 514 over a 570 wide drawer. Overall 71 x 19.75 x 35.5 in (listing). Sink centres from the listing photo
     (about 21 1/4 in in from each end of the top). Bowl size, top thickness and faucets are ASSUMED."""
     I, M = VAN_IN, VAN_MM
@@ -5657,12 +5658,12 @@ def web_vanity_carla(it):
     ZT, TT = HT, 2.0 * I                          # top, about 52 mm thick (850 base + top = 35 1/2 in)
     ZC = ZT - TT
     COL = 320 * M                                 # drawer stack width
-    stack_h = [185, 176, 176, 176]                # top down, mm
-    sc = (BH - KICK) / (sum(stack_h) * M)         # spread the reveals so the four fill the 730 mm
+    stack_h = [185, 176, 352]                     # top down, mm; the bottom one is two of the Carla's drawers in one (owner 12/26/2026)
+    sc = (BH - KICK) / (sum(stack_h) * M)         # spread the reveals so they fill the 730 mm
     zz, stack = BH, []
     for h in stack_h:
         stack.append((zz - h * M * sc, zz)); zz -= h * M * sc
-    DZ = BH - 514 * M * (730 / 713)               # bottom of the doors (same reveal spread)
+    DZ = KICK + (352 if it.get("line_up") else 176) * M * sc   # bottom of the doors: line_up = level with the top of the bottom side drawers, else taller doors over a shallow wide drawer
     BWB, BDB, BZ = 17.0 * I, 12.5 * I, 5.5 * I    # bowl: ASSUMED, kept clear of the drawer stack
     bv0, bv1 = 3.5 * I, 3.5 * I + BDB
     SC = 21.2 * I                                 # sink centre in from each end of the top (listing photo)
@@ -5680,7 +5681,7 @@ def web_vanity_carla(it):
         with into(tgt):
             vb(oak, a0 + GP, a1 - GP, VF, VD, z0 + GP, z1 - GP)          # slab front
             cu, cz = (a0 + a1) / 2, z1 - 1.4 * I                       # pull near the top edge (spec sheet)
-            pull_on(P, PULL, cu, VD, cz, pull_size(a1 - a0))
+            pull_on(P, PULL, cu, VD, cz, 128)                          # a size down (owner 12/26/2026; was 160)
             b0, b1, bz0, bz1 = a0 + 0.6 * I, a1 - 0.6 * I, z0 + 0.6 * I, z1 - 1.0 * I
             bf, bb, t = VF - 0.05 * I, VF - depth, 0.5 * I
             vb("Cabinet Wood", b0, b1, bb, bb + t, bz0, bz1)
@@ -5708,7 +5709,7 @@ def web_vanity_carla(it):
         hb(oak, KE, BW, CT, CT + CT, 0, KICK)                                # back of the plinth
         for xe in ((KE, KE + CT), (BW - CT, BW)):
             hb(oak, xe[0], xe[1], CT + CT, BD - KR - CT, 0, KICK)
-        # drawer stack, four slab fronts with the pulls near the top
+        # drawer stack, three slab fronts with the pulls near the top
         uc0, uc1 = sorted((U(0), U(COL)))
         for z0, z1 in stack:
             drawer(uc0, uc1, z0, z1, 399 * M)
@@ -5723,9 +5724,12 @@ def web_vanity_carla(it):
             hx, hy = P(hu, VD)
             o_ = op(r, f"{r['id']}.door{len(r.get('ops', []))}", "Vanity door", "swing", (hx, hy, 0), angle=(100 if side == 1 else -100) * sgn)
             with into(o_["parts"]):
-                vb(oak, d0g, d1g, VF, VD, zz0, zz1)
+                R = 2.25 * I                             # Shaker frame round a recessed panel (owner 12/26/2026: every door Shaker, every drawer a flat slab)
+                vb(oak, d0g + R, d1g - R, VF, VD - 0.25 * I, zz0 + R, zz1 - R)
+                vb(oak, d0g, d0g + R, VF, VD, zz0, zz1); vb(oak, d1g - R, d1g, VF, VD, zz0, zz1)
+                vb(oak, d0g + R, d1g - R, VF, VD, zz1 - R, zz1); vb(oak, d0g + R, d1g - R, VF, VD, zz0, zz0 + R)
                 pu = (d1g - 1.2 * I) if side == 1 else (d0g + 1.2 * I)
-                pull_on(P, PULL, pu, VD, zz1 - 5.5 * I, 160, vertical=True)     # upper part of the door (photo)
+                pull_on(P, PULL, pu, VD, zz1 - 5.0 * I, 128, vertical=True)     # upper part of the door (photo)
         sinks.append(SC if k == 0 else WT - SC)
     # the top: two halves meeting in the middle, each with an integral rectangular bowl
     for k, hc in enumerate(sinks):
@@ -5800,11 +5804,15 @@ def web_vanity(it):
 
     FOOT, ZC, ZT = 4 * I, 33.25 * I, 34.5 * I     # feet, carcass top, counter top (34 1/2 in, like the Beckett)
     VF, VD, VO = 20.25 * I, 21.0 * I, 22.0 * I    # face frame front, fronts' face, top's front edge
-    ST, TR, BR, GP = 1.5 * I, 1.5 * I, 2.5 * I, 0.125 * I
+    ST, TR, BR, GP = 1.5 * I, 1.5 * I, 2.5 * I, REV
     r = RECS[-1]                                  # the vanity's record: drawers and doors become its moving parts
     CT = 0.75 * I                                 # case panels
     zf0, zf1 = FOOT + BR, ZC - TR
     zs = [zf0 + k * (zf1 - zf0) / 4 for k in range(5)]   # four equal drawer heights; the sink's false drawer uses the top one
+    # the fronts cover the frame like the kitchen's, with the same narrow gaps (owner 12/26/2026: match the kitchen and the
+    # master vanity, less gap between drawers and doors). They start 3/4 in up the case so an open drawer clears the baseboard.
+    FB = FOOT + 0.75 * I
+    zq = [FB + k * (ZC - FB) / 4 for k in range(5)]
     bv0, bv1 = 4.5 * I, 16.5 * I                  # basin front to back, out from the wall
     ZB = ZC - 6.5 * I                             # below the basins
     # each section's opening between the face frame stiles, and the basin cut-outs
@@ -5885,18 +5893,20 @@ def web_vanity(it):
     PULLOUT = 14 * I                              # full extension slides on a 17 in drawer box
     nd = [0]
 
-    def drawer(a0, a1, z0, z1, moving):
+    def drawer(u0, u1, j, moving, a0, a1):
+        """drawer front j (0 = bottom) over the section u0 to u1; its box runs in the case opening a0 to a1"""
+        z0, z1 = zq[j], zq[j + 1]
         tgt = CUR[0]
         if moving:
             nd[0] += 1
-            x, y = P((a0 + a1) / 2, VD)
+            x, y = P((u0 + u1) / 2, VD)
             sx, sy = P(0, PULLOUT)[0] - ax0[0], P(0, PULLOUT)[1] - ax0[1]
             tgt = op(r, f"{r['id']}.drawer{nd[0]}", "Drawer", "drawer", (x, y, (z0 + z1) / 2), slide=(sx, sy, 0))["parts"]
         with into(tgt):
-            vb(paintc, a0 + GP, a1 - GP, VF, VD, z0 + GP, z1 - GP)       # slab drawer front
-            pull_on(P, PULL, (a0 + a1) / 2, VD, (z0 + z1) / 2, 128)    # one size on the whole vanity
+            vb(paintc, u0 + GP, u1 - GP, VF, VD, z0 + GP, z1 - GP)       # slab drawer front
+            pull_on(P, PULL, (u0 + u1) / 2, VD, (z0 + z1) / 2, 128)    # one size on the whole vanity
             if moving:                                   # white oak drawer box behind the front, clear of the case
-                b0, b1, bz0, bz1 = a0 + 0.5 * I, a1 - 0.5 * I, z0 + 0.6 * I, z1 - 1.0 * I
+                b0, b1, bz0, bz1 = a0 + 0.5 * I, a1 - 0.5 * I, max(z0, zf0) + 0.6 * I, min(z1, zf1) - 0.8 * I
                 bf, bb, t = VF - 0.05 * I, VF - 17 * I, 0.5 * I
                 vb("Cabinet Wood", b0, b1, bb, bb + t, bz0, bz1)
                 vb("Cabinet Wood", b0, b1, bf - t, bf, bz0, bz1)
@@ -5906,16 +5916,15 @@ def web_vanity(it):
     u = 0
     for k, (s, w) in enumerate(zip(secs, wid)):
         a0, a1 = opens[k]
-        vb(paintc, u, a0, VF, VF + 0.1 * I, FOOT, ZC); vb(paintc, a1, u + w, VF, VF + 0.1 * I, FOOT, ZC)   # stiles
         if s == "drawers":
             for j in range(4):
-                drawer(a0, a1, zs[j], zs[j + 1], True)
+                drawer(u, u + w, j, True, a0, a1)
         else:
-            drawer(a0, a1, zs[3], zs[4], False)
+            drawer(u, u + w, 3, False, a0, a1)
             # a pair of Shaker doors, vertical pulls at the meeting stiles, hinged on the outer edges
-            z0, z1 = zs[0], zs[3]
-            m = (a0 + a1) / 2
-            for d0, d1, side in ((a0, m, 1), (m, a1, -1)):
+            z0, z1 = zq[0], zq[3]
+            m = u + w / 2
+            for d0, d1, side in ((u, m, 1), (m, u + w, -1)):
                 d0g, d1g = d0 + GP, d1 - GP
                 zz0, zz1 = z0 + GP, z1 - GP
                 hu = d0g if side == 1 else d1g
@@ -5929,7 +5938,6 @@ def web_vanity(it):
                     pu = (d1g - 1.3 * I) if side == 1 else (d0g + 1.3 * I)
                     pull_on(P, PULL, pu, VD, zz1 - 5.0 * I, 128, vertical=True)
         u += w
-    vb(paintc, 0, W, VF, VF + 0.1 * I, zf1, ZC); vb(paintc, 0, W, VF, VF + 0.1 * I, FOOT, zf0)   # top and bottom rails
     # mirror over the sink(s): thin frame, black or brass, square or with rounded corners
     mr = it.get("mirror")
     if mr:
@@ -6073,13 +6081,13 @@ def web_wall_cabinet(it):
     front = [(u0, D)] + cv + [(W - a, b) for a, b in reversed(cv)] + [(u1, D)]
     pr(M, [(u0, VC - SB - 0.5 * I, SH)] + [(a, b, SH) for a, b in front] + [(u1, VC - SB - 0.5 * I, SH)], (0, 0, ST_))
     cb(M, f0, f1, 0, VC - SB - 0.5 * I, SH, SH + ST_)
-    # two overlay doors, each hinged on its outer edge
+    # two doors, each hinged on its outer edge, covering the frame with the kitchen's narrow gaps like the vanity's (owner 12/26/2026)
     a0, a1, o1 = P(0, 0), P(1, 0), P(0, 1)
     axv, outv = (a1[0] - a0[0], -(a1[1] - a0[1])), (o1[0] - a0[0], -(o1[1] - a0[1]))
     sgn = 1 if axv[0] * outv[1] - axv[1] * outv[0] > 0 else -1
-    VD, R, GAP = D + 0.75 * I, 2.25 * I, 0.0625 * I
-    z0, z1 = ZR + MR - 0.5 * I, H - TR + 0.5 * I
-    for d0, d1, side in ((0.5 * I, W / 2 - GAP, 1), (W / 2 + GAP, W - 0.5 * I, -1)):
+    VD, R, GAP = D + 0.75 * I, 2.25 * I, REV
+    z0, z1 = ZR + GAP, H - GAP
+    for d0, d1, side in ((GAP, W / 2 - GAP, 1), (W / 2 + GAP, W - GAP, -1)):
         hx, hy = P(d0 if side == 1 else d1, VD)
         o_ = op(r, f"{r['id']}.door{len(r.get('ops', []))}", "Cabinet door", "swing", (hx, hy, 0), angle=(105 if side == 1 else -105) * sgn)
         with into(o_["parts"]):
@@ -6088,7 +6096,7 @@ def web_wall_cabinet(it):
             cb(M, d0, d0 + R, VB, VD, z0, z1); cb(M, d1 - R, d1, VB, VD, z0, z1)
             cb(M, d0 + R, d1 - R, VB, VD, z1 - R, z1); cb(M, d0 + R, d1 - R, VB, VD, z0, z0 + R)
             pu = (d1 - 1.1 * I) if side == 1 else (d0 + 1.1 * I)
-            pull_on(P, PULL, pu, VD, B + z0 + 4.0 * I, 128, vertical=True)   # same size as the vanity's
+            pull_on(P, PULL, pu, VD, B + z0 + 4.5 * I, 128, vertical=True)   # same size as the vanity's
 
 
 def wall_cabinet_info(it):
@@ -6111,10 +6119,10 @@ def vanity_info(it):
                            ["Carla spec sheets (Google Drive)", "https://drive.google.com/file/d/1zabO5GkgqbsYFhSRFyPyCq2aMOTR1Tgt/view"]],
                     specs=[["Size", "71 in wide, 19 3/4 in deep, 35 1/2 in to the top of the counter"],
                            ["Build", "two 36 in bases (Carla 36L and 36R, each 894 x 495 x 850 mm) under one 72 in top; 338 lb"],
-                           ["Each base, outside in", "four drawers (320 mm wide), then two doors (284 x 514 mm) over a wide drawer (570 mm)"],
-                           ["Fronts", f"flat slab, {fin_}, on a recessed toe kick plinth 120 mm high"],
+                           ["Each base, outside in", "three drawers (320 mm wide, the bottom one double height), then two Shaker doors (284 mm wide) over a wide drawer (570 mm)" + (" level with the bottom drawer beside it" if it.get("line_up") else "")],
+                           ["Fronts", f"flat slab drawers and Shaker doors, {fin_}, on a recessed toe kick plinth 120 mm high (the Carla itself has slab doors; owner 12/26/2026)"],
                            ["Sinks", "two rectangular acrylic bowls about 28 3/4 in apart, centre to centre (from the listing photo; bowl size ASSUMED)"],
-                           ["Pulls", f"Amerock Renown, {PULL_FIN}, in place of the matte black bars it ships with, 160 mm (6 5/16 in) hole spacing. Any front drilled for a 256 mm (10 1/16 in) bar needs that spacing checked against the Renown sizes before ordering"],
+                           ["Pulls", f"Amerock Renown, {PULL_FIN}, in place of the matte black bars it ships with, 128 mm ({RENOWN[128][4]}) hole spacing, a size down (owner 12/26/2026). Any front drilled for a 256 mm (10 1/16 in) bar needs that spacing checked against the Renown sizes before ordering"],
                            ["Not included", f"faucets, drains, mirrors (brushed nickel single hole faucets and {frm_} framed mirrors shown, ASSUMED)"]],
                     notes=list(it.get("notes", [])))
     secs, wid = it["sections"], it["widths_in"]
@@ -6125,6 +6133,7 @@ def vanity_info(it):
     notes = list(it.get("notes", []))
     return dict(model=f"{W:g} in {'double' if sinks > 1 else 'single'} sink Shaker vanity, {colour}, {'brushed nickel' if it.get('hardware') == 'nickel' else PULL_FIN} pulls, white quartz top (style of the Wyndham Beckett; maker ASSUMED)",
                 specs=[["Size", f"{W:g} in wide, 22 in deep, 34 1/2 in to the counter"], ["Layout, left to right", lay],
+                       ["Fronts", "Shaker doors and slab drawer fronts covering the case, about 1/4 in gaps, like the kitchen (owner 12/26/2026)"],
                        ["Pulls", f"Amerock Renown, {RENOWN[128][4]} hole spacing, {'satin nickel' if it.get('hardware') == 'nickel' else PULL_FIN}"],
                        ["Basin", f"{sinks} undermount rectangle, 16 x 12 in" if sinks > 1 else "undermount rectangle, 16 x 12 in"],
                        ["Faucet", "single hole, satin brass (owner 12/22/2026; model ASSUMED)" if it.get("faucet") == "brass" else "single hole, brushed nickel (owner 12/1/2026; model ASSUMED)"]],

@@ -485,23 +485,25 @@
   },
   {
    "kind": "outlet",
-   "x": 7.328,
+   "x": 6.33,
    "y": 28.541,
    "z_in": 44,
    "facing": 180,
    "level": "main",
    "src": "U-11 #56",
-   "gfi": true
+   "gfi": true,
+   "note": "Moved 12 in west, into the back corner of the counter, away from the hand towel ring (owner 12/26/2026)."
   },
   {
    "kind": "outlet",
    "x": 31.667,
    "y": 25.405,
-   "z_in": 44,
+   "z_in": 42,
    "facing": 90,
    "level": "main",
    "src": "U-11 #57",
-   "gfi": true
+   "gfi": true,
+   "note": "Moved down from 44 in to 42 in (owner 12/26/2026): at 44 in its cover plate touched the bottom of the mirror over the vanity."
   },
   {
    "kind": "outlet",
