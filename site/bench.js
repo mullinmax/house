@@ -77,9 +77,14 @@ async function measure() {
   ];
   const VIEWS = [['kitchen, night, lights on', [9, 46, 5.6, 60, 0], true], ['living room, day', [24, 25, 5.6, 180, 0], false], ['outside, day', [62, 72, 6, 41, 0], false]];
   const cal = W.pace.calibration;
-  const lines = [`house bench 5 | ${new Date().toISOString().slice(0, 16)}`,
+  const lines = [`house bench 6 | ${new Date().toISOString().slice(0, 16)}`,
     `chip: ${(() => { try { const e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (err) { return '?'; } })()}`,
     `screen: ${innerWidth}x${innerHeight} css, device ratio ${devicePixelRatio}, drawn at ${dpr0.toFixed(2)} (${R.domElement.width}x${R.domElement.height}) | quality ${q0} | depth first ${pre0 ? 'on' : 'off'} | bounced light ${b0 ? 'on' : 'off'} | reflections ${r0 ? 'on' : 'off'}${cal ? ` (${cal.on} vs ${cal.off} ms)` : ''}`];
+  // An x-ray layer or the height slice switches the depth first pass off, which adds about half again to a lit frame:
+  // say so, or the numbers read as a slowdown.
+  W.render();
+  const preRoot = W.scene.children.find((o) => o.name === 'depth first');
+  if (pre0 && preRoot && !preRoot.visible) lines.push('NOTE: an x-ray layer or the height slice is on, so depth first is really off and lit frames are slower than normal. Switch those off (Layers) and run again for normal numbers.');
   const ROUNDS = 3;                 // every line is timed in each round, the rounds interleaved, so a phone warming up or a stray pause shows as spread instead of as a false difference
   let step = 0; const total = VIEWS.length * VARIANTS.length * ROUNDS;
   let objects = 0; W.scene.traverse(() => { objects++; });
