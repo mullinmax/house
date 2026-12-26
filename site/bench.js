@@ -41,52 +41,61 @@ async function measure() {
   }
   // frames through the page's own loop body until fades, shadow maps and probes are done
   async function settle() { for (let i = 0; i < 400 && (i < 40 || L.pending > 0); i++) { W.frame(); await sleep(16); } }
-  // milliseconds a frame, best of three short runs (a phone's first run is often slowed by something else)
-  function time() {
-    W.render(); W.render(); finish();
-    let best = 1e9;
-    for (let k = 0; k < 3; k++) { const t = performance.now(); for (let i = 0; i < 6; i++) { W.render(); finish(); } best = Math.min(best, (performance.now() - t) / 6); }
-    return best;
+  // milliseconds a frame over a short run. wait: the chip is made to finish every frame (the whole cost); without it
+  // only the script's own time to hand a frame over is counted.
+  function time(draw = W.render, wait = true) {
+    draw(); draw(); finish();
+    const t = performance.now(); for (let i = 0; i < 6; i++) { draw(); if (wait) finish(); }
+    const ms = (performance.now() - t) / 6; finish();
+    return ms;
   }
   function scale(s) { R.setPixelRatio(s); R.setSize(innerWidth, innerHeight); C.setPixelRatio(s); }
   status('Measuring this device. Keep this tab in front for about a minute.');
   R.setAnimationLoop(null);
-  const cull0 = !W.cull.off;
   const dpr0 = W.getDpr(), q0 = W.quality, pre0 = W.pace.prepass;
   const sun = W.scene.children.find((o) => o.isDirectionalLight);
   const grey = new T.MeshBasicMaterial({ color: 0x888888 });
+  const direct = () => { R.setRenderTarget(null); R.render(W.scene, W.camera); };       // the scene straight to the screen
+  const layers0 = W.camera.layers.mask;
+  // each: name, set up, put back, and optionally its own way to draw and whether the chip is waited for
   const VARIANTS = [
     ['as drawn', () => {}, () => {}],
     ['depth first ' + (pre0 ? 'off' : 'on'), () => W.setPrepass(!pre0), () => W.setPrepass(pre0)],
     ['half resolution', () => scale(dpr0 / 2), () => scale(dpr0)],
-    ['no bounce or reflections', () => { L.bounce = false; L.reflections = false; }, () => { L.bounce = true; L.reflections = true; }],
     ['no sun shadow', () => { if (sun) sun.castShadow = false; }, () => { if (sun) sun.castShadow = true; }],
     ['plain grey, no lighting', () => { W.scene.overrideMaterial = grey; }, () => { W.scene.overrideMaterial = null; }],
     ['plain grey at quarter resolution (shape only)', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); }, () => { W.scene.overrideMaterial = null; scale(dpr0); }],
-    ['only the rooms in view (doors as they are)', () => W.setCull(true, true), () => W.setCull(cull0, false)],
-    ['quality medium', () => W.setQuality('medium'), () => W.setQuality(q0)],
-    ['quality low', () => W.setQuality('low'), () => W.setQuality(q0)],
+    ['script time only, as drawn (chip not waited for)', () => {}, () => {}, W.render, false],
+    ['nothing drawn (post processing and fixed costs only)', () => { W.camera.layers.mask = 1 << 31; }, () => { W.camera.layers.mask = layers0; }],
+    ['no post processing (scene straight to the screen)', () => {}, () => {}, direct],
+    ['shape only, no post processing', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); }, () => { W.scene.overrideMaterial = null; scale(dpr0); }, direct],
+    ['shape only, no post processing, script time only', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); }, () => { W.scene.overrideMaterial = null; scale(dpr0); }, direct, false],
+    ['shape only, no post processing, scene bookkeeping frozen', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); W.scene.matrixWorldAutoUpdate = false; }, () => { W.scene.overrideMaterial = null; scale(dpr0); W.scene.matrixWorldAutoUpdate = true; }, direct],
   ];
   const VIEWS = [['kitchen, night, lights on', [9, 46, 5.6, 60, 0], true], ['living room, day', [24, 25, 5.6, 180, 0], false], ['outside, day', [62, 72, 6, 41, 0], false]];
   const cal = W.pace.calibration;
-  const lines = [`house bench 2 | ${new Date().toISOString().slice(0, 16)}`,
+  const lines = [`house bench 3 | ${new Date().toISOString().slice(0, 16)}`,
     `chip: ${(() => { try { const e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (err) { return '?'; } })()}`,
     `screen: ${innerWidth}x${innerHeight} css, device ratio ${devicePixelRatio}, drawn at ${dpr0.toFixed(2)} (${R.domElement.width}x${R.domElement.height}) | quality ${q0} | depth first ${pre0 ? 'on' : 'off'}${cal ? ` (${cal.on} vs ${cal.off} ms)` : ''}`];
-  let step = 0; const total = VIEWS.length * VARIANTS.length;
+  const ROUNDS = 3;                 // every line is timed in each round, the rounds interleaved, so a phone warming up or a stray pause shows as spread instead of as a false difference
+  let step = 0; const total = VIEWS.length * VARIANTS.length * ROUNDS;
+  let objects = 0; W.scene.traverse(() => { objects++; });
+  lines.push(`scene: ${objects} objects, ${R.info.memory.geometries} geometries, ${R.info.memory.textures} textures, ${R.info.programs.length} shaders`, 'each line: fastest of 3 rounds (slowest in brackets)');
   for (const [name, v, isNight] of VIEWS) {
     W.setNight(isNight);
     if (isNight) for (const g of L.groups.values()) L.setGroup(g.key, true, true);
     cam(...v); await settle();
     R.info.autoReset = false; R.info.reset(); W.render(); const calls = R.info.render.calls, tris = R.info.render.triangles; R.info.autoReset = true;
     lines.push('', `${name} (${calls} draws, ${tris} triangles)`);
-    for (const [vn, on, off] of VARIANTS) {
+    const got = VARIANTS.map(() => []);
+    for (let r = 0; r < ROUNDS; r++) for (let k = 0; k < VARIANTS.length; k++) {
+      const [, on, off, draw, wait] = VARIANTS[k];
       status(`Measuring this device: ${++step} of ${total}. Keep this tab in front.`);
-      on(); await sleep(30); if (/quality/.test(vn)) await settle();
-      let ms = NaN; try { ms = time(); } catch (err) { /* a lost context: leave the gap */ }
-      off(); if (/quality/.test(vn)) await settle();
-      lines.push(`  ${ms.toFixed(1).padStart(7)} ms  ${vn}`);
-      await sleep(0);
+      on(); await sleep(20);
+      try { got[k].push(time(draw || W.render, wait !== false)); } catch (err) { note(`${VARIANTS[k][0]}: ${err && err.message || err}`); }
+      off(); await sleep(0);
     }
+    VARIANTS.forEach(([vn], k) => { const g = got[k]; lines.push(g.length ? `  ${Math.min(...g).toFixed(1).padStart(7)} ms (${Math.max(...g).toFixed(1)})  ${vn}` : `      n/a      ${vn}`); });
   }
   W.setNight(false);
   status('Done. Copy this and paste it back to Claude. Reload the page to walk again.');
