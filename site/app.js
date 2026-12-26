@@ -144,6 +144,7 @@ function configurePost() {
 }
 // One frame, exactly as the loop draws it (also window.__walk.render, for the screenshot tool).
 function draw() {
+  syncMatrices();
   configurePost();
   preRoot.visible = !prepassOff && !sliced && !xray && !wxray;
   rangeBatches(renderer.shadowMap.needsUpdate || cullFull);      // the sun's shadow map is drawn from the whole house
@@ -156,6 +157,25 @@ const $ = (id) => document.getElementById(id);
 const touch = matchMedia('(pointer: coarse)').matches;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const world = new THREE.Group(); scene.add(world);
+
+// three.js walks every object before each render to refresh its matrix: about 7,400 of them here, 3 ms of a phone's frame,
+// though nearly all are fixed in place. So the scene's own walk is off and syncMatrices() does it: every frame for the few
+// top level things that move by themselves (sun, tape measure, air dots), and for the groups marked `still` (house,
+// equipment, draw batches) only when an object was added somewhere or a quarter second has passed. Doors, drawers, lids,
+// shades and fan blades refresh their own matrices when they move (applyOp and the spin loop in frame()).
+scene.matrixWorldAutoUpdate = false;
+world.userData.still = true;
+let graphV = 1, syncedV = 0, syncedT = 0;
+{
+  const add = THREE.Object3D.prototype.add;
+  THREE.Object3D.prototype.add = function (...a) { graphV++; return add.apply(this, a); };
+}
+const SYNC_MS = 250;
+function syncMatrices() {
+  const now = performance.now();
+  if (syncedV !== graphV || now - syncedT > SYNC_MS) { syncedV = graphV; syncedT = now; scene.updateMatrixWorld(); return; }
+  for (const c of scene.children) if (!c.userData.still) c.updateMatrixWorld();
+}
 const colliders = [];
 const pickables = [];   // every non-instanced mesh, for door picking
 const operables = [];
@@ -836,7 +856,7 @@ function bakeMerge(list) {
 // numbers per frame for under half a second). Spinning fan blades stay their own meshes, and so does see-through glass,
 // which must sort by distance piece by piece. A material only one mesh uses gains nothing and is left alone.
 // Measured at 960 x 600: overhead view 1,805 calls to 218, kitchen 602 to 153, living room 387 to 115, loft 169 to 94.
-const drawRoot = new THREE.Group(); drawRoot.name = 'draw batches'; scene.add(drawRoot);
+const drawRoot = new THREE.Group(); drawRoot.name = 'draw batches'; drawRoot.userData.still = true; scene.add(drawRoot);
 const batches = new Map(), batched = new WeakSet(), movers = new Map();
 const _nm = new THREE.Matrix3(), _bp = new THREE.Vector3();
 function batchDraw(roots) {
@@ -924,7 +944,7 @@ function batchMoved(obj) {
 // second trip through the vertex shader. Off while a slice is on (cut faces write their own depth), with either x-ray
 // and with ?prepass=0.
 const PREPASS = !/[?&]prepass=0\b/.test(location.search), PREPASS_FORCED = /[?&]prepass=[01]\b/.test(location.search);
-const preRoot = new THREE.Group(); preRoot.name = 'depth first'; scene.add(preRoot);
+const preRoot = new THREE.Group(); preRoot.name = 'depth first'; preRoot.userData.still = true; scene.add(preRoot);
 const preMats = new Map();
 let prepassOff = false;                       // __walk.setPrepass(false), for timing the two ways on one page
 // Whether depth first pays depends on the graphics chip. A desktop card shades every surface it is handed, so it wins
@@ -1664,6 +1684,7 @@ function addEquipment() {
     const extra = []; equip.root.traverse((o) => { if (o.userData.deckOverlay) extra.push(o); });
     for (const o of extra) o.removeFromParent();
   }
+  equip.root.userData.still = true;
   scene.add(equip.root);
   // a ceiling fan's blades turn on E or a tap, and so does the rest of the fan (the ray usually meets the motor or light first)
   const spin = []; equip.root.traverse((o) => { if (o.userData.operable) spin.push(o); });
@@ -1682,6 +1703,11 @@ function addEquipment() {
     if (!o.userData.pass) colliders.push(o);
   });
   if (concealData) equip.root.traverse((o) => { const m = o.isMesh && concealData.items[o.userData.equipId]; if (m) { o.userData.conceal = m; concealed.push(o); } });
+  // Equipment stays where it was built, so its 6,000 parts keep the matrices they have now instead of rebuilding them
+  // on every walk of the scene. Fan blades stay automatic; lids and shades set their own in applyOp, and anything added
+  // later (cable x-rays) starts automatic as usual.
+  equip.root.updateMatrixWorld(true);
+  equip.root.traverse((o) => { o.matrixAutoUpdate = o.userData.operable === 'spin'; });
   batchDraw([equip.root]);
   breakers = createBreakers({ data: equipData, equip, box: $('breakers'),
     onChange: () => { if (layerOn('Wiring')) { hideDead(); syncBatches(); } },
@@ -2229,7 +2255,7 @@ function frame() {
   for (const op of operables) {
     if (op.type === 'spin') {        // fans spin up over about 2 s and coast down over 4; spinning blades do not redo the shadows
       op.t = op.target > op.t ? Math.min(1, op.t + raw / 2) : Math.max(0, op.t - raw / 4);
-      if (op.t > 0) { op.ang = (op.ang + op.t * 15 * raw) % (Math.PI * 2); op.obj.rotation.y = op.ang; busy = true; }
+      if (op.t > 0) { op.ang = (op.ang + op.t * 15 * raw) % (Math.PI * 2); op.obj.rotation.y = op.ang; op.obj.updateMatrixWorld(true); busy = true; }
       airflow.fan(op.obj.name.split(' ')[0], op.target > 0);     // the Air mixing layer shows that room's fan on run
       continue;
     }
@@ -2254,6 +2280,7 @@ function frame() {
   updateCull();
   // room lights, window light, the room probe and the exposure indoors (lights.js)
   lights.openTop = sliced || !layerOn('Roof');
+  syncMatrices();            // the light probes draw the scene too
   renderer.toneMappingExposure = lights.update(raw, { sunOn: !night && sun.intensity > 0 }) || 1;
   if (shadowDirtyNow || lights.pending > 0 || lights.fading || Math.abs(renderer.toneMappingExposure - drawnExposure) > drawnExposure * 0.004 || airflow.on || measure.on) busy = true;
   airflow.update(raw);

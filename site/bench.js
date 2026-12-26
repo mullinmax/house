@@ -70,11 +70,11 @@ async function measure() {
     ['no post processing (scene straight to the screen)', () => {}, () => {}, direct],
     ['shape only, no post processing', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); }, () => { W.scene.overrideMaterial = null; scale(dpr0); }, direct],
     ['shape only, no post processing, script time only', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); }, () => { W.scene.overrideMaterial = null; scale(dpr0); }, direct, false],
-    ['shape only, no post processing, scene bookkeeping frozen', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); W.scene.matrixWorldAutoUpdate = false; }, () => { W.scene.overrideMaterial = null; scale(dpr0); W.scene.matrixWorldAutoUpdate = true; }, direct],
+    ['shape only, no post processing, every object rechecked each frame (the old way)', () => { W.scene.overrideMaterial = grey; scale(dpr0 / 4); W.scene.matrixWorldAutoUpdate = true; }, () => { W.scene.overrideMaterial = null; scale(dpr0); W.scene.matrixWorldAutoUpdate = false; }, direct],
   ];
   const VIEWS = [['kitchen, night, lights on', [9, 46, 5.6, 60, 0], true], ['living room, day', [24, 25, 5.6, 180, 0], false], ['outside, day', [62, 72, 6, 41, 0], false]];
   const cal = W.pace.calibration;
-  const lines = [`house bench 3 | ${new Date().toISOString().slice(0, 16)}`,
+  const lines = [`house bench 4 | ${new Date().toISOString().slice(0, 16)}`,
     `chip: ${(() => { try { const e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (err) { return '?'; } })()}`,
     `screen: ${innerWidth}x${innerHeight} css, device ratio ${devicePixelRatio}, drawn at ${dpr0.toFixed(2)} (${R.domElement.width}x${R.domElement.height}) | quality ${q0} | depth first ${pre0 ? 'on' : 'off'}${cal ? ` (${cal.on} vs ${cal.off} ms)` : ''}`];
   const ROUNDS = 3;                 // every line is timed in each round, the rounds interleaved, so a phone warming up or a stray pause shows as spread instead of as a false difference
