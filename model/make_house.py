@@ -2118,7 +2118,7 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
         o_ = op(r, f"{r['id']}.door{len(r.get('ops', []))}", "Cabinet door", "swing", run.at(hu, d + FRONT_T) + (0,), angle=ang * sgn)
         tgt = o_["parts"]
     with into(tgt):
-        if kind == "drawer":                        # every drawer a flat slab, every door Shaker, throughout the house (owner 12/26/2026; drawers over 7 1/2 in were five piece)
+        if kind == "drawer":                        # every drawer a flat slab, every door Shaker, throughout the house (owner 12/26/2026; drawers over 7 1/2 in were five piece). The one exception is "drawer_shaker"
             run.box(mat, u0, u1, d, d + FRONT_T, z0, z1)
         else:
             # the grain runs along a box's long side: a door panel wider than it is tall is drawn as two boards, so it stays vertical
@@ -2131,7 +2131,7 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
             run.box(mat, u0 + st, u1 - st, d, d + FRONT_T, z1 - st, z1)
             run.box(mat, u0 + st, u1 - st, d, d + FRONT_T, z0, z0 + st)
         dp = d + FRONT_T
-        if kind == "drawer":
+        if kind in ("drawer", "drawer_shaker"):
             zc = z1 - min(0.25, h / 2) if h > 0.62 else (z0 + z1) / 2
             if w > 2.4 and K.get("wide_drawer_pulls", 2) == 1:
                 pull_on(run.at, "Cabinet Pull", (u0 + u1) / 2, dp, zc, 320)
@@ -2363,8 +2363,8 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         doors(run, r, u0, u1, KK, zt - 0.5, d, mat, 1 if typ == "drawer_door" else 2)
     elif typ in ("door1", "pullout"):
         doors(run, r, u0, u1, KK, zt, d, mat, 1)
-    elif typ == "drawer_tall":
-        stack(run, r, u0, u1, KK, zt, d, mat, [1])
+    elif typ == "drawer_tall":                         # the utensil pull out: a Shaker front, to match the lazy Susan's doors (owner 12/26/2026)
+        shaker(run, r, u0, u1, KK, zt, d, mat, "drawer_shaker", moves="drawer")
     elif typ == "pullout_drawer":
         stack(run, r, u0, u1, zt - 0.5, zt, d, mat, [1])
         doors(run, r, u0, u1, KK, zt - 0.5, d, mat, 1)
@@ -2378,6 +2378,18 @@ for rn, run_ in RUNS.items():
     for k, (u0, u1, typ) in enumerate(run_["units"]):
         base_unit(run, rn, k, u0, u1, typ, mat, run_.get("depth", BASE_D), counter=not rn.startswith("island"))
 nr = Run("north", RUNS["north"]); UB = K.get("upper_bottom", 4.6)
+# the filler strip between the fridge's end panel and the drawers beside it, below and above (the kitchen designer's 11/24/2026
+# plan, about 1 in), with the toe kick and the counter carried across it
+_f0, _f1 = RUNS["north"]["units"][0][1], RUNS["north"]["units"][1][0]
+if 0.02 < _f1 - _f0 < 0.3:
+    _fd, _fk = RUNS["north"].get("depth", BASE_D), RUNS["north"].get("kick_in", KICK * 12) / 12
+    rec("cabinet.north.filler", "cabinet", "Filler strip beside the fridge", "interior", room="Kitchen",
+        info=dict(model=f"{ftin(_f1 - _f0)} wide", specs=[["Finish", FINISH("Kitchen Oak")]], notes=["Lets the drawers clear the fridge's end panel. From the kitchen designer's 11/24/2026 plan."]))
+    nr.box("Kitchen Oak", _f0, _f1, _fd - 0.06, _fd, _fk, CTR_Z - CTR_T)
+    nr.box("Kitchen Oak", _f0, _f1, _fd - 0.31, _fd - 0.25, 0, _fk)
+    nr.box("Counter", _f0, _f1, 0, RUNS["north"].get("counter_depth", _fd + 0.18), CTR_Z - CTR_T, CTR_Z)
+    _ud = RUNS["north"]["uppers"][0][3] if len(RUNS["north"].get("uppers", [[0] * 3])[0]) > 3 else 1.1
+    nr.box("Kitchen Oak", _f0, _f1, _ud - 0.06, _ud, UB, TALL - 0.25)
 for k, up in enumerate(RUNS["north"].get("uppers", [])):
     u0, u1, typ = up[:3]; ud = up[3] if len(up) > 3 else 1.1
     r = rec(f"cabinet.north.upper.{k}", "cabinet", "Glass door upper, fridge wall" if typ == "glass" else "Microwave upper, fridge wall", "interior", room="Kitchen",
