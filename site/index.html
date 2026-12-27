@@ -35,15 +35,12 @@ canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; }
 #panel h1 { font: 600 1.05rem var(--display); margin: 0; }
 #panel .eyebrow { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.qlbl { font-size: 12px; opacity: .75; margin-right: 2px; }
 button, select { font: 500 .85rem var(--body); color: var(--fg); background: transparent; border: 1px solid var(--line);
   border-radius: 6px; padding: 6px 10px; cursor: pointer; }
 button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 select { width: 100%; background: var(--bg); }
 label { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
 input[type=range] { flex: 1; accent-color: var(--accent); }
-.help { font-size: .78rem; color: var(--muted); margin: 0; }
-.help kbd { font: 500 .72rem ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
 fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0; padding: 8px 10px 10px; display: grid; gap: 8px; min-width: 0; }
 details { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
 details[open] { padding-bottom: 10px; }
@@ -51,11 +48,8 @@ details > summary { font-size: .7rem; letter-spacing: .08em; text-transform: upp
 details[open] > summary { margin-bottom: 8px; }
 details > .row { margin-top: 8px; }
 legend { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 4px; }
-.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
-.checks input { accent-color: var(--accent); margin: 0; }
 #slicelbl { font-variant-numeric: tabular-nums; font-size: .82rem; color: var(--muted); }
 fieldset > label.stack { display: grid; gap: 2px; }
-#detents button { padding: 3px 8px; font-size: .78rem; }
 .layers { display: grid; gap: 2px; }
 .layer { display: grid; grid-template-columns: auto 18px 1fr; gap: 8px; align-items: center; padding: 3px 4px; border-radius: 6px; cursor: pointer; }
 .layer:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -78,13 +72,9 @@ fieldset > label.stack { display: grid; gap: 2px; }
 .plan { width: 100%; height: auto; display: block; }
 .plan .rm { fill: color-mix(in srgb, var(--accent) 8%, var(--bg)); stroke: var(--muted); stroke-width: .12; cursor: pointer; }
 .plan .rm:hover, .plan .rm:focus { fill: color-mix(in srgb, var(--accent) 35%, var(--bg)); outline: none; }
-.plan .rm.up { fill: none; stroke-dasharray: .6 .4; stroke: var(--accent); stroke-width: .2; }
-.plan .rm.up:hover { fill: color-mix(in srgb, var(--accent) 25%, transparent); }
 .plan .out { fill: none; stroke: var(--fg); stroke-width: .35; }
 .plan text { font: 500 1.05px var(--body); fill: var(--fg); pointer-events: none; text-anchor: middle; dominant-baseline: middle; }
 .plan text.small { font-size: .8px; fill: var(--muted); }
-.plan .dot { cursor: pointer; stroke: var(--bg); stroke-width: .18; }
-.plan .dot:hover { stroke: var(--fg); stroke-width: .3; }
 .plan .north { stroke: var(--muted); fill: none; stroke-width: .15; }
 .bom { display: grid; gap: 10px; font-size: .85rem; }
 .bom details { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
@@ -102,13 +92,6 @@ fieldset > label.stack { display: grid; gap: 2px; }
 .bom td .sub { color: var(--muted); font-size: .78rem; }
 .bom .ask { color: var(--accent); font-weight: 600; }
 .bom .rule { border-left: 3px solid var(--accent); padding: 4px 10px; margin: 0; color: var(--fg); }
-.equipgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 14px; align-items: start; }
-@media (max-width: 760px) { .equipgrid { grid-template-columns: 1fr; } }
-.elist { display: grid; gap: 10px; font-size: .85rem; }
-.elist h3 { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; display: flex; align-items: center; gap: 6px; }
-.elist h3 i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.elist button { display: block; width: 100%; text-align: left; border: 0; padding: 4px 6px; }
-.elist button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 22px; }
 .keys h3 { font: 600 .95rem var(--display); margin: 0 0 6px; }
 .keys table { border-collapse: collapse; width: 100%; font-size: .85rem; }
@@ -174,17 +157,11 @@ kbd { font: 500 .75rem ui-monospace, Menlo, Consolas, monospace; border: 1px sol
 #info .brk i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
 @media (min-width: 1100px) { body.brk:not(.compact) #info { right: 454px; } }
 @media (max-width: 1099px) { body.brk:not(.compact) #info { z-index: 6; } }
-/* the menu folds into its hamburger button */
-.phead { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-#collapse { padding: 5px 7px; line-height: 0; }
-#collapse .ic { color: var(--fg); stroke-width: 1.6; }
-#panel.min { width: auto; padding: 6px; }
-#panel.min > :not(.phead), #panel.min .phead > :not(#collapse) { display: none; }
 #cross { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
   background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.6); pointer-events: none; }
 #prompt { position: fixed; left: 50%; top: calc(50% + 22px); transform: translateX(-50%); background: var(--scrim);
   color: #fff; padding: 4px 10px; border-radius: 6px; font-size: .85rem; pointer-events: none; white-space: nowrap; }
-#prompt kbd { font: 600 .8rem ui-monospace, Menlo, monospace; border: 1px solid rgba(255,255,255,.6); border-radius: 4px; padding: 0 5px; margin-right: 6px; }
+#prompt kbd { font: 600 .8rem ui-monospace, Menlo, monospace; border: 1px solid rgba(255,255,255,.6); border-radius: 4px; padding: 0 5px; margin-right: 6px; background: none; color: #fff; }
 #loading { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 20; }
 #loading .box { width: min(360px, calc(100vw - 32px)); display: grid; gap: 10px; text-align: center; }
 #loading .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
@@ -194,7 +171,11 @@ kbd { font: 500 .75rem ui-monospace, Menlo, Consolas, monospace; border: 1px sol
   width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); background: rgba(0,0,0,.18); }
 #stick > div { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(255,255,255,.7); }
 #hint { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-  background: var(--scrim); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: .85rem; pointer-events: none; }
+  background: rgba(23, 26, 21, .74); color: #fff; padding: 7px 14px; border-radius: 999px; font-size: .8rem; pointer-events: none; white-space: nowrap; transition: opacity .5s; }
+#hint.quiet { opacity: 0; }
+#hint kbd { background: none; color: #fff; border-color: rgba(255, 255, 255, .55); margin-right: 2px; }
+#hint b { font-weight: 600; }
+#hint i { font-style: normal; opacity: .45; margin: 0 9px; }
 
 /* ---- press and hold ring, toast, info card extras */
 #hold { position: fixed; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; pointer-events: none; z-index: 7;
@@ -215,7 +196,7 @@ kbd { font: 500 .75rem ui-monospace, Menlo, Consolas, monospace; border: 1px sol
 body.measuring canvas { cursor: crosshair; }
 #toast { position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); background: var(--scrim); color: #fff;
   padding: 7px 14px; border-radius: 999px; font-size: .85rem; pointer-events: none; z-index: 8; max-width: calc(100vw - 24px); text-align: center; }
-.sheethead, #bar, #top, #fab, #coach, .psec, .tiles, #fineBtn { display: none; }
+.sheethead, nav#bar, #top, #fab, #coach, .psec, .tiles, #fineBtn { display: none; }
 #fine, #fineBody { display: contents; }
 canvas, #bar, #top, #stick, #fab { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 
@@ -227,7 +208,7 @@ body.compact { --bar: calc(60px + env(safe-area-inset-bottom)); --panel: var(--b
   --soft: color-mix(in srgb, var(--accent) 16%, var(--bg)); --lift: 0 6px 24px rgba(0, 0, 0, .22), 0 1px 3px rgba(0, 0, 0, .16); }
 body.compact #panel, body.compact #info, body.compact #breakers, body.compact #bar { backdrop-filter: none; }
 body.touch #cross { display: none; }               /* a finger taps what it touches: no aiming dot */
-body.compact .desk, body.compact #collapse { display: none !important; }
+body.compact .desk { display: none !important; }
 
 /* tabs */
 body.compact #bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 32;
@@ -360,6 +341,8 @@ body.compact .plan text.small { font-size: 1.25px; }
 body.compact .plan .rm { fill: var(--card); stroke: var(--bg); stroke-width: .35; }
 body.compact .plan .out { stroke: none; }
 .plan .rm.here { fill: var(--accent) !important; }
+.plan .me { pointer-events: none; }
+.plan .me circle, .plan .me path { fill: #ffb000; stroke: #1b1b1b; stroke-width: .22; stroke-linejoin: round; }       /* amber, like the outline round a picked thing */
 .plan .rm.here + text { fill: var(--accent-fg); font-weight: 600; }
 body.compact .places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 body.compact .places button { border: 0; border-radius: 10px; background: var(--card); padding: 4px; }
@@ -374,6 +357,7 @@ body.compact #panel[data-sheet]:not([data-sheet=""]) ~ #stick { visibility: hidd
 body.compact #fab:not([hidden]) { display: flex; align-items: center; gap: 6px; position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(var(--bar) + 20px); z-index: 4;
   min-height: 46px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font: 600 .92rem var(--body); box-shadow: var(--lift); }
 #fab .ic { color: inherit; stroke-width: 1.7; }
+body.compact #hint { bottom: calc(var(--bar) + 12px); max-width: calc(100vw - 24px); white-space: normal; text-align: center; }
 body.compact #measure { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 52px); }
 body.compact #toast { top: calc(max(10px, env(safe-area-inset-top)) + 52px); border-radius: 14px; background: rgba(23, 26, 21, .88); }
 body.compact #coach:not([hidden]) { display: grid; gap: 12px; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 12; width: min(340px, calc(100vw - 32px));
@@ -396,6 +380,126 @@ body.compact #coach:not([hidden]) { display: grid; gap: 12px; position: fixed; l
   body.compact #coach:not([hidden]) { width: min(520px, calc(100vw - 32px)); padding: 12px 16px; gap: 8px; }
   body.compact #coach ul { gap: 6px; }
 }
+/* ---- wide layout: laptops, desktops and tablets. The same product as the phone, with the room a big screen has. The
+   phone's four tabs stand up as a rail down the left edge, joined by the tools a mouse wants one click away (Measure,
+   Photo, Share). A tab opens its panel beside the rail, and the panel stays until it is closed: the layers or the room
+   plan can stay up while you walk. Top left of the view: the room you are in. Top right: Walk, Fly or Overhead. The
+   info card and the breaker panel keep the right edge. */
+body.wide { --edge: 12px; --rail: 64px; --dockw: 340px; --dock: calc(var(--edge) + var(--rail)); --right: 0px; --mid: calc(var(--dock) + (100vw - var(--dock) - var(--right)) / 2);
+  --panel: color-mix(in srgb, var(--bg) 94%, transparent); --card: color-mix(in srgb, var(--fg) 5%, var(--bg)); --hover: color-mix(in srgb, var(--fg) 10%, var(--bg));
+  --soft: color-mix(in srgb, var(--accent) 16%, var(--bg)); --lift: 0 6px 24px rgba(0, 0, 0, .18), 0 1px 3px rgba(0, 0, 0, .14); }
+body.wide.docked { --dock: calc(var(--edge) + var(--rail) + 8px + var(--dockw)); }
+@media (min-width: 1100px) { body.wide.brk { --right: 442px; } }      /* the breaker panel is up: what sits on the view centres on what is left of it */
+body.wide .ph { display: none !important; }
+body.wide button:focus-visible, body.wide .search:focus-within, body.wide .plan .rm:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: none; }
+
+/* the rail */
+body.wide nav#bar { display: grid; gap: 2px; position: fixed; z-index: 10; left: var(--edge); top: var(--edge); width: var(--rail); padding: 5px 4px; border-radius: 16px;
+  background: var(--panel); backdrop-filter: blur(12px); box-shadow: var(--lift); max-height: calc(100dvh - 2 * var(--edge)); overflow: auto; scrollbar-width: none; }
+body.wide #bar button { height: 52px; gap: 2px; font-size: .68rem; }
+body.wide #bar button .ic { width: 46px; height: 28px; padding: 4px 13px; transition: background .12s; }
+body.wide #bar button:hover { color: var(--fg); }
+body.wide #bar button:hover .ic { background: var(--card); }
+body.wide #bar button[aria-pressed="true"] .ic { background: var(--soft); }
+body.wide #bar [data-act="measure"][aria-pressed="true"] .ic { background: var(--accent); color: var(--accent-fg); }
+body.wide #bar .sep { margin-top: 9px; position: relative; overflow: visible; }
+body.wide #bar .sep::before { content: ""; position: absolute; left: 12px; right: 12px; top: -5px; border-top: 1px solid var(--line); }
+
+/* the panel beside it */
+body.wide #panel { display: none; left: calc(var(--edge) + var(--rail) + 8px); top: var(--edge); width: var(--dockw); max-height: calc(100dvh - 2 * var(--edge)); border: 0; border-radius: 16px;
+  padding: 6px 14px 14px; gap: 12px; z-index: 9; align-content: start; box-shadow: var(--lift); backdrop-filter: blur(12px); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+body.wide #panel[data-sheet]:not([data-sheet=""]) { display: grid; }
+body.wide #panel > [data-sec] { display: none; }
+body.wide #panel[data-sheet="rooms"] > [data-sec="rooms"], body.wide #panel[data-sheet="show"] > [data-sec="show"], body.wide #panel[data-sheet="more"] > [data-sec="more"] { display: grid; }
+body.wide #panel[data-sheet="find"] { grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+body.wide #panel[data-sheet="find"] > [data-sec="find"] { display: grid; grid-template-rows: auto 1fr; min-height: 0; }
+body.wide .sheethead { display: flex; align-items: center; min-height: 38px; margin: 0 -6px -4px 0; }
+body.wide #sheetClose, body.wide #infoClose, body.wide #modalClose { width: 30px; height: 30px; min-height: 0; padding: 0; border: 0; border-radius: 50%; font-size: 1.2rem; line-height: 1;
+  color: var(--muted); background: var(--card); }
+body.wide #sheetClose:hover, body.wide #infoClose:hover, body.wide #modalClose:hover { background: var(--hover); color: var(--fg); }
+body.wide #panel button { min-height: 34px; }
+body.wide #panel .pill { min-height: 38px; }
+body.wide #panel .pill:hover { background: var(--card); }
+body.wide #panel .pill[aria-pressed="true"]:hover { background: var(--accent); }
+body.wide .seg button { min-height: 32px; font-size: .85rem; }
+body.wide .seg button:hover { color: var(--fg); }
+body.wide .seg button[aria-pressed="true"]:hover { color: var(--accent-fg); }
+body.wide #panel .presets button { min-height: 60px; position: relative; }
+body.wide #panel .tiles button { min-height: 64px; font-size: .76rem; }
+body.wide #panel .cuts button { min-height: 32px; padding: 4px 8px; font-size: .82rem; }
+body.wide .presets button:hover, body.wide .tiles button:hover, body.wide .cuts button:hover, body.wide .places button:hover { background: var(--hover); }
+body.wide .presets button[aria-pressed="true"]:hover, body.wide .tiles button[aria-pressed="true"]:hover, body.wide .cuts button[aria-pressed="true"]:hover,
+body.wide .places button[aria-current="true"]:hover { background: var(--accent); }
+body.wide:not(.touch) .presets button::after { content: attr(data-key); position: absolute; top: 5px; right: 8px; font: 500 .62rem var(--body); color: var(--muted); }
+body.wide .presets button[aria-pressed="true"]::after { color: inherit; opacity: .7; }
+
+/* Show: the cut slider sits right under the cut levels, then every layer, open unless you shut it */
+body.wide #panel[data-sheet="show"] > #fine, body.wide #fineBody { display: contents; }
+body.wide #panel fieldset { order: 1; border: 0; padding: 0; gap: 0; margin-top: -6px; }
+body.wide #panel fieldset legend, body.wide #detents { display: none; }
+body.wide #slicelbl { text-align: right; font-size: .76rem; }
+body.wide #fineBtn { order: 2; display: flex; align-items: center; gap: 8px; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 6px 2px 0; text-align: left;
+  font: 600 .7rem var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+body.wide #fineBtn:hover { color: var(--fg); }
+body.wide #fineBtn .ct { letter-spacing: 0; text-transform: none; font-weight: 500; }
+body.wide details#layers { order: 3; border: 0; padding: 0; margin-top: -6px; }
+body.wide #fine:not(.open) details#layers { display: none; }
+body.wide details#layers > summary { display: none; }
+body.wide .layer { padding: 3px 6px; font-size: .86rem; }
+body.wide .layer input { width: 15px; height: 15px; }
+body.wide #panel .lexp { min-height: 0; height: 24px; }
+
+/* Rooms: the plan of the house, with you on it */
+body.wide .plan text { font-size: 1.7px; }
+body.wide .plan text.small { font-size: 1.25px; }
+body.wide .plan .rm { fill: var(--card); stroke: var(--bg); stroke-width: .35; }
+body.wide .plan .rm:hover { fill: color-mix(in srgb, var(--accent) 28%, var(--bg)); }
+body.wide .plan .out { stroke: none; }
+body.wide .places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+body.wide .places button { border: 0; border-radius: 10px; background: var(--card); padding: 4px; font-size: .82rem; }
+body.wide .places button[aria-current="true"] { background: var(--accent); color: var(--accent-fg); }
+
+/* Find */
+body.wide .search { height: 40px; }
+body.wide .search input { font-size: .9rem; }
+body.wide .search kbd { flex: none; color: var(--muted); }
+body.wide .search:focus-within kbd, body.wide .search input:not(:placeholder-shown) ~ kbd { display: none; }
+body.wide #found { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+body.wide #found button { min-height: 40px; padding: 5px 8px; }
+body.wide #found button:hover { background: var(--card); }
+body.wide #found button.act { background: var(--soft); }
+
+/* along the top of the view: where you are, and how you move */
+body.wide #top { display: flex; align-items: flex-start; gap: 8px; position: fixed; z-index: 6; pointer-events: none;
+  top: var(--edge); left: calc(var(--dock) + 10px); right: var(--edge); transition: left .16s ease; }
+body.wide #where { height: 40px; flex: none; }
+body.wide #modes { margin-left: auto; }
+/* beside the room: what the view shows when it is not the finished, whole house, with a way back */
+body.wide #state:not([hidden]) { display: flex; align-items: center; align-self: center; min-width: 0; height: 32px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+#state button { border: 0; border-radius: 0; height: 100%; }
+#stateTxt { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 4px 0 12px; font: 500 .82rem var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#stateTxt::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+#stateX { flex: none; padding: 0 11px 0 7px; font-size: 1.05rem; line-height: 1; color: var(--muted); }
+#state button:hover { color: var(--fg); background: var(--card); }
+@media (max-width: 1180px) { body.wide.docked #state { display: none !important; } }
+body.wide #where:hover .ic:last-child { color: var(--fg); }
+body.wide #modes button { min-height: 34px; padding: 0 13px; }
+@media (max-width: 1000px) { body.wide.docked #modes button span { display: none; } }
+
+/* the right edge: info card and breaker panel, under the mode switch */
+body.wide #info, body.wide #breakers { top: calc(var(--edge) + 52px); max-height: calc(100dvh - 2 * var(--edge) - 52px); border: 0; border-radius: 14px; box-shadow: var(--lift); backdrop-filter: blur(12px); }
+@media (max-width: 899px) { body.wide.docked #info { z-index: 11; } }
+
+/* on the view */
+body.wide #hint, body.wide #measure, body.wide #toast { left: var(--mid); max-width: calc(100vw - var(--dock) - var(--right) - 24px); transition: left .16s ease, opacity .5s; }
+body.wide #hint { overflow: hidden; text-overflow: ellipsis; }
+body.wide #toast { top: calc(var(--edge) + 52px); border-radius: 14px; background: rgba(23, 26, 21, .88); }
+body.wide #measure { border-radius: 14px; background: rgba(23, 26, 21, .82); }
+body.wide.touch #hint { display: none; }
+body.wide.touch #panel button { min-height: 42px; }
+body.wide.touch[data-mode="walk"] #panel { max-height: calc(100dvh - var(--edge) - 164px); }       /* clear of the thumb circle */
+body.wide.touch .layer { min-height: 38px; }
+body.wide.touch #bar button { height: 58px; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -412,58 +516,13 @@ body.compact #coach:not([hidden]) { display: grid; gap: 12px; position: fixed; l
 <body>
 <div id="loading"><div class="box">
   <div class="eyebrow" style="font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)">Loading model</div>
-  <div class="bar"><div id="bar"></div></div>
+  <div class="bar"><div id="loadfill"></div></div>
   <p id="loadmsg">Starting</p>
 </div></div>
 
 <div id="panel">
-  <div class="phead desk">
-    <button id="collapse" title="Hide the menu" aria-label="Menu" aria-expanded="true"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
-    <button data-act="rooms" title="Pick a room on the floor plan">Go to a room</button>
-    <button data-act="equip" title="Pick an appliance or a piece of equipment on the plan" hidden>Find equipment</button>
-    <button data-act="controls" title="Keys and gestures (H)">Controls</button>
-    <button data-act="bom" title="Bill of materials for the ducts, ERV and HVAC equipment, counted from the model">Materials</button>
-    <button data-act="breakers" title="The breaker panel: every breaker with its color and what it feeds. Switch breakers off to take them out of the electric x-ray" hidden>Breakers</button>
-  </div>
-  <div class="sheethead"><h2 id="sheetTitle"></h2><button id="sheetClose" aria-label="Close">×</button></div>
-  <fieldset class="desk">
-    <legend>View</legend>
-    <div class="row">
-      <button class="desk" data-mode="orbit" aria-pressed="true" title="Drag to turn, scroll to zoom, W A S D to slide, Space and Shift to rise and sink">Orbit</button>
-      <button class="desk" data-mode="walk" aria-pressed="false" title="Walk through the house at eye height">Walk</button>
-      <button id="tClip" aria-pressed="false" title="Fly through walls (N)">No clip</button>
-      <button data-act="crouch" aria-pressed="false" title="Crouch (C)" hidden>Crouch</button>
-    </div>
-    <div class="row" role="group" aria-label="Time of day">
-      <button id="tTime" role="switch" aria-checked="false" aria-label="Night" title="Switch to night: the sun goes down and the room lights come on"><svg class="ic" id="icSun" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-4px;margin-right:4px;color:inherit"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.2v1.8M8 13v1.8M1.2 8H3M13 8h1.8M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M12.8 3.2l-1.3 1.3M4.5 11.5l-1.3 1.3"/></svg><svg class="ic" id="icMoon" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-4px;margin-right:4px;color:inherit" hidden><path d="M13.2 9.6A5.6 5.6 0 1 1 6.4 2.8a4.6 4.6 0 0 0 6.8 6.8z"/></svg><span id="tTimeTxt">Day</span></button>
-    </div>
-    <div class="row">
-      <button data-act="measure" aria-pressed="false" title="Tape measure (M): click two points, each snaps to the nearest corner, to read the distance in feet and inches"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-4px;margin-right:4px;color:inherit"><path d="M1.5 10.5 10.5 1.5l4 4-9 9z"/><path d="M4.5 7.5l1.5 1.5M6.5 5.5l1 1M8.5 3.5l1.5 1.5"/></svg>Measure</button>
-      <button data-act="photo" title="Photo (P): a lifelike still of this view, with light traced for real. It gets cleaner the longer it runs, and Save PNG keeps it"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-4px;margin-right:4px;color:inherit"><path d="M2 5h2.6l1-1.5h4.8l1 1.5H14v8H2z"/><circle cx="8" cy="8.8" r="2.4"/></svg>Photo</button>
-    </div>
-    <div class="row">
-      <button data-act="share" title="Copy a link that opens this exact view: mode, camera, room, day or night, slice and layers"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-4px;margin-right:4px;color:inherit"><path d="M8 10V2.2M5 5 8 2l3 3"/><path d="M3.5 8v5.5h9V8"/></svg>Share this view</button>
-      <button data-act="reset" title="Back to the view the page opens with: orbit from the southwest, day, whole house, default layers"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-4px;margin-right:4px;color:inherit"><path d="M3 8a5 5 0 1 0 1.5-3.6"/><path d="M3.2 2.2v3h3"/></svg>Reset view</button>
-    </div>
-  </fieldset>
-  <details id="graphics" class="desk">
-    <summary>Graphics</summary>
-    <div class="layers">
-      <label class="layer" title="Every room light in the house on or off together. Switch one room at a time with E, or a click or tap on a fixture or its wall switch"><input type="checkbox" id="gLights">  <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 10.5a4 4 0 1 1 5 0V12h-5z"/><path d="M6 14h4"/></svg> <span>House lights</span></label>
-      <label class="layer" title="Bounce light: each room is lit back by its own walls, floor and ceiling (a lit ceiling over downlights). Taken once per room, and again only when a light, a shade or the time of day changes"><input type="checkbox" id="gBounce" checked>  <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14h12"/><path d="M4 3l4 10 4-10"/></svg> <span>Bounce light</span></label>
-      <label class="layer" title="Reflections in floors, counters and glass, from the room you are in. Needs Bounce light"><input type="checkbox" id="gReflect" checked>  <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/><path d="M5 6.5 8 2.5l3 4z"/><path d="M5 9.5 8 13.5l3-4z" stroke-dasharray="1.5 1.2"/></svg> <span>Reflections</span></label>
-      <label class="layer" title="Flat fill: the old even sky light and ambient that reach every surface indoors, attic and closets too. Off is realistic: rooms get only the sun or moon, their windows, their own fixtures and their own bounce"><input type="checkbox" id="gFill">  <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/><path d="M2.5 8h11"/></svg> <span>Flat fill</span></label>
-    </div>
-    <div class="row" role="group" aria-label="Quality">
-      <span class="qlbl" title="Remembered on this device">Quality</span>
-      <button data-quality="high" aria-pressed="true" title="Full screen resolution, antialiasing and sharp shadows">High</button>
-      <button data-quality="medium" aria-pressed="false" title="Lower resolution and softer shadows, still antialiased">Medium</button>
-      <button data-quality="low" aria-pressed="false" title="For slow devices: low resolution, no antialiasing, no shadows, no far woods (reloads the page)">Low</button>
-    </div>
-    <div class="row">
-      <button data-act="bench" title="Times a frame on this device with one feature taken away at a time, about a minute. Shows text to copy. Reload the page afterwards">Speed test</button>
-    </div>
-  </details>
+  <div class="sheethead"><h2 id="sheetTitle"></h2><button id="sheetClose" aria-label="Close" title="Close (Esc)">×</button></div>
+  <div class="psec" data-sec="rooms" id="roomsSec"></div>
   <div class="psec" data-sec="show">
     <div class="prow">
       <div class="seg" role="group" aria-label="Time of day">
@@ -478,7 +537,7 @@ body.compact #coach:not([hidden]) { display: grid; gap: 12px; position: fixed; l
     <div class="detents cuts" role="group" aria-label="Levels"></div>
   </div>
   <div class="psec" data-sec="find">
-    <label class="search"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></svg><input id="q" type="search" placeholder="Search rooms, appliances, equipment" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search the house"></label>
+    <label class="search"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></svg><input id="q" type="search" placeholder="Search rooms, appliances, equipment" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search the house"><kbd class="desk" aria-hidden="true">/</kbd></label>
     <div id="found"></div>
   </div>
   <div id="fine" data-sec="show">
@@ -528,10 +587,10 @@ body.compact #coach:not([hidden]) { display: grid; gap: 12px; position: fixed; l
     </div>
   </div>
   <div class="tiles" data-sec="more">
-    <button data-act="measure" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 10.5 10.5 1.5l4 4-9 9z"/><path d="M4.5 7.5l1.5 1.5M6.5 5.5l1 1M8.5 3.5l1.5 1.5"/></svg><span>Measure</span></button>
-    <button data-act="photo"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h2.6l1-1.5h4.8l1 1.5H14v8H2z"/><circle cx="8" cy="8.8" r="2.4"/></svg><span>Photo</span></button>
-    <button data-act="share"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.2M5 5 8 2l3 3"/><path d="M3.5 8v5.5h9V8"/></svg><span>Share</span></button>
-    <button data-act="fly" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5M5 5.5l3-3 3 3"/><path d="M2.5 13.5c2-1.6 3.5-1.6 5.5 0s3.5 1.6 5.5 0"/></svg><span>Fly</span></button>
+    <button class="ph" data-act="measure" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 10.5 10.5 1.5l4 4-9 9z"/><path d="M4.5 7.5l1.5 1.5M6.5 5.5l1 1M8.5 3.5l1.5 1.5"/></svg><span>Measure</span></button>
+    <button class="ph" data-act="photo"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h2.6l1-1.5h4.8l1 1.5H14v8H2z"/><circle cx="8" cy="8.8" r="2.4"/></svg><span>Photo</span></button>
+    <button class="ph" data-act="share"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.2M5 5 8 2l3 3"/><path d="M3.5 8v5.5h9V8"/></svg><span>Share</span></button>
+    <button class="ph" data-act="fly" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5M5 5.5l3-3 3 3"/><path d="M2.5 13.5c2-1.6 3.5-1.6 5.5 0s3.5 1.6 5.5 0"/></svg><span>Fly</span></button>
     <button data-act="breakers" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1.8" width="10" height="12.4" rx="1.2"/><path d="M5.5 5h5M5.5 8h5M5.5 11h5"/></svg><span>Breakers</span></button>
     <button data-act="bom"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2h9v12h-9z"/><path d="M5.8 5.2h4.4M5.8 8h4.4M5.8 10.8h2.6"/></svg><span>HVAC parts</span></button>
     <button data-act="controls"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.7 1.8c-.6.3-.9.7-.9 1.4"/><circle cx="8" cy="11.6" r=".4"/></svg><span>Help</span></button>
@@ -545,23 +604,37 @@ body.compact #coach:not([hidden]) { display: grid; gap: 12px; position: fixed; l
         <button data-quality="medium" aria-pressed="false">Medium</button>
         <button data-quality="low" aria-pressed="false">Low</button>
       </div>
-      <button class="pill" data-act="bench">Speed test</button>
+      <button class="pill" data-act="bench" title="Times a frame on this device with one feature taken away at a time, about a minute. Shows text to copy. Reload the page afterwards">Speed test</button>
+    </div>
+  </div>
+  <div class="psec desk" data-sec="more" id="graphics">
+    <h3 class="plabel">Light <span>on this device</span></h3>
+    <div class="layers">
+      <label class="layer" hidden><input type="checkbox" id="gLights"> <span>House lights</span></label>
+      <label class="layer" title="Bounce light: each room is lit back by its own walls, floor and ceiling (a lit ceiling over downlights). Taken once per room, and again only when a light, a shade or the time of day changes"><input type="checkbox" id="gBounce" checked>  <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14h12"/><path d="M4 3l4 10 4-10"/></svg> <span>Bounce light</span></label>
+      <label class="layer" title="Reflections in floors, counters and glass, from the room you are in. Needs Bounce light"><input type="checkbox" id="gReflect" checked>  <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/><path d="M5 6.5 8 2.5l3 4z"/><path d="M5 9.5 8 13.5l3-4z" stroke-dasharray="1.5 1.2"/></svg> <span>Reflections</span></label>
+      <label class="layer" title="Flat fill: the old even sky light and ambient that reach every surface indoors, attic and closets too. Off is realistic: rooms get only the sun or moon, their windows, their own fixtures and their own bounce"><input type="checkbox" id="gFill">  <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/><path d="M2.5 8h11"/></svg> <span>Flat fill</span></label>
     </div>
   </div>
 </div>
 
 <div id="top">
-  <button id="where" data-act="rooms" aria-label="Where you are. Tap to go to another room"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.2s4.3-4 4.3-7.4a4.3 4.3 0 0 0-8.6 0c0 3.4 4.3 7.4 4.3 7.4z"/><circle cx="8" cy="6.7" r="1.5"/></svg><span id="whereTxt">House</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button>
+  <button id="where" data-act="rooms" aria-label="Where you are. Tap to go to another room" title="Where you are. Click for the floor plan (R)"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.2s4.3-4 4.3-7.4a4.3 4.3 0 0 0-8.6 0c0 3.4 4.3 7.4 4.3 7.4z"/><circle cx="8" cy="6.7" r="1.5"/></svg><span id="whereTxt">House</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button>
+  <div id="state" class="desk" hidden><button id="stateTxt" title="What the view is showing. Click for Show (L)"></button><button id="stateX" aria-label="Back to the finished, whole house" title="Back to the finished, whole house">×</button></div>
   <div id="modes" class="seg" role="group" aria-label="How you move">
-    <button data-mode="walk" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8.5" cy="2.8" r="1.3"/><path d="M8.5 5v4.5l2 4.5M8.5 9.5 6 14M5.5 7.8l3-2.3 2.6 2.4"/></svg>Walk</button>
-    <button data-mode="orbit" aria-pressed="true"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 1.8 5.2 8 8.4l6.2-3.2z"/><path d="M1.8 8.6 8 11.8l6.2-3.2"/></svg>Overhead</button>
+    <button data-mode="walk" aria-pressed="false" title="Walk through the house at eye height"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8.5" cy="2.8" r="1.3"/><path d="M8.5 5v4.5l2 4.5M8.5 9.5 6 14M5.5 7.8l3-2.3 2.6 2.4"/></svg><span>Walk</span></button>
+    <button class="desk" data-act="fly" aria-pressed="false" title="Fly (N): float through walls, floors and up into the attic"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5M5 5.5l3-3 3 3"/><path d="M2.5 13.5c2-1.6 3.5-1.6 5.5 0s3.5 1.6 5.5 0"/></svg><span>Fly</span></button>
+    <button data-mode="orbit" aria-pressed="true" title="Overhead (O): look down on the house from outside. Drag to turn, scroll to zoom"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 1.8 5.2 8 8.4l6.2-3.2z"/><path d="M1.8 8.6 8 11.8l6.2-3.2"/></svg><span>Overhead</span></button>
   </div>
 </div>
 <nav id="bar" aria-label="Tools">
-  <button data-act="rooms" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11"/><path d="M8 2.5v5M2 8.5h4M10 8.5h4M8 10.5v3"/></svg><span>Rooms</span></button>
-  <button data-sheet="show" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8s2.4-4.3 6.5-4.3S14.5 8 14.5 8s-2.4 4.3-6.5 4.3S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg><span>Show</span></button>
-  <button data-sheet="find" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></svg><span>Find</span></button>
-  <button data-sheet="more" aria-pressed="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r=".8"/><circle cx="8" cy="8" r=".8"/><circle cx="12.5" cy="8" r=".8"/></svg><span>More</span></button>
+  <button data-act="rooms" aria-pressed="false" title="Rooms (R): the floor plan. Pick a room to go there"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11"/><path d="M8 2.5v5M2 8.5h4M10 8.5h4M8 10.5v3"/></svg><span>Rooms</span></button>
+  <button data-sheet="show" aria-pressed="false" title="Show (L): day or night, what the model shows, where the house is cut open, and every layer"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8s2.4-4.3 6.5-4.3S14.5 8 14.5 8s-2.4 4.3-6.5 4.3S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg><span>Show</span></button>
+  <button data-sheet="find" aria-pressed="false" title="Find (/): search the rooms, appliances and equipment"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></svg><span>Find</span></button>
+  <button class="desk sep" data-act="measure" aria-pressed="false" title="Measure (M): click two points, each snaps to the nearest corner, and read the distance in feet and inches"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 10.5 10.5 1.5l4 4-9 9z"/><path d="M4.5 7.5l1.5 1.5M6.5 5.5l1 1M8.5 3.5l1.5 1.5"/></svg><span>Measure</span></button>
+  <button class="desk" data-act="photo" title="Photo (P): a lifelike still of this view, with light traced for real. It gets cleaner the longer it runs, and Save PNG keeps it"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h2.6l1-1.5h4.8l1 1.5H14v8H2z"/><circle cx="8" cy="8.8" r="2.4"/></svg><span>Photo</span></button>
+  <button class="desk" data-act="share" title="Share: copy a link that opens this exact view, with its camera, room, day or night, cut and layers"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.2M5 5 8 2l3 3"/><path d="M3.5 8v5.5h9V8"/></svg><span>Share</span></button>
+  <button class="sep" data-sheet="more" aria-pressed="false" title="More: the breaker panel, the HVAC parts list, help, picture quality"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r=".8"/><circle cx="8" cy="8" r=".8"/><circle cx="12.5" cy="8" r=".8"/></svg><span>More</span></button>
 </nav>
 <button id="fab" hidden></button>
 <div id="coach" hidden role="dialog" aria-label="How to get around">
@@ -595,7 +668,7 @@ body.compact #coach:not([hidden]) { display: grid; gap: 12px; position: fixed; l
 <div id="mLabel" hidden></div>
 <div id="prompt" hidden><kbd>E</kbd><span id="promptTxt">Open</span></div>
 <div id="stick" hidden><div></div></div>
-<div id="hint" hidden>Click to look around. <kbd>H</kbd> for controls</div>
+<div id="hint" hidden></div>
 
 <script type="module" src="./app.js"></script>
 </body>
