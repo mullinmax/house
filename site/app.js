@@ -195,7 +195,7 @@ async function getManifest() {
 }
 
 function progress(frac, msg) {
-  $('bar').style.width = `${Math.round(frac * 100)}%`;
+  $('loadfill').style.width = `${Math.round(frac * 100)}%`;
   if (msg) $('loadmsg').textContent = msg;
 }
 
@@ -537,11 +537,11 @@ function prepare(roots, first) {
   setMode('orbit');
   $('loading').hidden = true; showCoach();
   if (touch) $('stick').hidden = mode !== 'walk';
-  else if (mode === 'walk') $('hint').hidden = false;
   $('cross').hidden = mode !== 'walk';
   console.log(`walkthrough ready: ${colliders.length} colliders, ${operables.length} operable, ${Object.keys(spawns).length} spawns`);
   if (!openSharedView() && !openLinkedRoom()) goHome();
   viewReady = true;
+  restorePanel();
 }
 
 // ---------------------------------------------------------------- shareable room links
@@ -678,7 +678,7 @@ function syncAddress(now) {
   } catch (e) { /* a sandboxed frame may refuse; the view still works */ }
 }
 function resetView() {
-  hideInfo(); closeModal(); openSheet(null);
+  hideInfo(); closeModal(); tidy();
   if (breakers) { breakers.close(); breakers.setOff([]); }
   for (const k of LAYERS_ALL()) $('l' + k).checked = LAYER_DEFAULT[k];
   applyToggles();
@@ -1215,13 +1215,18 @@ const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enabled = false; orbit.enableDamping = true; orbit.maxPolarAngle = Math.PI * 0.495;
 orbit.minDistance = 3; orbit.maxDistance = 600;
 
+// On a wide screen Walk, Fly and Overhead are one three way switch. On a phone Fly is a tile under More, and Walk
+// stays lit while you fly.
+function syncModes() {
+  const flying = noclip && mode === 'walk';
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode && !(flying && !compact && b.dataset.mode === 'walk'));
+  for (const b of document.querySelectorAll('[data-act="fly"]')) b.setAttribute('aria-pressed', flying);
+}
 function setMode(m) {
   mode = m; document.body.dataset.mode = m;
-  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === m);
+  syncModes();
   orbit.enabled = m === 'orbit';
   $('cross').hidden = m !== 'walk'; $('stick').hidden = !(touch && m === 'walk');
-  $('hint').hidden = !(m === 'walk' && !touch && !look.isLocked);
-  for (const b of document.querySelectorAll('[data-act="crouch"]')) b.hidden = m !== 'walk';
   if (m === 'orbit') {
     if (look.isLocked) look.unlock();
     orbit.target.copy(plan(21.5, 26, 4));
@@ -1242,7 +1247,7 @@ function leaveOrbit(fly) {
   if (was !== 'orbit') { if (fly !== undefined && fly !== noclip) setNoclip(fly); return; }
   vel.set(0, 0, 0); lastRoom = null;
   if (fly) { camera.up.set(0, 1, 0); setNoclip(true); return; }
-  if (noclip) { noclip = false; $('tClip').setAttribute('aria-pressed', false); document.body.classList.remove('flying'); vy = 0; if (concealCombo() !== concealWas) applyToggles(); }
+  if (noclip) { noclip = false; syncModes(); document.body.classList.remove('flying'); vy = 0; if (concealCombo() !== concealWas) applyToggles(); }
   eyeH = crouch ? CROUCH : EYE;
   const fwd = orbit.target.clone().sub(camera.position); fwd.y = 0;
   if (fwd.lengthSq() < 1e-4) { fwd.set(0, 1, 0).applyQuaternion(camera.quaternion); fwd.y = 0; }   // straight down: screen up is ahead
@@ -1255,7 +1260,8 @@ function leaveOrbit(fly) {
 }
 for (const b of document.querySelectorAll('[data-mode]')) b.onclick = () => {
   if (mode !== b.dataset.mode) { if (b.dataset.mode === 'walk') leaveOrbit(false); else setMode(b.dataset.mode); }
-  openSheet(null);
+  else if (mode === 'walk' && noclip && !compact) setNoclip(false);      // Walk on the three way switch puts you back on your feet
+  tidy();
 };
 
 function jump(name) {
@@ -1460,47 +1466,86 @@ function whereNow() {
 }
 let whereT = 0, whereWas = '';
 function syncWhere(now) {
-  if (!compact || now - whereT < 400) return;
+  if (now - whereT < 400) return;
   whereT = now;
   const w = whereNow().label;
   if (w !== whereWas) { whereWas = w; $('whereTxt').textContent = w; }
 }
-function planSvg(withGarage = true) {
-  const o = houseMeta.outline || { house: [0, 0, 43.0833, 52], garage: [63.0833, 15, 95.0833, 43], porch: [43.0833, 26.7, 63.0833, 42.6] };
-  const xs = [o.house, withGarage && o.garage, withGarage && o.porch].filter(Boolean);
-  // the house alone keeps its north arrow in the left margin, so the plan can fill a phone
-  const x0 = Math.min(...xs.map((r) => r[0])) - (withGarage ? 3 : 3.4), x1 = Math.max(...xs.map((r) => r[2])) + (withGarage ? 3 : 1.2), y0 = withGarage ? -5 : -1.2, y1 = Math.max(...xs.map((r) => r[3])) + (withGarage ? 3 : 1.2);
+const HOUSE_RECT = () => (houseMeta.outline || { house: [0, 0, 43.0833, 52] }).house;
+// The plan shows the house alone, so the rooms are big enough to pick and to read; the loft, garage, porch and the
+// yard are buttons under it. Its north arrow sits in the left margin.
+function planSvg() {
+  const r = HOUSE_RECT(), x0 = r[0] - 3.4, x1 = r[2] + 1.2, y0 = -1.2, y1 = r[3] + 1.2;
   const svg = el('svg', { viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`, class: 'plan', role: 'img' });
-  for (const r of xs) el('rect', { x: r[0], y: r[1], width: r[2] - r[0], height: r[3] - r[1], class: 'out' }, svg);
-  const n = el('g', { transform: withGarage ? `translate(${x0 + 2.5} ${y0 + 3})` : `translate(${x0 + 1.5} ${y0 + 2.6})` }, svg);           // north arrow
+  el('rect', { x: r[0], y: r[1], width: r[2] - r[0], height: r[3] - r[1], class: 'out' }, svg);
+  const n = el('g', { transform: `translate(${x0 + 1.5} ${y0 + 2.6})` }, svg);           // north arrow
   el('path', { d: 'M0 1.6 L0 -1.6 M-0.8 -0.6 L0 -1.6 L0.8 -0.6', class: 'north' }, n);
   const t = el('text', { x: 0, y: 2.6, class: 'small' }, n); t.textContent = 'N';
   return svg;
 }
 function addRoomShapes(svg, onPick) {
-  const rooms = planRooms();
-  const here = onPick ? whereNow().room : null;
-  for (const R of [...rooms.filter((r) => !r.upper), ...rooms.filter((r) => r.upper)]) {    // the loft draws over the master bath
-    if (compact && (R.upper || R.rect[0] >= (houseMeta.outline || { house: [0, 0, 43.0833, 52] }).house[2])) continue;     // on a phone the plan is the house alone: the loft, garage and porch are buttons under it
+  const here = whereNow().room, hx = HOUSE_RECT()[2], rects = new Map();
+  for (const R of planRooms()) {
+    if (R.upper || R.rect[0] >= hx) continue;
     const [a, b, c, d] = R.rect;
     const g = el('g', {}, svg);
-    const r = el('rect', { x: a, y: b, width: c - a, height: d - b, class: 'rm' + (R.upper ? ' up' : '') + (R === here ? ' here' : ''), tabindex: 0, 'aria-label': roomLabel(R.name) }, g);
-    const tl = el('title', {}, r); tl.textContent = R.upper ? `${roomLabel(R.name)} (upstairs, over the master bath)` : roomLabel(R.name);
-    if (onPick) { r.onclick = () => onPick(R); r.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') onPick(R); }; }
+    const r = el('rect', { x: a, y: b, width: c - a, height: d - b, class: 'rm' + (R === here ? ' here' : ''), tabindex: 0, 'aria-label': roomLabel(R.name) }, g);
+    const tl = el('title', {}, r); tl.textContent = roomLabel(R.name);
+    r.onclick = () => onPick(R); r.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') onPick(R); };
+    rects.set(R, r);
     const small = (c - a) < 7 || (d - b) < 5;
     // a name too long for its room breaks into two lines
-    const label = PLAN_SHORT[R.name] || roomLabel(R.name), fs = compact ? (small ? 1.25 : 1.7) : (small ? 0.8 : 1.05), words = label.split(' ');
+    const label = PLAN_SHORT[R.name] || roomLabel(R.name), fs = small ? 1.25 : 1.7, words = label.split(' ');
     let lines = [label];
     if (label.length * fs * 0.56 > (c - a) - 0.5 && words.length > 1) {
       let cut = 1, best = 1e9;
       for (let i = 1; i < words.length; i++) { const w = Math.max(words.slice(0, i).join(' ').length, words.slice(i).join(' ').length); if (w < best) { best = w; cut = i; } }
       lines = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
     }
-    const cy = R.upper ? b + 1.6 : (b + d) / 2;
-    const tx = el('text', { x: (a + c) / 2, y: cy - (lines.length - 1) * fs * 0.6, class: small ? 'small' : '' }, g);
+    const tx = el('text', { x: (a + c) / 2, y: (b + d) / 2 - (lines.length - 1) * fs * 0.6, class: small ? 'small' : '' }, g);
     if (lines.length === 1) tx.textContent = label;
     else lines.forEach((t, i) => { const ts = el('tspan', { x: (a + c) / 2, dy: i ? fs * 1.2 : 0 }, tx); ts.textContent = t; });
   }
+  return rects;
+}
+// Rooms: the plan, with the places off it as buttons underneath. A room opens the way you are moving: walking in, or
+// looked down on from overhead. On a phone it is a sheet that closes on a pick. On a wide screen it is the Rooms panel
+// and it stays up, with a marker where you stand that turns as you do (syncPlan).
+let planLive = null;
+function buildRooms(body, done) {
+  body.textContent = '';
+  const how = () => (mode === 'walk' ? 'walk' : 'above');
+  const pick = (R) => { done(); goRoom(R, how()); };
+  const svg = planSvg(), rects = addRoomShapes(svg, pick);
+  const me = el('g', { class: 'me', visibility: 'hidden' }, svg);
+  el('path', { d: 'M0 -3.1 L1.5 -1 L-1.5 -1 Z' }, me); el('circle', { r: 1 }, me);
+  const row = document.createElement('div'); row.className = 'row places';
+  const hx = HOUSE_RECT()[2], here = whereNow().room, places = new Map();
+  for (const R of planRooms().filter((r) => r.rect[0] >= hx || r.upper)) { const b = document.createElement('button'); b.textContent = roomLabel(R.name); b.setAttribute('aria-current', R === here); b.onclick = () => pick(R); row.append(b); places.set(R, b); }
+  const out = document.createElement('button'); out.textContent = 'Outside';
+  out.onclick = () => { done(); linkRoom(null); if (how() === 'walk') jump('Outside_SW'); else { if (mode !== 'orbit') setMode('orbit'); orbitHome(); } };
+  row.append(out);
+  body.append(svg, row);
+  return { rects, places, me, here, at: null };
+}
+const facing = new THREE.Vector3();
+function syncPlan() {
+  const L = planLive;
+  if (!L || sheet !== 'rooms') return;
+  const room = whereNow().room;
+  if (room !== L.here) {
+    L.here = room;
+    for (const [R, r] of L.rects) r.classList.toggle('here', R === room);
+    for (const [R, b] of L.places) b.setAttribute('aria-current', R === room);
+  }
+  const x = camera.position.x / F, y = camera.position.z / F, o = HOUSE_RECT();
+  const on = mode === 'walk' && (camera.position.y - eyeH) / F < 7 && x > o[0] - 2.5 && x < o[2] + 1 && y > o[1] - 1 && y < o[3] + 1;
+  camera.getWorldDirection(facing);
+  const at = on ? `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(THREE.MathUtils.radToDeg(Math.atan2(facing.x, -facing.z)) / 3) * 3})` : '';
+  if (at === L.at) return;
+  L.at = at;
+  if (at) L.me.setAttribute('transform', at);
+  L.me.setAttribute('visibility', at ? 'visible' : 'hidden');
 }
 let modalKind = null;
 function openModal(kind) {
@@ -1509,59 +1554,14 @@ function openModal(kind) {
   const body = $('modalBody'), tools = $('modalTools');
   body.textContent = ''; tools.textContent = '';
   if (kind === 'rooms') {
-    $('modalTitle').textContent = compact ? 'Rooms' : 'Go to a room';
-    let how = mode === 'walk' ? 'walk' : 'above';
-    // on a phone the switch at the top of the screen already says Walk or Overhead, and a room opens that way
-    if (!compact) for (const [k, label] of [['walk', 'Walk in'], ['above', 'View from above']]) {
-      const b = document.createElement('button'); b.textContent = label; b.setAttribute('aria-pressed', how === k);
-      b.onclick = () => { how = k; for (const x of tools.children) x.setAttribute('aria-pressed', x === b); };
-      tools.append(b);
-    }
-    // on a phone the plan shows the house alone, so the rooms are big enough for a thumb; the garage and porch become buttons
-    const pick = (R) => { closeModal(); goRoom(R, how); };
-    const svg = planSvg(!compact); addRoomShapes(svg, pick);
-    body.append(svg);
-    const row = document.createElement('div'); row.className = 'row places';
-    const hx = (houseMeta.outline || { house: [0, 0, 43.0833, 52] }).house[2], here = whereNow().room;
-    if (compact) for (const R of planRooms().filter((r) => r.rect[0] >= hx || r.upper)) { const b = document.createElement('button'); b.textContent = roomLabel(R.name); b.setAttribute('aria-current', R === here); b.onclick = () => pick(R); row.append(b); }
-    const out = document.createElement('button'); out.textContent = compact ? 'Outside' : 'Outside, southwest'; out.onclick = () => { closeModal(); linkRoom(null); if (how === 'walk') jump('Outside_SW'); else { if (mode !== 'orbit') setMode('orbit'); orbitHome(); } };
-    row.append(out);
-    const p = document.createElement('p'); p.className = 'note'; p.textContent = 'The dashed outline is the loft, upstairs over the master bath.';
-    if (compact) body.append(row); else body.append(row, p);
-  } else if (kind === 'equip' && equip) {
-    $('modalTitle').textContent = 'Find equipment';
-    const grid = document.createElement('div'); grid.className = 'equipgrid';
-    const svg = planSvg(false); addRoomShapes(svg, null);
-    const list = document.createElement('div'); list.className = 'elist';
-    const groups = {};
-    for (const it of Object.values(equip.byId)) if (it.name && !it.type) (groups[it.category || 'Other'] ||= []).push(it);
-    const PAL = ['#3B82C4', '#C4473B', '#3F9B57', '#B7862C', '#7A5BB5', '#2C9AA0', '#B5507F'];
-    Object.entries(groups).forEach(([cat, items], gi) => {
-      const col = PAL[gi % PAL.length];
-      const sec = document.createElement('div'); const h = document.createElement('h3');
-      const sw = document.createElement('i'); sw.style.background = col; h.append(sw, cat); sec.append(h);
-      for (const it of items) {
-        const pick = () => { closeModal(); showInfo(it); goTo(it); };
-        const b = document.createElement('button'); b.textContent = it.name; b.onclick = pick; sec.append(b);
-        const bb = it.box ? it.box : it.obj ? new THREE.Box3().setFromObject(it.obj) : null;
-        if (bb && !bb.isEmpty()) {
-          const c = bb.getCenter(new THREE.Vector3());
-          const d = el('circle', { cx: c.x / F, cy: c.z / F, r: 0.75, fill: col, class: 'dot', tabindex: 0 }, svg);
-          const tl = el('title', {}, d); tl.textContent = `${it.name}${c.y > 2.8 ? ' (attic)' : ''}`;
-          d.onclick = pick; d.onkeydown = (e) => { if (e.key === 'Enter') pick(); };
-          b.onmouseenter = () => d.setAttribute('r', 1.3); b.onmouseleave = () => d.setAttribute('r', 0.75);
-        }
-      }
-      list.append(sec);
-    });
-    grid.append(svg, list); body.append(grid);
+    $('modalTitle').textContent = 'Rooms';
+    buildRooms(body, closeModal);
   } else if (kind === 'bom') {
     $('modalTitle').textContent = 'HVAC bill of materials';
     body.innerHTML = '<p class="note">Loading</p>';
     loadBom().then((B) => { if (modalKind === 'bom') renderBom(B, body, tools); })
       .catch(() => { body.innerHTML = '<p class="note">The bill of materials could not be loaded.</p>'; });
   } else if (kind === 'controls') {
-    $('modalTitle').textContent = 'Controls';
     const K = (k) => k.split(' ').map((x) => `<kbd>${x}</kbd>`).join(' ');
     const sect = (title, rows) => `<div><h3>${title}</h3><table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table></div>`;
     const phone = sect('Getting around', [['Left thumb circle', 'Walk'], ['Drag', 'Look around. In Overhead, turn the house'], ['Pinch', 'Zoom, in Overhead'], ['Two finger drag', 'Slide the view, in Overhead'],
@@ -1570,15 +1570,21 @@ function openModal(kind) {
       ['Rooms', 'Pick a room on the floor plan'], ['Show', 'Day or night, lights, and what the model shows: furniture, wiring, ducts, framing. Cut the house open at a floor'],
       ['Find', 'Search for a room, an appliance or a piece of equipment'], ['More, Measure', 'Tape measure: tap two points to read the distance between them'],
       ['More, Photo', 'A lifelike still of the view, to save'], ['More, Share', 'A link that opens this exact view'], ['More, Fly', 'Float through walls and up into the attic. Land puts you back on the floor']]);
-    if (touch) { $('modalTitle').textContent = 'Help'; body.innerHTML = `<div class="keys">${phone}</div><p class="note">Slow? Set Picture quality to Medium or Low under More. It is remembered on this device.</p>`; }
-    else body.innerHTML = `<div class="keys">${compact ? phone : ''}${
-      sect('Orbit', [['Drag', 'Turn around the house'], ['Right drag', 'Slide the view'], ['Scroll', 'Zoom'], [K('W A S D'), 'Slide the point you turn around'], [K('Space') + ' ' + K('Shift'), 'Raise or lower that point'], ['Click', 'Open a door, or read about what you click'], ['Press and hold', 'Read about a door instead of opening it']])
-    }${
-      sect('Walk (how the page opens)', [['Click the view', 'Look with the mouse'], [K('W A S D'), 'Move'], [K('Shift'), 'Walk faster'], [K('C'), 'Crouch. You also duck under low roofs on your own'], [K('E'), 'Open or close, or read about what is under the dot (or pick a point when measuring)'], [K('N'), 'No clip: fly through walls'], [K('Space') + ' ' + K('C'), 'Up and down while flying'], [K('Esc'), 'Free the mouse']])
-    }${
-      sect('Anywhere', [[K('H'), 'This page'], [K('M') + ' or Measure', 'Tape measure: click two points, each snaps to the nearest corner, and read the distance in feet and inches. ' + K('Esc') + ' clears, ' + K('M') + ' again turns it off'], [K('P') + ' or Photo', 'A lifelike still of the view you are looking at: light is traced for real, so it takes a little while and gets cleaner as you wait. Save PNG keeps it, ' + K('Esc') + ' closes'], ['Lights and shades', 'Click, tap or ' + K('E') + ' a light fixture or its wall switch to turn the room\'s lights on or off, a lamp for just that lamp, a window shade to lower or raise it. Night turns every light on, Day turns them off. Graphics (in the menu) has House lights, Bounce light, Reflections, Flat fill and Quality'], ['Go to a room', 'Pick a room on the plan'], ['Find equipment', 'Pick a piece of equipment on the plan'], ['Height slice', 'Cut the house at any height'], ['Layers', 'Show or hide parts of the model']])
-    }${
-compact ? '' : phone}</div><p class="note">Slow? Set Quality to Medium or Low in the menu. It is remembered on this device.</p>`;
+    const buttons = sect('The buttons', [['Room name, top left', 'Where you are. Click it for the floor plan'], ['Walk, Fly, Overhead', 'Walk through the house, float through it, or look down on it from outside'],
+      ['Rooms', 'The floor plan, with a marker where you stand. Pick a room to go there'], ['Show', 'Day or night, the lights, one click views (furnished, framing, wiring, network, ducts), where the house is cut open, and every layer'],
+      ['Find', 'Search the rooms, appliances and equipment, or browse them by kind. The panel stays up, so you can step through a list'],
+      ['Measure', 'Click two points, each snaps to the nearest corner, and read the distance in feet and inches'], ['Photo', 'A lifelike still of the view. It gets cleaner the longer it runs, and Save PNG keeps it'],
+      ['Share', 'Copies a link that opens this exact view'], ['More', 'The breaker panel, the HVAC parts list, this page, Start over, and picture quality']]);
+    const desk = sect('Walk (how the page opens)', [['Click the view', 'Look around with the mouse. ' + K('Esc') + ' frees it'], [K('W A S D'), 'Move. Hold ' + K('Shift') + ' to go faster'],
+      [K('E') + ' or click', 'Open or close a door or a drawer, switch a light or a fan, lower or raise a shade, or read about what is under the dot'], [K('C'), 'Crouch. You also duck under low roofs on your own']])
+      + sect('Fly', [[K('N'), 'Fly, or land. Flying goes through walls and floors, and up into the attic'], [K('W A S D'), 'Fly the way you look. ' + K('Shift') + ' is faster'], [K('Space') + ' ' + K('C'), 'Up and down']])
+      + sect('Overhead', [['Drag', 'Turn around the house'], ['Right drag', 'Slide the view'], ['Scroll', 'Zoom'], [K('W A S D'), 'Slide the point you turn around. ' + K('Space') + ' and ' + K('Shift') + ' raise and lower it'],
+        ['Click', 'Open a door, or read about what you click. Press and hold to read about a door instead of opening it']])
+      + sect('Keys anywhere', [[K('R'), 'Rooms'], [K('L'), 'Show, with the layers'], [K('/'), 'Find. ' + K('↑') + ' ' + K('↓') + ' and ' + K('Enter') + ' pick from the list'], [K('1') + ' to ' + K('6'), 'The views under Show: Finished, Furnished, Framing, Wiring, Network, Ducts'],
+        [K('T'), 'Day or night'], [K('O'), 'Overhead, and back to walking'], [K('M'), 'Tape measure. ' + K('Esc') + ' clears it, ' + K('M') + ' again puts it away'], [K('P'), 'Photo'], [K('H'), 'This page'], [K('Esc'), 'Close what is open']]);
+    $('modalTitle').textContent = 'Help';
+    if (touch) body.innerHTML = `<div class="keys">${compact ? phone : phone.replace('More, Measure', 'Measure').replace('More, Photo', 'Photo').replace('More, Share', 'Share').replace('More, Fly', 'Fly')}</div><p class="note">Slow? Set Picture quality to Medium or Low under More. It is remembered on this device.</p>`;
+    else body.innerHTML = `<div class="keys">${desk}${compact ? phone : buttons}</div><p class="note">Slow? Set Picture quality to Medium or Low under More. It is remembered on this device.</p>`;
   }
   $('modal').hidden = false; $('modal').querySelector('.sheet').scrollTop = 0;
   if (!compact) $('modalClose').focus();
@@ -1626,34 +1632,54 @@ function renderBom(B, body, tools) {
 function closeModal() { $('modal').hidden = true; modalKind = null; syncTabs(); }
 $('modalClose').onclick = closeModal;
 $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
-for (const k of ['rooms', 'equip', 'controls', 'bom']) for (const b of document.querySelectorAll(`[data-act="${k}"]`)) b.onclick = () => { const again = modalKind === k && b.closest('#bar'); openSheet(null); closeModal(); if (!again) openModal(k); };
+// Rooms is a sheet on a phone (its tab shuts it again) and a panel beside the rail on a wide screen
+function openRooms(toggle) {
+  if (!compact) { openSheet(toggle && sheet === 'rooms' ? null : 'rooms'); return; }
+  const again = toggle && modalKind === 'rooms';
+  openSheet(null); closeModal(); if (!again) openModal('rooms');
+}
+for (const b of document.querySelectorAll('[data-act="rooms"]')) b.onclick = () => openRooms(!compact || !!b.closest('#bar'));
+for (const k of ['controls', 'bom']) for (const b of document.querySelectorAll(`[data-act="${k}"]`)) b.onclick = () => { tidy(); closeModal(); openModal(k); };
 
-// ---------------------------------------------------------------- compact layout (phones)
-// On a phone the side panel would cover most of the model, so a toolbar runs along the bottom instead and the
-// panel's sections open above it as sheets: Layers (height slice and layers) and More.
+// ---------------------------------------------------------------- two layouts, one set of tabs
+// Compact is a phone, or a tablet or phone on its side: a tab bar along the bottom, and the tabs open sheets above it,
+// one thing at a time. Wide is everything else: the same tabs as a rail down the left, and a tab opens its panel beside
+// the rail. That panel stays until it is closed (and is remembered on this device), so the layers, the plan or a list
+// of outlets can stay up while you look around.
 const compactMQ = matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 520px)');
 let compact = false, sheet = null;
-const SHEETS = { show: 'Show', find: 'Find', more: 'More' };
-function openSheet(name) {
-  sheet = name && compact ? name : null;
+const SHEETS = { rooms: 'Rooms', show: 'Show', find: 'Find', more: 'More' };
+const tidy = () => { if (compact) openSheet(null); };        // a phone puts its sheet away when something else takes the screen; a wide screen keeps its panel
+const pref = (k) => { try { return localStorage.getItem(k); } catch (err) { return null; } };
+const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch (err) { /* private window */ } };
+function openSheet(name, remember = true) {
+  sheet = name && SHEETS[name] && !(compact && name === 'rooms') ? name : null;
   $('panel').dataset.sheet = sheet || '';
-  if (sheet && breakers) breakers.close();
-  if (sheet) { $('sheetTitle').textContent = SHEETS[sheet]; $('panel').scrollTop = 0; hideInfo(); if (modalKind) closeModal(); hideCoach(); }
-  if (sheet === 'find') renderFind();
+  document.body.classList.toggle('docked', !!sheet && !compact);
+  if (sheet && compact) { if (breakers) breakers.close(); hideInfo(); if (modalKind) closeModal(); }
+  if (sheet) { $('sheetTitle').textContent = SHEETS[sheet]; $('panel').scrollTop = 0; hideCoach(); }
+  if (sheet === 'rooms') planLive = buildRooms($('roomsSec'), () => {});
+  if (sheet === 'find') { renderFind(); if (!touch) { $('q').focus(); $('q').select(); } }
   if (sheet !== 'find' && document.activeElement === $('q')) $('q').blur();
+  if (remember && !compact) setPref('panel', sheet || '');
   syncTabs();
 }
 function syncTabs() {
   for (const b of document.querySelectorAll('#bar [data-sheet]')) b.setAttribute('aria-pressed', b.dataset.sheet === sheet);
-  for (const b of document.querySelectorAll('#bar [data-act="rooms"]')) b.setAttribute('aria-pressed', modalKind === 'rooms');
+  for (const b of document.querySelectorAll('#bar [data-act="rooms"]')) b.setAttribute('aria-pressed', modalKind === 'rooms' || sheet === 'rooms');
 }
 function setCompact() {
   compact = compactMQ.matches;
-  document.body.classList.toggle('compact', compact);
-  if (compact) { $('layers').open = true; $('panel').classList.remove('min'); }
-  openSheet(null);
+  document.body.classList.toggle('compact', compact); document.body.classList.toggle('wide', !compact);
+  $('layers').open = true;
+  const open = !compact && pref('layersShut') !== '1';          // every layer: shut on a phone until asked for, open on a wide screen unless you shut it
+  $('fine').classList.toggle('open', open); $('fineBtn').setAttribute('aria-expanded', open);
+  openSheet(null, false);
+  syncModes();
 }
-compactMQ.addEventListener('change', setCompact);
+// the panel that was up last time comes back once the house is in (not Find: it would take the keyboard)
+function restorePanel() { const was = pref('panel'); if (!compact && was && was !== 'find') openSheet(was, false); }
+compactMQ.addEventListener('change', () => { setCompact(); restorePanel(); });
 for (const b of document.querySelectorAll('#bar [data-sheet]')) b.onclick = () => openSheet(sheet === b.dataset.sheet ? null : b.dataset.sheet);
 $('sheetClose').onclick = () => openSheet(null);
 setCompact();
@@ -1681,14 +1707,28 @@ function syncPresets() {
   let any = false;
   for (const b of $('presets').children) { const on = presetOn(b.P); any ||= on; b.setAttribute('aria-pressed', on); }
   $('fineCt').textContent = any ? '' : 'changed';
+  syncState();
 }
-for (const P of PRESETS) {
-  const b = document.createElement('button'); b.P = P;
+// Wide screens: a chip beside the room name says what the view shows whenever it is not the finished, whole house
+// (a view, changed layers, a cut), since the Show panel may be shut and a number key may have set it. Its x goes back.
+let sliceSay = '';
+function syncState() {
+  const P = PRESETS.find(presetOn), view = !P ? 'Layers changed' : P.id === 'finished' ? '' : P.name;
+  const say = [view, sliceSay].filter(Boolean).join(' · ');
+  $('state').hidden = !say; $('stateTxt').textContent = say;
+}
+$('stateTxt').onclick = () => openSheet('show');
+$('stateX').onclick = () => { for (const k of LAYERS_ALL()) $('l' + k).checked = LAYER_DEFAULT[k]; applyToggles(); setSlice(SLICE_MAX); };
+for (const [i, P] of PRESETS.entries()) {
+  const b = document.createElement('button'); b.P = P; b.dataset.key = i + 1; b.title = `${P.say || 'The house as it will be lived in, empty'} (${i + 1})`;
   b.innerHTML = `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">${P.icon}</svg><span>${P.name}</span>`;
   b.onclick = () => setPreset(P);
   $('presets').append(b);
 }
-$('fineBtn').onclick = () => { const on = $('fine').classList.toggle('open'); $('fineBtn').setAttribute('aria-expanded', on); if (on) $('fineBtn').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+$('fineBtn').onclick = () => {
+  const on = $('fine').classList.toggle('open'); $('fineBtn').setAttribute('aria-expanded', on);
+  if (compact) { if (on) $('fineBtn').scrollIntoView({ block: 'start', behavior: 'smooth' }); } else setPref('layersShut', on ? '0' : '1');
+};
 
 // Find: one box over the rooms, everything with an info card, and the tools. With nothing typed it lists the kinds of
 // thing in the house, the everyday ones first. Picking a thing turns its layer on if it was off, goes to it and opens its card.
@@ -1699,21 +1739,21 @@ const ITEM_LAYER = { appliances: 'Appliances', mechanical: 'Mechanical', fans: '
 let findList = null;
 const findOpen = new Set();
 function pickItem(it) {
-  openSheet(null);
+  tidy();
   const L = ITEM_LAYER[it.layer];
   if (L && !layerOn(L)) { $('l' + L).checked = true; applyToggles(); }
   showInfo(it); goTo(it);
 }
 function findEntries() {
   if (findList) return findList;
-  const list = [], press = (sel) => () => { openSheet(null); const b = document.querySelector(sel); if (b) b.click(); };
-  for (const R of planRooms()) list.push({ name: roomLabel(R.name), sub: 'Room', hay: `${roomLabel(R.name)} ${R.name} room`, go: () => { openSheet(null); goRoom(R, mode === 'walk' ? 'walk' : 'above'); } });
+  const list = [], press = (sel) => () => { tidy(); const b = document.querySelector(sel); if (b) b.click(); };
+  for (const R of planRooms()) list.push({ name: roomLabel(R.name), sub: 'Room', hay: `${roomLabel(R.name)} ${R.name} room`, go: () => { tidy(); goRoom(R, mode === 'walk' ? 'walk' : 'above'); } });
   for (const [name, words, sel] of [['Measure', 'tape distance size ruler', '.tiles [data-act="measure"]'], ['Photo', 'picture render still camera', '.tiles [data-act="photo"]'],
     ['Share this view', 'link send copy', '.tiles [data-act="share"]'], ['Breaker panel', 'breakers circuits electric panel', '.tiles [data-act="breakers"]'],
     ['HVAC parts list', 'bill of materials bom ducts order', '.tiles [data-act="bom"]'], ['Help', 'controls gestures how', '.tiles [data-act="controls"]'],
     ['Fly', 'no clip noclip attic through walls', '.tiles [data-act="fly"]'], ['Night', 'dark evening lights', '[data-time="night"]'], ['Day', 'sun daylight', '[data-time="day"]'],
     ['Speed test', 'benchmark fps slow', '.psec [data-act="bench"]']]) list.push({ name, sub: 'Tool', hay: `${name} ${words}`, go: press(sel) });
-  for (const P of PRESETS) list.push({ name: `${P.name} view`, sub: 'Show', hay: `${P.name} view show layer ${P.say || ''}`, go: () => { openSheet(null); setPreset(P); } });
+  for (const P of PRESETS) list.push({ name: `${P.name} view`, sub: 'Show', hay: `${P.name} view show layer ${P.say || ''}`, go: () => { tidy(); setPreset(P); } });
   if (!equip) return list;          // the equipment is still loading: rooms and tools for now, the rest next time
   for (const it of Object.values(equip.byId)) {
     if (!it.name || it.type) continue;
@@ -1723,7 +1763,19 @@ function findEntries() {
   for (const e of list) e.hay = e.hay.toLowerCase();
   return findList = list;
 }
+// On a keyboard the list has a lit row: the arrows move it and Enter picks it. Typing lights the best match, so a
+// name and Enter is enough. A picked row stays lit, which keeps your place while you step through a list.
+let findAt = -1;
+function findMark(scroll) {
+  const rows = $('found').querySelectorAll('button');
+  findAt = Math.min(findAt, rows.length - 1);
+  rows.forEach((r, i) => r.classList.toggle('act', i === findAt));
+  if (scroll && rows[findAt]) rows[findAt].scrollIntoView({ block: 'nearest' });
+}
 function renderFind() {
+  drawFind(); findMark(false);
+}
+function drawFind() {
   const box = $('found'), words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), list = findEntries();
   box.textContent = '';
   const row = (e) => { const b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('small'); n.textContent = e.name; s.textContent = e.sub; b.append(n, s); b.onclick = () => { $('q').blur(); e.go(); }; return b; };
@@ -1749,7 +1801,17 @@ function renderFind() {
     if (open) { const k = document.createElement('div'); k.className = 'kids'; for (const e of items) k.append(row({ ...e, sub: e.sub.split(', ').slice(1).join(', ') })); box.append(k); }
   }
 }
-$('q').oninput = () => { renderFind(); $('found').scrollTop = 0; };
+$('q').oninput = () => { findAt = $('q').value.trim() ? 0 : -1; renderFind(); $('found').scrollTop = 0; };
+$('q').addEventListener('keydown', (e) => {
+  const rows = $('found').querySelectorAll('button');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); findAt = Math.max(0, Math.min(rows.length - 1, findAt + (e.key === 'ArrowDown' ? 1 : -1))); findMark(true); }
+  else if (e.key === 'Enter' && !touch) { if (rows[findAt]) rows[findAt].click(); }
+  else if (e.key === 'Escape') { e.preventDefault(); if ($('q').value) { $('q').value = ''; $('q').oninput(); } else if (compact) $('q').blur(); else openSheet(null); }
+});
+$('found').addEventListener('click', (e) => {         // before the row's own click, which may redraw the list
+  const b = e.target.closest('button'); if (!b) return;
+  findAt = [...$('found').querySelectorAll('button')].indexOf(b); findMark(false);
+}, true);
 
 // How the page opens, and where Reset view goes: walking, in the dining area (owner, 12/26/2026). The spot is by the
 // sliding doors in the southeast corner, clear of the table and chairs when Belongings is on, facing the kitchen.
@@ -1803,6 +1865,7 @@ function setSlice(ft, snapTo = true) {
   if (sliced !== !whole) { sliced = !whole; applyToggles(); }
   $('slice').value = v;
   $('slicelbl').textContent = whole ? 'Whole house' : `${ftIn(v)}${hit ? ', ' + hit.name.toLowerCase() : ''}`;
+  sliceSay = whole ? '' : hit ? `Cut: ${hit.name.toLowerCase()}` : `Cut at ${ftIn(v)}`; syncState();
   for (const b of document.querySelectorAll('.detents button')) b.setAttribute('aria-pressed', hit ? b.textContent === hit.name : false);
   shadowDirty = true;
 }
@@ -1832,7 +1895,7 @@ for (const b of document.querySelectorAll('[data-act="measure"]')) b.onclick = (
 // A path-traced still of this exact view. While it is open the frame loop hands every frame to it (see the loop).
 const photo = createPhoto({ renderer, scene, camera, sun, sky: () => daySky, roomLights: () => lights.forPhoto(), draw, touch, toast, onClose: () => { shadowDirty = true; } });
 window.__photo = photo;
-for (const b of document.querySelectorAll('[data-act="photo"]')) b.onclick = () => { openSheet(null); photo.open(); };
+for (const b of document.querySelectorAll('[data-act="photo"]')) b.onclick = () => { tidy(); photo.open(); };
 
 // ---------------------------------------------------------------- equipment, ducts, info card
 function addEquipment() {
@@ -1870,10 +1933,9 @@ function addEquipment() {
   batchDraw([equip.root]);
   breakers = createBreakers({ data: equipData, equip, box: $('breakers'),
     onChange: () => { if (layerOn('Wiring')) { hideDead(); syncBatches(); } },
-    onOpen: () => { openSheet(null); hideInfo(); if (!layerOn('Wxray') || !layerOn('Wiring')) { $('lWiring').checked = $('lWxray').checked = true; applyToggles(); } },
+    onOpen: () => { tidy(); hideInfo(); if (!layerOn('Wxray') || !layerOn('Wiring')) { $('lWiring').checked = $('lWxray').checked = true; applyToggles(); } },
     onDevice: (it) => { showInfo(it); goTo(it); } });
   for (const b of document.querySelectorAll('[data-act="breakers"]')) { b.hidden = !breakers.any; b.onclick = () => breakers.toggle(); }
-  for (const b of document.querySelectorAll('[data-act="equip"]')) b.hidden = false;
   applyToggles();
   console.log(`equipment: ${Object.keys(equip.byId).length} things with info`);
 }
@@ -1944,10 +2006,6 @@ for (const b of document.querySelectorAll('[data-quality]')) { b.setAttribute('a
 // ---------------------------------------------------------------- day / night
 // Room lights are lights.js: every fixture its own light, switched like a door, fenced to its room. Night turns all
 // of them on and Day turns them off; after that each one is yours to flip (E or a click on it, or on the wall switch).
-$('collapse').onclick = () => {
-  const min = $('panel').classList.toggle('min');
-  $('collapse').setAttribute('aria-expanded', !min); $('collapse').title = min ? 'Show the menu' : 'Hide the menu';
-};
 // A button or a checkbox that keeps the focus after a click would swallow the keys: Space would press it again and
 // W A S D would stop moving the view. Hand the focus back once it has done its job.
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#panel button, #bar button, #top button, #fab'); if (b) b.blur(); });
@@ -1955,10 +2013,7 @@ $('panel').addEventListener('change', (e) => { if (e.target.tagName === 'INPUT')
 
 function setNight(on) {
   night = on;
-  // one switch: it shows the time of day it is now (sun or moon), a click flips it
-  $('tTime').setAttribute('aria-checked', on); $('icSun').toggleAttribute('hidden', on); $('icMoon').toggleAttribute('hidden', !on); $('tTimeTxt').textContent = on ? 'Night' : 'Day';
   for (const b of document.querySelectorAll('[data-time]')) b.setAttribute('aria-pressed', (b.dataset.time === 'night') === on);
-  $('tTime').title = on ? 'Switch to day: the sun comes up and the room lights go off' : 'Switch to night: the sun goes down and the room lights come on';
   if (!manifest.sun_direction) sunDir.set(0.25, 0.55, 0.8).normalize();   // a mid-afternoon sun from the south
   // night: the sun light becomes a cool moon from the same side, enough to read the siding, the yard and the window
   // frames from outside (owner, 11/30/2026), and a little through the windows
@@ -1970,7 +2025,6 @@ function setNight(on) {
   lights.setNight(on);
   shadowDirty = true;
 }
-$('tTime').onclick = () => setNight(!night);
 for (const b of document.querySelectorAll('[data-time]')) b.onclick = () => { const on = b.dataset.time === 'night'; if (on !== night) setNight(on); };
 // Graphics: house lights, bounce, reflections and flat fill (off: realistic), the last three remembered on this device.
 // Low quality starts without reflections. Bounce is on everywhere: without it rooms look flat and too dark.
@@ -2151,21 +2205,24 @@ function blocked(origin, dir, dist) {
   return null;
 }
 
-function setCrouch(on) { crouch = on; for (const b of document.querySelectorAll('[data-act="crouch"]')) b.setAttribute('aria-pressed', on); }
+function setCrouch(on) { crouch = on; }
 function setNoclip(on) {
-  noclip = on; $('tClip').setAttribute('aria-pressed', on); vy = 0;
-  document.body.classList.toggle('flying', on); for (const b of document.querySelectorAll('[data-act="fly"]')) b.setAttribute('aria-pressed', on);
+  noclip = on; vy = 0;
+  document.body.classList.toggle('flying', on); syncModes();
   if (concealCombo() !== concealWas) applyToggles();     // flying through walls shows what is inside them
   if (!on) {   // land on whatever is below your eyes
     eyeH = crouch ? CROUCH : EYE;
     const g = groundAt(camera.position, eyeH); camera.position.y = Math.max(camera.position.y, g + eyeH);
   }
 }
-$('tClip').onclick = () => { if (mode !== 'walk') leaveOrbit(true); else setNoclip(!noclip); };
-// On a phone flying is More, Fly, and a Land button stays on the view for as long as you fly
+function toggleFly() { if (mode !== 'walk') leaveOrbit(true); else setNoclip(!noclip); }
+// On a phone flying is More, Fly, and a Land button stays on the view for as long as you fly. On a wide screen Fly
+// sits between Walk and Overhead: a place to be, so pressing it twice does not land you (Walk does, or N).
 for (const b of document.querySelectorAll('[data-act="fly"]')) b.onclick = () => {
-  openSheet(null); $('tClip').onclick();
-  if (noclip) toast('Flying: the thumb circle takes you the way you look, through walls and up into the attic', 4200);
+  tidy();
+  if (b.closest('#modes')) { if (!(noclip && mode === 'walk')) toggleFly(); return; }
+  toggleFly();
+  if (noclip) toast(touch ? 'Flying: the thumb circle takes you the way you look, through walls and up into the attic' : 'Flying: W A S D take you the way you look, through walls and up into the attic. Space rises, C sinks', 4200);
 };
 // One button rides on the view while a mode is on that you would otherwise have to dig for to leave: the tape, flying
 const FAB = { done: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg>Done', land: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M5 7.5l3 3 3-3"/><path d="M3 13.5h10"/></svg>Land' };
@@ -2176,7 +2233,6 @@ function syncFab() {
   fabIs = want; $('fab').hidden = !want; if (want) $('fab').innerHTML = FAB[want];
 }
 $('fab').onclick = () => { if (fabIs === 'done') measure.setActive(false); else if (fabIs === 'land') setNoclip(false); };
-for (const b of document.querySelectorAll('[data-act="crouch"]')) b.onclick = () => setCrouch(!crouch);
 
 function fly(dt) {
   const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
@@ -2267,21 +2323,34 @@ function walk(dt) {
 addEventListener('keydown', (e) => {
   if (photo.active) { if (e.code === 'Escape') photo.close(); return; }      // a photo is rendering: nothing else listens
   if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') { e.preventDefault(); openFind(); return; }
   if (modalKind && e.code !== 'Escape') return;
   keys.add(e.code);
-  if (e.code === 'KeyE') act(center);
-  if (e.code === 'Escape') {
-    if (modalKind) closeModal(); else if (sheet) openSheet(null);
+  if (e.code === 'Space') e.preventDefault();
+  if (e.code === 'Escape') {         // puts away one thing at a time, the one on top first
+    if (modalKind) closeModal(); else if (sheet && compact) openSheet(null);
     else if (measure.on && !$('info').hidden) hideInfo();
-    else if (measure.on) { if (!measure.clear()) measure.setActive(false); } else if (!$('info').hidden) hideInfo(); else if (breakers) breakers.close();
+    else if (measure.on) { if (!measure.clear()) measure.setActive(false); } else if (!$('info').hidden) hideInfo();
+    else if (breakers && breakers.open) breakers.close(); else if (sheet) openSheet(null);
   }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;       // Ctrl R reloads, Ctrl C copies: not ours
+  if (e.code === 'KeyE') act(center);
   if (e.code === 'KeyM') measure.toggle();
-  if (e.code === 'KeyP' && !e.ctrlKey && !e.metaKey) photo.open();
-  if (e.code === 'KeyN') { if (mode !== 'walk') leaveOrbit(true); else setNoclip(!noclip); }
+  if (e.code === 'KeyP') photo.open();
+  if (e.code === 'KeyN') toggleFly();
   if (e.code === 'KeyC' && mode === 'walk' && !noclip) setCrouch(!crouch);
   if (e.code === 'KeyH' || e.key === '?') openModal('controls');
-  if (e.code === 'Space') e.preventDefault();
+  if (e.repeat) return;
+  if (e.code === 'KeyR') { freeMouse(); openRooms(true); }
+  if (e.code === 'KeyL') { freeMouse(); openSheet(sheet === 'show' ? null : 'show'); }
+  if (e.code === 'Slash' && !e.shiftKey) { e.preventDefault(); openFind(); }
+  if (e.code === 'KeyT') setNight(!night);
+  if (e.code === 'KeyO') { if (mode === 'orbit') leaveOrbit(false); else setMode('orbit'); }
+  const view = /^Digit([1-6])$/.exec(e.code);
+  if (view) setPreset(PRESETS[view[1] - 1]);
 });
+const freeMouse = () => { if (look.isLocked) look.unlock(); };
+function openFind() { freeMouse(); if (sheet !== 'find') openSheet('find'); $('q').focus(); $('q').select(); }
 addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 // A tap or a click is one pointer that went down and came back up quickly without moving. Anything else is a
@@ -2324,7 +2393,7 @@ canvas.addEventListener('pointerup', (e) => {
   const tap = !!g && g.id === e.pointerId && !g.moved && !g.multi && !g.held && performance.now() - g.t < TAP_MS;
   if (e.pointerType === 'mouse') { clickOK = tap; return; }       // the click event that follows does the work
   clickOK = false;
-  if (tap) { if (sheet) openSheet(null); else act(ndcOf(e), false); }       // a tap on the view puts an open sheet away first
+  if (tap) { if (sheet && compact) openSheet(null); else act(ndcOf(e), false); }       // a tap on the view puts an open sheet away first
 });
 canvas.addEventListener('pointerleave', () => { if (measure.on) measure.hoverAt(null); });
 canvas.addEventListener('pointercancel', (e) => { fingers.delete(e.pointerId); endHold(); if (gesture) gesture.multi = true; if (!fingers.size) gesture = null; });
@@ -2349,8 +2418,27 @@ function hideCoach() {
   try { localStorage.setItem('coach', '1'); } catch (err) { /* private window */ }
 }
 $('coachOK').onclick = hideCoach;
-look.addEventListener('lock', () => { $('hint').hidden = true; });
-look.addEventListener('unlock', () => { if (mode === 'walk' && !touch) $('hint').hidden = false; });
+// One quiet line under the view says what the mouse and the keys do right now. It stays while the view is waiting
+// for a click, and otherwise bows out after a few seconds; H has the whole list.
+const DOT = '<i>·</i>', KB = (k) => k.split(' ').map((x) => `<kbd>${x}</kbd>`).join('');
+const HINTS = {
+  'walk free': `<b>Click the view</b> to look around ${DOT} ${KB('W A S D')} walk ${DOT} ${KB('H')} all the keys`,
+  walk: `${KB('W A S D')} walk ${DOT} ${KB('Shift')} faster ${DOT} ${KB('E')} or click: open, switch or read about it ${DOT} ${KB('Esc')} frees the mouse`,
+  'fly free': `<b>Click the view</b> to look around ${DOT} ${KB('W A S D')} fly ${DOT} ${KB('Space')} up ${DOT} ${KB('C')} down`,
+  fly: `${KB('W A S D')} fly ${DOT} ${KB('Space')} up ${DOT} ${KB('C')} down ${DOT} ${KB('Shift')} faster ${DOT} ${KB('N')} lands`,
+  orbit: `<b>Drag</b> to turn ${DOT} <b>Scroll</b> to zoom ${DOT} <b>Right drag</b> to slide ${DOT} <b>Click</b> anything to read about it`,
+};
+let hintIs = '', hintTimer = 0;
+function syncHint() {
+  if (touch) return;
+  const is = !viewReady || measure.on || modalKind ? '' : mode === 'orbit' ? 'orbit' : (noclip ? 'fly' : 'walk') + (look.isLocked ? '' : ' free');
+  if (is === hintIs) return;
+  hintIs = is; clearTimeout(hintTimer);
+  const h = $('hint');
+  h.hidden = !is; if (!is) return;
+  h.innerHTML = HINTS[is]; h.classList.remove('quiet');
+  if (!is.endsWith('free')) hintTimer = setTimeout(() => h.classList.add('quiet'), 9000);
+}
 
 // touch: left stick moves, drag elsewhere looks, tap toggles what you tap
 const stick = { x: 0, y: 0, id: null };
@@ -2517,7 +2605,7 @@ function frame() {
     else if (now > calibrateDue && lights.pending === 0 && !sliced) { calibrateDue = 0; calibratePrepass(); }
   }
   if (!idle || now - lastDrawT > HEARTBEAT_MS) { draw(); lastDrawT = now; drawnExposure = renderer.toneMappingExposure; drawnFrames++; } else skippedFrames++;
-  syncAddress(now); syncWhere(now); syncFab();
+  syncAddress(now); syncWhere(now); syncFab(); syncPlan(); syncHint();
   if (fpsBox) {                      // ?fps: frames drawn a second, the render scale and what the loop is doing
     fpsN += idle ? 0 : 1; fpsIdle = idle;
     if (now - fpsT > 500) { fpsBox.textContent = `${fpsIdle ? 'idle' : Math.round(fpsN * 1000 / (now - fpsT)) + ' fps'} | scale ${dpr.toFixed(2)} of ${MAX_DPR.toFixed(2)} | ${still ? 'still' : eco ? 'moving, cheap lighting' : 'moving'} | depth first ${prepassOff ? 'off' : 'on'}${calibration ? ` (${calibration.on} vs ${calibration.off} ms)` : ''}`; fpsT = now; fpsN = 0; }
@@ -2527,7 +2615,7 @@ let fpsBox = null, fpsT = 0, fpsN = 0, fpsIdle = false;
 let benchDue = /[?&]bench\b/.test(location.search) || location.hash === '#bench';     // or Graphics, Speed test (an installed home screen copy opens without the address's extras)
 const loadBench = () => import('./bench.js' + new URL(import.meta.url).search).then((m) => { m.show(); return m; });
 let benchMod = benchDue ? loadBench() : null;
-for (const g of document.querySelectorAll('[data-act="bench"]')) g.onclick = () => { if (benchMod) return; openSheet(null); benchMod = loadBench(); benchDue = true; wake(); };
+for (const g of document.querySelectorAll('[data-act="bench"]')) g.onclick = () => { if (benchMod) return; openSheet(null, false); benchMod = loadBench(); benchDue = true; wake(); };
 if (/[?&]fps\b/.test(location.search)) {
   fpsBox = document.createElement('div');
   fpsBox.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:50;font:12px/1.4 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.6);padding:3px 7px;border-radius:4px;pointer-events:none';
