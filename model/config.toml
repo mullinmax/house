@@ -418,7 +418,7 @@ oven_face_bottom = 1.22                  # bottom of the wall oven's face above 
 oven_face_height_in = 50.75              # Frigidaire Gallery GCWD3067AF face height (cutout 28.5 W x 48.875 H x 23.5 D in)
 # Each run: wall it backs onto, plan coordinate of that wall face, which way the fronts face,
 # and units as [start, end, type] measured along the wall (x for S/N runs, y for W run).
-# Types: blind, door1, doors2, drawers2, drawers3, drawer_door, drawer_doors2, dishwasher,
+# Types: blind, door1, doors2, drawers2, drawers3, drawer_door, trash_pullout, drawer_doors2, dishwasher,
 #        pullout, oven_tower, tall_pantry, fridge, tray, beverage, panel
 [kitchen.hood]                           # fume hood style range hood (owner 11/20/2026, after the video at https://www.youtube.com/watch?v=Qs4wis82NAE)
 span = [44.5, 49.0]                      # along the west wall: from the oven tower's side (it hems in the north end) to 6-1/2 in past the cooktop. 54 in for a 30-11/16 in cooktop
@@ -437,7 +437,7 @@ axis = "x"
 back = 51.458
 facing = -1
 # lazy Susan in the SW corner (owner 11/20/2026): 36 in on each wall; replaced the blind corner, the 12 in pullout here and the sheet pan pullout at the end of the cooktop run
-units = [[0.5417, 3.5417, "lazy_susan"], [3.5417, 4.7, "drawers3"], [4.7, 6.2, "drawer_door"],
+units = [[0.5417, 3.5417, "lazy_susan"], [3.5417, 4.7, "drawers3"], [4.7, 6.2, "trash_pullout"],
          [6.2, 8.3, "dishwasher"], [8.3, 11.3, "doors2"], [11.3, 14.0, "drawers3"]]
 sink_x = [8.6, 11.0]
 # 24 in deep boxes, scaled off the kitchen designer's 11/24/2026 plan (12/23/2026); doors add 3/4 in. The counter edge stays 25 in off the wall. Were 22.8 in.
