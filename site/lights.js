@@ -677,9 +677,10 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     // wall switches: the room's lights (not its plug in lamps or the under cabinet strip)
     for (const it of Object.values(byId)) {
       if (it.builder !== 'switch_plate' || !it.obj) continue;
-      const room = it.controls || it.room;       // controls: a switch outside the room it lights (closets)
-      const g = groups.get(room) || [...groups.values()].find((q) => q.room === room && !/lamp:|under cabinet|pendants/.test(q.key));
-      const op = g ? lightOp(g) : { type: 'light', reach: 6 * F, group: null, get target() { return 0; }, set target(v) { toast(room === 'Attic' ? 'No light on this switch yet: the attic has no fixture in the plan' : 'No light on this switch in the model yet'); } };
+      const [room, ...more] = [].concat(it.controls || it.room);       // controls: the rooms a switch lights, when not the one it stands in
+      const find = (n) => groups.get(n) || [...groups.values()].find((q) => q.room === n && !/lamp:|under cabinet|pendants/.test(q.key));
+      const g = find(room), also = more.map(find).filter(Boolean);
+      const op = g ? (also.length ? { ...lightOp(g), get target() { return g.on ? 1 : 0; }, set target(v) { for (const q of [g, ...also]) setGroup(q.key, !!v, true); } } : lightOp(g)) : { type: 'light', reach: 6 * F, group: null, get target() { return 0; }, set target(v) { toast(room === 'Attic' ? 'No light on this switch yet: the attic has no fixture in the plan' : 'No light on this switch in the model yet'); } };
       if (g) g.ops.push(op);
       op.reach = 6 * F;
       it.obj.userData._op = op;

@@ -259,6 +259,8 @@ def stud_leg(da, db):
     A, B = items[da], items[db]
     if A.get("room") != B.get("room") or A.get("room") not in ROOMS:
         return None
+    if math.dist(feed(A)[:2], feed(B)[:2]) < 0.15 and A.get("facing") == B.get("facing"):
+        return [feed(A), feed(B)]                            # one right above the other in the same bay
     for it in (A, B):
         if it.get("facing") not in FRONT or it.get("builder") in CEILING_BUILDERS or it["at"][2] > 4.5 or outside_wall(feed(it)):
             return None
@@ -275,11 +277,12 @@ def stud_leg(da, db):
         r = ROOMS[A["room"]]
         if not (r[0] - 0.6 <= cx <= r[2] + 0.6 and r[1] - 0.6 <= cy <= r[3] + 0.6):
             return None
-    path = [a, [a[0], a[1], Z_STUD]] + corners + [[b[0], b[1], Z_STUD], b]
-    for p, q in zip(path[1:-2], path[2:-1]):
-        if blocked(p, q) or outside_wall(p) or outside_wall(q):
-            return None
-    return path
+    # straight across at the lower box's height; only when a window or the like is in the way there, low through the studs
+    for z in (min(a[2], b[2]), Z_STUD):
+        path = [a, [a[0], a[1], z]] + [[p[0], p[1], z] for p in corners] + [[b[0], b[1], z], b]
+        if not any(blocked(p, q) or outside_wall(p) or outside_wall(q) for p, q in zip(path[1:-2], path[2:-1])):
+            return path
+    return None
 
 
 def length(pts):
@@ -302,6 +305,7 @@ CORES = [(a + 0.095 * (b - a < 0.7), b - 0.095 * (b - a < 0.7), c + 0.095 * (d -
 # Walls that go on up past the 9 ft ceilings to the roof (plan boxes): the bedroom wing's south wall, the master bedroom's west and
 # south walls, the wall between the living room and loft and the attic, and the front hall's west wall.
 TALL = [(0.5, 31.5, 10.61, 11.0), (30.25, 30.54, 10.9, 15.1), (30.25, 42.55, 14.98, 15.54), (11.6, 42.55, 22.36, 22.92), (11.61, 12.17, 22.87, 34.62)]
+RACK_POST = items["server_rack_outlet"]["at"][:2]
 SKIN = 0.06                                          # a cable's middle stays this far inside a wall's drywall face
 
 
@@ -328,6 +332,8 @@ def hidden(p):
         return False
     if CEIL < z < DECK and in_bay(x, y):
         return True
+    if z >= DECK and math.dist((x, y), RACK_POST) < 0.35:        # up the short post that holds the rack's outlet
+        return True
     if in_shell(x, y) or in_tall(x, y) or (in_core(x, y) and z < DECK):
         return True
     if in_cler(x, y):
@@ -339,7 +345,8 @@ def hidden(p):
 
 def in_bay(x, y):
     """In the floor trusses' depth, and not a hair over the edge into a room open to the roof."""
-    return _truss(x, y) and (inside(TRUSS + FLAT, x, y) or in_core(x, y) or in_tall(x, y) or x < 0.6 or x > _HW - 0.6)
+    by_core = any(in_core(x + dx, y + dy) for dx, dy in ((0, 0), (0.06, 0), (-0.06, 0), (0, 0.06), (0, -0.06)))     # the sliver between a wall's studs and the ceiling's edge
+    return _truss(x, y) and (inside(TRUSS + FLAT, x, y) or by_core or in_tall(x, y) or x < 0.6 or x > _HW - 0.6)
 
 
 def in_core(x, y):
@@ -477,7 +484,7 @@ PNL_WALL_Y = 15.262
 PNL_TOP = 72 / 12
 PNL_BOT = PNL["at"][2]
 conduit = {r["id"]: r["points"] for r in E["runs"] if r["id"].startswith("panel_conduit_")}
-SLAB = {"K1": 1, "K2": 2, "K3": 2, "K5": 3, "K6": 4, "K7": 4, "K9": 1}
+SLAB = {"K1": 1, "K2": 2, "K3": 4, "K5": 3, "K6": 4, "K7": 4}      # 240 V alone in its conduit; the 120 V kitchen circuits share the sink's (owner, 12/28/2026)
 
 GSP = dict(id="garage_subpanel", name="Garage subpanel", category="Electrical", system="electrical.power", room="Garage", layer="electrical",
            builder="breaker_panel", size=[14.25, 28.0, 0.9], at=[round(GAR_X0 + 0.55, 3), 33.0, 3.5], facing=90,
@@ -659,31 +666,24 @@ for k_c, ci in enumerate(C):
         cp = conduit[f"panel_conduit_{SLAB[cid]}"]
         pts = [list(p) for p in reversed(cp)]                        # panel bottom, under the slab, up at the stub
         stub = pts[-1]
-        if cid == "K9":
-            hood = items["hood_insert"]["at"]
-            y0, y1, z = CFG["kitchen"]["hood"]["span"][0] - 0.08, hood[1] - 0.8, 6.55            # the oven tower's south side; the power pack's north end; between the shelves (5.69 to 7.15)
-            pts += [[stub[0], stub[1], 0.9], [stub[0], y0, 0.9], [0.6, y0, 0.9], [0.6, y0, z], [0.535, y0, z],      # beside the oven, not through it
-                    [0.535, y1, z], [0.8, y1, z], [0.8, y1, round(hood[2] + 0.8, 3)]]                         # behind the furred drywall, into the power pack beside its duct
-            dx, dy, dz = ((k_c % 13) - 6) * 0.035, (((k_c * 5) % 13) - 6) * 0.035, ((k_c // 13) - 1) * 0.03      # no bundle offset here (added below): it has to fit behind the drywall
-            pts = pts[:-8] + [[p[0] - dx, p[1] - dy, p[2] - dz] for p in pts[-8:]]
-            order = ["hood_insert"]
-            paths = [pts]
-            notes.append("Owner's route (12/22/2026): up the back of the oven tower, then south between the lower and upper shelf. North of the hood box the drywall stops about 3/4 in off its normal face, so a thin furring strip hides the cable. Shares slab conduit 1 with the oven.")
+        if cid == "K5":                                    # the island: along the back of the drinks fridge, never through it
+            bx, by, ry = 11.6, items["beverage"]["at"][1], 46.06       # behind it, its middle, and past its south side
+            back = lambda y: [bx, y, Z_LOW]
+            e, w = feed(items["elec_outlet_10"]), feed(items["elec_outlet_11"])
+            order = ["beverage", "elec_outlet_10", "elec_outlet_11"]
+            more = [[stub, [stub[0], stub[1], Z_LOW], back(stub[1]), back(by), [items["beverage"]["at"][0], by, Z_LOW]],
+                    [back(by), back(ry), [e[0], ry, Z_LOW], [e[0], ry, e[2]], e],
+                    [stub, [stub[0], stub[1], Z_LOW], [w[0], stub[1], Z_LOW], [w[0], w[1], Z_LOW], w]]
         else:
-            if cid == "K5":                                    # the island: along the back of the drinks fridge, never through it
-                bx, by, ry = 11.6, items["beverage"]["at"][1], 46.06       # behind it, its middle, and past its south side
-                back = lambda y: [bx, y, Z_LOW]
-                e, w = feed(items["elec_outlet_10"]), feed(items["elec_outlet_11"])
-                order = ["beverage", "elec_outlet_10", "elec_outlet_11"]
-                more = [[stub, [stub[0], stub[1], Z_LOW], back(stub[1]), back(by), [items["beverage"]["at"][0], by, Z_LOW]],
-                        [back(by), back(ry), [e[0], ry, Z_LOW], [e[0], ry, e[2]], e],
-                        [stub, [stub[0], stub[1], Z_LOW], [w[0], stub[1], Z_LOW], [w[0], w[1], Z_LOW], w]]
-            else:
-                more, order = tree(stub, devs, low)
-            paths = [pts] + more
-            notes.append(f"Shares slab conduit {SLAB[cid]} (already in the slab) as individual wires to a box in the cabinet, then cable behind the base cabinets.")
+            more, order = tree(stub, devs, low)
+        paths = [pts] + more
+        notes.append(f"Shares slab conduit {SLAB[cid]} (already in the slab) as individual THWN wires, not jacketed cable (the conduit counts as a wet place, and jacketed cables would not fit two to a 1 in conduit), to a box in the cabinet, then cable behind the base cabinets.")
     else:
-        paths, order = home(devs)
+        paths, order = home([d for d in devs if d != "hood_insert"])
+    if "elec_outlet_40" in devs:                                   # west bedroom north wall: straight down its own bay from above, not sideways through the studs under the return stacks
+        f = feed(items["elec_outlet_40"])
+        k = next(k for k, q in enumerate(paths) if math.dist(q[-1], f) < 0.01)
+        paths[k] = [paths[0][-1], [f[0], paths[0][-1][1], Z_TRUSS], [f[0], f[1], Z_TRUSS], f]
     paths += [attic_tail(items[d]) for d in devs if d in ATTIC_RISE]
     paths = [simplify(q) for q in paths]
     # Every circuit leaves the panel top and climbs the same bay, so the cables would sit exactly on top of each other and
@@ -691,12 +691,22 @@ for k_c, ci in enumerate(C):
     # Each circuit keeps one slot in the bundle: a different offset across an east west run (oy), across a north south run
     # (ox) and in height (oz), so the cables lie side by side in the trunks instead of on top of each other.
     ox, oy, oz = ((k_c % 13) - 6) * 0.035, (((k_c * 5) % 13) - 6) * 0.035, ((k_c // 13) - 1) * 0.03
+    ox, oz = ox + {"K10": 0.006, "X1": 0.006}.get(cid, 0), oz + {"P1": 0.003}.get(cid, 0)      # a hair off a stud face and another cable, so nothing flickers
     if cid == "K5":
         ox = oy = 0.0                                          # alone in its conduit, and an inch or two is all it has beside the drinks fridge
     paths = [[bundled(p, (ox, oy, oz)) for p in q] for q in paths]
     if cid not in ("GA", "GB", "GC", "GD"):
         paths[0][0][2] += (k_c % 5) * 0.006                    # cut to slightly different lengths in the panel, so their ends don't sit on one plane
     paths = clear(paths, (ox, oy, oz), cid)
+    if "hood_insert" in devs:
+        # The hood hangs on the kitchen lights (owner, 12/28/2026): from the switch box beside the hood up inside the wall, then south
+        # between the shelves behind the furred drywall and into the power pack beside its duct. It has to fit behind the drywall, so no bundle offset.
+        hood, sw = items["hood_insert"]["at"], bundled(feed(items["elec_switch_24"]), (ox, oy, oz))
+        y1, z = hood[1] - 0.8, 6.55                            # the power pack's north end; between the shelves (5.69 to 7.15)
+        paths.append([sw, [sw[0], sw[1], z], [0.535, sw[1], z], [0.535, y1, z], [0.8, y1, z], [0.8, y1, round(hood[2] + 0.8, 3)]])
+        order = order + ["hood_insert"]
+        notes.append("Range hood (owner, 12/28/2026): fed from the kitchen lights' switch box beside it, up the wall and south between the lower and upper shelf, where the drywall stops about 3/4 in off its "
+                     "normal face so a thin furring strip hides the cable. 4 A, wired in directly: a hood on a cord and plug needs a circuit of its own (NEC 422.16).")
     crossings = {round(p[0], 1) for pts in paths for p in pts for q in pts if cid not in SLAB and abs(p[0] - q[0]) < 0.01 and p[1] <= CLER_N + 0.3 and YC < q[1] < YC2 and 9 < q[2] < 10}
     if crossings:
         notes.append("Passes from the attic truss space into the clerestory wall just over its 9 ft top plates. That wall is 2x6 studs up to the low roof (owner, 12/21/2026), "
@@ -718,7 +728,7 @@ for k_c, ci in enumerate(C):
     totals[cable] = totals.get(cable, 0) + L
     wiring.append(dict(id=f"wire_{cid}", name=f"Circuit {cid}: {ci['name']}", category="Wiring (planned)", system="electrical.wiring", layer="wiring",
         mat=m, dia=dia, points=[[round(v, 3) for v in p] for p in paths[0]], paths=[[[round(v, 3) for v in p] for p in q] for q in paths], circuit=cid, devices=devs, title=ci["name"], amps=ci["amps"], poles=ci["poles"], protection=ci["protection"], panel=ci["panel"], spaces=ci["spaces"],
-        info=dict(model=f"{cable}, {ci['amps']} A {'two pole' if ci['poles'] == 2 else 'single pole'} breaker" + (f", {ci['protection']}" if ci["protection"] != "-" else ""),
+        info=dict(model=f"{cable if cid not in SLAB else ci['wire'] + ' THWN wires in the slab conduit, then cable'}, {ci['amps']} A {'two pole' if ci['poles'] == 2 else 'single pole'} breaker" + (f", {ci['protection']}" if ci["protection"] != "-" else ""),
             specs=[["Breaker", f"{cid}, {ci['amps']} A, {'240 V' if ci['poles'] == 2 else '120 V'}"], ["Where", f"{CIRC['PANELS'][ci['panel']]['name']}, space {' and '.join(map(str, ci['spaces']))} (ASSUMED)"], ["Wire", ci["wire"] + " copper" if "Al" not in ci["wire"] else ci["wire"]],
                    ["Protection", ci["protection"] if ci["protection"] != "-" else "Standard breaker"],
                    ["On battery later", {"keep": "Always on", "later": "Normal", "shed": "Turn off on battery (big load)"}[ci["backup"]]],

@@ -50,63 +50,72 @@ c("G0", "Garage subpanel feeder", 100, 2, "-", "later", [], "see the garage plan
   "The house to garage conduit should be sized for a future 200 A feeder in each direction (inverter in the garage feeding this panel), so run a spare large conduit now.")
 
 # ---- kitchen (two small appliance circuits minimum, NEC 210.11(C)(1))
-c("K3", "Kitchen counters, west and south walls", 20, 1, "GFCI + AFCI", "later", o(4, 5, 6, 7, 8, 9), "slab conduit 2 into the cooktop base, then behind the base cabinets")
+c("K3", "Kitchen counters, west and south walls", 20, 1, "GFCI + AFCI", "later", o(4, 5, 6, 7, 8, 9), "slab conduit 4 (sink) with the other 120 V circuits, then behind the base cabinets")
 c("K4", "Kitchen counters, north wall and pantry", 20, 1, "GFCI + AFCI", "later", o(12, 13, 19), "attic over the powder room, down the clerestory wall")
 c("K5", "Kitchen island and beverage fridge", 20, 1, "GFCI + AFCI", "later", o(10, 11) + ["beverage"], "slab conduit 3 (island)")
 c("K6", "Dishwasher", 20, 1, "GFCI", "later", ["dishwasher"], "slab conduit 4 (sink)")
 c("K7", "Disposal and RO pump", 20, 1, "GFCI", "later", ["disposal", "ro_system"], "slab conduit 4 (sink)")
 c("K8", "Refrigerator", 20, 1, "AFCI", "keep", ["fridge"], "attic over the pantry, down the clerestory wall")
-c("K9", "Range hood", 15, 1, "-", "later", ["hood_insert"], "slab conduit 1 into the oven tower, up its back, between the shelves behind a furred drywall strip (owner)")
 c("K10", "Robot vacuum dock and coffee counter", 20, 1, "GFCI + AFCI", "later", o(77), "attic over the powder room, down the clerestory wall")
 c("P1", "Chest freezer", 20, 1, "GFCI", "keep", ["chest_freezer"] + o(18), "attic over the pantry, down its back wall")
 
-c("K11", "Dining area receptacles", 20, 1, "AFCI", "later", o(79, 80, 81, 82), "attic over the loft, down the clerestory wall; the vaulted ceiling by the furring strips",
+c("K11", "Dining area receptacles", 20, 1, "AFCI", "later", o(79, 80, 81), "attic over the loft, down the clerestory wall; the vaulted ceiling by the furring strips",
   "Added for the owner 12/22/2026. A 20 A circuit, as code asks for dining outlets.")
 
 # ---- laundry, utility, attic
 c("U1", "Combo washer dryer", 20, 1, "GFCI + AFCI", "later", ["washer_dryer"] + o(35), "attic, down the laundry south wall", "The maker asks for its own circuit.")
 c("U2", "Laundry receptacles", 20, 1, "GFCI + AFCI", "later", o(33, 34, 62), "attic, down the laundry walls")
-c("U3", "Utility room equipment (UV, softener, recirculation pump)", 20, 1, "GFCI", "keep", o(61) + ["uv_sterilizer", "softener_space", "recirc_pump"], "attic, down the utility room walls")
+c("U3", "Utility room (light, UV, softener, recirculation pump)", 20, 1, "GFCI", "keep", o(61) + s(30) + ["can_light_21", "uv_sterilizer", "softener_space", "recirc_pump"], "attic, down the utility room walls")
 c("A1", "Server rack", 20, 1, "-", "keep", ["server_rack_outlet"], "attic truss space, then up through the deck to a short post beside the rack", "Dedicated to the server rack (owner, 12/22/2026): one outlet with four plugs near it; the rack's UPS plugs in there.")
 c("A2", "Attic mechanical (ERV, condensate pump, makeup air fan and damper)", 20, 1, "-", "keep", ["erv", "condensate_pump"], "attic deck")
 c("A3", "Attic lights and service outlets", 15, 1, "GFCI", "later", o(70, 75) + s(32) + L("attic_light_1", "attic_light_2", "attic_light_3"), "attic deck, up the walls to the lights",
   "Outlet 75, near the heat pump, is the service receptacle NEC 210.63 asks for within 25 ft of the equipment.")
 c("A4", "Attic computer outlet by the study", 20, 1, "-", "later", o(71), "attic deck", "For a computer in the attic cabled down to the study through the conduit (owner, 12/22/2026). Its own breaker: a desktop can pull about 1 kW.")
 
+BATH_NOTE = "The whole room on one breaker, lights included. Code allows that when a 20 A circuit serves one bathroom only."
 # ---- baths (NEC 210.11(C)(3): a 20 A circuit for bathroom receptacles)
 c("B1", "Master bath receptacles", 20, 1, "GFCI", "later", o(15, 16, 24, 25, 26, 27), "loft floor truss space over the master bath, down its walls")
-c("B2", "Hall bath and powder room receptacles", 20, 1, "GFCI", "later", o(17, 14), "attic, down the bedroom hall north wall and the powder room wall")
+c("B2", "Hall bath", 20, 1, "GFCI + AFCI", "later", o(17) + s(11) + L("can_light_18", "sconce_bath2_n", "sconce_bath2_s", "erv_boost_bath2"),
+  "attic, down the bedroom hall north wall", BATH_NOTE)
+c("B4", "Powder room", 20, 1, "GFCI + AFCI", "later", o(14) + s(14) + L("can_light_19", "sconce_powder_n", "sconce_powder_s", "erv_boost_powder"),
+  "attic, down the powder room walls", BATH_NOTE)
 c("B3", "Master bath and master closet lights", 15, 1, "AFCI", "later",
   L("can_light_15", "sconce_bath1_m", "sconce_bath1_n", "sconce_bath1_s", "shower_niche_led", "shower_wash_e1", "shower_wash_e2", "shower_wash_e3",
     "shower_wash_w1", "shower_wash_w2", "shower_wash_w3", "can_light_17", "can_light_23", "can_light_24", "erv_boost_bath1") + s(15, 16, 17, 18, 21) + o(56),
   "loft floor truss space and the attic over the master closet")
 
 # ---- bedrooms (AFCI)
-c("R1", "Master bedroom", 15, 1, "AFCI", "later", o(50, 51, 52, 53, 54, 55) + s(8) + L("can_light_11", "sconce_bed1_n", "sconce_bed1_s", "shade_bed1", "fan_bed1"),
+c("R1", "Master bedroom", 15, 1, "AFCI", "later", o(50, 51, 52, 53, 54, 55) + s(8) + L("can_light_11", "sconce_bed1_n", "sconce_bed1_s", "fan_bed1"),
   "attic over the master closet, down the bedroom's south wall, then sideways through the studs (vaulted ceiling, no attic above)")
-c("R2", "North bedroom", 15, 1, "AFCI", "later", o(41, 42, 43, 44) + s(4, 5, 10) + L("fan_bed2", "closet_light_north"),
+c("R2", "North bedroom", 15, 1, "AFCI", "later", o(41, 42, 43, 44) + s(4, 10) + L("fan_bed2", "closet_light_north"),
   "attic, down the bedroom hall north wall, sideways through the studs")
-c("R3", "West bedroom", 15, 1, "AFCI", "later", o(36, 37, 38, 39, 40) + s(2, 3, 9) + L("fan_bed3", "closet_light_west"), "attic over the room")
-c("R4", "Study", 20, 1, "AFCI", "keep", o(45, 46, 47, 48, 49) + s(6, 7) + L("can_light_14", "shade_study", "fan_study"),
+c("R3", "West bedroom", 15, 1, "AFCI", "later", o(36, 37, 38, 39, 40) + s(2, 9) + L("fan_bed3", "closet_light_west"), "attic over the room")
+c("R4", "Study", 20, 1, "AFCI", "keep", o(45, 46, 47, 48, 49) + s(6) + L("can_light_14", "fan_study"),
   "attic, down the bedroom hall north wall, sideways through the studs")
 
 # ---- living, loft, halls, great room
-c("L1", "Living room receptacles and hall", 20, 1, "AFCI", "later", o(1, 20, 21, 22, 23, 30, 31, 32, 76, 78), "attic over the laundry, down the living room north wall")
-c("L2", "Living room, hall and loft lights, clerestory shades", 15, 1, "AFCI", "keep",
-  L("can_light_09", "can_light_10", "cove_living_clerestory", "cove_living_north", "sconce_living_e", "sconce_living_w", "fan_living", "can_light_28",
-    "shade_clerestory_3", "shade_clerestory_4", "shade_clerestory_5", "shade_clerestory_6", "shade_clerestory_7", "shade_clerestory_8",
-    "can_light_29") + s(1, 29, 13, 22, 31), "attic over the laundry; the coves and shades from the attic side of the clerestory wall (ASSUMED)")
+c("L1", "Living room receptacles", 20, 1, "AFCI", "later", o(1, 20, 21, 22, 23, 78), "attic over the laundry, down the living room north wall")
+c("L2", "Living room and loft lights", 15, 1, "AFCI", "keep",
+  L("can_light_09", "can_light_10", "cove_living_clerestory", "cove_living_north", "sconce_living_e", "sconce_living_w", "fan_living", "can_light_29") + s(1, 29, 31),
+  "attic over the laundry; the coves from the attic side of the clerestory wall (ASSUMED)",
+  "The loft lights are here because the double switch at the foot of the loft stair works both, and both share one circuit.")
 c("L3", "Loft receptacles", 15, 1, "AFCI", "later", o(65, 66, 67, 68, 69), "loft floor truss space")
-c("L4", "Halls, bath lights and smoke alarms", 15, 1, "AFCI", "keep",
-  L("can_light_25", "can_light_26", "can_light_27", "can_light_hall_mid", "can_light_18", "sconce_bath2_n", "sconce_bath2_s", "can_light_19", "sconce_powder_n", "sconce_powder_s",
-    "erv_boost_bath2", "erv_boost_powder", "can_light_22", "can_light_20", "can_light_21") + s(11, 12, 14, 19, 20, 30) + sm(1, 2, 3, 4, 5, 6, 7, 8, 9),
-  "attic", "Smoke alarms ride on a lighting circuit so a tripped breaker gets noticed (common practice; NFPA 72 allows it).")
-c("G1", "Kitchen, dining, entry and outside lights", 15, 1, "AFCI", "keep",
-  L("can_light_01", "can_light_02", "can_light_03", "kitchen_undercab", "can_light_04", "can_light_05", "can_light_06", "can_light_07", "can_light_08", "fan_family",
-    "light_box_pendant_w", "light_box_pendant_e", "light_box_outside_1", "light_box_outside_2", "light_box_outside_3", "porch_lantern", "porch_lantern_n", "can_light_34") + s(23, 24, 25, 26, 27, 28),
+c("L4", "Hall and laundry lights, smoke alarms", 15, 1, "AFCI", "keep",
+  L("can_light_25", "can_light_26", "can_light_27", "can_light_hall_mid", "can_light_28", "can_light_22") + s(12, 13, 19, 20) + sm(1, 2, 3, 4, 5, 6, 7, 8, 9),
+  "attic", "The bedroom hall and front hall lights are one 3-way set on the utility sheet, so they share a breaker. Only the smoke alarms leave this area: they are wired to each other so they all sound "
+  "together, and they ride on a lighting circuit so a tripped breaker gets noticed.")
+c("L5", "Hall receptacles", 20, 1, "AFCI", "later", o(30, 31, 32, 76), "attic over the halls", "Front hall, bedroom hall and the hall closet, where the stick vacuum charges.")
+c("G1", "Kitchen and pantry lights, range hood", 15, 1, "AFCI", "keep",
+  L("can_light_01", "can_light_02", "kitchen_undercab", "light_box_pendant_w", "light_box_pendant_e", "light_box_outside_1", "can_light_20", "hood_insert") + s(24, 25),
   "attic over the powder room, down the clerestory wall; the vaulted ceiling by the furring strips (owner)",
-  "The outside lights are here because their switches are (a switch and its light share one circuit).")
-c("G2", "Entry and family receptacles", 20, 1, "AFCI", "later", o(2, 28, 29), "furring strips on the vaulted ceiling, down the east wall")
+  "The light outside the west kitchen door is here because its switch is (a switch and its light share one circuit). The range hood (4 A) is here too (owner, 12/28/2026), so no 120 V shares the oven's conduit. "
+  "Wire it in directly: on a cord and plug it would need its own circuit.")
+c("G2", "Entry and family receptacles", 20, 1, "AFCI", "later", o(2, 28, 29, 82), "furring strips on the vaulted ceiling, down the east wall")
+c("G3", "Great room ceiling lights, porch and patio lights", 15, 1, "AFCI", "keep",
+  L("can_light_03", "can_light_04", "can_light_05", "can_light_06", "can_light_07", "can_light_08", "fan_family", "light_box_outside_2", "light_box_outside_3",
+    "porch_lantern", "porch_lantern_n", "can_light_34") + s(22, 23, 26, 27, 28),
+  "attic over the powder room, down the clerestory wall; the vaulted ceiling by the furring strips (owner)",
+  "The ceiling lights over the kitchen walkway, dining and entry are one 4-way set on the utility sheet, switched from the front hall, the west door and the front door, so they share a breaker.")
 c("X1", "Outdoor receptacles", 20, 1, "GFCI", "later",
   o(57, 58, 59, 60), "from the nearest inside circuit's path, through the SIP wall")
 
@@ -134,7 +143,7 @@ for key, p in PANELS.items():
             free.remove(k)                    # fails if the panel is full
 
 def check():
-    want = {i["id"] for i in E["items"] if i.get("layer") in ("electrical", "lighting", "fans") and i["id"] not in {"breaker_panel", "garage_subpanel"} | PLUG_IN}
+    want = {i["id"] for i in E["items"] if i.get("layer") in ("electrical", "lighting", "fans") and i.get("builder") != "roller_shade" and i["id"] not in {"breaker_panel", "garage_subpanel"} | PLUG_IN}
     seen = {}
     for ci in C:
         for d in ci["devices"]:

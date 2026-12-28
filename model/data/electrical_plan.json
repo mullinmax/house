@@ -19,11 +19,13 @@
   {
    "kind": "switch",
    "x": 11.863,
-   "y": 15.574,
+   "y": 14.87,
    "z_in": 44,
    "facing": 270,
    "level": "main",
-   "src": "U-11 #0"
+   "src": "U-11 #0",
+   "gangs": 2,
+   "note": "The room's two switches (U-11 #0 and #1) on one double plate, each with its own job (12/28/2026)."
   },
   {
    "kind": "switch",
@@ -32,16 +34,9 @@
    "z_in": 44,
    "facing": 270,
    "level": "main",
-   "src": "U-11 #1"
-  },
-  {
-   "kind": "switch",
-   "x": 11.721,
-   "y": 10.616,
-   "z_in": 44,
-   "facing": 0,
-   "level": "main",
-   "src": "U-11 #2"
+   "src": "U-11 #1",
+   "left_out": true,
+   "note": "On the double plate with U-11 #0 (12/28/2026)."
   },
   {
    "kind": "switch",
@@ -50,17 +45,31 @@
    "z_in": 44,
    "facing": 0,
    "level": "main",
-   "src": "U-11 #3"
+   "src": "U-11 #2",
+   "gangs": 2,
+   "note": "The room's two switches (U-11 #2 and #3) on one double plate, each with its own job (12/28/2026)."
   },
   {
    "kind": "switch",
-   "x": 26.6,
+   "x": 12.424,
+   "y": 10.616,
+   "z_in": 44,
+   "facing": 0,
+   "level": "main",
+   "src": "U-11 #3",
+   "left_out": true,
+   "note": "On the double plate with U-11 #2 (12/28/2026)."
+  },
+  {
+   "kind": "switch",
+   "x": 26.76,
    "y": 10.616,
    "z_in": 44,
    "facing": 0,
    "level": "main",
    "src": "U-11 #4",
-   "note": "Moved from x 26.45 (11/27/2026): the study door was moved east to its framed position, so the switch sat under the door casing."
+   "note": "The room's two switches (U-11 #4 and #5) on one double plate, each with its own job (12/28/2026).",
+   "gangs": 2
   },
   {
    "kind": "switch",
@@ -69,7 +78,9 @@
    "z_in": 44,
    "facing": 0,
    "level": "main",
-   "src": "U-11 #5"
+   "src": "U-11 #5",
+   "left_out": true,
+   "note": "On the double plate with U-11 #4 (12/28/2026)."
   },
   {
    "kind": "switch",
@@ -194,12 +205,13 @@
   },
   {
    "kind": "switch",
-   "x": 27.137,
+   "x": 27.32,
    "y": 10.916,
    "z_in": 44,
    "facing": 180,
    "level": "main",
-   "src": "U-11 #25"
+   "src": "U-11 #25",
+   "note": "Moved 2 in east off a stud (12/28/2026)."
   },
   {
    "kind": "switch",
@@ -745,13 +757,13 @@
   },
   {
    "kind": "outlet",
-   "x": 7.33,
+   "x": 10.08,
    "y": 10.916,
    "z_in": 16,
    "facing": 180,
    "level": "main",
    "src": "U-11 #84",
-   "note": "Nudged from x 7.39 to 7.33 (11/27/2026): its box now sits against the stud, clear of the bedroom 3 return stack in the same bay."
+   "note": "Moved from x 7.33 (12/28/2026, owner): it sat between the two low return grilles and its plate overlapped the east one. The next stud bay east holds the north bedroom's supply duct, so it is in the bay after that, against the bay's west stud. Still within 6 ft of the closet door, as code asks."
   },
   {
    "kind": "outlet",
@@ -764,13 +776,13 @@
   },
   {
    "kind": "data",
-   "x": 10.25,
+   "x": 10.6,
    "y": 10.625,
    "z_in": 16,
    "facing": 0,
    "level": "main",
    "src": "U-11 #86",
-   "note": "Moved one stud bay east from x 9.24 (11/27/2026): it sat on the bedroom 2 low return grille, in the bay the return stack fills."
+   "note": "Moved 4 in east (12/28/2026), beside its outlet and clear of the west bedroom outlet behind it."
   },
   {
    "kind": "outlet",
