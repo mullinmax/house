@@ -34,3 +34,8 @@ DROPS = [
     dict(tag="DB", name="Wired doorbell", cables=1, poe=True, room="Porch", at=[43.173, 41.6, 3.8], facing=90, builder="doorbell", size=[2.0, 5.5, 1.0], note="By the front door, about 48 in up. PoE, so it needs no chime transformer."),
     dict(tag="ZB", name="Zigbee coordinator", cables=1, poe=True, room="Attic", at=[22.0, 22.41, 12.0], facing=0, builder="wall_box", size=[4.0, 4.0, 1.0], sensor=True, note="Network coordinator beside the rack."),
 ]
+# Window shades on one Cat6 each, power and control together (owner, 12/28/2026: PoE models, no 120 V at the windows).
+SHADE = "PoE shade: the motor has a short tail with an RJ45 plug, so leave a loop and a coupler behind the valance. No 120 V or 12 V wire at the window."
+DROPS += [dict(tag=f"S{k - 2}", name=f"Clerestory shade {k}", cables=1, poe=True, item=f"shade_clerestory_{k}", note=SHADE) for k in range(3, 9)]
+DROPS += [dict(tag="S7", name="Study shade", cables=1, poe=True, item="shade_study", note=SHADE),
+          dict(tag="S8", name="Master bedroom shade", cables=1, poe=True, item="shade_bed1", note=SHADE)]

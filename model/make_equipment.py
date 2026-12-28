@@ -2298,12 +2298,12 @@ for _id, _y, _side in (("porch_lantern", 42.05, "south"), ("porch_lantern_n", 36
           ["RGB at the front door (owner 11/29/2026). One of a matched pair flanking the door, both on the porch switch."], glow=[[43.7, _y, 6.0]], lm=500, price=PRICE_PRIVATE,
           links=[["Hue Lucca outdoor wall light", "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-lucca-outdoor-wall-light/046677609603"]])
 
-# motorized Zigbee roller shades, hardwired 12 V DC from the attic (owner 11/29/2026; SmartWings DC motors are 12 V, corrected 12/11/2026)
+# motorized roller shades, PoE: one Cat6 each from the attic rack (owner 12/28/2026, was Zigbee with 12 V DC)
 _CLR = CFG["clerestory"]
 SW_CLR = ["SmartWings hardwired 100% blackout roller shade", "https://www.smartwingshome.com/collections/hardwired-shades/products/smartwings-hardwired-motorized-roller-shades-100-blackout-essential"]
-SW_PANEL = ["SmartWings 9 output DC power panel", "https://www.smartwingshome.com/collections/hardwired-shades/products/9-outputs-dc-power-distribution-panel"]
-_sh_notes = ["Hardwired 12 V DC (SmartWings DC motors run on 12 V): a SmartWings 9 output DC power distribution panel in the attic, a 2 conductor run to each window head pulled while the framing is open, sized for 12 V drop. No batteries to charge.",
-             "With HA down a SmartWings radio remote or TapTech wall button drives them (confirm it pairs with the Zigbee motor when ordering). Zigbee2MQTT handles these better than ZHA per HA owners.",
+SW_PANEL = ["SmartWings PoE shades (Matter over Ethernet)", "https://www.smartwingshome.com/pages/the-worlds-first-poe-matter-over-ethernet-motor"]
+_sh_notes = ["One Cat6 from the PoE switch in the attic rack carries power and control. No 120 V or 12 V wire at the window. Any 802.3af PoE port is enough; keep each run under 80 m (262 ft).",
+             "Joins Home Assistant as a Matter device. With HA down the SmartWings radio remote still drives it; the remote also sets speed and end stops.",
              "Shown outside mount on the wall face above the casing, partly lowered. Prices need a quote by size."]
 for _k in range(_CLR["count"]):
     _cx = round(_CLR["first_center_x"] + _k * _CLR["spacing"], 3)
@@ -2313,7 +2313,7 @@ for _k in range(_CLR["count"]):
     items.append(dict(id=f"shade_clerestory_{_k + 1}", name=f"Clerestory shade {_k + 1}", category="Window shade", system="electrical.shades", room=_over, layer="lighting",
         builder="roller_shade", size=[_CLR["width"] * 12 + 3, 3.5, 3.75], at=[_cx, 34.616, _CLR["head"] + 0.32], facing=0, drop_in=8, full_drop=round((_CLR["head"] - _CLR["sill"]) * 12 + 1.5, 2),
         blackout=True,
-        info=dict(model="SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC", price=PRICE_PRIVATE,
+        info=dict(model="SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, PoE motor (Matter over Ethernet)", price=PRICE_PRIVATE,
                   links=[SW_CLR, SW_PANEL], specs=[["Window", f"W30-30 awning, sill {_CLR['sill']:.0f} ft, head {_CLR['head']:.0f} ft"], ["Fabric", "100% blackout (owner 12/11/2026: dark living room for TV; partial light by stopping partway). Light color facing out to reflect south sun"], ["Mount", "Outside mount, lapping the casing about 3 in each side to cut edge light"],
                                              ["Group", "The clerestory shades move together on a sun and temperature schedule (none on the attic windows)"]],
                   notes=_sh_notes + [
@@ -2323,7 +2323,7 @@ for _id, _nm, _rm, _o, _w in (("shade_study", "Study window shade", "Bedroom 4 /
     _op = next(o for o in CFG["openings"] if o["id"] == _o)
     items.append(dict(id=_id, name=_nm, category="Window shade", system="electrical.shades", room=_rm, layer="lighting", builder="roller_shade",
         size=[_w, 3.5, 3.75], at=[round((_op["start"] + _op["end"]) / 2, 3), 0.5417, round(_op["head"] + 0.32, 3)], facing=180, drop_in=6, blackout=True, full_drop=round((_op["head"] - _op["sill"]) * 12 + 1.5, 2),
-        info=dict(model="SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, Zigbee motor, 12 V DC", price=PRICE_PRIVATE, links=[SW_CLR, SW_PANEL],
+        info=dict(model="SmartWings Hardwired Motorized Roller Shade, 100% Blackout Essential, PoE motor (Matter over Ethernet)", price=PRICE_PRIVATE, links=[SW_CLR, SW_PANEL],
                   specs=[["Window", f"{_o.split()[0]} casement"], ["Fabric", "Blackout (owner 11/29/2026)"],
                          ["Scene", "Closes for the On camera scene" if _id == "shade_study" else "Closes at bedtime, opens on a wake up scene"]],
                   notes=_sh_notes + ["Outside mount clears the casement crank; Sierra Pacific's Encore folding handle may also allow an inside mount."],
@@ -2883,12 +2883,26 @@ for _k, _gx in enumerate(CFG["garage"]["overhead_doors"]):
 # What the electrician needs at the switches, whichever switch brand is picked (12/22/2026).
 ROUGH_NOTE = "At rough in: a deep box and a neutral here, and 3 wire cable (14/3, or 12/3 on a 20 A circuit) to any other switch that shares these lights."
 FAN_NOTE = "The fan needs unswitched power: its speed and light run by radio (Bond), so never put a dimmer or a wall switch in its feed."
-FAN_SWITCH = {"elec_switch_02": "one of these two", "elec_switch_03": "one of these two", "elec_switch_04": "one of these two", "elec_switch_05": "one of these two",
-              "elec_switch_06": "one of these two", "elec_switch_07": "one of these two", "elec_switch_08": "one of the two", "elec_switch_01": "two of the three"}
-# The north and west bedrooms' only built in light is the fan's (owner, 12/25/2026), and that runs by radio, so the paddle has no Hue bulb to bind to.
-FAN_LIGHT_SWITCH = {"elec_switch_02", "elec_switch_03", "elec_switch_04", "elec_switch_05"}
+# What each switch does (12/28/2026, owner: no two switches in a room may do the same job, and each says what it is for).
+# Read off the dashed lines on U-11, with the lights added since. One entry per paddle, left to right as you face the plate.
+SWITCH_JOBS = {
+    1: ["Living room ceiling lights (3-way)", "Living room coves and sconces", "Living room fan speed"],
+    2: ["Fan light", "Fan speed"], 4: ["Fan light", "Fan speed"], 6: ["Study ceiling light and fan light", "Fan speed"], 8: ["Bedroom ceiling light and fan light", "Fan speed"],
+    9: ["West bedroom closet light"], 10: ["North bedroom closet light"], 11: ["Hall bath lights"],
+    12: ["Hall lights (3-way)"], 13: ["Hall lights (3-way)"], 14: ["Powder room lights"],
+    15: ["Vanity sconces and bath ceiling light"], 16: ["Toilet room light"], 17: ["Shower lights and niche light"],
+    18: ["Closet light, bedroom side"], 21: ["Closet light, over the shelves"],
+    19: ["Laundry light (3-way)"], 20: ["Laundry light (3-way)"],
+    22: ["Great room ceiling lights (4-way)"], 23: ["Great room ceiling lights (4-way)"], 24: ["Kitchen counter lights and island pendants", "Light outside the west door"],
+    25: ["Pantry light"], 26: ["Front porch lights"], 27: ["Great room ceiling lights (4-way)"], 28: ["Patio lights"],
+    29: ["Living room ceiling lights (3-way)", "Loft lights (3-way)"], 30: ["Utility room light"], 31: ["Loft lights (3-way)"], 32: ["Attic lights"]}
+# the rooms whose lights a switch works in the walkthrough, where that isn't the room it stands in
+SWITCH_ROOMS = {9: "Closet 3", 10: "Closet 2", 12: ["Hall 2", "Hall 1"], 13: ["Hall 1", "Hall 2"], 22: ["Dining", "Entry / family"], 23: ["Dining", "Entry / family"], 27: ["Entry / family", "Dining"],
+                25: "Pantry", 26: "Porch", 28: "Outside"}
+FAN_SWITCH = {f"elec_switch_{n:02d}" for n, js in SWITCH_JOBS.items() if any("an speed" in q for q in js)}
+FAN_LIGHT_SWITCH = {"elec_switch_02", "elec_switch_04"}
 FAN_LIGHT_NOTE = ("The room's only built in light is the fan's (owner, 12/25/2026), and it runs by radio. To work it from the wall with Home Assistant down, put Minka's WC400 wall "
-                  "control in one of the two spots here (a lighting dealer lists it as an option for this fan; its wiring is to be confirmed). An Inovelli in the other spot can run the fan and its light through Home Assistant and Bond. "
+                  "control in place of the fan speed paddle (a lighting dealer lists it as an option for this fan; its wiring is to be confirmed). The Inovelli paddles run the fan and its light through Home Assistant and Bond. "
                   "Electrical code asks for a wall switched light or outlet in every bedroom: the electrician should confirm the wall control counts, or switch the table lamp's outlet here.")
 for _it in items:
     if _it["id"] in FAN_LIGHT_SWITCH:
@@ -2897,14 +2911,25 @@ for _it in items:
     if _it["builder"] == "switch_plate":
         _it["info"]["notes"].append(ROUGH_NOTE)
         if _it["id"] in FAN_SWITCH:
-            _it["info"]["notes"].append(f"U-11 gives the ceiling fan {FAN_SWITCH[_it['id']]} switches here. Join the fan's feed straight through in this box, hot all the time; that spot becomes a fan remote or a blank.")
+            _it["info"]["notes"].append("Join the fan's feed straight through in this box, hot all the time. The fan speed paddle only sends a radio command, through Home Assistant and Bond.")
     elif _it["builder"] == "ceiling_fan":
         _it["info"]["notes"].insert(0, FAN_NOTE)
 
-for _it in items:                                 # the closet lights' own switches (owner, 12/22/2026)
-    if _it["id"] in CLOSET_SWITCH:
-        _it["controls"] = CLOSET_SWITCH[_it["id"]]
-        _it["info"]["specs"] = [q if q[0] != "Mode" else ["Mode", "Normal mode: it cuts real power to a plain light"] for q in _it["info"]["specs"]] + [["Lights", "The light inside this closet"]]
+for _it in items:                                 # name and label every switch by what it does
+    if _it["builder"] != "switch_plate" or not _it["id"].startswith("elec_switch_"):
+        continue
+    _n = int(_it["id"][-2:])
+    _js = SWITCH_JOBS[_n]                         # a new switch must be given a job here
+    assert len(_js) == _it.get("gangs", 1), (_it["id"], _js)
+    if _n in SWITCH_ROOMS:
+        _it["controls"] = SWITCH_ROOMS[_n]
+    _it["name"] = ("Switch: " if len(_js) == 1 else f"{len(_js)} gang switch: ") + ", ".join([_js[0]] + [q[0].lower() + q[1:] for q in _js[1:]])
+    _it["info"]["specs"] = ([["Controls", _js[0]]] if len(_js) == 1 else [[w, q] for w, q in zip(("Left", "Middle", "Right") if len(_js) == 3 else ("Left", "Right"), _js)]) + _it["info"]["specs"]
+    _it["info"]["notes"] = [q for q in _it["info"]["notes"] if not q.startswith("U-11 marks some of these 3-way")] + (["A 3-way or 4-way set gets an Inovelli Aux switch or a second Blue bound to the first."] if "way)" in " ".join(_js) else [])
+    if _n in (9, 10, 25):
+        _it["info"]["specs"] = [q if q[0] != "Mode" else ["Mode", "Normal mode: it cuts real power to a plain light"] for q in _it["info"]["specs"]]
+_dup = [(_it["room"], q) for _it in items if _it["id"].startswith("elec_switch_") for q in SWITCH_JOBS[int(_it["id"][-2:])] if "way)" not in q]
+assert len(_dup) == len(set(_dup)), "two switches in one room do the same job"
 out = dict(
     meta=dict(units="plan feet for positions, inches for sizes", generated_by="model/make_equipment.py",
               sources=["M-10 mechanical plan 07/30/2026 (preliminary)", "U-11 and U-12 sealed utility plans", "Geo-Hydro quotes the supplier's quotes", "Appliance shortlist 11/15/2026"],
