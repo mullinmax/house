@@ -88,7 +88,7 @@ const HOUSE = [0.333, 0.333, 42.75, 51.67];   // inside faces of the outside wal
 const ROOFN = [9.62, 0.5417, 0.318338], ROOFS = [14.3, 35.1577, -0.166667];   // roof tops (with the outside lights' fence)
 
 // Zones: the boxes a light may reach, [x0, y0, z0, x1, y1, z1] plan feet, each with its ceiling.
-function zoneTable(rooms) {
+function zoneTable(rooms, partitions) {
   const R = Object.fromEntries((rooms || []).map((r) => [r.name, r]));
   const rect = (n, z0 = -0.5, z1 = 21) => { const r = R[n]; return r ? [r.rect[0], r.rect[1], z0, r.rect[2], r.rect[3], z1] : null; };
   const Z = {};
@@ -120,6 +120,29 @@ function zoneTable(rooms) {
       if (k !== 'Garage') {
         if (b[0] < HOUSE[0] + 0.5) b[0] = HOUSE[0] - 0.05; if (b[1] < HOUSE[1] + 0.5) b[1] = HOUSE[1] - 0.05;
         if (b[3] > HOUSE[2] - 0.5) b[3] = HOUSE[2] + 0.05; if (b[4] > HOUSE[3] - 0.5) b[4] = HOUSE[3] + 0.05;
+      }
+    }
+  }
+  // The plan's rects end now on a wall's centre, now on its face, so a grown box can come out of the far side of a wall
+  // and claim the next room's corner: the last inches of the hall wall beside the pocket door were lit as the utility room
+  // (a pale strip at night, black by day) and, on the door's north side, as the west bedroom (owner, 12/28/2026). So for the
+  // shader (p[2]) a box ends at the middle of the wall it meets, as built (the powder room's and the pantry's north wall
+  // stands 1/2 ft off the plan's edge). Of several walls along one edge the longest counts.
+  for (const [k, parts] of Object.entries(Z)) {
+    if (k === 'Outside' || k === 'Garage') continue;
+    for (const p of parts) {
+      const b = p[0]; if (b[2] > 5) continue;                                        // attic and loft: the walls listed are the ground floor's
+      const c = p[2] = b.slice();
+      for (const [e, a, dir] of [[0, 0, -1], [1, 1, -1], [3, 0, 1], [4, 1, 1]]) {      // edge, its axis, outward
+        const o = b[e] - dir * 0.2;                                                    // the plan's own edge
+        let mid = null, long = 0.45;
+        for (const { built: w } of partitions || []) {                                 // x0, x1, y0, y1
+          const f0 = w[a * 2], f1 = w[a * 2 + 1], s0 = w[2 - a * 2], s1 = w[3 - a * 2], q = 1 - a;
+          if (f1 - f0 > 0.7 || s1 - s0 < f1 - f0) continue;                            // runs the other way
+          if (o < f0 - 0.5 || o > f1 + 0.5 || Math.min(s1, b[3 + q] - 0.2) - Math.max(s0, b[q] + 0.2) <= long) continue;
+          long = Math.min(s1, b[3 + q] - 0.2) - Math.max(s0, b[q] + 0.2); mid = (f0 + f1) / 2;
+        }
+        if (mid !== null) c[e] = mid;
       }
     }
   }
@@ -410,7 +433,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     for (let i = 0; i < 2; i++) {
       const p = parts[i];
       if (!p) { w.push(null); continue; }
-      const [mn, mx] = toWorldBox(p[0]), [n, d] = toWorldPlane(p[1], parts.invert ? 0.0 : 0.25);
+      const [mn, mx] = toWorldBox(p[2] || p[0]), [n, d] = toWorldPlane(p[1], parts.invert ? 0.0 : 0.25);
       w.push({ mn, mx, n, d });
     }
     return { name, parts: w, invert: !!parts.invert };
@@ -432,9 +455,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   }
 
   // ---- build from the model's data (plan feet)
-  function build({ rooms, items, manifestLights, lightsMoved, lightsRemoved, records }) {
+  function build({ rooms, partitions, items, manifestLights, lightsMoved, lightsRemoved, records }) {
     if (built) return;
-    Z = zoneTable(rooms);
+    Z = zoneTable(rooms, partitions);
     {   // the house's inside, for the flat fill and the probe's reach: the two halves under the roof, and the garage
       const parts = [[[HOUSE[0], HOUSE[1], -1, HOUSE[2], 34.9, 30], NORTH], [[HOUSE[0], 34.9, -1, HOUSE[2], HOUSE[3], 30], SOUTH], [[63.1, 15, -1, 95.1, 43, 20], GARAGE]];
       // (shell planes lift 0.6 ft: the roof's underside sits above the vaulted drywall)
