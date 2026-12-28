@@ -327,12 +327,12 @@
   {
    "kind": "switch",
    "x": 0.542,
-   "y": 37.4,
+   "y": 33.9,
    "z_in": 44,
    "facing": 90,
    "level": "main",
    "src": "U-11 #38",
-   "note": "Moved north into the gap between the over pantry cabinet and the door casing; U-11 draws it where the cabinet now is."
+   "note": "Moved inside the pantry (owner, 12/28/2026): on the west wall, on your left just past the doorway. U-11 draws it on the kitchen side, between the pantry and the west door. That wall is a SIP, so its box needs a chase."
   },
   {
    "kind": "switch",

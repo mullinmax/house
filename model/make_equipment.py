@@ -1904,9 +1904,9 @@ def fan(id, room, x, y, sweep, blade_z, light, notes, light_name=None, blades=3,
 # tunable Hue Slim wafer of their own, moved clear of the blades (LIGHT_SHIFT), in place of the old Hue light kits.
 # Bedroom fan lights (owner 12/12/2026, card): fixed 3000 K built in fan lights, dimmable from Home Assistant through Bond (the
 # Bond integration does on, off and brightness only, no colour temperature), with each room's tunable Hue wafer kept beside them.
-# Since 12/25/2026 (owner) the north and west bedrooms have the fan light alone: no wafer, no sconce. The study and master keep theirs.
+# Since 12/25/2026 (owner) the north and west bedrooms have the fan light alone: no wafer, no sconce. The study's wafer went too on 12/28/2026 (owner). The master keeps its own.
 _FANLIGHT = ["Built in light", "LED, 3000 K fixed, dimmable, on and off and brightness from Home Assistant through Bond (no colour temperature). The room's tunable Hue wafer stays for tunable white"]
-_FANLIGHT_ONLY = ["Built in light", "LED, 3000 K fixed, dimmable, the room's only built in light (owner 12/25/2026: no ceiling wafer, no sconce). On, off and brightness from Home Assistant through Bond; no colour temperature"]
+_FANLIGHT_ONLY = ["Built in light", "LED, 3000 K fixed, dimmable, the room's only built in light (owner 12/2026: no ceiling wafer, no sconce). On, off and brightness from Home Assistant through Bond; no colour temperature"]
 _SIMPLE = dict(style="simple", model="Minka Aire Simple 44 in, F786-CL (coal), with the K9787L-CL LED light kit, remote RC400 run through a Bond Bridge Pro",
                extra=[_FANLIGHT, ["Light kit", "Minka Aire K9787L-CL, about 1,300 lm, 3000 K, 5 in etched glass (owner 12/12/2026)"], ["Airflow", "About 1,626 CFM at 3.7 W on low (maker's figure); 6 speeds and reverse"], ["Control", "RC400 remote codes learned by the Bond Bridge Pro (Home Assistant)"],
                       ["Slope", "A245 slope kit on the north roof"]],
@@ -1941,7 +1941,7 @@ fan("fan_study", "Bedroom 4 / study", 27.4, 5.6, 44, 8.5, 1300, [
     "degree or two warmer. In heating, warm air stays up under the high side of the ceiling by the high return; the fan on low in reverse (updraft) turns the "
     "air over the whole room.",
     "Warm air from the computers rises toward the high side, where the high return is. The fan mixes; it does not move air out of the room. The supply and "
-    "returns still do that, so this is a companion to the ducts, not a fix for an undersized one."], **_SIMPLE)
+    "returns still do that, so this is a companion to the ducts, not a fix for an undersized one."], **_SIMPLE_ONLY)
 fan("fan_living", "Living", 23.89, 28.75, 60, 12.5, False, style="dyno", blades=5, model="Minka Aire Dyno XL 60 in, F1001-CL (coal), Bond built in (its light kit left off)",
     extra=[["Airflow", "1,807 CFM at 3.2 W on low, 5,987 CFM at 34.1 W on high (maker's figures)"], ["Downrod", "Up to 72 in; rated for slopes to 18 degrees"]],
     links=[["Minka Aire Dyno XL 60 (Bees Lighting)", "https://www.beeslighting.com/products/minka-aire-f1001-bbr-cl-minka-aire-dyno-xl-60-smart-ceiling-fan-dc-brushed-brass-coal-black"]],
@@ -1978,7 +1978,7 @@ LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 
                # bedroom and study wafers, clear of the fan blades by about 1-1/2 ft so the blades do not strobe them (12/11/2026, fans without light kits)
                "Light Bed1 10": [-3.0, 0.0], "Light Study 13": [0.4, 3.4]}
 # No wafer in these rooms, the fan light is the room light (owner, 12/25/2026). They still take their can_light number, so no other light's id moves.
-LIGHT_DROP = {"Light Bed2 11", "Light Bed3 12"}
+LIGHT_DROP = {"Light Bed2 11", "Light Bed3 12", "Light Study 13"}       # the study's: owner, 12/28/2026
 # Hood box mockup (owner, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
 # centred on the hood box about 2-1/2 ft off the wall, so the deep upper shelf's edge shadows the whole box face. The ceiling there
 # slopes down to the south, so the wafer drops with it (1 ft south is 0.1667 ft lower).
@@ -2393,6 +2393,13 @@ for _k, (_x, _y, _f, _nm) in enumerate(((17.1, 35.158, 180, "north wall, west of
                                         (17.063, 51.458, 0, "south wall, under the patio light switch"), (31.6, 51.458, 0, "south wall, east of the patio doors"))):
     _EP["devices"].append(dict(kind="outlet", x=_x, y=_y, z_in=16, facing=_f, level="main", src=f"added #dining_{_k + 1}",
         note=f"Not on U-11, which leaves the dining area without outlets. Added 12/22/2026 (owner): {_nm}. Clear of the barn doors' open leaves and the patio door trim. Spot ASSUMED."))
+_EP["devices"].append(dict(kind="switch", gangs=2, x=17.1, y=35.158, z_in=44, facing=180, level="main", src="added #hall_doorway",
+    note="Not on U-11. Added for the owner 12/28/2026: on your right as you come out of the front hall, between the doorway and the barn door, right above the outlet. The paddles talk to their lights by radio, so this box "
+         "only needs power. If plain switches ever go in, the kitchen paddle needs a cable from the kitchen lights' breaker (G1)."))
+_EP["devices"].append(dict(kind="switch", x=12.174, y=20.7, z_in=44, facing=90, level="main", src="added #bedroom_hall",
+    note="Not on U-11. Added for the owner 12/28/2026: on the bedroom hall's west wall, about 1 1/2 ft from the pocket door to the front hall. A 3-way pair with the switch at the far end of this hall by the master bedroom."))
+_EP["devices"].append(dict(kind="outlet", x=31.633, y=26.41, z_in=42, facing=90, level="main", gfi=True, src="added #vanity",
+    note="Not on U-11. Added for the owner 12/28/2026: the second outlet over the double vanity, 6 in south of the middle sconce to match the one 6 in north of it, so each sink has its own."))
 _tagq = []
 def _tag(n0=None, src=None):                    # every electrical item carries its sheet symbol, for the snap tool
     if _tagq:
@@ -2887,21 +2894,22 @@ FAN_NOTE = "The fan needs unswitched power: its speed and light run by radio (Bo
 # Read off the dashed lines on U-11, with the lights added since. One entry per paddle, left to right as you face the plate.
 SWITCH_JOBS = {
     1: ["Living room ceiling lights (3-way)", "Living room coves and sconces", "Living room fan speed"],
-    2: ["Fan light", "Fan speed"], 4: ["Fan light", "Fan speed"], 6: ["Study ceiling light and fan light", "Fan speed"], 8: ["Bedroom ceiling light and fan light", "Fan speed"],
+    2: ["Fan light", "Fan speed"], 4: ["Fan light", "Fan speed"], 6: ["Fan light", "Fan speed"], 8: ["Bedroom ceiling light and fan light", "Fan speed"],
     9: ["West bedroom closet light"], 10: ["North bedroom closet light"], 11: ["Hall bath lights"],
-    12: ["Hall lights (3-way)"], 13: ["Hall lights (3-way)"], 14: ["Powder room lights"],
+    12: ["Bedroom hall lights (3-way)"], 13: ["Great room ceiling lights (4-way)"], 14: ["Powder room lights"],
     15: ["Vanity sconces and bath ceiling light"], 16: ["Toilet room light"], 17: ["Shower lights and niche light"],
     18: ["Closet light, bedroom side"], 21: ["Closet light, over the shelves"],
     19: ["Laundry light (3-way)"], 20: ["Laundry light (3-way)"],
-    22: ["Great room ceiling lights (4-way)"], 23: ["Great room ceiling lights (4-way)"], 24: ["Kitchen counter lights and island pendants", "Light outside the west door"],
+    22: ["Front hall light"], 23: ["Great room ceiling lights (4-way)"], 24: ["Kitchen lights (3-way)", "Light outside the west door"],
     25: ["Pantry light"], 26: ["Front porch lights"], 27: ["Great room ceiling lights (4-way)"], 28: ["Patio lights"],
-    29: ["Living room ceiling lights (3-way)", "Loft lights (3-way)"], 30: ["Utility room light"], 31: ["Loft lights (3-way)"], 32: ["Attic lights"]}
+    29: ["Living room ceiling lights (3-way)", "Loft lights (3-way)"], 30: ["Utility room light"], 31: ["Loft lights (3-way)"], 32: ["Attic lights"],
+    33: ["Kitchen lights (3-way)", "Dining lights"], 34: ["Bedroom hall lights (3-way)"]}
 # the rooms whose lights a switch works in the walkthrough, where that isn't the room it stands in
-SWITCH_ROOMS = {9: "Closet 3", 10: "Closet 2", 12: ["Hall 2", "Hall 1"], 13: ["Hall 1", "Hall 2"], 22: ["Dining", "Entry / family"], 23: ["Dining", "Entry / family"], 27: ["Entry / family", "Dining"],
-                25: "Pantry", 26: "Porch", 28: "Outside"}
+SWITCH_ROOMS = {9: "Closet 3", 10: "Closet 2", 13: ["Dining", "Entry / family"], 23: ["Dining", "Entry / family"], 27: ["Entry / family", "Dining"],
+                33: ["Kitchen", "Dining"], 34: "Hall 2", 26: "Porch", 28: "Outside"}
 FAN_SWITCH = {f"elec_switch_{n:02d}" for n, js in SWITCH_JOBS.items() if any("an speed" in q for q in js)}
-FAN_LIGHT_SWITCH = {"elec_switch_02", "elec_switch_04"}
-FAN_LIGHT_NOTE = ("The room's only built in light is the fan's (owner, 12/25/2026), and it runs by radio. To work it from the wall with Home Assistant down, put Minka's WC400 wall "
+FAN_LIGHT_SWITCH = {"elec_switch_02", "elec_switch_04", "elec_switch_06"}
+FAN_LIGHT_NOTE = ("The room's only built in light is the fan's (owner, 12/2026), and it runs by radio. To work it from the wall with Home Assistant down, put Minka's WC400 wall "
                   "control in place of the fan speed paddle (a lighting dealer lists it as an option for this fan; its wiring is to be confirmed). The Inovelli paddles run the fan and its light through Home Assistant and Bond. "
                   "Electrical code asks for a wall switched light or outlet in every bedroom: the electrician should confirm the wall control counts, or switch the table lamp's outlet here.")
 for _it in items:
@@ -2926,7 +2934,7 @@ for _it in items:                                 # name and label every switch 
     _it["name"] = ("Switch: " if len(_js) == 1 else f"{len(_js)} gang switch: ") + ", ".join([_js[0]] + [q[0].lower() + q[1:] for q in _js[1:]])
     _it["info"]["specs"] = ([["Controls", _js[0]]] if len(_js) == 1 else [[w, q] for w, q in zip(("Left", "Middle", "Right") if len(_js) == 3 else ("Left", "Right"), _js)]) + _it["info"]["specs"]
     _it["info"]["notes"] = [q for q in _it["info"]["notes"] if not q.startswith("U-11 marks some of these 3-way")] + (["A 3-way or 4-way set gets an Inovelli Aux switch or a second Blue bound to the first."] if "way)" in " ".join(_js) else [])
-    if _n in (9, 10, 25):
+    if _n in (9, 10):
         _it["info"]["specs"] = [q if q[0] != "Mode" else ["Mode", "Normal mode: it cuts real power to a plain light"] for q in _it["info"]["specs"]]
 _dup = [(_it["room"], q) for _it in items if _it["id"].startswith("elec_switch_") for q in SWITCH_JOBS[int(_it["id"][-2:])] if "way)" not in q]
 assert len(_dup) == len(set(_dup)), "two switches in one room do the same job"
