@@ -1890,13 +1890,13 @@ runs.append(dict(id="service_feed", name="Service feed, meter to panel", categor
                "Cable type, entry height and the bend radius are ASSUMED until the electrician weighs in."])))
 
 items.append(dict(id="server_rack_outlet", name="Server rack outlet, four plugs", category="Outlet", system="electrical", room="Attic", layer="electrical",
-    builder="outlet", gangs=2, size=[4.56, 4.5, 0.3], surface=True, deck_post=24, post_below=18, at=[26.95, 16.3, DECK + 1.5], facing=180,
+    builder="outlet", gangs=2, size=[4.56, 4.5, 0.3], at=[30.257, 14.3, 12.75], facing=270,
     info=dict(model="Two 20 A duplex receptacles in one box (four plugs), on the rack's own circuit (ASSUMED)",
-        specs=[["Height", "18 in above the attic deck"], ["Circuit", "Dedicated 20 A, 120 V: nothing but the rack on this breaker (owner, 12/22/2026)"]],
-        notes=["Not on U-12: added for the server rack (owner, 11/20/2026), moved with it (12/23/2026). In a surface box on a short 2x4 post screwed to the deck "
-               "at the rack's east side, because the nearest wall is across the walkway and the cord would lie where you kneel. "
+        specs=[["Height", "About 35 in above the attic deck, over the ducts"], ["On", "The attic side of the master bedroom's west wall, east of the rack"], ["Circuit", "Dedicated 20 A, 120 V: nothing but the rack on this breaker (owner, 12/22/2026)"]],
+        notes=["Not on U-12: added for the server rack (owner, 11/20/2026), moved with it (12/23/2026). On the north-south wall east of the rack (owner, 12/29/2026) instead of a post on the deck. "
+               "The supply trunk and two smaller ducts run between the rack and this wall, so the box sits just above them and the UPS cord crosses over them: allow about 7 ft of cord. "
                "The UPS plugs in here and everything in the rack plugs into the UPS. Four plugs instead of two (owner, 12/22/2026)."],
-        placement="Attic, on a short post at the rack's east side.")))
+        placement="Attic, on the wall east of the rack, above the ducts.")))
 
 # ------------------------------------------------------------------ study desktop in the attic rack (owner, 11/29/2026)
 # His desktop PC moves into a 4U rack mount case in the server rack, and its three 4K screens, USB and network come down to the study
@@ -2987,9 +2987,31 @@ SWITCH_JOBS = {
     25: ["Pantry light"], 26: ["Front porch lights"], 27: ["Great room ceiling lights (4-way)"], 28: ["Patio lights"],
     29: ["Living room ceiling lights (3-way)", "Loft lights (3-way)"], 30: ["Utility room light"], 31: ["Loft lights (3-way)"], 32: ["Attic lights"],
     33: ["Kitchen lights (3-way)", "Dining lights"], 34: ["Bedroom hall lights (3-way)"]}
-# the rooms whose lights a switch works in the walkthrough, where that isn't the room it stands in
-SWITCH_ROOMS = {9: "Closet 3", 10: "Closet 2", 13: ["Dining", "Entry / family"], 23: ["Dining", "Entry / family"], 27: ["Entry / family", "Dining"],
-                33: ["Kitchen", "Dining"], 34: "Hall 2", 26: "Porch", 28: "Outside"}
+# Lights that go on and off together in the walkthrough, where that isn't every light in a room: key -> (label, lights).
+_WASH = [f"shower_wash_{s}{n}" for s in "we" for n in (1, 2, 3)]
+LIGHT_SETS = {
+    "Living ceiling": ("Living room ceiling lights", ["can_light_09", "can_light_10"]),
+    "Living soft": ("Living room coves and sconces", ["cove_living_north", "cove_living_clerestory", "sconce_living_w", "sconce_living_e"]),
+    "Great room ceiling": ("Great room ceiling lights", ["can_light_03", "can_light_05", "can_light_07", "can_light_08"]),
+    "Dining ceiling": ("Dining ceiling lights", ["can_light_04", "can_light_06"]),
+    "Dining table": ("Light over the dining table", ["fan_family"]),
+    "Bedroom 1 ceiling": ("Bedroom ceiling light and fan light", ["can_light_11", "fan_bed1"]),
+    "Bedroom 1 sconces": ("Bedside sconces", ["sconce_bed1_n", "sconce_bed1_s"]),
+    "Study panels": ("Camera light panels", ["study_panel_key", "study_panel_fill"]),
+    "Bath 1 vanity": ("Vanity sconces and bath ceiling light", ["can_light_15", "sconce_bath1_n", "sconce_bath1_m", "sconce_bath1_s"]),
+    "Bath 1 toilet": ("Toilet room light", ["can_light_17"]),
+    "Bath 1 shower": ("Shower lights", _WASH),
+    "Closet 1 bedroom side": ("Closet light, bedroom side", ["can_light_23"]),
+    "Closet 1 shelves": ("Closet light, over the shelves", ["can_light_24"])}
+# What each paddle works in the walkthrough, in the order of SWITCH_JOBS: light sets (or a room with one set), or the ceiling fan itself.
+_GREAT = ["Great room ceiling", "Dining ceiling"]
+_KITCHEN = ["Kitchen", "Kitchen pendants:island"]
+SWITCH_WORKS = {
+    1: [["Living ceiling"], ["Living soft"], "fan_living"], 2: [["Bedroom 3"], "fan_bed3"], 4: [["Bedroom 2"], "fan_bed2"], 6: [["Bedroom 4 / study"], "fan_study"],
+    8: [["Bedroom 1 ceiling"], "fan_bed1"], 9: [["Closet 3"]], 10: [["Closet 2"]], 11: [["Bath 2"]], 12: [["Hall 2"]], 13: [_GREAT], 14: [["Powder"]],
+    15: [["Bath 1 vanity"]], 16: [["Bath 1 toilet"]], 17: [["Bath 1 shower", "Bath 1 niche"]], 18: [["Closet 1 bedroom side"]], 21: [["Closet 1 shelves"]],
+    19: [["Laundry"]], 20: [["Laundry"]], 22: [["Hall 1"]], 23: [_GREAT], 24: [_KITCHEN, ["West door light"]], 25: [["Pantry"]], 26: [["Porch"]], 27: [_GREAT],
+    28: [["Outside lights"]], 29: [["Living ceiling"], ["Loft"]], 30: [["Utility"]], 31: [["Loft"]], 32: [["Attic"]], 33: [_KITCHEN, ["Dining ceiling", "Dining table"]], 34: [["Hall 2"]]}
 FAN_SWITCH = {f"elec_switch_{n:02d}" for n, js in SWITCH_JOBS.items() if any("an speed" in q for q in js)}
 FAN_LIGHT_SWITCH = {"elec_switch_02", "elec_switch_04", "elec_switch_06"}
 FAN_LIGHT_NOTE = ("The room's only built in light is the fan's (owner, 12/2026), and it runs by radio. To work it from the wall with Home Assistant down, put Minka's WC400 wall "
@@ -3012,13 +3034,19 @@ for _it in items:                                 # name and label every switch 
     _n = int(_it["id"][-2:])
     _js = SWITCH_JOBS[_n]                         # a new switch must be given a job here
     assert len(_js) == _it.get("gangs", 1), (_it["id"], _js)
-    if _n in SWITCH_ROOMS:
-        _it["controls"] = SWITCH_ROOMS[_n]
+    assert len(SWITCH_WORKS[_n]) == len(_js), _it["id"]
+    _it["paddles"] = [dict(label=q, fan=w) if isinstance(w, str) else dict(label=q, lights=w) for q, w in zip(_js, SWITCH_WORKS[_n])]
     _it["name"] = ("Switch: " if len(_js) == 1 else f"{len(_js)} gang switch: ") + ", ".join([_js[0]] + [q[0].lower() + q[1:] for q in _js[1:]])
     _it["info"]["specs"] = ([["Controls", _js[0]]] if len(_js) == 1 else [[w, q] for w, q in zip(("Left", "Middle", "Right") if len(_js) == 3 else ("Left", "Right"), _js)]) + _it["info"]["specs"]
     _it["info"]["notes"] = [q for q in _it["info"]["notes"] if not q.startswith("U-11 marks some of these 3-way")] + (["A 3-way or 4-way set gets an Inovelli Aux switch or a second Blue bound to the first."] if "way)" in " ".join(_js) else [])
     if _n in (9, 10):
         _it["info"]["specs"] = [q if q[0] != "Mode" else ["Mode", "Normal mode: it cuts real power to a plain light"] for q in _it["info"]["specs"]]
+for _key, (_label, _ids) in LIGHT_SETS.items():
+    for _it in items:
+        if _it["id"] in _ids:
+            _it["light_set"], _it["light_set_label"] = _key, _label
+_same = [q["id"] for q in items if q.get("paddles") and len({json.dumps(w.get("lights", w.get("fan"))) for w in q["paddles"]}) < len(q["paddles"])]
+assert not _same, f"two paddles on one plate work the same thing: {_same}"
 _dup = [(_it["room"], q) for _it in items if _it["id"].startswith("elec_switch_") for q in SWITCH_JOBS[int(_it["id"][-2:])] if "way)" not in q]
 assert len(_dup) == len(set(_dup)), "two switches in one room do the same job"
 out = dict(

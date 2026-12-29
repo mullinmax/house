@@ -1172,7 +1172,8 @@ function targetAt(ndc, info = false) {
     if (h.point.y > top) continue;
     const u = h.object.userData;
     if (!solid) for (let p = h.object; p; p = p.parent) if (p.userData && p.userData._op) {
-      if (!info) return (mode !== 'walk' || h.distance <= (p.userData._op.reach || REACH)) ? { op: p.userData._op } : null;
+      const op = p.userData._paddles ? p.userData._paddles.at(h.point) : p.userData._op;      // a switch plate: the paddle you point at
+      if (!info) return (mode !== 'walk' || h.distance <= (op.reach || REACH)) ? { op } : null;
       const rec = (house && (houseRecordAt(h, house) || house.byId[u.equipId])) || (equip && equip.byId[u.equipId]);     // press and hold on a door: its card
       return rec ? { equip: rec, house: !!u.house } : null;
     }
@@ -2033,7 +2034,7 @@ function setLightPref(k, v) { try { localStorage.setItem(k, v ? '1' : '0'); } ca
 lights.fill = lightPref('fillLight', false); lights.bounce = lightPref('bounceLight', true); lights.reflections = lightPref('reflections', quality !== 'low');
 function syncGraphics() {
   $('gFill').checked = lights.fill; $('gBounce').checked = lights.bounce; $('gReflect').checked = lights.reflections; $('gReflect').disabled = !lights.bounce;
-  $('gLights').checked = [...lights.groups.values()].some((g) => g.on && g.key !== 'Outside lights' && g.key !== 'Porch');
+  $('gLights').checked = [...lights.groups.values()].some((g) => g.on && !['Outside lights', 'West door light', 'Porch'].includes(g.key));
   for (const b of document.querySelectorAll('[data-act="lights"]')) b.setAttribute('aria-pressed', $('gLights').checked);
 }
 $('gFill').onchange = () => { lights.fill = $('gFill').checked; setLightPref('fillLight', lights.fill); syncGraphics(); };
@@ -2581,7 +2582,7 @@ function frame() {
     const t = targetAt(center);
     const shown = t && !t.house;                 // walls and trim answer a click, but do not prompt
     $('prompt').hidden = !shown;
-    if (shown) $('promptTxt').textContent = t.op ? (t.op.type === 'spin' ? (t.op.target ? 'Turn fan off' : 'Turn fan on') : t.op.type === 'light' ? (t.op.group ? `Turn ${t.op.group.label.toLowerCase()} ${t.op.target ? 'off' : 'on'}` : 'Switch') : t.op.type === 'shade' ? (t.op.target ? 'Raise shade' : 'Lower shade') : t.op.target ? 'Close' : 'Open') : `About: ${t.equip.name}`;
+    if (shown) $('promptTxt').textContent = t.op ? (t.op.type === 'spin' ? (t.op.target ? 'Turn fan off' : 'Turn fan on') : t.op.paddle ? `${t.op.side ? t.op.side + ' paddle: ' : ''}${t.op.paddle}, turn ${t.op.target ? 'off' : 'on'}` : t.op.type === 'light' ? (t.op.group ? `Turn ${t.op.group.label.toLowerCase()} ${t.op.target ? 'off' : 'on'}` : 'Switch') : t.op.type === 'shade' ? (t.op.target ? 'Raise shade' : 'Lower shade') : t.op.target ? 'Close' : 'Open') : `About: ${t.equip.name}`;
   } else if (mode !== 'walk') $('prompt').hidden = true;
   // what to draw this frame, and at what scale
   const now = performance.now(), moved = cameraMoved();

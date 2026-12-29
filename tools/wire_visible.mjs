@@ -25,7 +25,6 @@ const OPEN = [
   ['garage walls and roof have no inside finish', (c, x) => x > 63.1],
   ['bare studs on the attic side of a wall', (c, x, y, z) => z > 10 && ATTIC_WALLS.some(([a, b, e, d]) => x > a && x < b && y > e && y < d)],
   ['under the server rack', (c, x, y, z) => z > 10 && z < 10.4 && x > 24.4 && x < 26.6 && y > 15.9 && y < 18.2],
-  ['up the short post that holds the rack outlet', (c, x, y, z) => c === 'A1' && z > 10 && z < 12 && Math.hypot(x - 26.95, y - 16.3) < 0.35],
   ['last few inches to its box, light or machine', (c, x, y, z, ends) => ends.some((e) => Math.hypot(e[0] - x, e[1] - y, e[2] - z) < 0.75)],
   ['buried', (c, x, y, z) => z < -0.3],
 ];

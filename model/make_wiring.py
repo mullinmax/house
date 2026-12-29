@@ -305,7 +305,6 @@ CORES = [(a + 0.095 * (b - a < 0.7), b - 0.095 * (b - a < 0.7), c + 0.095 * (d -
 # Walls that go on up past the 9 ft ceilings to the roof (plan boxes): the bedroom wing's south wall, the master bedroom's west and
 # south walls, the wall between the living room and loft and the attic, and the front hall's west wall.
 TALL = [(0.5, 31.5, 10.61, 11.0), (30.25, 30.54, 10.9, 15.1), (30.25, 42.55, 14.98, 15.54), (11.6, 42.55, 22.36, 22.92), (11.61, 12.17, 22.87, 34.62)]
-RACK_POST = items["server_rack_outlet"]["at"][:2]
 SKIN = 0.06                                          # a cable's middle stays this far inside a wall's drywall face
 
 
@@ -331,8 +330,6 @@ def hidden(p):
     if in_opening(p):
         return False
     if CEIL < z < DECK and in_bay(x, y):
-        return True
-    if z >= DECK and math.dist((x, y), RACK_POST) < 0.35:        # up the short post that holds the rack's outlet
         return True
     if in_shell(x, y) or in_tall(x, y) or (in_core(x, y) and z < DECK):
         return True
@@ -680,6 +677,9 @@ for k_c, ci in enumerate(C):
         notes.append(f"Shares slab conduit {SLAB[cid]} (already in the slab) as individual THWN wires, not jacketed cable (the conduit counts as a wet place, and jacketed cables would not fit two to a 1 in conduit), to a box in the cabinet, then cable behind the base cabinets.")
     else:
         paths, order = home([d for d in devs if d != "hood_insert"])
+    if cid == "A1":                                                # the wall it climbs starts a foot from the panel: straight there, not round by the trunk line
+        f, s = feed(items["server_rack_outlet"]), paths[0][0]
+        paths = [[s, [s[0], s[1], Z_TRUSS], [s[0], f[1], Z_TRUSS], [f[0], f[1], Z_TRUSS], f]]
     if "elec_outlet_40" in devs:                                   # west bedroom north wall: straight down its own bay from above, not sideways through the studs under the return stacks
         f = feed(items["elec_outlet_40"])
         k = next(k for k, q in enumerate(paths) if math.dist(q[-1], f) < 0.01)
