@@ -27,6 +27,8 @@ jobs:
         run: python3 model/build.py --check
       - name: Look for flush faces that flicker
         run: node tools/coplanar_audit.mjs
+      - name: Does every spot in the house count as indoors for the lighting?
+        run: node tools/lightcheck/rooms.mjs
       - name: Does every bit of drywall go off with the Drywall layer?
         run: node tools/layer_check.mjs
       - name: Check ducts against the floor trusses
