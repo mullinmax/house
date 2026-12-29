@@ -842,14 +842,21 @@ supply("s_living1", "Living", 70, 7, [[bay(23.7), YN + 0.5, DECK + 0.3], [bay(23
 # Living 2 (owner, 12/22/2026): with the loft stair on the north wall its register sat under the corner ledge and blew into the ledge's frame,
 # so it moved west to the bay at x 26.66, about 1 1/2 ft above the stair's upper treads, blowing across them into the room.
 L2_X = XLV if LEDGE else bay(29.7)
-supply("s_living2", "Living", 70, 7, [[XLV, YN + 0.5, DECK + 0.45], [XLV, 13.9, DECK + 0.45], [XLV, 14.15, ZT], [XLV, 22.62, ZT]], dict(at=[L2_X, 22.9, ZT], size=[12, 6], wall=S),
+L2_OV = [9, 5]                                    # flat oval with about the area of the 7 in round, short enough to pass over the study conduit
+Z_L2OV = round(CEIL + TRUSS_IN / 12 - L2_OV[1] / 24 - 0.01, 3)
+ducts.append(dict(id="s_living2_drop", info_of="s_living2", type="supply", shape="round", size=7,
+                  points=[[XLV, YN + 0.5, DECK + 0.3], [XLV, YN + 0.75, Z_L2OV]]))
+ducts.append(dict(id="s_living2_oval", info_of="s_living2", type="supply", shape="rect", size=list(L2_OV),
+                  points=[[XLV, YN + 0.75, Z_L2OV], [XLV, 13.9, Z_L2OV]]))
+supply("s_living2", "Living", 70, 7, [[XLV, 13.9, ztop(7)], [XLV, 14.15, ZT], [XLV, 22.62, ZT]], dict(at=[L2_X, 22.9, ZT], size=[12, 6], wall=S),
        "Hall 1 has no supply of its own (owner, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening. "
        + ("Since 12/22/2026 (owner) it sits west of the loft stair's corner ledge instead of under it, about 1 1/2 ft above the upper treads, so it blows across the stair into the room. "
           "" if LEDGE else ""))
 # Living 1 and 2 (owner, 12/23/2026): nothing on the attic deck. Each drops straight out of the bottom of the trunk's north leg, which
 # lies right over the truss bays the two registers sit in, and runs south in its own bay to the wall with no truss crossings. Living 2
-# stays on the deck for about a foot, against the trunk's south face, so the study's cable conduit can cross its bay in the trusses at
-# y 13.3. The deck between the trunk and the living room wall stays clear for storage and the server rack, and the bay between them
+# drops right under the trunk too (owner, 12/29/2026: down into the floor further north, no deck stub): a short 9 x 5 in flat oval
+# strapped up to the deck carries it over the study's cable conduit, which crosses its bay on the bottom chords at y 13.3, then it
+# turns back into 7 in round. The deck between the trunk and the living room wall stays clear for storage and the server rack, and the bay between them
 # (x 25.32) is left empty for the rack's cables.
 XC1 = bay(38.7)                                   # the closet's east bay (owner, 12/7/2026): it was over the west wall shelving; here it sits over the open floor of the
 supply("s_closet1", "Closet 1", 33, 6, drop(XC1, YS, 19.2, ztop(6)), dict(at=[XC1, 19.2, CEIL - 0.02], size=[6, 10]),   # east bay, next to the exterior wall, and its air crosses the closet on the way out
