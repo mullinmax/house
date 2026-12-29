@@ -91,7 +91,8 @@ const sun = new THREE.DirectionalLight(sunColor, 2.6);
 sun.castShadow = true;
 sun.shadow.mapSize.set(QUALITY[quality].shadowMap, QUALITY[quality].shadowMap);
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 400 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+// (the bias counts in the camera's 400 m of depth: -0.0004 was 16 cm, so sun came through the garage's thin walls and under its doors)
+sun.shadow.bias = -0.000125; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
 const fill = new THREE.AmbientLight(0xffffff, 0.25);
 scene.add(fill);

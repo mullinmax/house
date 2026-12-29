@@ -19,8 +19,9 @@
 // sky coloured light (a lowered shade dims it). The old flat fill (a sky light and an ambient that reach every surface,
 // attic and closets included) is still there for outdoors; indoors it is behind the Fill toggle, off by default.
 //
-// Bounce: every room gets a small cube picture taken from its middle (a probe), boiled down to nine numbers of
-// spherical harmonics in the light texture: the light its own walls throw back (a downlit room gets a lit ceiling).
+// Bounce: every room gets a few small cube pictures taken from fixed spots in it (probes), each boiled down to nine
+// numbers of spherical harmonics in the light texture: the light its own walls throw back (a downlit room gets a lit
+// ceiling), retaken with the bounce so far until it stops changing. tools/lightcheck compares it all with Blender.
 // Every room keeps its own, so a room looks the same seen through a doorway as from inside it. They are retaken only
 // when a light, a shade or the time of day changes, never because the camera moved (owner, 11/30/2026: the old probe
 // followed the camera and the light shifted as he walked). Reflections (their own toggle): the probe of the room you
@@ -394,7 +395,9 @@ const MIX = /* glsl */`
         vec4 c = lTx(0, q), u = lTx(1, q), v = lTx(2, q);
         vec3 rel = lwp - c.xyz;
         rel -= u.xyz * clamp(dot(rel, u.xyz), -u.w, u.w) + v.xyz * clamp(dot(rel, v.xyz), -v.w, v.w);
-        float w = 0.5 * pz.z * (1.0 - smoothstep(0.0, ${SH_BLEND.toFixed(2)}, length(rel)));
+        // (in the opening a surface facing the next room sees only that room, one facing away only this one, a floor half
+        // of each; it was half for all of them until 12/29/2026, and closets glowed beside an open door)
+        float w = (0.5 + 0.5 * pz.y * dot(lwN, cross(u.xyz, v.xyz))) * pz.z * (1.0 - smoothstep(0.0, ${SH_BLEND.toFixed(2)}, length(rel)));
         if (w > 0.0) b = mix(b, lSH(int(pz.x), lwN, lwp), w);
       }
       b *= uMix.y;

@@ -118,7 +118,10 @@ if (PART === 0 && !Q.has('noscene')) {
       for (let q = gr.start; q < end; q++) { const a = I ? I.getX(q) : q; v.fromBufferAttribute(P, a).applyMatrix4(mw); e.pos.push(v.x, v.y, v.z); e.uv.push(U ? U.getX(a) : 0, U ? U.getY(a) : 0); }
     }
   };
-  for (const o of solid) { o.updateMatrixWorld(true); add(o, o.matrixWorld, swallow(o) || o.castShadow === false ? 'ghost' : 'solid'); }
+  // the walkthrough lets light through an open door as if its leaf were not there (a door never reshapes the light), so
+  // Blender leaves open leaves out too: the check is after bugs, not that shortcut
+  const openLeaf = (o) => { for (let q = o; q; q = q.parent) { const op = q.userData && q.userData._op; if (op && /^door\./.test((op.obj && op.obj.name) || '') && op.t > 0.5) return true; } return false; };
+  for (const o of solid) { o.updateMatrixWorld(true); add(o, o.matrixWorld, swallow(o) || o.castShadow === false || openLeaf(o) ? 'ghost' : 'solid'); }
   for (const e of by.values()) meshes.push({ m: e.m, kind: e.kind, pos: await put(new Float32Array(e.pos)), uv: await put(new Float32Array(e.uv)) });
   for (const [name, img] of jobs) {
     const cv = new OffscreenCanvas(img.width, img.height), g = cv.getContext('2d');
