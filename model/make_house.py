@@ -2099,8 +2099,55 @@ def wide_pull_info(r):
         specs.append(row)
 
 
-def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, moves=None):
-    """five piece shaker front with a recessed panel and a pull. moves = 'drawer' | 'door' adds a moving part."""
+DRAWER_BOX_D = 1.8                                        # 21 in drawer boxes and a bit, in 24 in deep cases
+
+
+def drawer_box(run, u0, u1, z0, z1, d, inside="box", top=None, chase=0.0):
+    """the box behind a drawer front (whose reveal to reveal opening is u0 to u1, z0 to z1): bottom, sides, back and an inner front, in a
+    case with 3/4 in sides. It clears the case by 1/2 in a side for the slides, and the rails above and below. top: a lower limit for its
+    rim, under a cooktop. chase: width given up at the u1 end to a cable chase. inside: "box" | "bins" (low sides round two waste bins) | "trays" (three shallow trays on a tall back)."""
+    M, t = "Kitchen Oak", 0.04
+    a, b, zb, zt = u0 + 0.1, u1 - chase - 0.1, z0 + 0.08, min(z1 - 0.12, top or 99)
+    k, f = d - DRAWER_BOX_D, d - 0.004                  # back and front of the box
+    levels = [(zb, zt)]
+    if inside == "bins":
+        levels = [(zb, zb + 0.45)]
+    elif inside == "trays":
+        levels = [(zb + (zt - zb) * q, zb + (zt - zb) * q + 0.3) for q in (0, 0.38, 0.76)]
+        run.box(M, a, b, k - t, k, zb, zt); run.box(M, a, b, f - t, f, zb, zt)      # the tall back and front the trays hang between
+    for (q0, q1) in levels:
+        run.box(M, a, b, k, f - (t if inside == "trays" else 0), q0, q0 + t)
+        for (b0, b1) in ((a, a + t), (b - t, b)):
+            run.box(M, b0, b1, k, f - (t if inside == "trays" else 0), q0 + t, q1)
+        if inside != "trays":
+            run.box(M, a + t, b - t, k, k + t, q0 + t, q1); run.box(M, a + t, b - t, f - t, f, q0 + t, q1)
+    if inside == "bins":                                 # two bins one behind the other, open at the top
+        ln, w0, w1, g, h = (f - k - 2 * t - 0.15) / 2, a + t + 0.05, b - t - 0.05, 0.015, min(1.5, zt - zb - t)
+        for j in range(2):
+            d0 = k + t + 0.05 + j * (ln + 0.05); d1, bz = d0 + ln, zb + t + 0.002
+            run.box("Black Metal", w0, w1, d0, d1, bz, bz + g)
+            for (b0, b1, e0, e1) in ((w0, w0 + g, d0, d1), (w1 - g, w1, d0, d1), (w0 + g, w1 - g, d0, d0 + g), (w0 + g, w1 - g, d1 - g, d1)):
+                run.box("Black Metal", b0, b1, e0, e1, bz + g, bz + h)
+
+
+def drawer_case(run, u0, u1, d, z0, z1, mat, splits=(), back=0.0):
+    """an open case for drawers: back, sides, bottom, a front rail at the top and one between each pair of fronts (splits, heights).
+    No top: the counter covers it, and a cooktop hangs down into it."""
+    ct = 0.06
+    run.box(mat, u0, u1, back, back + ct, z0, z1)
+    for (b0, b1) in ((u0, u0 + ct), (u1 - ct, u1)):
+        run.box(mat, b0, b1, back + ct, d, z0, z1)
+    run.box(mat, u0 + ct, u1 - ct, back + ct, d, z0, z0 + ct)
+    run.box(mat, u0 + ct, u1 - ct, d - 0.0625, d, z1 - ct, z1)
+    for zz in splits:
+        run.box(mat, u0 + ct, u1 - ct, d - 0.0625, d, zz - ct / 2, zz + ct / 2)
+
+
+def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, moves=None, dbox={}):
+    """five piece shaker front with a recessed panel and a pull. moves = 'drawer' | 'door' adds a moving part.
+    A drawer brings its box along (dbox: options for drawer_box)."""
+    if moves == "drawer":
+        full = (u0, u1, z0, z1)
     u0, u1, z0, z1 = u0 + REV, u1 - REV, z0 + REV, z1 - REV
     w, h = u1 - u0, z1 - z0
     st = min(0.19, w / 4, h / 4)
@@ -2118,6 +2165,8 @@ def shaker(run, r, u0, u1, z0, z1, d, mat, kind="door", hinge="L", glass=False, 
         o_ = op(r, f"{r['id']}.door{len(r.get('ops', []))}", "Cabinet door", "swing", run.at(hu, d + FRONT_T) + (0,), angle=ang * sgn)
         tgt = o_["parts"]
     with into(tgt):
+        if moves == "drawer":
+            drawer_box(run, *full, d, **dbox)
         if kind == "drawer":                        # every drawer a flat slab, every door Shaker, throughout the house (owner 12/26/2026; drawers over 7 1/2 in were five piece). The one exception is "drawer_shaker"
             run.box(mat, u0, u1, d, d + FRONT_T, z0, z1)
         else:
@@ -2164,11 +2213,16 @@ def hollow(run, u0, u1, d, z0, z1, mat, shelves=None, back=0.0):
         run.box(mat, u0 + ct, u1 - ct, back + ct, d - 0.05, zz, zz + 0.06)
 
 
-def stack(run, r, u0, u1, z0, z1, d, mat, heights):
+def splits_of(z0, z1, heights):
+    """heights of the joints between a stack's fronts"""
+    return [z1 - (z1 - z0) * sum(heights[:i]) / sum(heights) for i in range(1, len(heights))]
+
+
+def stack(run, r, u0, u1, z0, z1, d, mat, heights, dbox={}):
     tot = sum(heights); z = z1
     for hf in heights:
         hz = (z1 - z0) * hf / tot
-        shaker(run, r, u0, u1, z - hz, z, d, mat, "drawer", moves="drawer"); z -= hz
+        shaker(run, r, u0, u1, z - hz, z, d, mat, "drawer", moves="drawer", dbox=dbox); z -= hz
 
 
 def doors(run, r, u0, u1, z0, z1, d, mat, n, glass=False):
@@ -2239,6 +2293,10 @@ def tray_goods(run, rid, u, slot, dt, slots, df, z0):
             ua += t / 12 + 0.04
 
 
+STACKS = {"drawers3": [1, 2, 2], "drawers2": [1, 1]}        # drawer fronts, top down, by relative height
+COOKTOP_CLEAR = CTR_Z - 0.36                                # rim of a drawer box under the cooktop
+
+
 def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
     KK = run.run.get("kick_in", KICK * 12) / 12          # toe kick height: 4 in, 5 in on the fridge wall run for the robot vacuum (owner 12/21/2026)
     d = depth; zt = CTR_Z - CTR_T
@@ -2253,7 +2311,9 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
     if typ in ("oven_tower", "tall_pantry"):
         if typ == "oven_tower":                                   # solid round the oven, an open cabinet above it
             ot_ = K.get("oven_face_bottom", 1.22) + K.get("oven_face_height_in", 50.75) / 12
-            run.box(mat, u0, u1, 0.03, BASE_D + 0.1, KK, ot_ + 0.02)              # off the wall by 3/8 in, clear of the oven's back
+            ob_ = K.get("oven_face_bottom", 1.22) - 0.02
+            drawer_case(run, u0, u1, BASE_D + 0.1, KK, ob_, mat, back=0.03)      # the drawer under the oven
+            run.box(mat, u0, u1, 0.03, BASE_D + 0.1, ob_, ot_ + 0.02)             # off the wall by 3/8 in, clear of the oven's back
             hollow(run, u0, u1, BASE_D + 0.1, ot_ + 0.02, TALL - 0.25, mat)
         else:
             run.box(mat, u0, u1, 0, BASE_D + 0.1, KK, TALL - 0.25)
@@ -2309,7 +2369,7 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         # bottoms line up with the drawers beside them (kick_in, 5 in up). Dock, robot and the outlet on the back panel are in
         # equipment.json (robot_vacuum) and the Electrical layer.
         bt = zt - 0.5                                                  # underside of the drawer case = top of the bay
-        run.box(mat, u0, u1, 0, d, bt, zt)
+        drawer_case(run, u0, u1, d, bt, zt, mat)
         for (b0, b1) in ((u0, u0 + 0.0625), (u1 - 0.0625, u1)):
             run.box(mat, b0, b1, 0, d, 0, bt)
         run.box(mat, u0 + 0.0625, u1 - 0.0625, 0, 0.0625, 0, bt)
@@ -2325,7 +2385,7 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         db = 0.46                                                      # the case starts 5 1/2 in off the island's back panel: behind it run the cable and box of the west end outlet
         dt = 0.5 / 12                                                  # 1/2 in dividers
         run.box(mat, u0, u1, 0, d - 0.25, 0, KK)
-        run.box(mat, u0, u1, 0, d, bt, zt)
+        drawer_case(run, u0, u1, d, bt, zt, mat)
         hollow(run, u0, u1, d, KK, bt, mat, shelves=[], back=db)
         slot = (u1 - u0 - 2 * ct - n_ * dt) / (n_ + 1)
         for j in range(n_):
@@ -2340,7 +2400,18 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         tray_goods(run, rid, u0 + ct, slot, dt, n_ + 1, d - 0.12, KK + ct)
         return
     if typ not in ("beverage", "dishwasher"):        # an undercounter appliance stands in an open bay, floor to counter: no box or kick behind it
-        run.box(mat, u0, u1, 0, d, KK, zt)
+        dz = zt - 0.5
+        # the island: its cable runs behind the case (as in the tray base) and past its east end to the drinks fridge
+        back, chase = (0.46, run.run.get("cable_chase_in", 0) / 12) if rn == "island" else (0.0, 0.0)
+        joints = {"drawers3": splits_of(KK, zt, STACKS["drawers3"]), "drawers2": splits_of(KK, zt, STACKS["drawers2"]), "drawer_tall": [], "trash_pullout": [dz]}
+        if typ in joints:
+            drawer_case(run, u0, u1 - chase, d, KK, zt, mat, joints[typ], back=back)
+            if chase:                                    # the chase is closed behind the fronts
+                run.box(mat, u1 - chase, u1, d - 0.0625, d, KK, zt)
+        elif typ in ("drawer_door", "drawer_doors2", "pullout_drawer"):
+            run.box(mat, u0, u1, 0, d, KK, dz); drawer_case(run, u0, u1, d, dz, zt, mat)
+        else:
+            run.box(mat, u0, u1, 0, d, KK, zt)
         run.box(mat, u0, u1, 0, d - 0.25, 0, KK)
     if counter:
         run.box("Counter", u0, u1, 0, cd, zt, CTR_Z)
@@ -2355,19 +2426,20 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         run.box("Stainless", u0 + REV, u1 - REV, d - 0.02, d + 0.03, KK, zt - 0.02)
         run.box("Black Glass", u0 + 0.12, u1 - 0.12, d + 0.03, d + 0.04, KK + 0.25, zt - 0.15)
         pull(run, u0 + 0.18, (KK + zt) / 2, 1.4, d + 0.04, vertical=True, mat="Brushed Nickel"); return
-    h = {"drawers3": [1, 2, 2], "drawers2": [1, 1]}
-    if typ in ("drawers3", "drawers2"):
-        stack(run, r, u0, u1, KK, zt, d, mat, h[typ])
+    if typ in STACKS:
+        # the cooktop hangs 3 5/8 in down into its base, so the top drawer's box stops under it
+        ck = RUNS[rn].get("cooktop_y")
+        stack(run, r, u0, u1, KK, zt, d, mat, STACKS[typ], dbox=dict(chase=chase, top=COOKTOP_CLEAR if ck and ck[0] < u1 and ck[1] > u0 else None))
     elif typ in ("drawer_door", "drawer_doors2"):
         stack(run, r, u0, u1, zt - 0.5, zt, d, mat, [1])
         doors(run, r, u0, u1, KK, zt - 0.5, d, mat, 1 if typ == "drawer_door" else 2)
     elif typ in ("door1", "pullout"):
         doors(run, r, u0, u1, KK, zt, d, mat, 1)
     elif typ == "drawer_tall":                         # the utensil pull out: a Shaker front, to match the lazy Susan's doors (owner 12/26/2026)
-        shaker(run, r, u0, u1, KK, zt, d, mat, "drawer_shaker", moves="drawer")
+        shaker(run, r, u0, u1, KK, zt, d, mat, "drawer_shaker", moves="drawer", dbox=dict(inside="trays"))
     elif typ == "trash_pullout":                       # a drawer over the trash pull out, both flat slabs (owner 12/26/2026)
         stack(run, r, u0, u1, zt - 0.5, zt, d, mat, [1])
-        stack(run, r, u0, u1, KK, zt - 0.5, d, mat, [1])
+        stack(run, r, u0, u1, KK, zt - 0.5, d, mat, [1], dbox=dict(inside="bins"))
     elif typ == "pullout_drawer":
         stack(run, r, u0, u1, zt - 0.5, zt, d, mat, [1])
         doors(run, r, u0, u1, KK, zt - 0.5, d, mat, 1)
@@ -2570,20 +2642,16 @@ elif RUNS["north"].get("pantry_door"):
     for (a0, a1, z0_, z1_) in ((px0 - cw, px0 + 0.02, 0, phd), (px1 - 0.02, px1 + ce, 0, phd), (px0 - cw, px1 + ce, phd, phd + 0.29)):
         box("White Oak", a0, a1, YC2, YC2 + 0.06, z0_, z1_)
 
-# plates in the middle drawer of the easternmost sink wall drawer stack (owner 11/19/2026): an open drawer box that
+# plates in the middle drawer of the easternmost sink wall drawer stack (owner 11/19/2026): its box
 # slides out with the front, holding a stack of dinner plates and one of salad plates
-_pd = K.get("plate_drawer", ["cabinet.south.6", 1])
+_pd = K.get("plate_drawer", ["cabinet.south.5", 1])
 if _pd and _pd[0] in BYID and len(BYID[_pd[0]].get("ops", [])) > _pd[1]:
     _r = BYID[_pd[0]]; _o = _r["ops"][_pd[1]]
     _k = int(_pd[0].rsplit(".", 1)[1]); _u0, _u1 = RUNS["south"]["units"][_k][:2]
     _rs = Run("south", RUNS["south"]); _zt = CTR_Z - CTR_T; _bd = RUNS["south"].get("depth", BASE_D)
-    _zb = KICK + (_zt - KICK) * 2 / 5 + 0.06; _ztop = KICK + (_zt - KICK) * 4 / 5 - 0.12
+    _zb = KICK + (_zt - KICK) * 2 / 5 + 0.08                                      # the bottom of its box (drawer_box)
     _r["name"] += ", plates in the middle drawer"
     with into(_o["parts"]):
-        _rs.box("Kitchen Oak", _u0 + 0.1, _u1 - 0.1, 0.2, _bd - 0.02, _zb, _zb + 0.04)               # drawer bottom
-        for (_b0, _b1) in ((_u0 + 0.1, _u0 + 0.14), (_u1 - 0.14, _u1 - 0.1)):
-            _rs.box("Kitchen Oak", _b0, _b1, 0.2, _bd - 0.02, _zb, _ztop)                            # sides
-        _rs.box("Kitchen Oak", _u0 + 0.14, _u1 - 0.14, 0.2, 0.24, _zb, _ztop)                           # back
         for _j, (_rr, _n) in enumerate(((0.43, 12), (0.36, 10))):
             _cx, _cy = _rs.at(_u0 + (_u1 - _u0) * (0.3 + 0.42 * _j), 1.05)
             for _q in range(_n):
@@ -2618,15 +2686,11 @@ if _pn and _pn[0] in BYID and len(BYID[_pn[0]].get("ops", [])) > _pn[1]:
     _r = BYID[_pn[0]]; _o = _r["ops"][_pn[1]]
     _k = int(_pn[0].rsplit(".", 1)[1]); _u0, _u1 = RUNS["west"]["units"][_k][:2]
     _rw = Run("west", RUNS["west"]); _zt = CTR_Z - CTR_T; _bd = RUNS["west"].get("depth", BASE_D)
-    _zb = KICK + 0.08; _ztop = KICK + (_zt - KICK) / 2 - 0.1                       # inside the lower of the two drawers
+    _zb = KICK + 0.08; _ztop = KICK + (_zt - KICK) / 2 - 0.12                      # inside the lower of the two drawers
     _r["name"] += ", pans in the lower drawer"
     _o["slide"] = [rnd(v) for v in _rw.outward(1.6) + (0,)]                                  # full extension slides, so every pan clears the counter
     _r.setdefault("info", {}).setdefault("notes", []).append("Lower drawer: wood pan dividers with skillets and pans on edge and lids at the end (owner 11/20/2026).")
     with into(_o["parts"]):
-        _rw.box("Kitchen Oak", _u0 + 0.1, _u1 - 0.1, 0.2, _bd - 0.02, _zb, _zb + 0.04)               # drawer bottom
-        for (_b0, _b1) in ((_u0 + 0.1, _u0 + 0.14), (_u1 - 0.14, _u1 - 0.1)):
-            _rw.box("Kitchen Oak", _b0, _b1, 0.2, _bd - 0.02, _zb, _ztop)                            # sides
-        _rw.box("Kitchen Oak", _u0 + 0.14, _u1 - 0.14, 0.2, 0.24, _zb, _ztop)                           # back
         _ns = 8; _a, _b = _u0 + 0.14, _u1 - 0.14; _sw = (_b - _a) / _ns
         for _j in range(1, _ns):
             _uu = _a + _sw * _j

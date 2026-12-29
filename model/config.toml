@@ -488,7 +488,9 @@ axis = "x"
 back = 43.77
 facing = 1
 depth = 2.39
-units = [[6.1, 8.9, "tray"], [8.9, 11.8, "drawers2"]]   # tray: drawer over a pair of butt doors, tray_dividers behind them (owner 12/25/2026)
+units = [[6.1, 8.9, "tray"], [8.9, 11.8, "drawers2"]]
+cable_chase_in = 3.5                     # the two drawer boxes stop this short of the east end: the planned cable to the drinks fridge and the outlet beside it runs there (the fridge leaves no room behind itself)
+# tray: drawer over a pair of butt doors, tray_dividers behind them (owner 12/25/2026)
 [kitchen.runs.island_east]               # beverage fridge in the east end, door facing the dining room (redline)
 axis = "y"
 back = 11.8
