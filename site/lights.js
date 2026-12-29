@@ -202,7 +202,8 @@ uniform highp sampler2D uLtex;
 uniform highp sampler2D uLbn;        // the bounce probes
 uniform highp sampler2DShadow uLsh;  // every light's baked shadow cube, six tiles each, in one atlas
 uniform vec2 uPR[${NZ}];           // per room: first portal row, rows (each opening is listed once from each side)
-uniform vec4 uPB[${NZ}];           // per room: first bounce probe, probes (plus 100 when they stand along y, 200 along z), where the first stands, step
+uniform vec4 uPB[${NZ}];           // per room: which bounce probe a point reads, as a row of uLbn: dot(xyz, point) + w, kept between
+uniform vec2 uPBr[${NZ}];          // the room's first and last row
 uniform vec4 uZP[${NP * 3}];       // per part: min (w = zone index), max, ceiling plane
 uniform vec2 uZR[${NP}];           // per zone: first row, rows
 uniform int uNP;
@@ -293,13 +294,15 @@ bool lEval(int i, float k, bool own, vec3 lwp, vec3 lwN, out vec3 col, out vec3 
   col = t1.rgb * att;
   return true;
 }
-vec3 lSH(int z, vec3 n, vec3 p) {           // between the two probes of the room nearest the point
+// A room's bounce on a surface facing n, between the two of its probes nearest the point. The nine numbers a colour are
+// kept as seven texels multiplied out for this (Sloan's packing, "Stupid Spherical Harmonics Tricks"): seven reads, no loop.
+#define L_SH(k) textureLod(uLbn, vec2((k + 0.5) / 7.0, row), 0.0)
+vec3 lSH(int z, vec3 n, vec3 p) {
   vec4 pb = uPB[z];
-  int ax = int(pb.y) / 100;
-  float row = (pb.x + 0.5 + clamp((p[ax] - pb.z) / pb.w, 0.0, pb.y - float(ax * 100) - 1.0)) * ${(1 / NPB).toFixed(8)};
-  vec3 shc[9];
-  for (int k = 0; k < 9; k++) shc[k] = textureLod(uLbn, vec2((float(k) + 0.5) / 9.0, row), 0.0).rgb;
-  return max(shGetIrradianceAt(n, shc), vec3(0.0));
+  float row = clamp(dot(p, pb.xyz) + pb.w, uPBr[z].x, uPBr[z].y);
+  vec4 a = vec4(n, 1.0), b = vec4(n.x * n.y, n.y * n.z, n.z * n.z, n.x * n.z);
+  vec3 e = vec3(dot(L_SH(0.0), a), dot(L_SH(1.0), a), dot(L_SH(2.0), a)) + vec3(dot(L_SH(3.0), b), dot(L_SH(4.0), b), dot(L_SH(5.0), b));
+  return max(e + L_SH(6.0).rgb * (n.x * n.x - n.y * n.y), vec3(0.0));
 }
 `;
 const LOOP = /* glsl */`
@@ -439,12 +442,12 @@ const MIX = /* glsl */`
 export function createLights({ THREE, scene, camera, renderer, toast = () => {}, clip = () => null }) {
   const tex = new THREE.DataTexture(new Float32Array(W * (MAX + NPO) * 4), W, MAX + NPO, THREE.RGBAFormat, THREE.FloatType);
   tex.needsUpdate = true;
-  // the bounce probes: nine numbers across, a row a probe. Half floats, which every graphics chip can blend between rows
+  // the bounce probes: seven texels across (writeSH), a row a probe. Half floats, which every graphics chip can blend between rows
   // by itself, so a long room with several probes costs a pixel no more than a room with one.
-  const shTex = new THREE.DataTexture(new Uint16Array(9 * NPB * 4), 9, NPB, THREE.RGBAFormat, THREE.HalfFloatType);
+  const shTex = new THREE.DataTexture(new Uint16Array(7 * NPB * 4), 7, NPB, THREE.RGBAFormat, THREE.HalfFloatType);
   shTex.minFilter = shTex.magFilter = THREE.LinearFilter; shTex.needsUpdate = true;
   const U = {
-    uLtex: { value: tex }, uLbn: { value: shTex }, uLsh: { value: null }, uPR: { value: Array.from({ length: NZ }, () => new THREE.Vector2()) }, uPB: { value: Array.from({ length: NZ }, () => new THREE.Vector4(0, 1, 0, 1)) },
+    uLtex: { value: tex }, uLbn: { value: shTex }, uLsh: { value: null }, uPR: { value: Array.from({ length: NZ }, () => new THREE.Vector2()) }, uPB: { value: Array.from({ length: NZ }, () => new THREE.Vector4()) }, uPBr: { value: Array.from({ length: NZ }, () => new THREE.Vector2()) },
     uZP: { value: Array.from({ length: NP * 3 }, () => new THREE.Vector4()) }, uZR: { value: Array.from({ length: NP }, () => new THREE.Vector2()) },
     uNP: { value: 0 }, uOut: { value: new THREE.Vector2() }, uProbe: { value: -1 }, uSoft: { value: 1 }, uLoc: { value: new THREE.Vector2(1, 1) },
     uEnv: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) },
@@ -1082,7 +1085,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
       if (first + at.length > NPB) { console.warn('lights: too many bounce probes'); at.length = 1; }
       probes.set(zn, at); at.first = first; first += at.length;
       const c = ['x', 'y', 'z'][axis];
-      U.uPB.value[zi].set(at.first, at.length + axis * 100, at[0][c], at.length < 2 ? 1 : at[1][c] - at[0][c]);
+      const u = U.uPB.value[zi].set(0, 0, 0, (at.first + 0.5) / NPB), k = at.length < 2 ? 0 : 1 / (at[1][c] - at[0][c]) / NPB;
+      u[c] = k; u.w -= at[0][c] * k;
+      U.uPBr.value[zi].set((at.first + 0.5) / NPB, (at.first + at.length - 0.5) / NPB);
     }
   }
   // a room's light changed: its bounce, and that of every room that looks into it through an open door
@@ -1171,7 +1176,14 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   }
   function writeSH(pi, sh, gain) {        // pi: the probe's row pair
     const d = shTex.image.data, h = (v) => THREE.DataUtils.toHalfFloat(THREE.MathUtils.clamp(v * gain, -60000, 60000));
-    for (let k = 0; k < 9; k++) { const o = (pi * 9 + k) * 4; d[o] = h(sh[k * 3]); d[o + 1] = h(sh[k * 3 + 1]); d[o + 2] = h(sh[k * 3 + 2]); }
+    // light arriving on a surface from the picture's harmonics (the same sum as three.js's shGetIrradianceAt), by term
+    const c0 = 0.886227, c1 = 1.023328, c2 = 0.858086, put = (t, i, v) => { d[(pi * 7 + t) * 4 + i] = h(v); };
+    for (let c = 0; c < 3; c++) {
+      const q = (k) => sh[k * 3 + c];
+      put(c, 0, c1 * q(3)); put(c, 1, c1 * q(1)); put(c, 2, c1 * q(2)); put(c, 3, c0 * q(0) - 0.247708 * q(6));     // x, y, z, 1
+      put(3 + c, 0, c2 * q(4)); put(3 + c, 1, c2 * q(5)); put(3 + c, 2, 0.743125 * q(6)); put(3 + c, 3, c2 * q(7));  // xy, yz, zz, xz
+      put(6, c, 0.429043 * q(8));                                                                                    // xx - yy
+    }
     shTex.needsUpdate = true;
   }
   // A probe's first picture shows the room lit once. Light keeps bouncing, inside the room and in and out of its open
