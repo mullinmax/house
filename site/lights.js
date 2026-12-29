@@ -67,10 +67,9 @@ const OUT_ADAPT = 0.62, SUN_ADAPT = 0.5;
 // redder than their swatches at night. This much of the lamps' tint is taken out (1 would make them pure white).
 const WB_NIGHT = 0.75, WB_DAY = 0.3;
 const NZ = 32;                     // zones, at most
-const NPB = 40, PB_STEP = 12.5, PB_HALL = 6.5;    // bounce probes in all (a row pair each in the texture), and the most feet between two in a room and in a hall
-const SHROW = MAX;                 // first of those rows
-const NPO = 80;                    // portals (door openings between rooms), one row each after the bounce rows
-const PROW = MAX + NPB * 2;
+const NPB = 40, PB_STEP = 12.5, PB_HALL = 6.5;    // bounce probes in all (a row each in their own small texture), and the most feet between two in a room and in a hall
+const NPO = 80;                    // portals (door openings between rooms), one row each after the lights
+const PROW = MAX;
 const BOUNCE_GAIN = 1.8;           // a room's further bounces, on top of the first, until they have been worked out (refine)
 const MAX_SHARE = 0.75;            // the most a room may throw back of the light that lands in it (gain 4)
 const PROBE = 128;                 // cube face size of the reflection probe (and of the sky's environment, so materials never recompile)
@@ -200,6 +199,7 @@ function roomAt(Z, x, y, z) {
 const NP = 32;                     // zone boxes (parts) in the uniform array
 const PARS = /* glsl */`
 uniform highp sampler2D uLtex;
+uniform highp sampler2D uLbn;        // the bounce probes
 uniform highp sampler2DShadow uLsh;  // every light's baked shadow cube, six tiles each, in one atlas
 uniform vec2 uPR[${NZ}];           // per room: first portal row, rows (each opening is listed once from each side)
 uniform vec4 uPB[${NZ}];           // per room: first bounce probe, probes (plus 100 when they stand along y, 200 along z), where the first stands, step
@@ -235,14 +235,6 @@ float lShadow(float base, vec3 v) {
   const float e = ${(0.5 / SH_SIZE).toFixed(8)};
   return 0.25 * (texture(uLsh, vec3(uv + vec2(e, e), d)) + texture(uLsh, vec3(uv + vec2(-e, e), d)) + texture(uLsh, vec3(uv + vec2(e, -e), d)) + texture(uLsh, vec3(uv + vec2(-e, -e), d)));
 }
-// Light from a glowing rectangle: the exact sum over its area (Lambert's polygon formula, with the edge terms fitted the
-// way three.js's RectAreaLight does it). q: the corners seen from the point. The length of the answer is the share of
-// the point's sky the rectangle fills, weighted toward its middle direction.
-vec3 lEdge(vec3 a, vec3 b) {
-  float x = dot(a, b), y = abs(x);
-  float v = (0.8543985 + (0.4965155 + 0.0145206 * y) * y) / (3.4175940 + (4.1616724 + y) * y);
-  return cross(a, b) * (x > 0.0 ? v : 0.5 * inversesqrt(max(1.0 - x * x, 1e-7)) - v);
-}
 // One light on a surface point: its colour there (falloff, cone and shadow in), or false when nothing arrives. k scales
 // it (an opening that is partly open). L comes back pointing at the light.
 bool lEval(int i, float k, bool own, vec3 lwp, vec3 lwN, out vec3 col, out vec3 L) {
@@ -260,23 +252,19 @@ bool lEval(int i, float k, bool own, vec3 lwp, vec3 lwN, out vec3 col, out vec3 
     vec3 hu = lTx(4, i).xyz, hv = cross(t2.xyz, hu) * t3.z; hu *= t3.y;
     if (cs + abs(dot(hu, lwN)) + abs(dot(hv, lwN)) <= 0.0) return false;   // all of it behind the surface
     dist = sqrt(d2);
-    // From far off (over five times its half diagonal) it is as good as a small disc, within about 2%, at a fraction of
-    // the cost; between four and five times the two are blended so no line shows.
-    float far = d2 / (t3.y * t3.y + t3.z * t3.z), small = cs > 0.0 ? smoothstep(16.0, 25.0, far) : 0.0;
-    vec3 Lf = rel / dist;
-    float af = k * ce / dist / (d2 + 4.0 * t3.y * t3.z / PI);
-    if (small >= 1.0) { L = Lf; att = af; }
-    else {
     vec3 a = normalize(rel - hu - hv), b = normalize(rel + hu - hv), c = normalize(rel + hu + hv), d = normalize(rel - hu + hv);
-    vec3 f = lEdge(a, b) + lEdge(b, c) + lEdge(c, d) + lEdge(d, a);
+    // each edge's share, all four at once (three.js's fit of the angle over its sine)
+    vec4 x = vec4(dot(a, b), dot(b, c), dot(c, d), dot(d, a)), y = abs(x);
+    vec4 v = (0.8543985 + (0.4965155 + 0.0145206 * y) * y) / (3.4175940 + (4.1616724 + y) * y);
+    v = mix(0.5 * inversesqrt(max(1.0 - x * x, 1e-7)) - v, v, step(0.0, x));
+    vec3 f = cross(a, b) * v.x + cross(b, c) * v.y + cross(c, d) * v.z + cross(d, a) * v.w;
     if (dot(f, rel) < 0.0) f = -f;
     float len = length(f), facing = dot(f, lwN);
-    L = f / max(len, 1e-9);
     // (part of it may be below the surface's horizon: the sphere approximation three.js uses)
     float e = (len * len + facing) / (len + 1.0);
     if (facing <= 0.0 || e <= 0.0) return false;
-    att = mix(k * PI * e / (4.0 * t3.y * t3.z) / max(facing / len, 1e-3), af, small);
-    }
+    L = f / len;
+    att = k * 0.7853982 * e * len / (t3.y * t3.z * max(facing, 1e-3 * len));
     if (t0.w > 2.5) att *= smoothstep(0.03, 0.22, -L.y);     // a cove: its lip hides the strip from anything below it
   } else {
     L = lp - lwp;
@@ -308,11 +296,9 @@ bool lEval(int i, float k, bool own, vec3 lwp, vec3 lwN, out vec3 col, out vec3 
 vec3 lSH(int z, vec3 n, vec3 p) {           // between the two probes of the room nearest the point
   vec4 pb = uPB[z];
   int ax = int(pb.y) / 100;
-  float t = clamp((p[ax] - pb.z) / pb.w, 0.0, pb.y - float(ax * 100) - 1.0), t0 = floor(t), f = t - t0;
-  int a = ${SHROW} + int(pb.x + t0) * 2;
+  float row = (pb.x + 0.5 + clamp((p[ax] - pb.z) / pb.w, 0.0, pb.y - float(ax * 100) - 1.0)) * ${(1 / NPB).toFixed(8)};
   vec3 shc[9];
-  for (int k = 0; k < 9; k++) shc[k] = texelFetch(uLtex, ivec2(k - (k / 5) * 5, a + k / 5), 0).rgb;
-  if (f > 0.004) for (int k = 0; k < 9; k++) shc[k] = mix(shc[k], texelFetch(uLtex, ivec2(k - (k / 5) * 5, a + 2 + k / 5), 0).rgb, f);
+  for (int k = 0; k < 9; k++) shc[k] = textureLod(uLbn, vec2((float(k) + 0.5) / 9.0, row), 0.0).rgb;
   return max(shGetIrradianceAt(n, shc), vec3(0.0));
 }
 `;
@@ -451,10 +437,14 @@ const MIX = /* glsl */`
 `;
 
 export function createLights({ THREE, scene, camera, renderer, toast = () => {}, clip = () => null }) {
-  const tex = new THREE.DataTexture(new Float32Array(W * (MAX + NPB * 2 + NPO) * 4), W, MAX + NPB * 2 + NPO, THREE.RGBAFormat, THREE.FloatType);
+  const tex = new THREE.DataTexture(new Float32Array(W * (MAX + NPO) * 4), W, MAX + NPO, THREE.RGBAFormat, THREE.FloatType);
   tex.needsUpdate = true;
+  // the bounce probes: nine numbers across, a row a probe. Half floats, which every graphics chip can blend between rows
+  // by itself, so a long room with several probes costs a pixel no more than a room with one.
+  const shTex = new THREE.DataTexture(new Uint16Array(9 * NPB * 4), 9, NPB, THREE.RGBAFormat, THREE.HalfFloatType);
+  shTex.minFilter = shTex.magFilter = THREE.LinearFilter; shTex.needsUpdate = true;
   const U = {
-    uLtex: { value: tex }, uLsh: { value: null }, uPR: { value: Array.from({ length: NZ }, () => new THREE.Vector2()) }, uPB: { value: Array.from({ length: NZ }, () => new THREE.Vector4(0, 1, 0, 1)) },
+    uLtex: { value: tex }, uLbn: { value: shTex }, uLsh: { value: null }, uPR: { value: Array.from({ length: NZ }, () => new THREE.Vector2()) }, uPB: { value: Array.from({ length: NZ }, () => new THREE.Vector4(0, 1, 0, 1)) },
     uZP: { value: Array.from({ length: NP * 3 }, () => new THREE.Vector4()) }, uZR: { value: Array.from({ length: NP }, () => new THREE.Vector2()) },
     uNP: { value: 0 }, uOut: { value: new THREE.Vector2() }, uProbe: { value: -1 }, uSoft: { value: 1 }, uLoc: { value: new THREE.Vector2(1, 1) },
     uEnv: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) },
@@ -1180,12 +1170,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     return sh;
   }
   function writeSH(pi, sh, gain) {        // pi: the probe's row pair
-    const d = tex.image.data;
-    for (let k = 0; k < 9; k++) {
-      const o = ((SHROW + pi * 2 + Math.floor(k / 5)) * W + (k % 5)) * 4;
-      d[o] = sh[k * 3] * gain; d[o + 1] = sh[k * 3 + 1] * gain; d[o + 2] = sh[k * 3 + 2] * gain; d[o + 3] = 0;
-    }
-    tex.needsUpdate = true;
+    const d = shTex.image.data, h = (v) => THREE.DataUtils.toHalfFloat(THREE.MathUtils.clamp(v * gain, -60000, 60000));
+    for (let k = 0; k < 9; k++) { const o = (pi * 9 + k) * 4; d[o] = h(sh[k * 3]); d[o + 1] = h(sh[k * 3 + 1]); d[o + 2] = h(sh[k * 3 + 2]); }
+    shTex.needsUpdate = true;
   }
   // A probe's first picture shows the room lit once. Light keeps bouncing, inside the room and in and out of its open
   // doors: a hall with no lamp lives on what the walls of the next room throw through the opening. So the pictures are
@@ -1216,19 +1203,25 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     if (shSeq.get(j.zn) !== j.seq) return;
     const gain = roomGain.get(j.zn) || BOUNCE_GAIN;
     shs.forEach((sh, i) => writeSH(j.at.first + i, sh, gain));
-    firstSH.set(j.zn, { lum: lumOf(shs), now: lumOf(shs) * gain });
-    refine.set(j.zn, 0); gainLanded = true;
+    const lum = lumOf(shs), zi = zoneIdx.get(j.zn);
+    firstSH.set(j.zn, { lum, now: lum * gain, step: 0 }); gainLanded = true;
+    // a dark room with its doors shut has nothing to work out
+    if (lum > 1e-5 || portals.some((p) => p.open > 0.01 && (p.za === zi || p.zb === zi))) refine.set(j.zn, 0); else refine.delete(j.zn);
   }
   function landAgain(j, shs) {
     const last = firstSH.get(j.zn);
     if (shSeq.get(j.zn) !== j.seq || queue.has(j.zn) || !last) return;      // retaken meanwhile: listed again by its first picture
     const now = lumOf(shs), round = (refine.get(j.zn) || 0) + 1, change = Math.abs(now - last.now) / Math.max(now, last.now, 2e-3);      // (below that a room is as good as black)
-    shs.forEach((sh, i) => writeSH(j.at.first + i, sh, 1));
-    last.now = now; gainLanded = true;
+    // The rounds close in on the answer by about the same share each time, so from the second on the rest of the way can
+    // be guessed from the last two steps; the next round checks the guess.
+    const step = now - last.now, share = round > 1 && last.step ? step / last.step : 0;
+    const jump = change > REFINE_TO && share > 0.1 && share < 0.85 ? THREE.MathUtils.clamp(1 + step * share / (1 - share) / now, 0.5, 2) : 1;
+    shs.forEach((sh, i) => writeSH(j.at.first + i, sh, jump));
+    last.now = now * jump; last.step = jump === 1 ? step : 0; gainLanded = true;
     refine.delete(j.zn);
     if (change > REFINE_TO && round < REFINE_MAX) refine.set(j.zn, round);                  // to the back of the line
     else if (last.lum > 1e-5) {
-      roomGain.set(j.zn, THREE.MathUtils.clamp(now / last.lum, 1, 1 / (1 - MAX_SHARE))); roomEStale = true;
+      roomGain.set(j.zn, THREE.MathUtils.clamp(last.now / last.lum, 1, 1 / (1 - MAX_SHARE))); roomEStale = true;
       try { localStorage.setItem('roomGain2', JSON.stringify(Object.fromEntries(roomGain))); } catch (err) { /* private window */ }
     }
   }
