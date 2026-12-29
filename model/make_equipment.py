@@ -538,7 +538,7 @@ items += [
 ]
 # Laundry sink water and drain (see laundry_sink). Everything rises out of the slab in the 2 1/2 in gap behind the sink, so
 # nothing goes in the wall the hall closet's Dyson hangs on, and no pipe runs inside a wall.
-SH_X, SC_X, FAU_Z = SINK_X - 4 / 12, SINK_X + 4 / 12, 40.5 / 12           # hot on the left (west), cold on the right, faucet shanks
+SH_X, SC_X, FAU_Z = SINK_X + 4 / 12, SINK_X - 4 / 12, 40.5 / 12           # hot on the left as you face it (east), cold on the right, faucet shanks
 TRAP_Y = SINK_BACK - 13 / 12                                               # under the bowl's drain
 dhw("sink_hot", "Laundry sink supplies", 0.625, "pex_hot", [[round(SH_X, 3), round(SUP_Y, 4), 0], [round(SH_X, 3), round(SUP_Y, 4), FAU_Z]],
     "1/2 in PEX, hot (red) and cold (blue)", ["Up through the slab behind the sink to quarter turn stops about 18 in up, then to the faucet shanks. "
@@ -1738,11 +1738,11 @@ runs.append(dict(id="washer_drain", name="Washer drain", category="Laundry sink 
     points=[[WB_X, round(WB_WALL, 3), round(WB_Z - 4 / 12, 3)], [WB_X, round(WB_WALL, 3), 1.27], [WB_X - 0.33, round(WB_WALL, 3), 1.27],
             [WB_X - 0.33, round(WB_WALL, 3), 1.5], [WR_X, round(WB_WALL, 3), 1.49]],                # standpipe, trap, trap arm into the riser
     info=dict(model="2 in PVC standpipe and trap", specs=[], notes=["From the washer box down to a trap in the wall, then into the riser on the drain stub, which carries on up as the vent (see Laundry vent). Exact fittings and heights are the plumber's call."])))
-_wv, _wy = round(WB_Z - 5 / 12, 3), round(WB_WALL + 2.4 / 12, 3)      # valve inlets; the hot goes up behind the standpipe
-for k, (nm, m, pts) in enumerate((("hot", "pex_hot", [[24.94, _wy, 0.0], [24.94, _wy, 2.85], [round(WB_X - 2.5 / 12, 3), _wy, 2.85], [round(WB_X - 2.5 / 12, 3), _wy, _wv]]),
-                                  ("cold", "pex_cold", [[round(WB_X + 2.5 / 12, 3), round(WB_WALL + 1 / 12, 3), 0.0], [round(WB_X + 2.5 / 12, 3), round(WB_WALL + 1 / 12, 3), _wv]]))):
+_wv, _wy = round(WB_Z - 5 / 12, 3), round(WB_WALL + 2.4 / 12, 3)      # valve inlets; the cold goes up behind the standpipe; hot is on your left as you face the box
+for k, (nm, m, pts) in enumerate((("cold", "pex_cold", [[24.94, _wy, 0.0], [24.94, _wy, 2.85], [round(WB_X - 2.5 / 12, 3), _wy, 2.85], [round(WB_X - 2.5 / 12, 3), _wy, _wv]]),
+                                  ("hot", "pex_hot", [[round(WB_X + 2.5 / 12, 3), round(WB_WALL + 1 / 12, 3), 0.0], [round(WB_X + 2.5 / 12, 3), round(WB_WALL + 1 / 12, 3), _wv]]))):
     r = dict(id=f"washer_{nm}", dia=0.625, mat=m, in_wall=True, system="plumbing.laundry", category="Laundry sink plumbing", points=pts)
-    if k == 0: r.update(name="Washer supplies", info=dict(model="1/2 in PEX, hot and cold", specs=[], notes=["Up from the slab in the same stud bay to the box's valves (ASSUMED route)."]))
+    if nm == "hot": r.update(name="Washer supplies", info=dict(model="1/2 in PEX, hot and cold", specs=[], notes=["Up from the slab in the same stud bay to the box's valves (ASSUMED route)."]))
     else: r["info_of"] = "washer_hot"
     runs.append(r)
 # ------------------------------------------------------------------ plumbing vents (owner, 12/28/2026)
