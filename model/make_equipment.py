@@ -149,11 +149,11 @@ items += [
         specs=[["Bowl", "36 W x 21 front to back x 14 deep in"], ["Overall", "About 40 W x 25 1/2 D x 44 H in to the top of the 8 in backsplash (ASSUMED from the Steelton family)"],
                ["Rim", "36 in up"], ["Faucet", "8 in centres through the backsplash, 12 in swing spout over the bowl"],
                ["Water", "Hot and cold 1/2 in PEX up through the slab behind the sink, quarter turn stops about 18 in up"],
-               ["Drain", "1 1/2 in trap into a 2 in riser behind the sink, air admittance valve on top of the riser"]],
+               ["Drain", "1 1/2 in trap into the 2 in riser in the wall behind the sink, vented up the wall (see Plumbing vents)"]],
         notes=["Drawn on A-11 at the west end of the laundry's south wall, against the hall closet, and named in the plumbing fixture schedule (item 9) "
                "of the sealed set. Added at the owner's request (11/20/2026).",
                "The hot and cold are assumed to come under the slab from the utility room, where the house hot and cold go down into the slab, about 20 ft. "
-               "The drain ties into the building drain under the slab. The air admittance valve stands in for a vent through the wall; the plumber may run a real vent up the wall instead.",
+               "The drain ties into the building drain under the slab. Its riser is in the wall: the 10/10/2026 drone photo of the bare slab shows the stub on the wall line, about 2 in east of the sink's centre.",
                "The combo washer dryer's own valves and standpipe are not drawn yet; its drain can share this riser."],
         links=[["Steelton sink at WebstaurantStore", "https://www.webstaurantstore.com/steelton-36-16-gauge-stainless-steel-one-compartment-commercial-utility-sink-36-x-21-x-14-bowl/522US13621.html"]],
         placement="Laundry south wall at the west end, against the hall closet, where A-11 draws it. The faucet is on the backsplash, so nothing is in the wall the Dyson hangs on.")),
@@ -546,12 +546,11 @@ dhw("sink_cold", None, 0.625, "pex_cold", [[round(SC_X, 3), round(SUP_Y, 4), 0],
 dhw("sink_trap", "Laundry sink drain", 1.9, "pvc",
     [[round(SINK_X, 3), round(TRAP_Y, 4), 17 / 12], [round(SINK_X, 3), round(TRAP_Y, 4), 1.0], [round(SINK_X, 3), round(TRAP_Y + 0.13, 4), 0.9],
      [round(SINK_X, 3), round(TRAP_Y + 0.28, 4), 1.0], [round(SINK_X, 3), round(TRAP_Y + 0.28, 4), 1.16], [round(SINK_X, 3), round(SINK_BACK, 4), 1.14]],
-    "1 1/2 in PVC P trap, 2 in PVC riser, air admittance valve", ["The tailpiece drops into a 1 1/2 in P trap, the trap arm runs back to a 2 in riser that comes up "
-    "out of the slab behind the sink, and an air admittance valve on top of the riser vents it (about 10 in above the trap weir). "
-    "The riser drains to the building drain under the slab. The combo washer dryer can share it."],
+    "1 1/2 in PVC P trap and trap arm", ["The tailpiece drops into a 1 1/2 in P trap and the trap arm runs back into the wall, to the 2 in riser that comes up "
+    "out of the slab there. The same riser carries on up the wall as the vent (see Laundry vent)."],
     system="plumbing.laundry", category="Laundry sink plumbing")
-dhw("sink_riser", None, 2.375, "pvc", [[round(SINK_X, 3), round(SINK_BACK, 4), 0], [round(SINK_X, 3), round(SINK_BACK, 4), 2.0]], None, None,
-    info_of="sink_trap", system="plumbing.laundry", category="Laundry sink plumbing")
+runs.append(dict(id="sink_arm", info_of="sink_trap", dia=1.9, mat="pvc", in_wall=True, system="plumbing.laundry", category="Laundry sink plumbing",
+    points=[[round(SINK_X, 3), round(SINK_BACK, 4), 1.14], [21.97, 22.637, 1.12]]))
 
 # Desuperheater (owner, 11/18/2026). The preheat tank stands just east of the heat pump's hot water connections, so the two
 # insulated 3/4 in lines step sideways off the ports and drop straight through the deck into the lane behind the tank.
@@ -1725,13 +1724,97 @@ runs.append(dict(id="hp_cond_drop", info_of="hp_cond_line", dia=CD, mat="condens
     points=[[WB_X, round(WB_WALL, 3), DECK + 0.5], [WB_X, round(WB_WALL, 3), round(WB_Z + 3 / 12, 3)]]))
 runs.append(dict(id="washer_drain", name="Washer drain", category="Laundry sink plumbing", system="plumbing.laundry", dia=2.375, mat="pvc", in_wall=True,
     points=[[WB_X, round(WB_WALL, 3), round(WB_Z - 4 / 12, 3)], [WB_X, round(WB_WALL, 3), 0.0]],
-    info=dict(model="2 in PVC standpipe and trap", specs=[], notes=["From the washer box down the stud bay to the building drain under the slab. Trap height and vent are the plumber's call (an air admittance valve like the sink's would do)."])))
+    info=dict(model="2 in PVC standpipe and trap", specs=[], notes=["From the washer box down the stud bay to the building drain under the slab. Trap height and vent are the plumber's call (the 10/10/2026 drone photo shows the washer's drain stub about 3 1/2 ft further west, at x 24.5: see Laundry vent)."])))
 for k, (nm, dx, m) in enumerate((("hot", -2.5, "pex_hot"), ("cold", 2.5, "pex_cold"))):
     r = dict(id=f"washer_{nm}", dia=0.625, mat=m, in_wall=True, system="plumbing.laundry", category="Laundry sink plumbing",
              points=[[round(WB_X + dx / 12, 3), round(WB_WALL + 1 / 12, 3), 0.0], [round(WB_X + dx / 12, 3), round(WB_WALL + 1 / 12, 3), round(WB_Z - 5 / 12, 3)]])
     if k == 0: r.update(name="Washer supplies", info=dict(model="1/2 in PEX, hot and cold", specs=[], notes=["Up from the slab in the same stud bay to the box's valves (ASSUMED route)."]))
     else: r["info_of"] = "washer_hot"
     runs.append(r)
+# ------------------------------------------------------------------ plumbing vents (owner, 12/28/2026)
+# The owner: model the plumbing ventilation, coming out with the HVAC exhaust. Every bath and the laundry vent up their own wall
+# into the attic, join one 3 in pipe there and leave through the west wall beside the ERV exhaust hood, as their own pipe
+# (never into a duct). Risers stand on the drain stubs as built, read off the overhead drone photo of the bare slab (DJI_0143,
+# 10/10/2026, squared up on the four slab corners, good to about 3 in) and checked against the drains in the gravel (DJI_0958, 9/16/2026).
+# Rules: Ohio Plumbing Code (2021 IPC) 903.1.4 wall terminals (10 ft over grade, no soffit vents over it), 903.5 (10 ft from an
+# air intake or window, or 3 ft above it), 905.2 (drains back by gravity).
+VT_Y, VT_XJ = 16.0, 8.0                            # the 3 in main's line: close under the roof, over the south edge of the totes
+VT_EX = 18.85                                      # out 2 ft 4 in north of the ERV exhaust hood, north of the fresh air riser at x 3.8
+VT_D, VB_D = 3.5, 2.375                            # 3 in and 2 in PVC, outside
+VT_XE = 30.65                                      # east end: the truss bay the master bath's vent comes up in
+VT_XW = VT_XJ - (VT_EX - VT_Y)                     # end of the 45 degree jog south
+VT_OUT = 13.75                                     # centre where it leaves the house: level with the hood, clear of the rake fascia
+WALL_B = 22.637                                    # middle of the 2x6 wall between the laundry and the living room
+VT_TRUSS = 9.52                                    # 2 in pipe through the truss space, over the cables that cross the bays there
+def vt_z(x): return 13.6 - (x - VT_XJ) / 96        # centre: 1/8 in per ft, down to the east
+def vt_on(x): return round(vt_z(x), 3)
+def vrun(id, points, name=None, dia=VB_D, model=None, specs=(), notes=(), info_of=None, in_wall=False):
+    r = dict(id=id, category="Plumbing vents", system="plumbing.vent", dia=dia, mat="pvc", points=[[round(v, 3) for v in p] for p in points])
+    if in_wall: r["in_wall"] = True
+    if info_of: r["info_of"] = info_of
+    else: r.update(name=name, info=dict(model=model, specs=[list(q) for q in specs], notes=list(notes)))
+    runs.append(r)
+_rin = lambda y: CFG["roof"]["north_wall_height"] + y * CFG["roof"]["north_pitch"] / 12        # the roof panels' inside face
+assert _rin(VT_Y) - vt_z(VT_XJ) > VT_D / 24, "the vent main hits the roof"
+assert _rin(VT_EX) - 0.94 > VT_OUT + 3.5 / 12, "the vent's flange is behind the rake fascia (its bottom edge is 11 1/4 in under the roof panels)"
+VT_CLEAR = MUA_Y0 - 17 / 24 - VT_EX - VT_D / 24    # pipe edge to the fresh air hood's edge
+assert VT_CLEAR > 10, "plumbing vent within 10 ft of the fresh air hood"
+VT_STUB = "Drone photo of the bare slab, 10/10/2026, good to about 3 in"
+vrun("vent_main", [[VT_XE, VT_Y, vt_z(VT_XE)], [VT_XJ, VT_Y, vt_z(VT_XJ)], [VT_XW, VT_EX, 13.66], [-0.3, VT_EX, VT_OUT]], "Plumbing vent main", VT_D,
+     "3 in PVC, one pipe for the whole house",
+     [["Serves", "Master bath, hall bath, guest bath and laundry"], ["Way out", f"West wall, {ftin_(VT_OUT)} up, {ERV_EX_Y - VT_EX:.1f} ft north of the ERV exhaust hood and level with it"],
+      ["Slope", "About 1/8 in per ft or more, rising to the west wall, so damp drains back to the drains"],
+      ["Fresh air hood", f"{VT_CLEAR:.1f} ft away edge to edge (10 ft required)"]],
+     ["Owner, 12/28/2026: bring the plumbing vents out with the HVAC exhaust. It is a separate pipe beside it: a plumbing vent may never join a duct.",
+      "3 in so frost cannot close the end in a cold snap, and because the run is long.",
+      "It hangs close under the roof over the front edge of the totes, about 3 ft 4 in over the deck, so the tall part of the attic stays clear.",
+      "The kitchen sink is the one drain not on it (see Kitchen sink vent).",
+      "Layout for the plumber to confirm: sizes, supports, and whether the inspector is happy with a wall outlet under the 12 in roof overhang. The code allows it only where the overhang has no soffit vents, which is how the solid roof panels are drawn."])
+vrun("vent_master", [[31.3, 26.63, 0], [31.3, 26.63, 8.3], [31.3, WALL_B, 8.4], [VT_XE, WALL_B, 8.42], [VT_XE, WALL_B, 9.15]], "Master bath vent",
+     model="2 in PVC", in_wall=True,
+     specs=[["Serves", "Both sinks, the toilet and the shower, through the sink drain"], ["Stub", VT_STUB],
+            ["Route", "Up the wall behind the vanity, north inside it above door height, into the laundry's south wall, then through the truss space to the attic"]],
+     notes=["It cannot go straight up: a floor truss sits right on top of the vanity wall.", "The level part passes through studs near the top of the 2x6 wall: a 2 3/8 in pipe is 43 percent of the stud. Fine in a wall that carries no load; the framer should confirm or add stud shoes.",
+            "ASSUMED: the toilet and shower are vented by the sink's pipe, as the drains in the gravel photo suggest. The plumber confirms."])
+VM_Y = 17.5                                        # up through the deck just south of the supply trunk and the return on it
+vrun("vent_master_up", [[VT_XE, WALL_B, 9.15], [VT_XE, WALL_B, 9.5], [VT_XE, VM_Y, VT_TRUSS], [VT_XE, VM_Y, vt_z(VT_XE) - 0.08], [VT_XE, VT_Y, vt_z(VT_XE)]], info_of="vent_master")
+VL_X, VL_Y = 22.656, 17.05                         # the laundry's truss bay, and where it comes up through the deck: just clear of the totes
+vrun("vent_laundry", [[21.97, WALL_B, 0], [21.97, WALL_B, 8.35], [VL_X, WALL_B, 8.37], [VL_X, WALL_B, 9.15]], "Laundry vent", model="2 in PVC", in_wall=True,
+     specs=[["Serves", "The laundry sink and the washer"], ["Stubs", VT_STUB],
+            ["Route", "Both risers go up the laundry's south wall, join over head height, then through the truss space to the attic"]],
+     notes=["The laundry sink's air admittance valve is gone: with a real vent in the wall it is not needed.",
+            "The photo shows the washer's drain about 3 1/2 ft west of the outlet box drawn behind the washer dryer. Either the box moves west or a drain runs along the wall to it. Check on site."])
+vrun("vent_washer", [[24.46, WALL_B, 0], [24.46, WALL_B, 8.33], [VL_X, WALL_B, 8.37]], info_of="vent_laundry", in_wall=True)
+vrun("vent_laundry_up", [[VL_X, WALL_B, 9.15], [VL_X, WALL_B, 9.5], [VL_X, VL_Y, VT_TRUSS], [VL_X, VL_Y, vt_z(VL_X) - 0.08], [VL_X, VT_Y, vt_z(VL_X)]], info_of="vent_laundry")
+VH_X = 22.81                                       # middle of the 2x6 wall between the hall bath and the study
+vrun("vent_hall", [[VH_X, 8.9, 0], [VH_X, 8.9, 11.3], [VH_X, 10.95, 12.12]], "Hall bath vent", model="2 in PVC", in_wall=True,
+     specs=[["Serves", "The sink, toilet and tub, through the sink drain"], ["Stub", VT_STUB],
+            ["Route", "Up the wall behind the vanity, along the top of it into the attic, then up the slope of the roof to the main"]],
+     notes=["ASSUMED: the toilet and tub are vented by the sink's pipe. The tub and toilet drains were not laid yet in the gravel photo, so ask the plumber."])
+vrun("vent_hall_up", [[VH_X, 10.95, 12.12], [VH_X, 11.4, 12.42], [VH_X, VT_Y, vt_on(VH_X)]], info_of="vent_hall")
+VP_X, VP_Y = 5.6, 29.85
+vrun("vent_guest", [[VP_X, VP_Y, 0], [VP_X, VP_Y, 9.15]], "Guest bath vent", model="2 in PVC", in_wall=True,
+     specs=[["Serves", "The guest bath sink and toilet, through the sink drain"], ["Stub", VT_STUB],
+            ["Route", "Straight up the wall behind the vanity into the attic, then north over the litter box exhaust and down to the main"]],
+     notes=["The stub is on the west wall behind the vanity, so the sink rough in already matches the vanity as drawn.",
+            "The utility room floor drain is on the same branch about 3 ft away; how its trap is vented is the plumber's call."])
+VP_J = VT_Y + (VT_XJ - VP_X)                       # where it meets the jog
+vrun("vent_guest_up", [[VP_X, VP_Y, 9.15], [VP_X, VP_Y, 14.35], [VP_X, VP_J, 13.643]], info_of="vent_guest")
+vrun("vent_kitchen", [[9.41, 51.33, 0], [9.41, 51.33, 1.75]], "Kitchen sink vent", model="Air admittance valve on the 2 in drain riser",
+     specs=[["Where", "Inside the sink base, at the back"], ["Stub", VT_STUB]],
+     notes=["The kitchen sink is on the south wall under a sloped ceiling with solid panels all round, so there is no wall or attic to take a pipe up to the main. An air admittance valve lets air in under the sink and never lets it out.",
+            "Ohio's plumbing code allows one where the house also has a real vent to outdoors, which the main is. It must stay reachable. The other choice is a second pipe through the low roof. The plumber and inspector confirm."])
+items.append(dict(id="kitchen_aav", name="Kitchen sink air admittance valve", category="Plumbing vents", system="plumbing.vent", room="Kitchen", layer="mechanical",
+     builder="aav", size=[3.1, 4, 3.1], at=[9.41, 51.33, 1.75], facing=0,
+     info=dict(model="2 in air admittance valve, for example Studor or Oatey Sure-Vent (ASSUMED)", specs=[["Height", "At least 4 in above the sink's trap arm"]],
+       notes=["Lets air in when the sink drains and shuts by gravity, so no sewer gas comes out."], placement="On the sink's drain riser at the back of the sink base.")))
+items.append(dict(id="vent_terminal", name="Plumbing vent outlet", category="Plumbing vents", system="plumbing.vent", room="Exterior", layer="mechanical",
+     builder="vent_terminal", size=[7, 7, 4], at=[-0.07, VT_EX, round(VT_OUT - 3.5 / 12, 3)], facing=270,
+     info=dict(model="3 in pipe end with a black wall flange and a bird and rodent screen (ASSUMED)",
+       specs=[["Height", f"Centre {ftin_(VT_OUT)} up"], ["Beside it", f"The ERV exhaust hood, {ERV_EX_Y - VT_EX:.1f} ft south, centre to centre"],
+              ["Fresh air hood", f"{VT_CLEAR:.1f} ft south, edge to edge (10 ft required)"], ["Windows", "About 5 ft 8 in above the west bedroom's windows (3 ft required)"]],
+       notes=["Owner, 12/28/2026: out with the HVAC exhaust. Beside the hood, not over it: higher up it would sit hidden behind the roof edge board, where damp air could collect. Seal the pipe to the SIP skin and flash the flange like the hoods.", "On still cold days damp air from the pipe can leave a mark on the siding above it, so let the end stand a few inches proud."],
+       placement="West wall, high, just north of the ERV exhaust hood and below the edge of the roof overhang.")))
 # ------------------------------------------------------------------ breaker panel (owner on site 11/30/2026)
 # Four 1 in conduits come up through the slab in the hall 2 south wall (wall C, 2x6), in the second stud bay west of the
 # master bedroom to closet pocket door's west edge (x 31.54); the panel goes above them. A-11 also labels the electrical

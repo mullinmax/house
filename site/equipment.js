@@ -1394,6 +1394,19 @@ const BUILD = {
     box(g, 1.6, 1.6, 0.1, darkPlastic(), -w / 2 + 4, h * 0.42, -3.05);
     return g;
   },
+  aav() {                           // air admittance valve on top of a 2 in drain riser
+    const g = new THREE.Group();
+    cyl(g, 1.3, 1.4, whitePlastic(), 0, 0.7, 0, 'y', 18);
+    cyl(g, 1.55, 2.6, mat('aav grey', 0x6b6e70, 0.55, 0), 0, 2.7, 0, 'y', 18, 1.2);
+    return g;
+  },
+  vent_terminal(s) {                // plumbing vent through a wall: a round flange, the pipe end standing proud, a screen in it
+    const [w, , d] = s, g = new THREE.Group(), blk = mat('wall cap flange', 0x1d2222, 0.6, 0.3);
+    cyl(g, w / 2, 0.4, blk, 0, w / 2, 0.2, 'z', 32);
+    cyl(g, 2.0, d, blk, 0, w / 2, d / 2, 'z', 28);
+    cyl(g, 1.6, 0.1, mat('louvre shadow', 0x111213, 0.8), 0, w / 2, d + 0.03, 'z', 24);
+    return g;
+  },
   wall_cap(s) {                    // range hood wall cap: square flange on the siding, a sloped hood over the damper, open at the bottom
     const [w, h, d] = s, g = new THREE.Group(), body = darkSteel();
     box(g, w, h, 0.5, mat('wall cap flange', 0x1d2222, 0.6, 0.3), 0, h / 2, 0.25);                       // flange against the siding
@@ -1564,10 +1577,8 @@ const BUILD = {
     cyl(g, 0.75, 2.6, chrome(), 0, FY + 1.3, 2.9, 'y', 16);
     tube(g, new THREE.Vector3(0, FY + 2.4, 2.9), new THREE.Vector3(0, FY + 2.4, 14.5), 0.45, chrome());
     tube(g, new THREE.Vector3(0, FY + 2.4, 14.5), new THREE.Vector3(0, FY + 0.6, 15.2), 0.45, chrome());
-    // behind the sink: quarter turn stops on the supplies, and the air admittance valve on top of the drain riser
+    // behind the sink: quarter turn stops on the supplies
     for (const sx of [-1, 1]) { box(g, 1.3, 1.6, 1.3, chrome(), sx * 4, 18, -1.25); cyl(g, 0.35, 1.6, chrome(), sx * 4 + sx * 1.3, 18, -1.25, 'x', 10); }
-    cyl(g, 1.3, 1.4, whitePlastic(), 0, 24.7, 0, 'y', 18);
-    cyl(g, 1.55, 2.6, mat('aav grey', 0x6b6e70, 0.55, 0), 0, 26.7, 0, 'y', 18, 1.2);
     return g;
   },
   linen_shelves(s, it) {
