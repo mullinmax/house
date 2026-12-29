@@ -63,8 +63,8 @@ c("K11", "Dining area receptacles", 20, 1, "AFCI", "later", o(79, 80, 81), "atti
   "Added for the owner 12/22/2026. A 20 A circuit, as code asks for dining outlets.")
 
 # ---- laundry, utility, attic
-c("U1", "Combo washer dryer", 20, 1, "GFCI + AFCI", "later", ["washer_dryer"] + o(35), "attic, down the laundry south wall", "The maker asks for its own circuit.")
-c("U2", "Laundry receptacles", 20, 1, "GFCI + AFCI", "later", o(33, 34, 62), "attic, down the laundry walls")
+c("U1", "Combo washer dryer", 20, 1, "GFCI + AFCI", "later", ["washer_dryer"] + o(34), "attic, down the laundry south wall", "The maker asks for its own circuit.")
+c("U2", "Laundry receptacles", 20, 1, "GFCI + AFCI", "later", o(33, 35, 62), "attic, down the laundry walls")
 c("U3", "Utility room (light, UV, softener, recirculation pump)", 20, 1, "GFCI", "keep", o(61) + s(30) + ["can_light_21", "uv_sterilizer", "softener_space", "recirc_pump"], "attic, down the utility room walls")
 c("A1", "Server rack", 20, 1, "-", "keep", ["server_rack_outlet"], "up inside the wall over the panel to the attic side of the master bedroom's west wall, just east of the rack", "Dedicated to the server rack (owner, 12/22/2026): one outlet with four plugs near it; the rack's UPS plugs in there.")
 c("A2", "Attic mechanical (ERV, condensate pump, makeup air fan and damper)", 20, 1, "-", "keep", ["erv", "condensate_pump"], "attic deck")

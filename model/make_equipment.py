@@ -117,9 +117,12 @@ items += [
 ]
 
 # ------------------------------------------------------------------ laundry
+# The owner, 12/28/2026: the washer can go anywhere, so it stands at its drain, which the 10/10/2026 drone photo shows coming up
+# through the slab at x 24.46 (read off the photo, good to about 3 in). It was centred on x 27.45 before.
+WASHER_X, WASHER_STUB = 25.0, 24.46
 items += [
  dict(id="washer_dryer", name="GE Profile UltraFast Combo washer dryer", category="Laundry appliance", system="laundry", room="Laundry", layer="appliances",
-      builder="front_load_laundry", size=[28, 46.7, 32], at=[27.45, round(built_face(22.408, "y", 27.45) - 0.048, 4), 0], facing=0, finish="graphite", kind_ring="dark", replaces_nodes=["washer", "dryer"],
+      builder="front_load_laundry", size=[28, 46.7, 32], at=[WASHER_X, round(built_face(22.408, "y", WASHER_X) - 0.048, 4), 0], facing=0, finish="graphite", kind_ring="dark", replaces_nodes=["washer", "dryer"],
       cull=[dict(box=[24.95, 19.7, 0.0, 29.95, 22.45, 3.3], materials=["Enamel White", "Plastic Grey", "Aluminum", "Black Glass", "Glass"])],   # the baked pair, merged into per material meshes
       info=dict(model="GE Profile PFQ97HSPVDS UltraFast Combo, 4.8 cu ft all in one washer dryer, Carbon Graphite", price=PRICE_PRIVATE,
         specs=[["Size", "28 W x 46 7/10 H x 32 D in"], ["Capacity", "4.8 cu ft, washes and dries in one drum"], ["Drying", "Ventless heat pump, no dryer vent"],
@@ -128,7 +131,7 @@ items += [
         notes=["One combo unit replaces the separate washer and dryer (owner, 11/17/2026). Lowe's lists this listing as model PFQ97HSPVDS.",
                "Size from AJ Madison and the GE spec sheet. It is 7 1/2 in taller than a standard front loader, so check any counter or shelf planned above it."],
         links=[["Lowe's product page", "https://www.lowes.com/pd/GE-Profile-UltraFast-Combo-4-8-cu-ft-Ventless-All-In-One-Washer-Dryer-Combo-Carbon-Graphite/5014255941"]],
-        placement="Laundry south wall, centred where the washer and dryer pair stood.")),
+        placement="Laundry south wall, just east of the sink, in front of its drain in the slab (owner, 12/28/2026: it can go wherever suits).")),
 ]
 
 # Laundry sink and linen shelves (owner, 11/20/2026: "a sink and shelves on the west wall", from the original drawings).
@@ -154,7 +157,7 @@ items += [
                "of the sealed set. Added at the owner's request (11/20/2026).",
                "The hot and cold are assumed to come under the slab from the utility room, where the house hot and cold go down into the slab, about 20 ft. "
                "The drain ties into the building drain under the slab. Its riser is in the wall: the 10/10/2026 drone photo of the bare slab shows the stub on the wall line, about 2 in east of the sink's centre.",
-               "The combo washer dryer's own valves and standpipe are not drawn yet; its drain can share this riser."],
+               "The washer has its own drain and riser one stud bay further east."],
         links=[["Steelton sink at WebstaurantStore", "https://www.webstaurantstore.com/steelton-36-16-gauge-stainless-steel-one-compartment-commercial-utility-sink-36-x-21-x-14-bowl/522US13621.html"]],
         placement="Laundry south wall at the west end, against the hall closet, where A-11 draws it. The faucet is on the backsplash, so nothing is in the wall the Dyson hangs on.")),
  dict(id="linen_shelves", name="Linen shelves", category="Storage", system="household", room="Laundry", layer="storage",
@@ -535,7 +538,7 @@ items += [
 ]
 # Laundry sink water and drain (see laundry_sink). Everything rises out of the slab in the 2 1/2 in gap behind the sink, so
 # nothing goes in the wall the hall closet's Dyson hangs on, and no pipe runs inside a wall.
-SH_X, SC_X, FAU_Z = SINK_X - 4 / 12, SINK_X + 4 / 12, 40.5 / 12           # hot on the left (west), cold on the right, faucet shanks
+SH_X, SC_X, FAU_Z = SINK_X + 4 / 12, SINK_X - 4 / 12, 40.5 / 12           # hot on the left as you face it (east), cold on the right, faucet shanks
 TRAP_Y = SINK_BACK - 13 / 12                                               # under the bowl's drain
 dhw("sink_hot", "Laundry sink supplies", 0.625, "pex_hot", [[round(SH_X, 3), round(SUP_Y, 4), 0], [round(SH_X, 3), round(SUP_Y, 4), FAU_Z]],
     "1/2 in PEX, hot (red) and cold (blue)", ["Up through the slab behind the sink to quarter turn stops about 18 in up, then to the faucet shanks. "
@@ -1670,19 +1673,21 @@ CL_R = (CD / 2 + 0.05) / 12                        # tube centre off the surface
 def ceil_z(y): return CFG["roof"]["north_wall_height"] + y * CFG["roof"]["north_pitch"] / 12 - CL_R * 1.05   # tube centre against the roof panels' inside face
 CL_XW = 0.5 + CL_R                                 # on the west wall's bare inside face
 CL_YN = 20.45                                      # up the wall just north of the ERV exhaust duct (y 21.185, 8 in plus insulation), which hugs the wall south of there
-WB_X = bay(28.0)                                   # washer box: the truss bay over the washer's right half
+WB_X = 24.65                                       # washer box: the east side of the stud bay (x 23.794 to 25.003) the drain stub comes up in
+WR_X = 23.95                                       # the washer's drain and vent riser: the west side of the same bay
+CD_X = 24.46                                       # the condensate tube through the floor: between the living 1 duct and the next truss
 WB_Y = built_face(22.408, "y", WB_X)               # laundry face of the wall
 WB_Z = 42 / 12                                     # box centre
 WB_WALL = WB_Y + 2.75 / 12                         # middle of the 2x6 wall
 CL_YC = WB_Y - CL_R - 0.04                         # in the corner of the ceiling and the laundry's south wall
-CL_XS = 27.794 + 0.07                              # beside the stud just west of the washer box, on standoff clips (closer, make_house.py leaves that stud out)
+CL_XS = 23.794 + 0.07                              # beside the stud just west of the washer box, on standoff clips (closer, make_house.py leaves that stud out)
 CP_OUT = [round(CP_AT[0] - 2 / 12, 3), round(CP_AT[1] + 1.5 / 12, 3), round(DECK + 4.7 / 12, 3)]     # the pump's outlet, on top
 CL_PTS = [[round(v, 3) for v in p] for p in (
     CP_OUT, [CP_OUT[0], CP_OUT[1], CP_OUT[2] + 0.08], [CP_AT[0] - 0.4, CP_OUT[1], CP_OUT[2] + 0.08], [CP_AT[0] - 0.4, CP_OUT[1], DECK + CL_R],   # over the pump's edge, down to the deck
     [CL_XW, CP_OUT[1], DECK + CL_R], [CL_XW, CL_YN, DECK + CL_R], [CL_XW, CL_YN, ceil_z(CL_YN)],                    # across the aisle, north along the wall, up it
     [CL_XW, CL_YC, ceil_z(CL_YC)], [CL_XS, CL_YC, ceil_z(CL_YC)],                                                   # up the ceiling's slope, then east in the corner
     [CL_XS, CL_YC, ceil_z(CL_YC) - 0.2], [CL_XS, WB_WALL, ceil_z(CL_YC) - 0.3],                                     # under the top plate into the open bay
-    [CL_XS, WB_WALL, DECK + 1.0], [WB_X, WB_WALL, DECK + 0.5])]                                                     # down the stud, over to the box's line
+    [CL_XS, WB_WALL, DECK + 1.0], [CD_X, WB_WALL, DECK + 0.5])]                                                     # down the stud, over to the box's line
 CL_LEN = round(sum(math.dist(a, b) for a, b in zip(CL_PTS, CL_PTS[1:])) + DECK + 0.5 - WB_Z - 3 / 12)
 items += [
  dict(id="condensate_pump", name="Condensate pump", category="HVAC", system="hvac.air", room="Attic", layer="mechanical",
@@ -1706,9 +1711,9 @@ items += [
         specs=[["Height", "Centre about 42 in up, above the washer's 36-1/4 in valves and hidden behind the 46-7/10 in tall unit"],
                ["Drain", "2 in standpipe and trap in the wall to the building drain under the slab"],
                ["Condensate", "The heat pump's 3/8 in tube ends over the standpipe opening with an air gap"]],
-        notes=["The combo washer dryer's valves and drain were not drawn before; the laundry sink riser at the west end of this wall could also take the washer drain.",
+        notes=["In the same stud bay as the drain stub in the slab, so no stud is cut for the drain (moved with the washer, 12/28/2026).",
                "Hot and cold come up in the same stud bay from the slab, like the laundry sink supplies (ASSUMED route)."],
-        placement="Laundry south wall behind the right half of the washer dryer, in the stud bay below the condensate drop.")),
+        placement="Laundry south wall behind the washer dryer, in the stud bay its drain comes up in.")),
 ]
 runs.append(dict(id="hp_cond_trap", name="Condensate trap", category="HVAC", system="hvac.air", dia=1.05, mat="condensate",
     points=[[round(CT_X, 3), HP_Y - 28 / 12 + 0.5, round(CT_Z, 3)], [round(CT_X - 0.1, 3), HP_Y - 28 / 12 + 0.5, round(CT_Z, 3)],
@@ -1728,14 +1733,16 @@ runs.append(dict(id="hp_cond_line", name="Condensate line", category="HVAC", sys
                "The ERV exhaust duct hugs the west wall beside the unit, so the tube goes up just north of where that duct turns out through the wall.",
                "The attic sits inside the insulated roof, so the tube should not freeze."])))
 runs.append(dict(id="hp_cond_drop", info_of="hp_cond_line", dia=CD, mat="condensate", in_wall=True,
-    points=[[WB_X, round(WB_WALL, 3), DECK + 0.5], [WB_X, round(WB_WALL, 3), round(WB_Z + 3 / 12, 3)]]))
+    points=[[CD_X, round(WB_WALL, 3), DECK + 0.5], [CD_X, round(WB_WALL, 3), 4.4], [WB_X, round(WB_WALL, 3), 4.2], [WB_X, round(WB_WALL, 3), round(WB_Z + 3 / 12, 3)]]))
 runs.append(dict(id="washer_drain", name="Washer drain", category="Laundry sink plumbing", system="plumbing.laundry", dia=2.375, mat="pvc", in_wall=True,
-    points=[[WB_X, round(WB_WALL, 3), round(WB_Z - 4 / 12, 3)], [WB_X, round(WB_WALL, 3), 0.0]],
-    info=dict(model="2 in PVC standpipe and trap", specs=[], notes=["From the washer box down the stud bay to the building drain under the slab. Trap height and vent are the plumber's call (the 10/10/2026 drone photo shows the washer's drain stub about 3 1/2 ft further west, at x 24.5: see Laundry vent)."])))
-for k, (nm, dx, m) in enumerate((("hot", -2.5, "pex_hot"), ("cold", 2.5, "pex_cold"))):
-    r = dict(id=f"washer_{nm}", dia=0.625, mat=m, in_wall=True, system="plumbing.laundry", category="Laundry sink plumbing",
-             points=[[round(WB_X + dx / 12, 3), round(WB_WALL + 1 / 12, 3), 0.0], [round(WB_X + dx / 12, 3), round(WB_WALL + 1 / 12, 3), round(WB_Z - 5 / 12, 3)]])
-    if k == 0: r.update(name="Washer supplies", info=dict(model="1/2 in PEX, hot and cold", specs=[], notes=["Up from the slab in the same stud bay to the box's valves (ASSUMED route)."]))
+    points=[[WB_X, round(WB_WALL, 3), round(WB_Z - 4 / 12, 3)], [WB_X, round(WB_WALL, 3), 1.27], [WB_X - 0.33, round(WB_WALL, 3), 1.27],
+            [WB_X - 0.33, round(WB_WALL, 3), 1.5], [WR_X, round(WB_WALL, 3), 1.49]],                # standpipe, trap, trap arm into the riser
+    info=dict(model="2 in PVC standpipe and trap", specs=[], notes=["From the washer box down to a trap in the wall, then into the riser on the drain stub, which carries on up as the vent (see Laundry vent). Exact fittings and heights are the plumber's call."])))
+_wv, _wy = round(WB_Z - 5 / 12, 3), round(WB_WALL + 2.4 / 12, 3)      # valve inlets; the cold goes up behind the standpipe; hot is on your left as you face the box
+for k, (nm, m, pts) in enumerate((("cold", "pex_cold", [[24.94, _wy, 0.0], [24.94, _wy, 2.85], [round(WB_X - 2.5 / 12, 3), _wy, 2.85], [round(WB_X - 2.5 / 12, 3), _wy, _wv]]),
+                                  ("hot", "pex_hot", [[round(WB_X + 2.5 / 12, 3), round(WB_WALL + 1 / 12, 3), 0.0], [round(WB_X + 2.5 / 12, 3), round(WB_WALL + 1 / 12, 3), _wv]]))):
+    r = dict(id=f"washer_{nm}", dia=0.625, mat=m, in_wall=True, system="plumbing.laundry", category="Laundry sink plumbing", points=pts)
+    if nm == "hot": r.update(name="Washer supplies", info=dict(model="1/2 in PEX, hot and cold", specs=[], notes=["Up from the slab in the same stud bay to the box's valves (ASSUMED route)."]))
     else: r["info_of"] = "washer_hot"
     runs.append(r)
 # ------------------------------------------------------------------ plumbing vents (owner, 12/28/2026)
@@ -1790,8 +1797,8 @@ vrun("vent_laundry", [[21.97, WALL_B, 0], [21.97, WALL_B, 8.35], [VL_X, WALL_B, 
      specs=[["Serves", "The laundry sink and the washer"], ["Stubs", VT_STUB],
             ["Route", "Both risers go up the laundry's south wall, join over head height, then through the truss space to the attic"]],
      notes=["The laundry sink's air admittance valve is gone: with a real vent in the wall it is not needed.",
-            "The photo shows the washer's drain about 3 1/2 ft west of the outlet box drawn behind the washer dryer. Either the box moves west or a drain runs along the wall to it. Check on site."])
-vrun("vent_washer", [[24.46, WALL_B, 0], [24.46, WALL_B, 8.33], [VL_X, WALL_B, 8.37]], info_of="vent_laundry", in_wall=True)
+            "The washer stands at its own drain stub (moved 12/28/2026). Its riser leans to the west side of the stud bay to leave room for the washer box."])
+vrun("vent_washer", [[WASHER_STUB, WALL_B, 0], [WASHER_STUB, WALL_B, 0.3], [WR_X, WALL_B, 0.81], [WR_X, WALL_B, 8.33], [VL_X, WALL_B, 8.37]], info_of="vent_laundry", in_wall=True)
 vrun("vent_laundry_up", [[VL_X, WALL_B, 9.15], [VL_X, WALL_B, 9.5], [VL_X, VL_Y, VT_TRUSS], [VL_X, VL_Y, vt_z(VL_X) - 0.08], [VL_X, VT_Y, vt_z(VL_X)]], info_of="vent_laundry")
 VH_X = 22.81                                       # middle of the 2x6 wall between the hall bath and the study
 vrun("vent_hall", [[VH_X, 8.9, 0], [VH_X, 8.9, 11.3], [VH_X, 10.95, 12.12]], "Hall bath vent", model="2 in PVC", in_wall=True,
