@@ -93,14 +93,18 @@ const HOUSE = [0.333, 0.333, 42.75, 51.67];   // inside faces of the outside wal
 const ROOFN = [9.62, 0.5417, 0.318338], ROOFS = [14.3, 35.1577, -0.166667];   // roof tops (with the outside lights' fence)
 
 // Zones: the boxes a light may reach, [x0, y0, z0, x1, y1, z1] plan feet, each with its ceiling.
-function zoneTable(rooms, partitions) {
+function zoneTable(rooms, partitions, nook) {
   const R = Object.fromEntries((rooms || []).map((r) => [r.name, r]));
   const rect = (n, z0 = -0.5, z1 = 21) => { const r = R[n]; return r ? [r.rect[0], r.rect[1], z0, r.rect[2], r.rect[3], z1] : null; };
   const Z = {};
   const add = (name, parts) => { const p = parts.filter((q) => q[0]); if (p.length) Z[name] = p; };
   for (const n of ['Bedroom 2', 'Bath 2', 'Bedroom 4 / study', 'Closet 2', 'Closet 3', 'Hall 1']) add(n, [[rect(n), NORTH]]);
   add('Bedroom 1', [[rect('Bedroom 1'), NORTH], [[30.25, 10.7, -0.5, 31.12, 15.03, 21], NORTH]]);
-  for (const n of ['Bedroom 3', 'Hall 2', 'Linen', 'Laundry', 'Closet 1', 'Utility', 'Pantry', 'Powder']) add(n, [[rect(n), FLAT]]);
+  for (const n of ['Bedroom 3', 'Hall 2', 'Linen', 'Laundry', 'Closet 1', 'Utility', 'Powder']) add(n, [[rect(n), FLAT]]);
+  // The pantry's spice rack door closes 2 ft out in the kitchen, at the front of the cabinets: the passage behind it is
+  // pantry (nook: from the door itself). It counted as kitchen, and with the door shut its lit walls lit the pantry
+  // (tools/lightcheck, 12/29/2026).
+  add('Pantry', [[rect('Pantry'), FLAT], [nook, FLAT]]);
   // The entry hall tree's alcove is cut out of the plan box of Bath 1 (the wall between them is y 32.77 to 33.12) but it is
   // open to the entry. It used to count as Bath 1: its back boards took the bath's bounce and none of the entry's light, so
   // they glowed behind a darker front at night and went black by day (owner, 12/23/2026). Both boxes stop mid wall once grown.
@@ -251,8 +255,18 @@ bool lEval(int i, float k, bool own, vec3 lwp, vec3 lwN, out vec3 col, out vec3 
   float att, dist;
   if (t0.w > 1.5) {                         // flat source: a window, a panel, a strip or a cove
     vec3 rel = lp - lwp;
-    if (dot(rel, t2.xyz) >= -1e-3) return false;     // behind its face
+    float d2 = dot(rel, rel), ce = -dot(rel, t2.xyz), cs = dot(rel, lwN);
+    if (ce <= 1e-3 || (t1.w > 0.0 && d2 >= t1.w * t1.w)) return false;     // behind its face, or out of range
     vec3 hu = lTx(4, i).xyz, hv = cross(t2.xyz, hu) * t3.z; hu *= t3.y;
+    if (cs + abs(dot(hu, lwN)) + abs(dot(hv, lwN)) <= 0.0) return false;   // all of it behind the surface
+    dist = sqrt(d2);
+    // From far off (over five times its half diagonal) it is as good as a small disc, within about 2%, at a fraction of
+    // the cost; between four and five times the two are blended so no line shows.
+    float far = d2 / (t3.y * t3.y + t3.z * t3.z), small = cs > 0.0 ? smoothstep(16.0, 25.0, far) : 0.0;
+    vec3 Lf = rel / dist;
+    float af = k * ce / dist / (d2 + 4.0 * t3.y * t3.z / PI);
+    if (small >= 1.0) { L = Lf; att = af; }
+    else {
     vec3 a = normalize(rel - hu - hv), b = normalize(rel + hu - hv), c = normalize(rel + hu + hv), d = normalize(rel - hu + hv);
     vec3 f = lEdge(a, b) + lEdge(b, c) + lEdge(c, d) + lEdge(d, a);
     if (dot(f, rel) < 0.0) f = -f;
@@ -261,9 +275,9 @@ bool lEval(int i, float k, bool own, vec3 lwp, vec3 lwN, out vec3 col, out vec3 
     // (part of it may be below the surface's horizon: the sphere approximation three.js uses)
     float e = (len * len + facing) / (len + 1.0);
     if (facing <= 0.0 || e <= 0.0) return false;
-    att = k * PI * e / (4.0 * t3.y * t3.z) / max(facing / len, 1e-3);
+    att = mix(k * PI * e / (4.0 * t3.y * t3.z) / max(facing / len, 1e-3), af, small);
+    }
     if (t0.w > 2.5) att *= smoothstep(0.03, 0.22, -L.y);     // a cove: its lip hides the strip from anything below it
-    dist = length(rel);
   } else {
     L = lp - lwp;
     float d2 = dot(L, L); dist = sqrt(d2);
@@ -383,12 +397,14 @@ const MIX = /* glsl */`
     // the flat fill is the sky's environment and the ambient, all or nothing
     irradiance *= uMix.x;
     iblIrradiance *= uMix.x;
-    if (lZone >= 0 && uMix.y > 0.0) {      // this room's bounce
+    if (lZone >= 0 && uMix.y > 0.0) {      // this room's bounce (uMix.y = 2: a probe is looking)
       vec3 b = lSH(lZone, lwN, lwp);
       // Near an opening the two rooms' bounce blend, half and half in the opening itself, so the floor and the jambs
       // carry no line where one room's light stops and the next room's starts.
+      // Only for the eye: a probe sees the next room through the opening itself, and with the blend on as well a small
+      // white closet took in the bedroom's light twice and ended up as bright as the bedroom.
       for (int j = 0; j < 12; j++) {
-        if (j >= int(uPR[lZone].y)) break;
+        if (j >= int(uPR[lZone].y) || uMix.y > 1.5) break;
         int q = ${PROW} + int(uPR[lZone].x) + j;
         vec4 pz = lTx(3, q);
         if (pz.z < 0.01) continue;
@@ -400,7 +416,7 @@ const MIX = /* glsl */`
         float w = (0.5 + 0.5 * pz.y * dot(lwN, cross(u.xyz, v.xyz))) * pz.z * (1.0 - smoothstep(0.0, ${SH_BLEND.toFixed(2)}, length(rel)));
         if (w > 0.0) b = mix(b, lSH(int(pz.x), lwN, lwp), w);
       }
-      b *= uMix.y;
+      b *= min(uMix.y, 1.0);
       // a probe overstates colour bleed from one saturated surface (the red floor on a white ceiling): keep part of it
       b = mix(vec3(dot(b, vec3(0.2126, 0.7152, 0.0722))), b, uTune.x);
       iblIrradiance += b;
@@ -509,7 +525,13 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   function build({ rooms, partitions, garageCeiling, items, manifestLights, lightsMoved, lightsRemoved, records }) {
     if (built) return;
     if (garageCeiling) GARAGE = [garageCeiling[0], 0, -garageCeiling[1]];
-    Z = zoneTable(rooms, partitions);
+    // the pantry's door stands well in front of its wall: the passage up to its back is pantry (see zoneTable)
+    let nook = null;
+    for (const rec of records || []) for (const o of (/^door\.pantry/.test(rec.id) && rec.ops) || []) {
+      const bs = (o.parts || []).filter((q) => q[0] === 'b'), y = Math.min(...bs.map((q) => q[4]));
+      if (bs.length && y > 35.7) nook = [Math.min(...bs.map((q) => q[2])), 34.9, -0.5, Math.max(...bs.map((q) => q[3])) - 0.12, y + 0.03 - 0.2, Math.max(...bs.map((q) => q[7])) + 0.12];
+    }
+    Z = zoneTable(rooms, partitions, nook);
     {   // the house's inside, for the flat fill and the probe's reach: the two halves under the roof, and the garage
       const parts = [[[HOUSE[0], HOUSE[1], -1, HOUSE[2], 34.9, 30], NORTH], [[HOUSE[0], 34.9, -1, HOUSE[2], HOUSE[3], 30], SOUTH], [[63.1, 15, -1, 95.1, 43, 20], GARAGE]];
       // (shell planes lift 0.6 ft: the roof's underside sits above the vaulted drywall)
@@ -659,14 +681,14 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     for (const [x0, x1, head] of PASSAGES) {
       // a passage with a door in it or just in front of it (the barn doors, the pantry's Murphy door) passes light as far
       // as that door is open; when the door's own leaf already made a portal through it, the passage adds nothing
-      const ids = [];
+      const ids = []; let y0 = CLER[0], y1 = CLER[1];
       for (const r of records) for (const o of (r.kind === 'door' && r.ops) || []) {
         const bs = (o.parts || []).filter((q) => q[0] === 'b'); if (!bs.length) continue;
         const lx0 = Math.min(...bs.map((q) => q[2])), lx1 = Math.max(...bs.map((q) => q[3])), ly = (Math.min(...bs.map((q) => q[4])) + Math.max(...bs.map((q) => q[5]))) / 2;
-        if (lx1 > x0 && lx0 < x1 && Math.abs(ly - (CLER[0] + CLER[1]) / 2) < 3) ids.push(o.id);
+        if (lx1 > x0 && lx0 < x1 && Math.abs(ly - (CLER[0] + CLER[1]) / 2) < 3) { ids.push(o.id); if (ly - CLER[1] > 1) { y0 = Math.min(...bs.map((q) => q[4])); y1 = Math.max(...bs.map((q) => q[5])); } }      // (a door well in front of the wall is where the room ends)
       }
       if (ids.some((id) => portals.some((p) => p.name === id))) continue;
-      addPortal([x0, x1, CLER[0], CLER[1], 0, head], ids, `passage ${x0}`);
+      addPortal([x0, x1, y0, y1, 0, head], ids, `passage ${x0}`);
     }
     if (portals.length * 2 > NPO) console.warn('lights: too many portals', portals.length);
     console.log(`lights: ${portals.length} openings between rooms`);
@@ -847,7 +869,8 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   let zoneIdx = new Map();         // zone name -> index (uZR), set up in build
   function setupZones() {
     // every room, lit or not: a closet with no fixture still gets its bounce and the light through its door
-    const names = [...new Set([...lights.filter((l) => !l.zone.invert).map((l) => l.zoneName), ...Object.keys(Z).filter((k) => k !== 'Outside')])];
+    // (the pantry goes first: its nook lies in the kitchen's box, and in the shader the first box that fits wins)
+    const names = [...new Set([...(Z.Pantry ? ['Pantry'] : []), ...lights.filter((l) => !l.zone.invert).map((l) => l.zoneName), ...Object.keys(Z).filter((k) => k !== 'Outside')])];
     zoneIdx = new Map(names.map((n, i) => [n, i]));
     let p = 0;
     for (const n of names) for (const part of makeZone(n).parts) {
@@ -1088,7 +1111,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   function probeRender(cam, where, withBounce, outdoors) {
     const sceneEnvI = scene.environmentIntensity, fog = scene.fog;
     scene.environmentIntensity = 0; scene.fog = null;
-    const before = U.uMix.value.clone(); U.uMix.value.set(fill ? 1 : 0, withBounce ? 1 : 0, 0, 1);
+    const before = U.uMix.value.clone(); U.uMix.value.set(fill ? 1 : 0, withBounce ? (outdoors ? 1 : 2) : 0, 0, 1);
     const pz = U.uProbe.value; U.uProbe.value = -1;
     const loc = U.uLoc.value.clone(), bgI = scene.backgroundIntensity; U.uLoc.value.set(outdoors ? 1 : 0, 1); scene.backgroundIntensity = outdoors ? 1 : 0;
     cam.position.copy(where); cam.updateMatrixWorld(true);
@@ -1199,7 +1222,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
   function landAgain(j, shs) {
     const last = firstSH.get(j.zn);
     if (shSeq.get(j.zn) !== j.seq || queue.has(j.zn) || !last) return;      // retaken meanwhile: listed again by its first picture
-    const now = lumOf(shs), round = (refine.get(j.zn) || 0) + 1, change = Math.abs(now - last.now) / Math.max(now, last.now, 1e-6);
+    const now = lumOf(shs), round = (refine.get(j.zn) || 0) + 1, change = Math.abs(now - last.now) / Math.max(now, last.now, 2e-3);      // (below that a room is as good as black)
     shs.forEach((sh, i) => writeSH(j.at.first + i, sh, 1));
     last.now = now; gainLanded = true;
     refine.delete(j.zn);
