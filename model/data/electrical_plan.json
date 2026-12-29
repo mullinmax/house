@@ -692,13 +692,14 @@
   },
   {
    "kind": "outlet",
-   "x": 24.487,
+   "x": 26.58,
    "y": 22.333,
    "z_in": 44,
    "facing": 0,
    "level": "main",
    "src": "U-11 #77",
-   "gfi": true
+   "gfi": true,
+   "note": "Moved east with the washer (12/28/2026): beside the washer, where the plug and its test button can be reached. U-11 draws it at x 24.49, where the washer drain comes up."
   },
   {
    "kind": "outlet",
