@@ -295,7 +295,7 @@ def great(mode, lay='V'):
     if lay in ('D', 'DR'):
         for g in sup: g['dir'] = [0, 1, -0.577]
     q = sum(g['cfm'] for g in sup)
-    rz = 1.2 if lay in ('R', 'DR') else 12.15        # R: the main return grille moved down to the floor on the same wall
+    rz = 1.2 if lay in ('R', 'DR') else 14.152       # 2 ft higher since 12/30/2026 (owner); R: the grille moved down to the floor on the same wall
     r = [dict(name='ret_main', wall='W', face=12.12, at=[12.12, 24.8, rz], size=[34, 20], cfm=q * 0.9),
          UC('uc_util', 'W', 24.9, 12.12), UC('uc_powder', 'W', 30.6, 12.12), UC('uc_living', 'E', 25.0, 16.66),
          UC('uc_linen', 'N', 14.2, 22.87), UC('uc_pantry', 'N', 2.1, CW1),

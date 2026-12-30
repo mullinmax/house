@@ -162,6 +162,9 @@ def joined(d1, d2, b2s):
     """d1 ends on d2, or starts from it: a branch, a collar into a plenum, or two pieces of one run."""
     if d1.get("system", "").startswith("plumbing") != d2.get("system", "").startswith("plumbing"):
         return False                                # the water heater's air ducts never tie into the house ductwork
+    kinds = {d1["type"], d2["type"]}
+    if len(kinds) == 2 and "erv" not in kinds:
+        return False                                # supply, return and exhaust never open into each other, however close an end is (12/30/2026)
     return any(inside(e, bx, 0.45) for e in (d1["points"][0], d1["points"][-1]) for bx in b2s)
 for i, (d1, b1s) in enumerate(DUCTS):
     for d2, b2s in DUCTS[i + 1:]:
