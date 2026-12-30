@@ -992,12 +992,12 @@ def section_mua():
 
 def section_return():
     """D: west to east through the main return, looking north."""
-    cv = Sec(-3.4, 7.2, 18.2, 16.0, 0.375)
-    box(cv, 0, 7.2, T, 15.2, "#8a8a8a", 0.5)
+    cv = Sec(-3.4, 7.2, 18.2, 17.6, 0.375)
+    box(cv, 0, 7.2, T, 16.8, "#8a8a8a", 0.5)
     truss_cut(cv, T, 12.12)
     box(cv, 12.12, 0, 12.5, DECK + 0.02, "#a8a8a8", 0.5)                          # hall wall below the grille
     g = DU["return_main"]["grilles"][0]; gz0, gz1 = g["at"][2] - g["size"][1] / 24, g["at"][2] + g["size"][1] / 24
-    box(cv, 12.12, gz1, 12.5, 15.2, "#a8a8a8", 0.5)
+    box(cv, 12.12, gz1, 12.5, 16.8, "#a8a8a8", 0.5)
     box(cv, 12.42, gz0, 12.56, gz1, "#000")
     cv.text(15.4, -9.0, "MAIN HALL (VAULTED)", 5.2, c="#777"); cv.text(6.5, -8.0, "UTILITY ROOM", 5.2, c="#777")
     hp = IT["heat_pump"]; hx, hz = hp["at"][0], hp["at"][2]
@@ -1020,8 +1020,8 @@ def section_return():
     b23 = DU["return_bed23"]["points"][-1]; rnd(cv, b23[0], ZT, 10, COL["ret"], dash="3 2")
     cv.pl([(b23[0] - 5 / 12, -(ZT + 0.2)), (b23[0] - 5 / 12, -(DECK + 0.03))], 0.6); cv.pl([(b23[0] + 5 / 12, -(ZT + 0.2)), (b23[0] + 5 / 12, -(DECK + 0.03))], 0.6)
     # notes and heights
-    cv.note(15.6, -14.6, ["R1: 34 x 20 return grille", "on the main hall wall"], (12.56, -(gz1 - 0.3)), 5.2, "middle")
-    cv.note(11.2, -14.9, ["14 x 36 lined drop box", "on the deck behind the wall"], (rr[0][0], -(rr[0][2] - 0.4)), 5.2, "middle")
+    cv.note(15.8, -16.3, ["R1: 34 x 20 return grille", "on the main hall wall"], (12.56, -(gz1 - 0.3)), 5.2, "middle")
+    cv.note(9.6, -16.4, ["14 x 36 lined drop box", "on the deck behind the wall"], (rr[0][0], -(rr[0][2] - 0.4)), 5.2, "middle")
     cv.note(2.2, -8.75, ["14 x 24 return plenum", "on the 18 x 36 filter rack"], (rp[0], -(DECK + 0.3)), 5.2, "middle")
     cv.note(7.0, -15.2, ['8" fresh air (upper, east) beside the 8"', 'exhaust main (lower), above the heat pump'], (fs[0] + 0.33, -fs[2]), 5.2, "middle")
     cv.note(-1.2, -13.6, ['8" insulated ERV', 'exhaust on the wall'], (w1[0] - 0.33, -w1[2]), 5.2, "end")
@@ -1032,7 +1032,7 @@ def section_return():
     cv.dim((md[1][0], -DECK), (md[0][0], -DECK), 0.75, None, side=-1) if False else None
     cv.dim((T, -(hz + 21.2 / 12 + 0.0)), (hx - 21.7 / 12, -(hz + 21.2 / 12)), -0.0001, "2'-0\" AISLE") if False else None
     cv.dim((T, -DECK), (hx - 21.7 / 12, -DECK), -0.5, "2'-0\" AISLE")
-    sec_title(cv, -3.2, 15.8, "D  SECTION AT THE MAIN RETURN, LOOKING NORTH", 'Scale 3/8" = 1\'-0". Cut west to east through the hall grille, drop box, lined trunk, return plenum and heat pump. Red dashes: air path, three turns.')
+    sec_title(cv, -3.2, 17.4, "D  SECTION AT THE MAIN RETURN, LOOKING NORTH", 'Scale 3/8" = 1\'-0". Cut west to east through the hall grille, drop box, lined trunk, return plenum and heat pump. Red dashes: air path, three turns.')
     return cv
 
 def detail_truss():
@@ -1265,7 +1265,7 @@ def sheet_labor():
 <li>Attic access is from the loft through a door, up the loft stair from the main floor. Long trunk sections will not make that turn: plan to pass material up through open framing or build the trunk in shorter pieces.</li>
 <li>The attic deck is walkable 3/4 in decking on floor trusses. Headroom is lowest along the north side, where the trunk runs, and standing height in the south half.</li>
 <li>We would like to keep the tall south part of the attic clear for storage and a walkway, which is why the drawn routes stay out of it.</li>
-<li>Work at the vaulted walls ({S_TAG["s_family1"]}, {S_TAG["s_family2"]}, {S_TAG["s_kitchen1"]} to {S_TAG["s_kitchen3"]}, R1) is 9 to 12 ft above the floor: ladder or staging from the room side for the register, duct from the attic or loft floor side.</li>
+<li>Work at the vaulted walls ({S_TAG["s_family1"]}, {S_TAG["s_family2"]}, {S_TAG["s_kitchen1"]} to {S_TAG["s_kitchen3"]}, R1) is 9 to 15 ft above the floor: ladder or staging from the room side for the register, duct from the attic or loft floor side.</li>
 <li>Wall hoods WC-1 and WC-2 are {ftin(DU['fresh_air_shared']['points'][0][2])} and {ftin(DU['erv_wall_1']['points'][-1][2])} above the slab on the west wall: ladder or lift outside. The range hood cap WC-3 is at {ftin(DU['ex_hood']['points'][-1][2])}.</li></ul></div>
 <div><h3>Count of runs and terminals</h3>{tbl(["Item", "Count"], [["Supply registers and branches", n_s], ["Return grilles", len(R_TAG)], ["Return wall stacks", 2], ["Supply wall stacks", 5], 
       ["Exhaust pickups to the ERV", 5], ["Wall hoods", 3], ["Branch takeoffs with dampers", n_s - 1], ["Truss web crossings, supply (" + ", ".join(f"{t}: {c}" for t, c in cross) + ")", sum(c for _, c in cross)],
@@ -1376,6 +1376,7 @@ def sheet_changes():
         ["S", "Living room supply drops under the trunk", "M-1, M-2, M-7", f"{s_('s_living2')} no longer runs about 1 ft on the attic deck before it drops. It drops straight out of the bottom of the trunk's north leg like {s_('s_living1')}, into a short 9 x 5 in flat oval strapped up to the underside of the deck, which carries it over the study's cable conduit on the bottom chords (about 2 in clear), then turns back into 7 in round in the same truss bay. Same register. No truss crossings. Airflow about 100%."],
         ["T", "Final check: exhaust main under the return boot", "M-3, M-4, M-5, M-7, M-8", f"The bath exhaust main used to grow from 6 in to 8 in at the hall bath, and the 8 in ran about 1-3/4 in into the flat return boot of {R_TAG[('return_bed2', 0)]} (north bedroom). It now stays 6 in until it is past that boot and grows to 8 in there. Boost airflow is unchanged: the longer 6 in part adds about 0.02 in of water, which ERV-1 has to spare. The main's riser at the east end moves 1/2 in south so it stands clear of the trunk."],
         ["T", "ERV moves south for service space", "M-3, M-4, M-6 to M-8, M-11", "ERV-1 moves 6-1/2 in south, so the heat pump has 2 ft 6 in clear at its controls end (was 2 ft). Its four ducts follow, and the makeup air fan F-1 moves 3 in east. The powder room exhaust riser (E3) moves about 1 ft 9 in south, beside the ERV and out of that space. Same sizes and airflow, same wall hoods."],
+        ["T", "Main return grille raised", "M-6 to M-9", f"R1 moves up 2 ft on the same hall wall, to {ftin(DU['return_main']['grilles'][0]['at'][2])} above the slab at its centerline, so it takes the warm air that collects in the vault. The lined drop box behind it is 2 ft taller. Same sizes, trunk and airflow."],
         ["T", "Condensate line route", "M-4", "The 3/8 in line no longer passes over the heat pump: across the aisle on the deck, along the foot of the west wall, up that wall just north of the ERV exhaust duct, along the attic ceiling to the laundry's south wall, and down inside it to the washer box. By the owner."],
         ["T", "Plumbing vent beside WC-2", "M-3", "The house's 3 in plumbing vent (by the plumber) goes out through the west wall about 2 ft 4 in north of the ERV exhaust hood. No duct changes."],
         ["T", "Labels and notes corrected, no design change", "M-1, M-2, M-3, M-7, M-9", f"Run lengths of {S_TAG['s_living2']}, {S_TAG['s_loft']}, {S_TAG['s_family1']} and {S_TAG['s_family2']} now include the drop and flat oval at the trunk (1 to 2 ft each). The living room lengths on M-1 sit on the right ducts and the kitchen tags show. The hood spacing on M-3 and the counts, heights and airflow figures on M-9 are brought up to date."]]

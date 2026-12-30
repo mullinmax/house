@@ -952,7 +952,7 @@ RY = 24.8                                          # the main return's centrelin
 # instead of a boot in the trusses. The air turns down inside the box, turns again into a taller lined trunk, and turns a third
 # time into the filter, so there is no straight line for blower noise from the heat pump to the hall.
 RG_H = 20                                          # grille height, in
-RG_Z = DECK + 14 / 12 + RG_H / 24 + 0.1            # grille centre: its bottom edge just above the top of the trunk behind the wall
+RG_Z = DECK + 14 / 12 + RG_H / 24 + 0.1 + 2.0      # grille centre: about 14 ft 2 in up (owner, 12/30/2026: raised 2 ft, so it takes the warm air that collects in the vault and is farther from ears)
 RT_H = 14                                          # lined trunk height, in
 DKM = DECK + RT_H / 24                             # centre of the trunk lying on the deck
 ret("return_main", "Main return (M-10)", [34, RG_H], [[11.64, RY, RG_Z], [11.06, RY, RG_Z]], parent="return_main_riser", intake=True, k=1.0,
@@ -963,7 +963,7 @@ ducts[-1]["info"] = dict(model=f"34 x {RG_H} in grille, lined drop box and 34 x 
            ["Turns", "Three between the grille and the filter: down in the box, into the trunk, and into the return plenum"]],
     notes=["The architect's M-10 return is one 34 x 10 grille in hall 1 and a 34 x 10 return trunk to HP-01. The owner, 11/18/2026: make it as quiet as possible, with a larger grille and "
            "an elbow or two so the sound bounces before it reaches the hall. The grille is 34 x 20 and sits above the attic deck on the same wall, over the utility room door. "
-           "It opens into a lined box that turns the air down to the deck, then a lined trunk runs west into the return plenum. Nothing is in the floor trusses any more.",
+           "The owner raised it 2 ft on 12/30/2026, to about 14 ft 2 in at its centre: it pulls the warm air that collects high in the vault, and it is farther from the ear. It opens into a lined box that turns the air down to the deck, then a lined trunk runs west into the return plenum. Nothing is in the floor trusses any more.",
            "To go further: a deeper filter grille style frame with a sound attenuating liner, flexible connectors at the heat pump, and a turning vane free square elbow (lined) all help. "
            "Liner takes 1 in off each inside face, so the trunk is drawn 4 in taller than M-10's. Sizes and route ASSUMED."])
 RP_N = HP_Y - 2.035                                # the plenum box covers the 36 in filter rack on the coil (north) half of the unit
