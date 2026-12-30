@@ -581,12 +581,13 @@ for k in range(2):
 # (stale air from building and fresh air from outdoors on the control box side; fresh air to building and stale air to outdoors opposite),
 # with the outdoor pair nearest the access door. With side ports that made one duct wrap around the unit and two cross. With the ports
 # on top each duct rises and turns its own way.
-# Turned a quarter turn (owner, 12/3/2026): control box west, access door SOUTH (13 in needed, about 21 in to the makeup air run).
+# Turned a quarter turn (owner, 12/3/2026): control box west, access door SOUTH (13 in needed, about 14-1/2 in to the makeup air run).
 # That puts the two house ports on the north side, facing the heat pump and trunk, and the two outdoor ports on the south side:
 # the stale air main and the fresh air duct run north side by side with no crossing, and the intake reaches its hood without
 # passing under the exhaust along the wall. Port positions from the maker's submittal sheet.
 ERV_W = 2.70                                      # its west (control box) face; the box sticks out 3 in more
-ERV_YC = HP_S + 2.0 + 10.5 / 12                   # its centre: north face 2 ft clear of the heat pump's controls end (maker's manual p.17)
+ERV_GAP = 30.5 / 12                               # clear in front of the heat pump's controls end: a full 30 in for the code's service space (owner, 12/30/2026; was 2 ft, the maker's manual p.17)
+ERV_YC = HP_S + ERV_GAP + 10.5 / 12               # its centre
 ERV_N, ERV_S = ERV_YC - 10.5 / 12, ERV_YC + 10.5 / 12
 ERV_BOT = DECK + 4 / 12                           # underside, hung just clear of the deck
 ERV_TOP = ERV_BOT + 21.7 / 12                     # top of the four 6 in ports
@@ -609,7 +610,7 @@ items += [
                "Service access from the GZT manual (p.17): 2 ft clear in front of the controls and compressor panel, which is the south (connection) end; 2 ft beside the blower door, "
                "which with end discharge is on the west side at the north end; working room for the reversing valve and heat exchanger on the west side and for the TXV and filter drier "
                "on the east side, both near the south end. The west aisle is 2 ft, the return plenum stops at the coil so the TXV corner is open, and the insulated ERV exhaust duct runs along the west wall "
-               "about 4-1/2 ft above the deck, so the aisle is clear below that. The ERV hangs 2 ft south of the controls end.",
+               "about 4-1/2 ft above the deck, so the aisle is clear below that. The ERV hangs 2 ft 6 in south of the controls end, for the 30 x 30 in service space the residential code asks for at the control side (owner, 12/30/2026). The geothermal hoses have to come out of that end; keep them close to the cabinet.",
                "Condensate goes to the washer drain in the laundry south wall (owner, 12/3/2026, drawn 12/6/2026). No gravity route reaches it, so a mini condensate pump beside the EZ-Trap lifts it into a 3/8 in tube clipped to the west wall and the attic ceiling, over to the laundry's south wall and down inside it to a washer outlet box (see condensate_pump). The drain is at the north end, the EZ-Trap needs 6-1/2 in of height so the unit sits on a 6-1/2 in pad, and the unit tilts 1/4 to 1/2 in toward the drain (p.19, p.35). "
                "Over a finished ceiling a secondary drain pan under the unit is the usual code answer; the manual shows it as optional.",
                "Turned 90 degrees (owner, 11/18/2026): supply out the north end toward the trunk, water and desuperheater connections on the south end right above the flow center, "
@@ -1191,7 +1192,8 @@ exhaust("ex_bath2", "Bath 2 exhaust", 6, [[XE2, 10.62, ZTOP], [XE2, Y_EN, ZTOP]]
         grilles=[dict(at=[XE2, 10.64, ZTOP], size=[8, 8], wall=N, valve=6)], note=ENOTE + " High on the east end of the bath 2 south wall, through the attic wall and into the main on top of the supply trunk. "
         "It was right beside the supply; the supply now comes in low at the west end of the same wall (owner, 11/18/2026).")
 PWX, PWY = bay(7.2), 32.2                               # powder room exhaust grille, over the toilet, about 4 ft from the supply by the door (owner, 11/18/2026)
-exhaust("ex_powder", "Powder exhaust", 4, [[PWX, PWY, ZT], [PWX, PWY, EX - 0.08], [4.9, PWY, EX - 0.08], [4.9, HP_S + 1.0, EX - 0.08], [4.9, HP_S + 1.0, ERV_Z], [ERV_XS + 0.1, HP_S + 1.0, ERV_Z]], room="Powder",
+PWR_X, PWR_Y, PWX_Y = 4.9, HP_S + 2.75, HP_S + 2.2 # its riser: beside the ERV, south of the heat pump's 30 in service space; it crosses overhead just north of the fresh air riser (12/30/2026)
+exhaust("ex_powder", "Powder exhaust", 4, [[PWX, PWY, ZT], [PWX, PWY, EX - 0.08], [PWR_X, PWY, EX - 0.08], [PWR_X, PWR_Y, EX - 0.08], [PWR_X, PWR_Y, ERV_Z], [PWR_X, PWX_Y, ERV_Z], [ERV_XS + 0.1, PWX_Y, ERV_Z]], room="Powder",
         grilles=[dict(at=[PWX, PWY, CEIL - 0.02], size=[6, 6], valve=4)], note=ENOTE + " Comes up through the deck, runs along it and rises into the main just before the ERV.")
 # Litter box exhaust (owner, 11/20/2026): the cat's litter box lives in the utility room, so a small duct off the ERV's stale air side pulls
 # a slow, steady 20 CFM out of the room, and the smell goes outdoors. Kept as short as it can be (owner, 11/20/2026: the grille can sit at the back of the room, the box can go
@@ -1493,7 +1495,7 @@ ducts.append(dict(id="mua", name="Range hood makeup air duct", category="Ventila
         placement="Attic: from the shared fresh air hood on the west wall by the pantry, east, then north past the ERV and down into the main return trunk at the heat pump.")))
 MUA_DX = 4.9                                       # damper on the east run, just east of the ERV intake elbow (x 3.8), over open deck
 MUA_FAN = [13.5, 20, MUA_D]                        # 10 in mixed flow inline fan, about 13-1/2 in body, 20 in long
-MUA_FANX = 2.9                                     # on the east run, east of the wye and the ERV intake riser, before the damper
+MUA_FANX = 3.15                                    # on the east run, east of the wye and the ERV intake riser, before the damper
 items += [
  dict(id="mua_intake", name="Fresh air intake hood (ERV and makeup air)", category="Ventilation", system="hvac.makeup_air", room="Exterior", layer="mechanical",
       builder="wall_cap", size=[17, 17, 9], at=[-0.07, MUA_Y0, round(SH_Z - 17 / 24, 3)], facing=270,
