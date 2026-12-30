@@ -91,7 +91,8 @@ const sun = new THREE.DirectionalLight(sunColor, 2.6);
 sun.castShadow = true;
 sun.shadow.mapSize.set(QUALITY[quality].shadowMap, QUALITY[quality].shadowMap);
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 400 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+// (the bias counts in the camera's 400 m of depth: -0.0004 was 16 cm, so sun came through the garage's thin walls and under its doors)
+sun.shadow.bias = -0.000125; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
 const fill = new THREE.AmbientLight(0xffffff, 0.25);
 scene.add(fill);
@@ -257,7 +258,7 @@ async function loadAll() {
     mergeEquipEdits();
     world.add(house.root);
     // the room lights first: lamps in the furniture export become switches before they are batched
-    if (eq) lights.build({ rooms: houseMeta.rooms, partitions: houseMeta.partitions, items: eq.items, manifestLights: man.lights, lightsMoved: houseMeta.lights_moved, lightsRemoved: houseMeta.lights_removed, records: houseRecords });
+    if (eq) lights.build({ rooms: houseMeta.rooms, partitions: houseMeta.partitions, garageCeiling: houseMeta.breeze_ceiling, items: eq.items, manifestLights: man.lights, lightsMoved: houseMeta.lights_moved, lightsRemoved: houseMeta.lights_removed, records: houseRecords });
     console.log(`house: ${house.recs.length} records built from house.json`);
   }
   // Trees load only once their layer is on (off by default, the owner 11/20/2026: save viewers' compute). The furniture parts
@@ -1902,7 +1903,7 @@ for (const b of document.querySelectorAll('[data-act="photo"]')) b.onclick = () 
 function addEquipment() {
   if (!equipData || equip) return;
   equip = buildEquipment(equipData);
-  lights.build({ rooms: houseMeta.rooms, partitions: houseMeta.partitions, items: equipData.items, manifestLights: manifest.lights, lightsMoved: houseMeta.lights_moved, lightsRemoved: houseMeta.lights_removed, records: houseRecords });
+  lights.build({ rooms: houseMeta.rooms, partitions: houseMeta.partitions, garageCeiling: houseMeta.breeze_ceiling, items: equipData.items, manifestLights: manifest.lights, lightsMoved: houseMeta.lights_moved, lightsRemoved: houseMeta.lights_removed, records: houseRecords });
   if (house) {           // the generated house has the raised deck and loft floor already; the overlays would z-fight it
     const extra = []; equip.root.traverse((o) => { if (o.userData.deckOverlay) extra.push(o); });
     for (const o of extra) o.removeFromParent();

@@ -37,11 +37,13 @@ const q = arg('quality', 'high');
 const query = arg('query', 'dpr=1');
 await page.goto(`http://localhost:${port}/?${query === true ? '' : query}${q === 'low' ? '&lite' : ''}`);
 await page.waitForFunction(() => window.__walk && window.__walk.lights.lights.length > 0 && document.getElementById('loading').hidden, null, { timeout: 600000 });
-await page.waitForTimeout(gpu ? 8000 : 20000);
+await page.waitForTimeout(+arg('wait', gpu ? 8000 : 20000));
 const helpers = fs.readFileSync(path.join(here, 'helpers.js'), 'utf8'), body = fs.readFileSync(path.resolve(arg('views', path.join(here, 'views.js'))), 'utf8');
 fs.mkdirSync(out, { recursive: true });
 await page.exposeFunction('__save', (name, url) => { fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(url.split(',')[1], 'base64')); console.log('wrote', name); });
-const res = await page.evaluate(`(async () => { const PRE = ${JSON.stringify(prefix)}, GPU = ${!!gpu};\n${helpers}\nreturn await (async () => { ${body} })(); })()`);
+// data files from a views script, base64, a piece at a time
+await page.exposeFunction('__write', (n, t, first) => { (first ? fs.writeFileSync : fs.appendFileSync)(path.join(out, path.basename(n)), Buffer.from(t, 'base64')); });
+const res = await page.evaluate(`(async () => { const PRE = ${JSON.stringify(prefix)}, GPU = ${!!gpu}, QUERY = ${JSON.stringify(query === true ? '' : query)};\n${helpers}\nreturn await (async () => { ${body} })(); })()`);
 res.renderer = await page.evaluate(() => { const gl = window.__walk.renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'; });
 fs.writeFileSync(path.join(out, prefix + 'results.json'), JSON.stringify(res, null, 1));
 console.log(JSON.stringify(res, null, 1));
