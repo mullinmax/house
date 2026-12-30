@@ -855,6 +855,7 @@ supply("s_living2", "Living", 70, 7, [[XLV, 13.9, ztop(7)], [XLV, 14.15, ZT], [X
        "Hall 1 has no supply of its own (owner, 11/17/2026): one 3 ft from the main return would short circuit into it. Its 48 CFM from M-10 is split between the two living registers, which open onto the hall through the 8 ft wide cased opening. "
        + ("Since 12/22/2026 (owner) it sits west of the loft stair's corner ledge instead of under it, about 1 1/2 ft above the upper treads, so it blows across the stair into the room. "
           "" if LEDGE else ""))
+ducts[-1]["el"] = 22                               # the drop, its turn and the oval, which the balance check does not count from the points
 # Living 1 and 2 (owner, 12/23/2026): nothing on the attic deck. Each drops straight out of the bottom of the trunk's north leg, which
 # lies right over the truss bays the two registers sit in, and runs south in its own bay to the wall with no truss crossings. Living 2
 # drops right under the trunk too (owner, 12/29/2026: down into the floor further north, no deck stub): a short 9 x 5 in flat oval
@@ -1254,12 +1255,17 @@ items.append(dict(id="litter_box", name="Cat litter box", category="Pets", syste
                "from the door to the tanks and the manifolds and away from the water heater."],
         placement="Utility room, against the north wall, beside the pressure tank.")))
 ZTOP8 = ZTR + 8 / 12 + 4 / 12 + 0.02              # centre of an 8 in round lying on top of the trunk
+YE_RISE = 17.34                                   # the 6 in riser stands just clear of the trunk's south face (17.063)
+# Where the 6 in main grows to 8 in: west of the north bedroom's high return boot, which bridges over the main. The 8 in used to start at
+# the hall bath and ran 1-3/4 in into that boot (final check, 12/30/2026); 6 in clears it by about 1/4 in, as it does under the study's boot.
+XE8 = 7.35
 MNOTE = ("Collects the bathroom exhausts (bath 1 shower and toilet room, bath 2, powder). It rides on top of the supply trunk all the way from bath 1's riser, on the side away from the bedroom 1 return, "
          "down to the heat pump, crosses over the heat pump's top and goes straight into the ERV's stale air inlet, so it takes no floor space (owner, 11/18/2026). "
-         "It is 6 in as far as bath 2, where it carries bath 1 alone, and 8 in from there to the ERV for the boost airflow (owner, 11/19/2026: larger ERV, no bath fans). "
+         "It is 6 in until it is past the north bedroom's return boot, which it has to fit under, and 8 in from there to the ERV (final check, 12/30/2026: the 8 in used to start at the hall bath and ran into that boot). "
+         "On boost the 6 in part carries about 140 CFM at 730 ft per minute and costs the ERV about 0.02 in of water, which it has to spare. "
          "It crosses no trusses. It reduces to the ERV's 6 in port at the unit. ASSUMED route and size.")
-exhaust("ex_main", "Bath exhaust main", 6, [[XE1, 17.8, EX], [XE1, 17.3, EX], [XE1, 17.3, ZTOP], [XE1, Y_EL, ZTOP], [X_EL, Y_EL, ZTOP], [X_EL, Y_EN, ZTOP], [XE2 + 0.6, Y_EN, ZTOP]], note=MNOTE)
-exhaust("ex_main_w", None, 8, [[XE2 + 0.6, Y_EN, ZTOP], [XE2 + 0.25, Y_EN, ZTOP8], [ERV_XS, Y_EN, ZTOP8], [ERV_XS, HP_N - 2.5, ZTOP8], [ERV_XS, HP_N - 2.5, ERV_Z], [ERV_XS, ERV_P1[1], ERV_Z], [ERV_XS, ERV_P1[1], ERV_TOP]], info_of="ex_main")
+exhaust("ex_main", "Bath exhaust main", 6, [[XE1, 17.8, EX], [XE1, YE_RISE, EX], [XE1, YE_RISE, ZTOP], [XE1, Y_EL, ZTOP], [X_EL, Y_EL, ZTOP], [X_EL, Y_EN, ZTOP], [XE8, Y_EN, ZTOP]], note=MNOTE)
+exhaust("ex_main_w", None, 8, [[XE8, Y_EN, ZTOP8], [XE8 - 0.35, Y_EN, ZTOP8], [ERV_XS, Y_EN, ZTOP8], [ERV_XS, HP_N - 2.5, ZTOP8], [ERV_XS, HP_N - 2.5, ERV_Z], [ERV_XS, ERV_P1[1], ERV_Z], [ERV_XS, ERV_P1[1], ERV_TOP]], info_of="ex_main")
 # Heat pump water heater air (owner, 11/18/2026): the utility door stays solid, so the water heater's intake and exhaust are both
 # ducted up into the attic, which is inside the SIP roof. Rheem allows any size room when both are ducted and says never to tie
 # the unit into other ductwork. Both rise straight up in the truss bay over the tank, north to south of each other, and come out on open deck
@@ -1501,8 +1507,7 @@ items += [
                "Sized up to 12 in so the makeup air fan does not starve the ERV: with both running, the hood and screen cost about 0.06 in of extra suction at the wye, "
                "which may trim the ERV's fresh air a few CFM while the range hood runs hard. An 8 in shared hood would be far too small for 680 CFM (about 1,950 ft per minute, loud, and it would pull rain in).",
                "A louvred face with a generous drip edge keeps rain and snow out at the higher flow. No damper in the hood: the ERV runs all the time, and the makeup air duct has its own motorized damper.",
-               "The laundry is a ventless combo, so there is no dryer vent to keep away from. Plumbing vents through the roof: the north roof is about 5 ft or more above this hood "
-               "anywhere within 10 ft of it, so a vent there is well over the 2 ft above an intake the code asks for; still keep them off the west end of the roof if the plumber can.",
+               "The laundry is a ventless combo, so there is no dryer vent to keep away from. The house's one plumbing vent comes out of this wall just north of the ERV exhaust hood, 14 ft from this hood (10 ft required; 12/28/2026).",
                "Swapped with the ERV exhaust hole on 11/22/2026 (owner) so the shared intake duct is shorter. It is now the south of the two ERV holes, by the pantry, "
                "about 4 ft north of the kitchen door and 5 ft above its head (intakes have no door clearance rule; exhausts need 3 ft)."],
         placement="West wall, high, over the pantry's attic: the ERV's fresh air hood, shared with the makeup air.")),
