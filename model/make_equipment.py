@@ -1791,10 +1791,11 @@ vrun("vent_main", [[VT_XE, VT_Y, vt_z(VT_XE)], [VT_XJ, VT_Y, vt_z(VT_XJ)], [VT_X
       "It hangs close under the roof over the front edge of the totes, about 3 ft 4 in over the deck, so the tall part of the attic stays clear.",
       "The kitchen sink is the one drain not on it (see Kitchen sink vent).",
       "Layout for the plumber to confirm: sizes, supports, and whether the inspector is happy with a wall outlet under the 12 in roof overhang. The code allows it only where the overhang has no soffit vents, which is how the solid roof panels are drawn."])
-vrun("vent_master", [[31.3, 26.63, 0], [31.3, 26.63, 8.3], [31.3, WALL_B, 8.4], [VT_XE, WALL_B, 8.42], [VT_XE, WALL_B, 9.15]], "Master bath vent",
+VM_J = 26.1                                        # between the two medicine cabinets (owner 12/31/2026), jogged over below the outlets
+vrun("vent_master", [[31.3, 26.63, 0], [31.3, 26.63, 2.45], [31.3, VM_J, 2.98], [31.4, VM_J, 8.3], [31.4, WALL_B, 8.4], [VT_XE, WALL_B, 8.42], [VT_XE, WALL_B, 9.15]], "Master bath vent",
      model="2 in PVC", in_wall=True,
      specs=[["Serves", "Both sinks, the toilet and the shower, through the sink drain"], ["Stub", VT_STUB],
-            ["Route", "Up the wall behind the vanity, north inside it above door height, into the laundry's south wall, then through the truss space to the attic"]],
+            ["Route", "Up the wall behind the vanity, over to the gap between the medicine cabinets, up, north inside the wall above door height, into the laundry's south wall, then through the truss space to the attic"]],
      notes=["It cannot go straight up: a floor truss sits right on top of the vanity wall.", "The level part passes through studs near the top of the 2x6 wall: a 2 3/8 in pipe is 43 percent of the stud. Fine in a wall that carries no load; the framer should confirm or add stud shoes.",
             "ASSUMED: the toilet and shower are vented by the sink's pipe, as the drains in the gravel photo suggest. The plumber confirms."])
 VM_Y = 17.5                                        # up through the deck just south of the supply trunk and the return on it
@@ -1814,13 +1815,14 @@ vrun("vent_hall", [[VH_X, 8.9, 0], [VH_X, 8.9, 11.3], [VH_X, 10.95, 12.12]], "Ha
      notes=["ASSUMED: the toilet and tub are vented by the sink's pipe. The tub and toilet drains were not laid yet in the gravel photo, so ask the plumber."])
 vrun("vent_hall_up", [[VH_X, 10.95, 12.12], [VH_X, 11.4, 12.42], [VH_X, VT_Y, vt_on(VH_X)]], info_of="vent_hall")
 VP_X, VP_Y = 5.6, 29.85
-vrun("vent_guest", [[VP_X, VP_Y, 0], [VP_X, VP_Y, 9.15]], "Guest bath vent", model="2 in PVC", in_wall=True,
+VP_YS, VP_Y = VP_Y, 29.38                          # stub; round the north side of the medicine cabinet (owner 12/31/2026), then back in line to miss the supply duct
+vrun("vent_guest", [[VP_X, VP_YS, 0], [VP_X, VP_YS, 2.9], [VP_X, VP_Y, 2.9 + VP_YS - VP_Y], [VP_X, VP_Y, 7.05], [VP_X, VP_YS, 7.05 + VP_YS - VP_Y], [VP_X, VP_YS, 9.15]], "Guest bath vent", model="2 in PVC", in_wall=True,
      specs=[["Serves", "The guest bath sink and toilet, through the sink drain"], ["Stub", VT_STUB],
-            ["Route", "Straight up the wall behind the vanity into the attic, then north over the litter box exhaust and down to the main"]],
+            ["Route", "Up the wall behind the vanity, about 6 in north to pass the medicine cabinet and back over it, on up into the attic, then north over the litter box exhaust and down to the main"]],
      notes=["The stub is on the west wall behind the vanity, so the sink rough in already matches the vanity as drawn.",
             "The utility room floor drain is on the same branch about 3 ft away; how its trap is vented is the plumber's call."])
 VP_J = VT_Y + (VT_XJ - VP_X)                       # where it meets the jog
-vrun("vent_guest_up", [[VP_X, VP_Y, 9.15], [VP_X, VP_Y, 14.35], [VP_X, VP_J, 13.643]], info_of="vent_guest")
+vrun("vent_guest_up", [[VP_X, VP_YS, 9.15], [VP_X, VP_YS, 14.35], [VP_X, VP_J, 13.643]], info_of="vent_guest")
 vrun("vent_kitchen", [[9.41, 51.33, 0], [9.41, 51.33, 1.75]], "Kitchen sink vent", model="Air admittance valve on the 2 in drain riser",
      specs=[["Where", "Inside the sink base, at the back"], ["Stub", VT_STUB]],
      notes=["The kitchen sink is on the south wall under a sloped ceiling with solid panels all round, so there is no wall or attic to take a pipe up to the main. An air admittance valve lets air in under the sink and never lets it out.",
@@ -2366,8 +2368,8 @@ _bsc = ("Bathroom wall sconce, satin brass, opal glass cylinder, E26 socket, dam
          ["Control", "Bound to the bathroom's switch with the ceiling light"]],
         ["Side light at face height either side of the mirror, so no shadows under the eyes and chin like a ceiling light alone gives. Boxes go in before drywall."])
 for _id, _rm, _x, _y, _z, _f, _note in (
-        ("sconce_powder_n", "Powder", 5.914, 29.245, 4.95, 90, "Guest bath, north of the mirror over the vanity."),
-        ("sconce_powder_s", "Powder", 5.914, 31.445, 4.95, 90, "Guest bath, south of the mirror, toward the toilet."),
+        ("sconce_powder_n", "Powder", 5.914, 29.135, 4.95, 90, "Guest bath, north of the mirror over the vanity."),
+        ("sconce_powder_s", "Powder", 5.914, 31.555, 4.95, 90, "Guest bath, south of the mirror, toward the toilet."),
         ("sconce_bath2_n", "Bath 2", 22.581, 7.523, 4.95, 270, "Hall bath, north of the mirror over the vanity."),
         ("sconce_bath2_s", "Bath 2", 22.581, 10.189, 4.95, 270, "Hall bath, south of the mirror. The vanity runs into the south wall, so this one sits about 5 in off the corner, beside the 24 in mirror (owner 12/1/2026: sconces at the sides, not a bar over the top; mirror made bigger 12/22/2026).")):
     _fx, _fy = {90: (0.45, 0), 180: (0, 0.45), 270: (-0.45, 0)}[_f]
