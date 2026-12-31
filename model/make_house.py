@@ -5703,8 +5703,10 @@ def web_vanity_carla(it):
     fronts on a recessed toe kick plinth. Sizes from the Moreno Carla spec sheet (36L, mm): base 894 wide, 495 deep,
     850 high; plinth 120 high; fronts 730 high (the doors are Shaker here, slab on the Carla); drawer stack 320 wide with fronts 185, 176, 176, 176 high
     (here the bottom two are one double height drawer, owner 12/26/2026); two doors
-    284 x 514 over a 570 wide drawer. Overall 71 x 19.75 x 35.5 in (listing). Sink centres from the listing photo
-    (about 21 1/4 in in from each end of the top). Bowl size, top thickness and faucets are ASSUMED."""
+    284 x 514 over a 570 wide drawer. Overall 71 x 19.75 x 35.5 in (listing).
+    One Kohler Verticyl K-8192 trough basin with two faucets in place of the Carla's two bowls (owner 12/31/2026), sizes
+    from Kohler's spec sheet. It crosses the joint between the two bases, so the middle is one open sink bay between the
+    drawer stacks, and the acrylic double sink top becomes a white stone one. Faucets are ASSUMED."""
     I, M = VAN_IN, VAN_MM
     back, (s0, s1), fc = it["back"], it["span"], it["facing"]
     WT, DT, HT = 71.0 * I, 19.75 * I, 35.5 * I   # the top: overall size from the listing
@@ -5743,9 +5745,14 @@ def web_vanity_carla(it):
     for h in stack_h:
         stack.append((zz - h * M * sc, zz)); zz -= h * M * sc
     DZ = KICK + (352 if it.get("line_up") else 176) * M * sc   # bottom of the doors: line_up = level with the top of the bottom side drawers, else taller doors over a shallow wide drawer
-    BWB, BDB, BZ = 17.0 * I, 12.5 * I, 5.5 * I    # bowl: ASSUMED, kept clear of the drawer stack
-    bv0, bv1 = 3.5 * I, 3.5 * I + BDB
-    SC = 21.2 * I                                 # sink centre in from each end of the top (listing photo)
+    SLAB, TOP = 1.25 * I, "Vanity Acrylic"        # plain white like the Carla top, now a 3 cm stone slab with a built up 2 in edge (ASSUMED)
+    # Kohler K-8192 (spec sheet 10-5-2025): 42 7/16 x 15 1/16 over the rim, bowl 39 11/16 x 12 5/16 x 5 11/16 deep, 7 5/16
+    # from the rim to the bottom of the drain, drain centred, 7 9/16 from the back of the rim, overflow in the front wall
+    RW, RD, BWB, BDB, BZ, SH, DRV = 42.4375 * I, 15.0625 * I, 39.6875 * I, 12.3125 * I, 5.6875 * I, 7.3125 * I, 7.5625 * I
+    rv0 = 2.85 * I                                # back of the rim: room for the faucets behind it, just clear of the front stile
+    bv0 = rv0 + (RD - BDB) / 2
+    bv1 = bv0 + BDB
+    FC = 21.2 * I                                 # each faucet in from its end of the top: under the mirrors, where the two sinks were
     PULLOUT = 14 * I
     ax0, ax1, ou = P(0, 0), P(1, 0), P(0, 1)
     axv, outv = (ax1[0] - ax0[0], -(ax1[1] - ax0[1])), (ou[0] - ax0[0], -(ou[1] - ax0[1]))
@@ -5768,7 +5775,7 @@ def web_vanity_carla(it):
             vb("Cabinet Wood", b0, b0 + t, bb + t, bf - t, bz0, bz1); vb("Cabinet Wood", b1 - t, b1, bb + t, bf - t, bz0, bz1)
             vb("Cabinet Wood", b0 + t, b1 - t, bb + t, bf - t, bz0, bz0 + 0.25 * I)
 
-    sinks = []
+    sinks = []                                    # a mirror and a faucet at each
     for k in (0, 1):                              # 36L, then 36R mirrored
         def U(x, k=k):                            # x measured in from the outer end of this base
             return W0 + x if k == 0 else W0 + 2 * BW - x
@@ -5778,11 +5785,12 @@ def web_vanity_carla(it):
             vb(mat, a, b, v0, v1, z0, z1)
 
         # case: sides, back, floor, partition between the drawer stack and the door bay; plinth under it
-        hb(oak, 0, CT, 0, VF, KICK, BH); hb(oak, BW - CT, BW, 0, VF, KICK, BH)
-        hb(oak, CT, BW - CT, 0, CT, KICK, BH)
-        hb(oak, CT, BW - CT, CT, VF, KICK, KICK + CT)
-        hb(oak, COL - CT / 2, COL + CT / 2, CT, VF, KICK + CT, BH - 6.5 * I)   # stops short of the bowl
-        hb(oak, COL - CT / 2, COL + CT / 2, VF - 2 * I, VF, BH - 6.5 * I, BH)
+        hb(oak, 0, CT, 0, VF, KICK, BH)
+        hb(oak, BW - CT, BW, CT, VF, KICK + CT, DZ - CT - 0.1 * I)         # between the two wide drawers only: the basin and its drain need the middle open
+        hb(oak, BW - CT, BW, VF - CT, VF, DZ - 0.1 * I, BH)                # stile the two middle doors hang on, in front of the basin
+        hb(oak, CT, BW, 0, CT, KICK, BH)
+        hb(oak, CT, BW, CT, VF, KICK, KICK + CT)
+        hb(oak, COL - CT / 2, COL + CT / 2, CT, VF, KICK + CT, BH)         # full height, about 1 in clear of the basin's rim
         hb(oak, CT, COL - CT / 2, VF - 2 * I, VF, BH - CT, BH)             # stack top rail behind the fronts
         hb(oak, KE, BW, BD - KR - CT, BD - KR, 0, KICK)                       # toe kick, recessed, to the middle joint
         hb(oak, KE, BW, CT, CT + CT, 0, KICK)                                # back of the plinth
@@ -5795,7 +5803,7 @@ def web_vanity_carla(it):
         # door bay: two doors over a wide drawer
         ud0, ud1 = sorted((U(COL), U(BW)))
         drawer(ud0, ud1, KICK, DZ, 399 * M)
-        hb(oak, COL + CT / 2, BW - CT, CT, VF, DZ - CT - 0.1 * I, DZ - 0.1 * I)   # shelf over the wide drawer
+        hb(oak, COL + CT / 2, BW, CT, VF, DZ - CT - 0.1 * I, DZ - 0.1 * I)   # shelf over the wide drawer
         m = (ud0 + ud1) / 2
         for d0, d1, side in ((ud0, m, 1), (m, ud1, -1)):
             d0g, d1g, zz0, zz1 = d0 + GP, d1 - GP, DZ + GP, BH - GP
@@ -5809,28 +5817,38 @@ def web_vanity_carla(it):
                 vb(oak, d0g + R, d1g - R, VF, VD, zz1 - R, zz1); vb(oak, d0g + R, d1g - R, VF, VD, zz0, zz0 + R)
                 pu = (d1g - 1.2 * I) if side == 1 else (d0g + 1.2 * I)
                 pull_on(P, PULL, pu, VD, zz1 - 5.0 * I, 128, vertical=True)     # upper part of the door (photo)
-        sinks.append(SC if k == 0 else WT - SC)
-    # the top: two halves meeting in the middle, each with an integral rectangular bowl
-    for k, hc in enumerate(sinks):
-        t0, t1 = (0, WT / 2) if k == 0 else (WT / 2, WT)
-        h0, h1 = hc - BWB / 2, hc + BWB / 2
-        vb("Vanity Acrylic", t0, h0, 0, DT, ZC, ZT); vb("Vanity Acrylic", h1, t1, 0, DT, ZC, ZT)
-        vb("Vanity Acrylic", h0, h1, 0, bv0, ZC, ZT); vb("Vanity Acrylic", h0, h1, bv1, DT, ZC, ZT)
-        zb = ZT - BZ
-        vb("Vanity Acrylic", h0, h1, bv0, bv1, zb - 0.3 * I, zb)
-        vb("Vanity Acrylic", h0 - 0.3 * I, h0, bv0, bv1, zb, ZC); vb("Vanity Acrylic", h1, h1 + 0.3 * I, bv0, bv1, zb, ZC)
-        vb("Vanity Acrylic", h0, h1, bv0 - 0.3 * I, bv0, zb, ZC); vb("Vanity Acrylic", h0, h1, bv1, bv1 + 0.3 * I, zb, ZC)
-        dv = bv0 + BDB * 0.55
-        vc("Black Metal", hc, dv, zb, zb + 0.05 * I, 0.75 * I)                # drain
-        # plumbing in the door bay: tailpiece, P-trap to the wall, two angle stops and risers
-        vc("Stainless", hc, dv, zb - 6 * I, zb - 0.35 * I, 0.75 * I)
-        vb("Stainless", hc - 0.75 * I, hc + 0.75 * I, dv - 3 * I, dv + 0.75 * I, zb - 7.5 * I, zb - 6 * I)
-        vc("Stainless", hc, dv - 2.25 * I, zb - 7.5 * I, zb - 4.5 * I, 0.75 * I)
-        vb("Stainless", hc - 0.75 * I, hc + 0.75 * I, CT, dv - 3 * I, zb - 4.5 * I, zb - 3 * I)
-        zs_ = DZ + 2.5 * I                                                    # stops just over the shelf
-        for su in (hc - 4 * I, hc + 4 * I):
+        sinks.append(FC if k == 0 else WT - FC)
+    # the top: one white stone slab cut out for the bowl, with a built up front edge and ends
+    m = WT / 2
+    h0, h1, zs = m - BWB / 2, m + BWB / 2, ZT - SLAB
+    vb(TOP, 0, h0, 0, DT, zs, ZT); vb(TOP, h1, WT, 0, DT, zs, ZT)
+    vb(TOP, h0, h1, 0, bv0, zs, ZT); vb(TOP, h0, h1, bv1, DT, zs, ZT)
+    vb(TOP, 0, WT, VF, DT, ZC, zs)
+    vb(TOP, 0, 1.5 * I, 0, VF, ZC, zs); vb(TOP, WT - 1.5 * I, WT, 0, VF, ZC, zs)
+    # the basin, hung under the slab
+    SP, r0, r1, rv1, zb, t = "Sink Porcelain", m - RW / 2, m + RW / 2, rv0 + RD, zs - BZ, 0.4 * I
+    for zz0, zz1, e in ((zs - 0.5 * I, zs, None), (zb, zs - 0.5 * I, t)):       # the rim, then the bowl's walls
+        u0, u1, v0, v1 = (r0, r1, rv0, rv1) if e is None else (h0 - e, h1 + e, bv0 - e, bv1 + e)
+        vb(SP, u0, h0, v0, v1, zz0, zz1); vb(SP, h1, u1, v0, v1, zz0, zz1)
+        vb(SP, h0, h1, v0, bv0, zz0, zz1); vb(SP, h0, h1, bv1, v1, zz0, zz1)
+    vb(SP, h0 - t, h1 + t, bv0 - t, bv1 + t, zb - t, zb)
+    dv, zd = rv0 + DRV, zs - SH
+    vc(SP, m, dv, zd, zb - t, 1.3 * I)
+    vc("Stainless", m, dv, zb, zb + 0.05 * I, 0.8 * I)                          # drain
+    vb("Black Metal", m - 0.5 * I, m + 0.5 * I, bv1 - 0.03 * I, bv1, zs - 1.6 * I, zs - 1.35 * I)   # overflow slot
+    # one drain: tailpiece and P-trap in the middle, then across to the stub in the wall (y 26.63 off the build photos)
+    us = m + (P(m, 0)[1] - it["drain_y"]) if "drain_y" in it else m
+    vc("Stainless", m, dv, zd - 3 * I, zd, 0.75 * I)
+    vb("Stainless", m - 0.75 * I, m + 0.75 * I, dv - 3 * I, dv + 0.75 * I, zd - 4.5 * I, zd - 3 * I)
+    vc("Stainless", m, dv - 2.25 * I, zd - 4.5 * I, zd - 1.5 * I, 0.75 * I)
+    ua, ub = sorted((m, us))
+    vb("Stainless", ua - 0.75 * I, ub + 0.75 * I, dv - 4.5 * I, dv - 3 * I, zd - 1.5 * I, zd)
+    vb("Stainless", us - 0.75 * I, us + 0.75 * I, CT, dv - 4.5 * I, zd - 1.5 * I, zd)
+    zs_ = DZ + 2.5 * I                                                        # stops just over the shelf
+    for hc in sinks:
+        for su in (hc - 4 * I, hc + 4 * I):                                   # each faucet has its own hot and cold
             vb("Stainless", su - 0.35 * I, su + 0.35 * I, CT, 2.75 * I, zs_, zs_ + 0.7 * I)
-            vc("Stainless", su, 2.5 * I, zs_ + 0.7 * I, ZC, 0.2 * I)
+            vc("Stainless", su, 2.5 * I, zs_ + 0.7 * I, zs, 0.2 * I)
             vb("Plastic Grey", su - 0.4 * I, su + 0.4 * I, 2.75 * I, 3.4 * I, zs_ - 0.1 * I, zs_ + 0.8 * I)
         # single hole faucet, brushed nickel (owner 12/1/2026; faucets are not included, model ASSUMED)
         fu, fv, FN = hc, 1.8 * I, "Bath Nickel"
@@ -6194,17 +6212,19 @@ def vanity_info(it):
     if it.get("style") == "carla":
         fin_ = it.get("color_name", "painted") if it.get("finish") == "paint" else "White Oak"
         frm_ = "brass" if (it.get("mirror") or {}).get("frame") == "brass" else "black"
-        return dict(model=f"Moreno Bath Carla 72 in freestanding double vanity shape, {fin_} finish, reinforced acrylic double sink top (SKU CARLA-72D)",
+        return dict(model=f"Moreno Bath Carla 72 in freestanding double vanity shape, {fin_} finish, with one Kohler Verticyl K-8192 basin and two faucets",
                     price=PRICE_PRIVATE,
-                    links=[["Moreno Bath Carla 72 in", "https://morenobath.com/carla-72-freestanding-bathroom-vanity-with-double-sink/"],
+                    links=[["Kohler Verticyl 42 1/2 in basin, K-8192", "https://www.kohler.com/en/products/bathroom-sinks/shop-bathroom-sinks/verticyl-42-1-2-rectangular-undermount-bathroom-sink-8192"],
+                           ["Moreno Bath Carla 72 in", "https://morenobath.com/carla-72-freestanding-bathroom-vanity-with-double-sink/"],
                            ["Carla spec sheets (Google Drive)", "https://drive.google.com/file/d/1zabO5GkgqbsYFhSRFyPyCq2aMOTR1Tgt/view"]],
                     specs=[["Size", "71 in wide, 19 3/4 in deep, 35 1/2 in to the top of the counter"],
-                           ["Build", "two 36 in bases (Carla 36L and 36R, each 894 x 495 x 850 mm) under one 72 in top; 338 lb"],
-                           ["Each base, outside in", "three drawers (320 mm wide, the bottom one double height), then two Shaker doors (284 mm wide) over a wide drawer (570 mm)" + (" level with the bottom drawer beside it" if it.get("line_up") else "")],
+                           ["Build", "one cabinet the size of two Carla 36 in bases (each 894 x 495 x 850 mm) with an open sink bay in the middle, under one white stone top (ASSUMED)"],
+                           ["Each half, outside in", "three drawers (320 mm wide, the bottom one double height), then two Shaker doors (284 mm wide) over a wide drawer (570 mm)" + (" level with the bottom drawer beside it" if it.get("line_up") else "")],
                            ["Fronts", f"flat slab drawers and Shaker doors, {fin_}, on a recessed toe kick plinth 120 mm high (the Carla itself has slab doors; owner 12/26/2026)"],
-                           ["Sinks", "two rectangular acrylic bowls about 28 3/4 in apart, centre to centre (from the listing photo; bowl size ASSUMED)"],
+                           ["Basin", "one Kohler Verticyl K-8192, white vitreous china, undermount: 42 7/16 x 15 1/16 in over the rim, bowl 39 11/16 x 12 5/16 x 5 11/16 in deep, one centre drain, overflow (Kohler spec sheet)"],
+                           ["Faucets", "two, about 28 5/8 in apart, one under each mirror; the basin has no faucet holes, so they go through the counter behind it"],
                            ["Pulls", f"Amerock Renown, {PULL_FIN}, in place of the matte black bars it ships with, 128 mm ({RENOWN[128][4]}) hole spacing, a size down (owner 12/26/2026). Any front drilled for a 256 mm (10 1/16 in) bar needs that spacing checked against the Renown sizes before ordering"],
-                           ["Not included", f"faucets, drains, mirrors (brushed nickel single hole faucets and {frm_} framed mirrors shown, ASSUMED)"]],
+                           ["Not included", f"the faucets, drain and mirrors (brushed nickel single hole faucets and {frm_} framed mirrors shown, ASSUMED)"]],
                     notes=list(it.get("notes", [])))
     secs, wid = it["sections"], it["widths_in"]
     W = sum(wid)
