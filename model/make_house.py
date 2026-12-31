@@ -1174,7 +1174,7 @@ def med_wall_split():
                     t = (lambda y: w1) if w1 is not None else top
                     out.append(["x", s[1], [rnd(c) for p in ((x0, y0, w0), (x1, y0, w0), (x1, y1, w0), (x0, y1, w0), (x0, y0, t(y0)), (x1, y0, t(y0)),
                                                              (x1, y1, t(y1)), (x0, y1, t(y1))) for c in p], faces])
-                D = "Drywall"
+                D = pm or "Drywall"            # the cut edges take the paint too: edge on, white ones showed as pale lines up the wall
                 if pm:
                     m[3 if sg > 0 else 5] = pm
                 piece(X0, X1, Y0, a, q[0][2], None, [m[0], m[1], m[2], m[3], D, m[5]])
