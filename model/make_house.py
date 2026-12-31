@@ -6491,7 +6491,18 @@ for pk, pt in C.get("room_paint", {}).items():
             fr_ = (f, 0, 0, 1, sg, 0) if ax == "x" else (0, f, 1, 0, 0, sg)
             hl_ = [[h[2], h[3], h[4], min(h[5], max(_ptop(ax, f, a0), _ptop(ax, f, a1)) + 0.1)] for h in pt.get("holes", []) if h[0] == ax and abs(h[1] - f) < 1e-3]
             md_ = 0.0008 if any(abs(c_[1] - f) < 0.004 and c_[2] == sg and c_[0] == ax for c_ in MED_CUTS) else 0.0     # a hair more off a wall with a hole in it: its back can be seen now
-            panel(pm, fr_, 0.002 + md_, 0.0045 + md_, z0_, [[a0, _ptop(ax, f, a0), a1, _ptop(ax, f, a1)]], hl_)
+            if md_:
+                # its pieces lap 1/4 in where they meet beside a cabinet's hole: edge to edge they left hairlines up the wall
+                t_ = _ptop(ax, f, a0)
+                assert t_ == _ptop(ax, f, a1), "a medicine cabinet's wall needs a level top"
+                cb_ = [a0] + [c for h in sorted(hl_) for c in h[:2]] + [a1]
+                for k in range(0, len(cb_), 2):
+                    panel(pm, fr_, 0.002 + md_, 0.0045 + md_, z0_, [[cb_[k], t_, cb_[k + 1], t_]], [])
+                for h in hl_:
+                    for w0, w1 in ((z0_, h[2]), (h[3], t_)):
+                        panel(pm, fr_, 0.002 + md_, 0.0045 + md_, w0, [[h[0] - 0.02, w1, h[1] + 0.02, w1]], [])
+                continue
+            panel(pm, fr_, 0.002, 0.0045, z0_, [[a0, _ptop(ax, f, a0), a1, _ptop(ax, f, a1)]], hl_)
         continue
     top = pt.get("slope")                                                              # [y, z, rise per ft]: a sloped ceiling (hall bath)
 
@@ -6519,6 +6530,8 @@ for pk, pt in C.get("room_paint", {}).items():
             piece(cuts[i], cuts[i + 1], pz0)
         for h in holes:
             b0, b1 = max(a0, h[2] - 0.01), min(a1, h[3] + 0.01)
+            if md_:                                                                     # lapped, as for the panel skins above
+                b0, b1 = b0 - 0.02, b1 + 0.02
             piece(b0, b1, h[5] + 0.01)                                                  # over each opening
             if h[4] > pz0 + 0.02:                                                       # under a window or a flush panel
                 _hb(pm, W_, b0, b1, 0.0003 + md_, 0.0029 + md_, pz0, h[4] - 0.01)
