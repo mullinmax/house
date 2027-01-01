@@ -1793,12 +1793,13 @@ vrun("vent_main", [[VT_XE, VT_Y, vt_z(VT_XE)], [VT_XJ, VT_Y, vt_z(VT_XJ)], [VT_X
       "Layout for the plumber to confirm: sizes, supports, and whether the inspector is happy with a wall outlet under the 12 in roof overhang. The code allows it only where the overhang has no soffit vents, which is how the solid roof panels are drawn."])
 MED_M = [i_ for i_ in CFG["furnishings"]["items"] if i_.get("type") == "medicine_cabinet" and i_.get("vanity") == "vanity1" and not i_.get("removed")]
 VM_REC = any(i_.get("mount") != "surface" for i_ in MED_M)      # recessed cabinets in the way (owner 12/31/2026): jog over between them below the outlets
-VM_J = 26.1
-vrun("vent_master", ([[31.3, 26.63, 0], [31.3, 26.63, 2.45], [31.3, VM_J, 2.98], [31.4, VM_J, 8.3], [31.4, WALL_B, 8.4]] if VM_REC else
+VM_J = 26.1 if len(MED_M) > 1 else 28.42             # a single wide one: round its south side, in the stud bay past its header
+VM_Z = 2.45 if len(MED_M) > 1 else 2.0
+vrun("vent_master", ([[31.3, 26.63, 0], [31.3, 26.63, VM_Z], [31.3, VM_J, round(VM_Z + abs(VM_J - 26.63), 3)], [31.4, VM_J, 8.3], [31.4, WALL_B, 8.4]] if VM_REC else
                      [[31.3, 26.63, 0], [31.3, 26.63, 8.3], [31.3, WALL_B, 8.4]]) + [[VT_XE, WALL_B, 8.42], [VT_XE, WALL_B, 9.15]], "Master bath vent",
      model="2 in PVC", in_wall=True,
      specs=[["Serves", "Both sinks, the toilet and the shower, through the sink drain"], ["Stub", VT_STUB],
-            ["Route", "Up the wall behind the vanity, " + ("over to the gap between the medicine cabinets, up, " if VM_REC else "") + "north inside the wall above door height, into the laundry's south wall, then through the truss space to the attic"]],
+            ["Route", "Up the wall behind the vanity, " + (("over to the gap between the medicine cabinets, up, " if len(MED_M) > 1 else "round the south side of the medicine cabinet, up, ") if VM_REC else "") + "north inside the wall above door height, into the laundry's south wall, then through the truss space to the attic"]],
      notes=["It cannot go straight up: a floor truss sits right on top of the vanity wall.", "The level part passes through studs near the top of the 2x6 wall: a 2 3/8 in pipe is 43 percent of the stud. Fine in a wall that carries no load; the framer should confirm or add stud shoes.",
             "ASSUMED: the toilet and shower are vented by the sink's pipe, as the drains in the gravel photo suggest. The plumber confirms."])
 VM_Y = 17.5                                        # up through the deck just south of the supply trunk and the return on it
