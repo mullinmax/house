@@ -701,8 +701,9 @@ const BUILD = {
     box(g, L, 0.75, d, wht, 0, 0.375, d / 2);                                                      // shelf
     box(g, L, h - 0.75, 0.75, wht, 0, 0.75 + (h - 0.75) / 2, d - 0.375);                           // upstand at the front edge: hides the strip from below
     box(g, L, 0.75, 0.75, wht, 0, -0.375, 0.375);                                                  // cleat under the shelf, on the wall
-    const ch = new THREE.Group(); ch.position.set(0, 0.75 + 0.3, 0.42); ch.rotation.x = Math.PI / 4; g.add(ch);
-    box(ch, L - 1, 0.12, 0.6, led, 0, 0, 0);                                                       // strip in its corner channel, aimed up and out at 45 degrees
+    const st = it.strip || { len: L - 1, out: 0.42, tilt: 45, w: 0.6 };                                // strip: its length, distance off the wall and tilt from straight up toward the room
+    const ch = new THREE.Group(); ch.position.set(0, 0.75 + 0.3, st.out); ch.rotation.x = THREE.MathUtils.degToRad(st.tilt); g.add(ch);
+    box(ch, st.len, 0.12, st.w, led, 0, 0, 0);                                                     // in a corner channel aimed up and out at 45 degrees, unless the item says otherwise
     return g;
   },
   closet_light(s) {                // slim enclosed LED bar on the wall over a closet door: white base, opal lens over its front, top and bottom

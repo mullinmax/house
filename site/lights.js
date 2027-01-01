@@ -571,9 +571,11 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         // off a little above level (the shader's cove type), so it washes the wall above and the whole sloped ceiling and
         // nothing below the ledge. The old one was a flat source tipped mostly up with no cut off: it lit the far wall
         // below its own height and little of the slope (owner, 11/30/2026: the light did not come out as expected).
-        const dir = new THREE.Vector3(0, 1, 0).add(fr).normalize();
+        // (strip: one that is shorter than its ledge, off the wall and tipped further into the room, in inches and degrees)
+        const st = it.strip || { len: it.size[0], out: 0.02 / F * 12, tilt: 45, w: 0.02 / F * 12 }, ta = THREE.MathUtils.degToRad(st.tilt);
+        const dir = new THREE.Vector3(0, Math.cos(ta), 0).addScaledVector(fr, Math.sin(ta));
         const u = new THREE.Vector3(0, 1, 0).cross(fr).normalize();
-        addLight({ id: it.id, kind: 'cove', type: 'rect', pos: P(x, y, z + 0.1).addScaledVector(fr, 0.02), dir, u, half: [it.size[0] / 24 * F, 0.01], lm: it.lumens || 2200, color: 0xffd2a6,
+        addLight({ id: it.id, kind: 'cove', type: 'rect', pos: P(x, y, z + 0.1).addScaledVector(fr, st.out / 12 * F), dir, u, half: [st.len / 24 * F, st.w / 24 * F], lm: it.lumens || 2200, color: 0xffd2a6,
           zone: zoneOf(Z, x + fr.x * 1.5, y + fr.z * 1.5, z), key: k, room: k, label: `${k} lights`, set: it.light_set, setLabel: it.light_set_label });
       } else if (it.builder === 'strip_light') {
         addLight({ id: it.id, kind: 'under cabinet', type: 'rect', pos: P(x, y, z - 0.02), dir: new THREE.Vector3(0, -1, 0), u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, 0.025],
