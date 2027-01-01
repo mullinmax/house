@@ -2302,14 +2302,15 @@ light("cove_living_clerestory", "Ceiling cove, living room clerestory wall", "Li
       "Slim painted wood ledge just under the clerestory sills, CRI 95 LED strip in a corner channel aimed up and north", _cove_specs + [_cove_profile, ["Height", "Top at 15 ft 4 in, 8 in under the 16 ft window sills"]],
       ["Washes the high side of the slope back toward the north wall run."], glow=[[20.5, 34.1, 15.6], [27.3, 34.1, 15.6]], lm=1000, links=[YUJI, LM052])
 
-# Front hall: the same ledge along the west wall, level with the living room's (owner, 1/1/2027: light the ceiling and bounce the light
-# down, with nothing hanging in front of the high window). It replaces the ceiling wafer, on the same switch.
-light("cove_front_hall", "Ceiling uplight, front hall", "Hall", "cove", [140, 1.5, 3.5], [built_face(12.122, "x", 28.0), 28.74, 14.875], 90,
-      "Slim painted wood ledge, open on top, CRI 95 LED strip in a corner channel aimed up at the ceiling",
-      _cove_specs[:1] + [["Driver", "BTF-Lighting LM052 Zigbee"], ["Length", "About 11 ft 8 in, end to end on the west wall"], _cove_profile, ["Height", "Top at 15 ft, 8 in under the window sill; the ceiling is 16 to 20 ft here"],
-       ["Light", "About 3,800 lm (325 lm a foot), all of it aimed up (ASSUMED, to be checked with a lighting calculation)"]],
-      ["The owner's ask (1/1/2027): wash the ceiling and let it bounce the light down, and keep the high window clear. Same ledge as the two in the living room. Product, spot and output ASSUMED.",
-       "On the wall that backs on to the attic, so the wiring and the driver can be reached from there."], glow=[[12.6, 26.0, 15.4], [12.6, 31.5, 15.4]], lm=900, links=[YUJI, LM052], lumens=3800)
+# Front hall: the same ledge on the short south wall, just under the high window and level with the living room's on that wall (owner,
+# 1/1/2027: light the ceiling and bounce the light down, nothing in front of the window, on the short wall rather than the long west
+# one). It replaces the ceiling wafer, on the same switch.
+light("cove_front_hall", "Ceiling uplight, front hall", "Hall", "cove", [49, 1.5, 3.5], [14.248, 34.616, 15.208], 0,
+      "Slim painted wood ledge just under the high window, CRI 95 LED strip in a corner channel aimed up and north at the ceiling",
+      _cove_specs[:1] + [["Driver", "BTF-Lighting LM052 Zigbee"], ["Length", "About 4 ft 1 in, side to side on the south wall"], _cove_profile, ["Height", "Top at 15 ft 4 in, 4 in under the window; the ceiling is 16 to 20 ft here"],
+       ["Light", "About 1,800 lm, a bright strip at 440 lm a foot, all of it aimed up (ASSUMED, to be checked with a lighting calculation)"]],
+      ["The owner's ask (1/1/2027): wash the ceiling and let it bounce the light down, and keep the high window clear. Same ledge as the two in the living room. Product and output ASSUMED."],
+      glow=[[14.25, 34.1, 15.6]], lm=900, links=[YUJI, LM052], lumens=1800)
 
 # kitchen task strip under the fridge wall uppers
 light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_light", [54.4, 0.5, 0.7], [9.225, 35.96, 4.56], 180,
