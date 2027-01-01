@@ -701,10 +701,13 @@ const BUILD = {
     box(g, L, 0.75, d, wht, 0, 0.375, d / 2);                                                      // shelf
     box(g, L, h - 0.75, 0.75, wht, 0, 0.75 + (h - 0.75) / 2, d - 0.375);                           // upstand at the front edge: hides the strip from below
     box(g, L, 0.75, 0.75, wht, 0, -0.375, 0.375);                                                  // cleat under the shelf, on the wall
-    if (it.bar) {                  // a lensed LED bar on the shelf instead of the strip, tipped from straight up toward the room
-      const b = new THREE.Group(); b.position.set(0, 1.5, it.bar.out); b.rotation.x = THREE.MathUtils.degToRad(it.bar.tilt); g.add(b);
-      box(b, it.bar.len, 1, 1, mat('light bar body', 0x9fa3a6, 0.45, 0.6), 0, 0, 0);
-      box(b, it.bar.len - 0.3, 0.12, 0.8, led, 0, 0.53, 0);
+    if (it.bar) {                  // lensed LED bars end to end on the shelf instead of the strip, each tipped its own way from straight up toward the room
+      const n = it.bar.tilts.length, body = mat('light bar body', 0x9fa3a6, 0.45, 0.6);
+      it.bar.tilts.forEach((tilt, i) => {
+        const b = new THREE.Group(); b.position.set((i - (n - 1) / 2) * it.bar.pitch, 1.5, it.bar.out); b.rotation.x = THREE.MathUtils.degToRad(tilt); g.add(b);
+        box(b, it.bar.len, 0.87, 0.87, body, 0, 0, 0);
+        box(b, it.bar.len - 0.3, 0.1, 0.7, led, 0, 0.46, 0);
+      });
       return g;
     }
     const ch = new THREE.Group(); ch.position.set(0, 0.75 + 0.3, 0.42); ch.rotation.x = Math.PI / 4; g.add(ch);

@@ -567,12 +567,17 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         addLight({ id: it.id, kind: 'panel', type: 'rect', pos: c, dir: fr, u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, it.size[1] / 24 * F],
           lm: /key/.test(it.id) ? 1400 : 700, color: 0xfff0e0, zone: zoneOf(Z, x, y, 5), key: k, room: k, label: `${k} lights`, set: it.light_set, setLabel: it.light_set_label });
       } else if (it.builder === 'cove' && it.bar) {
-        // A lensed bar: a soft edged beam at the ceiling instead of a strip's light in every direction, so the walls beside
-        // it stay quiet. reach = half angle where the beam ends. pack() takes a cone's lumens over half its angle; this beam
-        // fades all the way from its middle, so they are spread over what it really covers.
-        const a = THREE.MathUtils.degToRad(it.bar.reach), t = THREE.MathUtils.degToRad(it.bar.tilt), sp = 2 * (1 - Math.cos(a / 2)) / (1 - Math.cos(a));
-        addLight({ id: it.id, kind: 'cove', type: 'spot', pos: P(x, y, z + 0.16).addScaledVector(fr, it.bar.out / 12 * F), dir: new THREE.Vector3(0, Math.cos(t), 0).addScaledVector(fr, Math.sin(t)),
-          angle: it.bar.reach, inner: 1, lm: it.lumens * sp, color: 0xffd2a6, zone: zoneOf(Z, x + fr.x * 1.5, y + fr.z * 1.5, z), key: k, room: k, label: `${k} lights`, set: it.light_set, setLabel: it.light_set_label });
+        // Lensed bars: each a soft edged beam at the ceiling instead of a strip's light in every direction, so the walls
+        // beside it stay quiet. reach = half angle where the beam ends. pack() takes a cone's lumens over half its angle; this
+        // beam fades all the way from its middle, so they are spread over what it really covers.
+        const a = THREE.MathUtils.degToRad(it.bar.reach), n = it.bar.tilts.length, sp = 2 * (1 - Math.cos(a / 2)) / (1 - Math.cos(a)) / n;
+        const along = new THREE.Vector3(fr.z, 0, -fr.x);
+        it.bar.tilts.forEach((tilt, i) => {
+          const t = THREE.MathUtils.degToRad(tilt);
+          addLight({ id: it.id, kind: 'cove', type: 'spot', pos: P(x, y, z + 0.16).addScaledVector(fr, it.bar.out / 12 * F).addScaledVector(along, (i - (n - 1) / 2) * it.bar.pitch / 12 * F),
+            dir: new THREE.Vector3(0, Math.cos(t), 0).addScaledVector(fr, Math.sin(t)),
+            angle: it.bar.reach, inner: 1, lm: it.lumens * sp, color: 0xffd2a6, zone: zoneOf(Z, x + fr.x * 1.5, y + fr.z * 1.5, z), key: k, room: k, label: `${k} lights`, set: it.light_set, setLabel: it.light_set_label });
+        });
       } else if (it.builder === 'cove') {
         // The strip sits in the corner of a slim ledge, aimed up and out at 45 degrees; the ledge's upstand cuts the light
         // off a little above level (the shader's cove type), so it washes the wall above and the whole sloped ceiling and

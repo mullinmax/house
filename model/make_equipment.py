@@ -2306,14 +2306,14 @@ light("cove_living_clerestory", "Ceiling cove, living room clerestory wall", "Li
 # ceiling and bounce the light down, nothing in front of the window, on the short wall, and low so it lights the whole ceiling evenly
 # and some of the walls). Its cable comes out just over the opening's header and the 9 ft plates, which are solid. It replaces the ceiling wafer, on the same switch.
 light("cove_front_hall", "Ceiling uplight, front hall", "Hall", "cove", [49, 2.5, 5.5], [14.248, 34.616, 9.208], 0,
-      "Lensed LED light bar (a linear wall grazer, about a 55 degree beam) on a painted wood ledge over the opening to the kitchen, aimed north at the ceiling",
-      [["Light", "About 1,200 lm, 2700 to 3000 K, CRI 90 (ASSUMED, product not picked)"], ["Bar", "18 in long, in the middle of the ledge, 2 1/4 in off the wall, tipped 38 degrees from straight up toward the north"],
+      "Two lensed 24 V LED bars with a 30 degree beam on a painted wood ledge over the opening to the kitchen, aimed north at the ceiling",
+      [["Light", "Design basis JESCO DL-FLEX2-BEAM-3030, 3000 K, CRI 90+, 30 x 30 degree lens on every LED; two 12 in lengths, about 1,200 lm and 12 W together (not bought yet)"], ["Aim", "Each in its own channel on adjustable brackets: one tipped 55 degrees from straight up for the far end, one 20 degrees for the near end; set the final aim by eye"],
        ["Ledge", "4 ft 1 in, side to side on the south wall; 5 1/2 in deep, 2 1/2 in tall (ASSUMED build)"], ["Height", "Top at 9 ft 5 in, as low as it goes without drilling the header over the opening; the ceiling is 16 to 20 ft here"],
-       ["Driver", "Pick a 24 V bar, so the same Zigbee strip controller as the other ledges can dim it"]],
+       ["Driver", "24 V DC supply, 20 W or more, and the same Zigbee strip controller as the other ledges"]],
       ["The owner's ask (1/1/2027): wash the ceiling and let it bounce the light down, keep the high window clear, and no hot spots on the walls beside the light.",
-       "Why a lens: a plain LED strip throws light in every direction, so it burned bright patches on the walls next to it. By a simple calculation this beam's brightest wall spot is about a thirtieth of the full length strip's, with about twice the light on the ceiling.",
+       "Why a lens: a plain LED strip throws light in every direction, so it burned bright patches on the walls next to it. The lens has to be on each LED: a channel with a long lens strip only narrows the beam one way and still burns the side walls.",
        "Glare: the front lip hides the bar's lens from any eye below about 9 1/2 ft, so nobody walking through sees it, only the lit walls and ceiling."],
-      glow=[[14.25, 34.1, 9.6]], lm=900, lumens=1200, bar=dict(len=18, out=2.25, tilt=38, reach=46))
+      glow=[[14.25, 34.1, 9.6]], lm=900, lumens=1200, bar=dict(len=12, pitch=14, out=2.25, tilts=[55, 20], reach=24))
 
 # kitchen task strip under the fridge wall uppers
 light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_light", [54.4, 0.5, 0.7], [9.225, 35.96, 4.56], 180,
