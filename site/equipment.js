@@ -1045,7 +1045,7 @@ const BUILD = {
     cyl(g, r, h - 0.9, tankGrey(), 0, 0.6 + (h - 0.9) / 2, cz, 'y', 48);                      // tank and heat pump jacket
     cyl(g, r - 2.2, 0.3, blackMolded(), 0, h - 0.15, cz, 'y', 40);                            // top air intake
     cyl(g, r + 0.06, 0.3, seam(), 0, split, cz, 'y', 48);                                     // joint between the tank and the heat pump section
-    cyl(g, r + 0.06, 1.2, mat('tank base ring', 0x55585a, 0.6, 0.3), 0, 1.2, cz, 'y', 48);
+    cyl(g, r + 0.06, 1.3, mat('tank base ring', 0x55585a, 0.6, 0.3), 0, 1.2, cz, 'y', 48);
     wrap(g, r + 0.1, 5.2, 8, screenMat('hpwh panel', 128, 192, drawHeaterPanel, 0.6, 0.2), 0, h - 7.5, cz, 0);
     wrap(g, r + 0.1, 9.5, 9.5, printMat('hpwh fan', 128, 128, drawFan, 0.6, 0.2), 0, h - 7.5, cz, 0.95);
     wrap(g, r + 0.12, 2.8, 2.8, labelMat('rheem badge', 128, 128, roundBadge('#c8102e', '#fff', 'Rheem', 'italic bold 34px Georgia, serif')), 0, split - 4, cz, 0, 6);
@@ -1066,7 +1066,7 @@ const BUILD = {
     cyl(g, r + 2, 2, galv(), 0, 1, cz, 'y', 40);                                             // round drain pan
     cyl(g, r, h - 0.9, mat('tank white', 0xe9e8e3, 0.55, 0.05), 0, 0.6 + (h - 0.9) / 2, cz, 'y', 48);
     cyl(g, r - 0.4, 0.4, mat('tank top', 0xd9d8d3, 0.6, 0.05), 0, h - 0.1, cz, 'y', 40);
-    cyl(g, r + 0.06, 1.2, mat('tank base ring', 0x55585a, 0.6, 0.3), 0, 1.2, cz, 'y', 48);
+    cyl(g, r + 0.06, 1.3, mat('tank base ring', 0x55585a, 0.6, 0.3), 0, 1.2, cz, 'y', 48);
     for (const y of [15, 42]) wrap(g, r + 0.08, 5.6, 7.6, mat('tank cover', 0xb9bab6, 0.5, 0.3), 0, y, cz, 0);   // element covers (not wired)
     wrap(g, r + 0.12, 2.8, 2.8, labelMat('rheem badge', 128, 128, roundBadge('#c8102e', '#fff', 'Rheem', 'italic bold 34px Georgia, serif')), 0, h - 10, cz, 0, 6);
     cyl(g, 0.5, 2.6, brass(), -(r + 1.0), 5.4, cz - 4.8, 'x', 12);                           // drain port, tee to the desuperheater supply

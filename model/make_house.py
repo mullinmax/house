@@ -1128,6 +1128,72 @@ for it_ in (FU.get("items", []) if FU.get("enabled") else []):
             NICHE_CUTS.append((_f[0], _f[1], _f[3], _back, _n["z0"], _n["z0"] + _n["h"], bool(_n.get("lower_slope")), "cut_in" in _n))
 
 
+# Recessed medicine cabinets (owner, 12/31/2026), furnishings items of type "medicine_cabinet": each opens a hole in the wall it
+# hangs in, through the drywall, the paint skin and the studs. at = its centre along the wall, back = the finished wall face.
+# MED_CUTS: (wall axis, face, side, along0, along1, z0, z1, how deep). MED_VANITIES: vanities that lose their mirror to one.
+MED_CUTS, MED_VANITIES = [], set()
+for it_ in (FU.get("items", []) if FU.get("enabled") else []):
+    if it_.get("type") == "medicine_cabinet" and not it_.get("removed"):
+        if it_["facing"] not in (90, 270):
+            raise SystemExit(f"{it_['id']}: medicine cabinets are only cut into walls running north to south so far")
+        MED_VANITIES.add(it_.get("vanity"))
+        if it_.get("mount") == "surface":                    # hung on the wall: nothing to cut
+            continue
+        _hw, _hh = it_["hole_w_in"] / 24, it_["hole_h_in"] / 24
+        _zc = (it_["bottom_in"] + it_["h_in"] / 2) / 12
+        MED_CUTS.append(("x", it_["back"], 1 if it_["facing"] == 90 else -1, it_["at"] - _hw, it_["at"] + _hw, _zc - _hh, _zc + _hh, it_["recess_in"] / 12))
+
+
+def med_wall_split():
+    """cut the holes for the recessed medicine cabinets out of the finished walls, each face keeping its own colour"""
+    for (_ax, f, sg, a, b, z0, z1, d) in MED_CUTS:
+        hit = 0
+        # the drywall right behind the paint skin takes its colour, so no pale hairline shows where the skin's pieces meet
+        pm = next(("Wall Paint " + k for k, pt in C.get("room_paint", {}).items() for fc_ in pt["faces"]
+                   if fc_[0] == _ax and fc_[2] == sg and abs(fc_[1] - f) < 0.004 and fc_[3] < a and fc_[4] > b), None)
+        for r in RECS:
+            if r["kind"] != "wall" or r["layer"] != "interior":
+                continue
+            out = []
+            for s in r["parts"]:
+                if s[0] == "x":
+                    q = [s[2][i * 3:i * 3 + 3] for i in range(8)]
+                    m = list(s[3]) if len(s) > 3 and s[3] else [s[1]] * 6
+                elif s[0] == "b":
+                    x0, x1, y0, y1, w0, w1 = s[2:8]
+                    q = [[x0, y0, w0], [x1, y0, w0], [x1, y1, w0], [x0, y1, w0], [x0, y0, w1], [x1, y0, w1], [x1, y1, w1], [x0, y1, w1]]
+                    m = [s[1]] * 6
+                else:
+                    out.append(s)
+                    continue
+                X0, X1, Y0, Y1 = q[0][0], q[1][0], q[0][1], q[3][1]
+                if abs((X1 if sg > 0 else X0) - f) > 0.004 or X1 - X0 < d or Y0 > a or Y1 < b or q[0][2] > z0 or min(p[2] for p in q[4:]) < z1:
+                    out.append(s)
+                    continue
+                hit += 1
+                top = lambda y: q[4][2] + (q[7][2] - q[4][2]) * (y - Y0) / (Y1 - Y0)
+                xb = f - sg * (d + 0.01)                      # the back of the hole, just behind the cabinet
+
+                def piece(x0, x1, y0, y1, w0, w1, faces):
+                    t = (lambda y: w1) if w1 is not None else top
+                    out.append(["x", s[1], [rnd(c) for p in ((x0, y0, w0), (x1, y0, w0), (x1, y1, w0), (x0, y1, w0), (x0, y0, t(y0)), (x1, y0, t(y0)),
+                                                             (x1, y1, t(y1)), (x0, y1, t(y1))) for c in p], faces])
+                D = pm or "Drywall"            # the cut edges take the paint too: edge on, white ones showed as pale lines up the wall
+                if pm:
+                    m[3 if sg > 0 else 5] = pm
+                piece(X0, X1, Y0, a, q[0][2], None, [m[0], m[1], m[2], m[3], D, m[5]])
+                piece(X0, X1, b, Y1, q[0][2], None, [m[0], m[1], D, m[3], m[4], m[5]])
+                piece(X0, X1, a, b, q[0][2], z0, [m[0], D, None, m[3], None, m[5]])
+                piece(X0, X1, a, b, z1, None, [D, m[1], None, m[3], None, m[5]])
+                if sg > 0:
+                    piece(X0, xb, a, b, z0, z1, [None, None, None, D, None, m[5]])
+                else:
+                    piece(xb, X1, a, b, z0, z1, [None, None, None, m[3], None, D])
+            r["parts"] = out
+        if hit != 1:
+            raise SystemExit(f"medicine cabinet hole at x {f}, y {a:.2f} to {b:.2f} cut {hit} walls, not 1")
+
+
 def _niche_split(x0, x1, y0, y1, top):
     """the boxes of a wall piece with a niche cut out of its north face: (x0, x1, y0, y1, z0, z1 or None = top)"""
     for (nx0, nx1, ny, nb, nz0, nz1, low, _notch) in NICHE_CUTS:
@@ -1632,6 +1698,20 @@ if FR.get("enabled", True):
                 continue
             fbox("Lumber", alongx, max(nx0, a), min(nx1, b), v0, v1, nz0 - 0.1667 - SW, nz0 - 0.1667)
             fbox("Lumber", alongx, max(nx0, a), min(nx1, b), v0, v1, nz1 + 0.02, nz1 + 0.02 + 2 * SW)
+        # recessed medicine cabinets (owner, 12/31/2026): the studs in the way are cut, a flat 2x across under and over the hole
+        # from one full stud to the next, and a short upright at each side of it that has no stud there already
+        mcut = [c_ for c_ in MED_CUTS if not alongx and abs((t1 if c_[2] > 0 else t0) - c_[1]) < 0.06 and c_[3] < b and c_[4] > a]
+        mus = sorted({round(min(max(u, a), b - SW), 4) for u in us})
+        HG = 0.005                                        # hairline, so the lumber never lies in the faces of the hole
+        for (_ax, _f, _sg, m0, m1, mz0, mz1, _d) in mcut:
+            full = [u for u in mus if not any(c_[3] - 0.002 < u + SW and u < c_[4] + 0.002 for c_ in mcut)]
+            lo_ = max([u + SW for u in full if u + SW <= m0 + 0.001] or [a])
+            hi_ = min([u for u in full if u >= m1 - 0.001] or [b])
+            fbox("Lumber", alongx, lo_, hi_, v0, v1, mz0 - SW - HG, mz0 - HG)
+            fbox("Lumber", alongx, lo_, hi_, v0, v1, mz1 + HG, mz1 + HG + SW)
+            for q0, q1 in ((m0 - SW - HG, m0 - HG), (m1 + HG, m1 + SW + HG)):
+                if q0 > lo_ + 0.005 and q1 < hi_ - 0.005:
+                    fbox("Lumber", alongx, q0, q1, v0, v1, mz0 - HG, mz1 + HG)
         last, members = None, list(skip)
         for u in sorted(us):
             u = min(max(u, a), b - SW)
@@ -1640,7 +1720,11 @@ if FR.get("enabled", True):
             if any(s0 - 0.001 < u + SW and u < s1 + 0.001 for s0, s1 in skip):
                 continue
             nc = [c_ for c_ in ncut if c_[0] - 0.001 < u + SW and u < c_[1] + 0.001]
-            if nc and nc[0][7]:   # notched: full stud, only its back part through the niche
+            mc_ = [c_ for c_ in mcut if c_[3] - 0.002 < u + SW and u < c_[4] + 0.002]
+            if mc_:
+                fbox("Lumber", alongx, u, u + SW, v0, v1, SW, mc_[0][5] - SW - HG)
+                fbox("Lumber", alongx, u, u + SW, v0, v1, mc_[0][6] + SW + HG, ztop)
+            elif nc and nc[0][7]:   # notched: full stud, only its back part through the niche
                 fbox("Lumber", alongx, u, u + SW, v0, v1, SW, nc[0][4] - 0.004)          # hairline gaps: the wall body's
                 fbox("Lumber", alongx, u, u + SW, max(v0, nc[0][3] + 0.003), v1, nc[0][4] + 0.004, nc[0][5] - 0.004)   # split faces
                 fbox("Lumber", alongx, u, u + SW, v0, v1, nc[0][5] + 0.004, ztop)         # sit at the niche's z0 and z1
@@ -5913,7 +5997,7 @@ def web_vanity_carla(it):
             vb("Plastic Grey", su - 0.4 * I, su + 0.4 * I, 2.75 * I, 3.4 * I, zs_ - 0.1 * I, zs_ + 0.8 * I)
         kayra(P, it, hc, 1.8 * I, ZT)
     # black framed mirror(s): one over each sink, or one wide one when centre_in is set (not included: ASSUMED)
-    mr = it.get("mirror")
+    mr = None if it["id"] in MED_VANITIES else it.get("mirror")       # a recessed medicine cabinet hangs there instead
     if mr:
         mw, mh, mz = mr["w"], mr["h"], mr.get("bottom", 3.5)
         fm_ = "Bath Brass" if mr.get("frame") == "brass" else "Black Metal"       # brass framed mirrors in the master (owner 12/12/2026)
@@ -6089,7 +6173,7 @@ def web_vanity(it):
                     pull_on(P, PULL, pu, VD, zz1 - 5.0 * I, 128, vertical=True)
         u += w
     # mirror over the sink(s): thin frame, black or brass, square or with rounded corners
-    mr = it.get("mirror")
+    mr = None if it["id"] in MED_VANITIES else it.get("mirror")       # a recessed medicine cabinet hangs there instead
     if mr:
         mc = mr.get("center_in")
         mc = mc * I if mc is not None else (sum((h0 + h1) / 2 for h0, h1 in holes) / len(holes) if len(holes) == 1 else W / 2)
@@ -6249,6 +6333,98 @@ def web_wall_cabinet(it):
             pull_on(P, PULL, pu, VD, B + z0 + 4.5 * I, 128, vertical=True)   # same size as the vanity's
 
 
+def web_medicine_cabinet(it):
+    """Hung in (or with mount = "surface" on) the wall `back` (the finished face), centred on `at`, w_in x h_in from bottom_in up, 1 to 3 doors
+    side by side, the outside corners rounded to radius_in. Its box fills the hole
+    (hole_w_in x hole_h_in, recess_in deep, MED_CUTS); the framed mirror door stands proud_in off the wall. hinge = "left" | "right" as you face it."""
+    I = 1 / 12
+    back, fc, W, H = it["back"], it["facing"], it["w_in"] * I, it["h_in"] * I
+    B, D, PR = it["bottom_in"] * I, it["recess_in"] * I, it["proud_in"] * I
+    s0, s1 = it["at"] - W / 2, it["at"] + W / 2
+    FRM = {"brass": "Bath Brass", "black": "Black Metal", "nickel": "Bath Nickel"}[it.get("frame", "brass")]
+    IN_, r = "Bath Nickel", RECS[-1]
+    surf = it.get("mount") == "surface"
+    SO = D + 0.02 * I if surf else 0.0            # how far the whole cabinet stands off a recessed one's place
+    if not surf:
+        _c = next(c for c in MED_CUTS if abs(c[1] - back) < 1e-6 and abs((c[3] + c[4]) / 2 - it["at"]) < 1e-6)
+        r["hole"] = [rnd(v) for v in (*sorted((back, back - _c[2] * _c[7])), *_c[3:7])]     # plan box; make_wiring.py keeps cables out of it
+
+    def P(u, v):                                  # u from your left as you face it, v out from the wall
+        v += SO
+        return (back + v, s1 - u) if fc == 90 else (back - v, s0 + u)
+
+    def cb(mat, u0, u1, v0, v1, z0, z1):
+        a, b = P(u0, v0), P(u1, v1)
+        box(mat, a[0], b[0], a[1], b[1], B + z0, B + z1)
+
+    e, T = 0.1 * I, 0.08 * I                      # the box sits this far inside the hole; its sheet metal
+    u0, u1 = (W - it["hole_w_in"] * I) / 2 + e, (W + it["hole_w_in"] * I) / 2 - e
+    z0, z1 = (H - it["hole_h_in"] * I) / 2 + e, (H + it["hole_h_in"] * I) / 2 - e
+    LIP = 0.3 * I                                 # a thin flange on the wall hides the hole's edge
+    cb(IN_, u0, u0 + T, -D, LIP, z0, z1); cb(IN_, u1 - T, u1, -D, LIP, z0, z1)
+    cb(IN_, u0 + T, u1 - T, -D, LIP, z0, z0 + T); cb(IN_, u0 + T, u1 - T, -D, LIP, z1 - T, z1)
+    cb(IN_, u0 + T, u1 - T, -D, -D + T, z0 + T, z1 - T)
+    RD = it.get("radius_in", 0) * I               # rounded outside corners
+    FL = (0.8 if RD else 0.4) * I                 # flange, set in from the door's edge (and behind its rounded corners)
+    V0 = 0.12 * I                                 # clear of the paint skin
+    if surf:                                      # the box shows from the side: dark painted steel, as in the seller's picture
+        for a_, b_, c_, d_ in ((u0 - 0.1 * I, u0, z0 - 0.1 * I, z1 + 0.1 * I), (u1, u1 + 0.1 * I, z0 - 0.1 * I, z1 + 0.1 * I), (u0, u1, z0 - 0.1 * I, z0), (u0, u1, z1, z1 + 0.1 * I)):
+            cb("Black Metal", a_, b_, -D, V0, c_, d_)
+    cb(FRM, FL, u0, V0, LIP, FL, H - FL); cb(FRM, u1, W - FL, V0, LIP, FL, H - FL)
+    cb(FRM, u0, u1, V0, LIP, FL, z0); cb(FRM, u0, u1, V0, LIP, z1, H - FL)
+    n = it.get("shelves", 3)
+    for k in range(n):                            # glass shelves
+        z = z0 + (k + 1) * (z1 - z0) / (n + 1)
+        cb("Cabinet Glass", u0 + T, u1 - T, -D + 2.5 * T, -0.25 * I, z - 0.1 * I, z + 0.1 * I)
+    nd = it.get("doors", 1)                       # the wide sizes have two or three doors: the outer ones hinge on the outer edges
+    for k in range(1, nd):                        # the post the doors meet on
+        cb(IN_, k * W / nd - 0.5 * I, k * W / nd + 0.5 * I, -0.2 * I, LIP, z0 + T, z1 - T)
+    a0, a1, o1 = P(0, 0), P(1, 0), P(0, 1)
+    axv, outv = (a1[0] - a0[0], -(a1[1] - a0[1])), (o1[0] - a0[0], -(o1[1] - a0[1]))
+    sgn = 1 if axv[0] * outv[1] - axv[1] * outv[0] > 0 else -1
+
+    def panel(mat, d0, d1, e_, rl, rr, v0, v1):   # a door's outline set in by e_, its left and right corners rounded to rl and rr, pushed from v0 to v1
+        pts = []
+        for ue, sx, rad, sz, t0 in ((d1 - e_, 1, rr, 1, 0), (d0 + e_, -1, rl, 1, 90), (d0 + e_, -1, rl, -1, 180), (d1 - e_, 1, rr, -1, 270)):
+            rad = max(rad - e_, 0)
+            ze = H - e_ if sz > 0 else e_
+            for q in range(9 if rad else 1):
+                t = math.radians(t0 + q * 90 / 8)
+                pts.append((*P(ue - sx * rad + (rad * math.cos(t) if rad else 0), v0), B + ze - sz * rad + (rad * math.sin(t) if rad else 0)))
+        o, q_ = P(0, v0), P(0, v1)
+        prism(mat, pts if fc in (90, 180) else pts[::-1], (q_[0] - o[0], q_[1] - o[1], 0.0))
+
+    for k in range(nd):
+        left = k < nd - 1 if nd > 1 else it.get("hinge", "left") == "left"
+        d0 = k * W / nd + (0.04 * I if k else 0)
+        d1 = (k + 1) * W / nd - (0.04 * I if k < nd - 1 else 0)
+        rl, rr = RD if k == 0 else 0, RD if k == nd - 1 else 0
+        hx, hy = P(d0 if left else d1, PR)
+        o_ = op(r, f"{r['id']}.door" + (str(k + 1) if k else ""), "Medicine cabinet door", "swing", (hx, hy, 0), angle=(it.get("open_deg", 95) if left else -it.get("open_deg", 95)) * sgn)
+        with into(o_["parts"]):
+            VB, F = LIP + 0.05 * I, (0.35 if RD else 0.6) * I       # the frame's width
+            if RD:
+                panel(IN_, d0, d1, F, rl, rr, VB, VB + 0.1 * I)     # its back, plain: a mirror in here only picks up a dark probe
+                panel(FRM, d0, d1, 0, rl, rr, VB + 0.1 * I, PR - 0.06 * I)
+                panel("Vanity Mirror", d0, d1, F, rl, rr, PR - 0.06 * I, PR)
+                continue
+            cb(FRM, d0, d0 + F, VB, PR, 0, H); cb(FRM, d1 - F, d1, VB, PR, 0, H)
+            cb(FRM, d0 + F, d1 - F, VB, PR, 0, F); cb(FRM, d0 + F, d1 - F, VB, PR, H - F, H)
+            cb("Vanity Mirror", d0 + F, d1 - F, PR - 0.3 * I, PR - 0.08 * I, F, H - F)
+            cb(IN_, d0 + F, d1 - F, VB + 0.15 * I, PR - 0.3 * I, F, H - F)              # its back, plain
+
+
+def medicine_cabinet_info(it):
+    return dict(model=it["model"], links=it.get("links", []),
+                specs=[["Size", f"{it['w_in']:g} in wide, {it['h_in']:g} in high, {it['recess_in'] + it['proud_in']:g} in deep overall"],
+                       *([["Mounted", "On the wall, nothing to cut; screw it to studs or blocking"]] if it.get("mount") == "surface" else
+                         [["Hole in the wall", f"{it['hole_w_in']:g} in wide, {it['hole_h_in']:g} in high, {it['recess_in']:g} in deep"]]),
+                       ["Stands out", f"{it['proud_in'] + (it['recess_in'] if it.get('mount') == 'surface' else 0):g} in from the wall, door included"],
+                       ["Hung at", f"bottom {it['bottom_in']:g} in, top {it['bottom_in'] + it['h_in']:g} in off the floor"],
+                       ["Doors", {2: "two", 3: "three"}[it["doors"]] + ", the outer ones hinged on the outer edges"] if it.get("doors", 1) > 1 else ["Hinge", f"on the {it.get('hinge', 'left')} as you face it"]],
+                notes=list(it.get("notes", [])))
+
+
 def wall_cabinet_info(it):
     wo = it.get("finish") == "white_oak"
     return dict(model=f"Wall cabinet over the toilet, {'clear white oak like the trim' if wo else it.get('color_name', 'painted')}, two Shaker doors over an open shelf (style of the owner's photo)",
@@ -6274,9 +6450,9 @@ def vanity_info(it):
                            ["Fronts", f"flat slab drawers and Shaker doors, {fin_}, on a recessed toe kick plinth 120 mm high (the Carla itself has slab doors; owner 12/26/2026)"],
                            ["Basin", "one Kohler Verticyl K-8192, white vitreous china, undermount: 42 7/16 x 15 1/16 in over the rim, bowl 39 11/16 x 12 5/16 x 5 11/16 in deep, one centre drain, overflow (Kohler spec sheet)"],
                            *kayra_specs(it, 2),
-                           ["Faucet spots", "about 28 5/8 in apart, one under each mirror; the basin has no faucet holes, so they go through the counter behind it. The basin has one drain, so one of the two pop-up drains is a spare"],
+                           ["Faucet spots", "about 28 5/8 in apart; the basin has no faucet holes, so they go through the counter behind it. The basin has one drain, so one of the two pop-up drains is a spare"],
                            ["Pulls", f"Amerock Renown, {PULL_FIN}, in place of the matte black bars it ships with, 128 mm ({RENOWN[128][4]}) hole spacing, a size down (owner 12/26/2026). Any front drilled for a 256 mm (10 1/16 in) bar needs that spacing checked against the Renown sizes before ordering"],
-                           ["Not included", f"the faucets, drain and mirrors ({frm_} framed mirrors shown, ASSUMED)"]],
+                           ["Not included", "the faucets and drain" if it["id"] in MED_VANITIES else f"the faucets, drain and mirrors ({frm_} framed mirrors shown, ASSUMED)"]],
                     notes=list(it.get("notes", [])))
     secs, wid = it["sections"], it["widths_in"]
     W = sum(wid)
@@ -6387,6 +6563,9 @@ for pk, pt in C.get("room_paint", {}).items():
     rec(f"paint.{pk}", "wall", f"{pt.get('room', pk)} wall paint", "interior", room=pt.get("room"),
         info=dict(model=model, notes=[pt.get("note", "")]))
     pz0, pz1 = pt.get("z", [0.0, 9.0])
+    # the skin stops at the holes for recessed medicine cabinets, like at any other opening
+    pt = dict(pt, holes=list(pt.get("holes", [])) + [[c_[0], fc_[1], c_[3] - 0.008, c_[4] + 0.008, c_[5] - 0.008, c_[6] + 0.008] for c_ in MED_CUTS for fc_ in pt["faces"]
+                                                    if fc_[0] == c_[0] and fc_[2] == c_[2] and abs(fc_[1] - c_[1]) < 0.004 and fc_[3] < c_[3] and fc_[4] > c_[4]])
     if isinstance(pt.get("top"), str):
         # panel skins (master suite, owner 12/12/2026): one "w" panel per face, its top at the ceiling ("flat" = z[1], or
         # "north_roof" = just under the vaulted ceiling, so a sloped wall top follows the roof), openings cut as holes.
@@ -6400,6 +6579,18 @@ for pk, pt in C.get("room_paint", {}).items():
             z0_ = fc_[5] if len(fc_) > 5 else pz0
             fr_ = (f, 0, 0, 1, sg, 0) if ax == "x" else (0, f, 1, 0, 0, sg)
             hl_ = [[h[2], h[3], h[4], min(h[5], max(_ptop(ax, f, a0), _ptop(ax, f, a1)) + 0.1)] for h in pt.get("holes", []) if h[0] == ax and abs(h[1] - f) < 1e-3]
+            md_ = 0.0008 if any(abs(c_[1] - f) < 0.004 and c_[2] == sg and c_[0] == ax for c_ in MED_CUTS) else 0.0     # a hair more off a wall with a hole in it: its back can be seen now
+            if md_:
+                # its pieces lap 1/4 in where they meet beside a cabinet's hole: edge to edge they left hairlines up the wall
+                t_ = _ptop(ax, f, a0)
+                assert t_ == _ptop(ax, f, a1), "a medicine cabinet's wall needs a level top"
+                cb_ = [a0] + [c for h in sorted(hl_) for c in h[:2]] + [a1]
+                for k in range(0, len(cb_), 2):
+                    panel(pm, fr_, 0.002 + md_, 0.0045 + md_, z0_, [[cb_[k], t_, cb_[k + 1], t_]], [])
+                for h in hl_:
+                    for w0, w1 in ((z0_, h[2]), (h[3], t_)):
+                        panel(pm, fr_, 0.002 + md_, 0.0045 + md_, w0, [[h[0] - 0.02, w1, h[1] + 0.02, w1]], [])
+                continue
             panel(pm, fr_, 0.002, 0.0045, z0_, [[a0, _ptop(ax, f, a0), a1, _ptop(ax, f, a1)]], hl_)
         continue
     top = pt.get("slope")                                                              # [y, z, rise per ft]: a sloped ceiling (hall bath)
@@ -6411,6 +6602,7 @@ for pk, pt in C.get("room_paint", {}).items():
 
     for ax, f, sg, a0, a1 in pt["faces"]:
         W_ = (ax, f, sg)
+        md_ = 0.002 if any(abs(c_[1] - f) < 0.004 and c_[2] == sg and c_[0] == ax for c_ in MED_CUTS) else 0.0     # a hair more off a wall with a hole in it
         holes = sorted([h for h in pt.get("holes", []) if h[0] == ax and abs(h[1] - f) < 1e-3], key=lambda h: h[2])
         # the skin stops 1/8 in short of each opening, under the casing, so it never meets the jambs
         a0, a1 = a0 + 0.003, a1 - 0.003                                                 # clear of the skin on the next wall at a corner
@@ -6419,7 +6611,7 @@ for pk, pt in C.get("room_paint", {}).items():
         def piece(b0, b1, z0):
             t0, t1 = ztop(ax, f, b0), ztop(ax, f, b1)
             if abs(t0 - t1) < 1e-4:
-                _hb(pm, W_, b0, b1, 0.0003, 0.0029, z0, t0)
+                _hb(pm, W_, b0, b1, 0.0003 + md_, 0.0029 + md_, z0, t0)
             else:                                                                      # follows the vault
                 _ring_seg(pm, W_, [(b0, z0), (b1, z0), (b1, t1), (b0, t0)], 0.0003, 0.0029)
 
@@ -6427,15 +6619,17 @@ for pk, pt in C.get("room_paint", {}).items():
             piece(cuts[i], cuts[i + 1], pz0)
         for h in holes:
             b0, b1 = max(a0, h[2] - 0.01), min(a1, h[3] + 0.01)
+            if md_:                                                                     # lapped, as for the panel skins above
+                b0, b1 = b0 - 0.02, b1 + 0.02
             piece(b0, b1, h[5] + 0.01)                                                  # over each opening
             if h[4] > pz0 + 0.02:                                                       # under a window or a flush panel
-                _hb(pm, W_, b0, b1, 0.0003, 0.0029, pz0, h[4] - 0.01)
+                _hb(pm, W_, b0, b1, 0.0003 + md_, 0.0029 + md_, pz0, h[4] - 0.01)
 
 WEB_BUILD = {"bed": web_bed, "nightstand": web_nightstand, "table_lamp": web_table_lamp, "desk_lamp": web_desk_lamp,
              "l_desk": web_l_desk, "office_chair": web_office_chair, "towel_warmer": web_towel_warmer, "bench": web_bench,
              "tv_console": web_tv_console, "l_couch": web_l_couch, "recliner_set": web_recliner_set, "dining_table": web_dining_table, "dining_chair": web_dining_chair,
              "fruit_bowl": web_fruit_bowl, "jute_rug": web_jute_rug,
-             "bar_stool": web_bar_stool, "seated_person": web_seated_person, "vanity": web_vanity, "toilet": web_toilet, "wall_cabinet": web_wall_cabinet,
+             "bar_stool": web_bar_stool, "seated_person": web_seated_person, "vanity": web_vanity, "toilet": web_toilet, "wall_cabinet": web_wall_cabinet, "medicine_cabinet": web_medicine_cabinet,
              "wall_shelves": web_wall_shelves, "shelf_decor": web_shelf_decor, "framed_art": web_framed_art, "striped_rug": web_striped_rug, "potted_plant": web_potted_plant}
 WEB_INFO = {
     "vanity": vanity_info,
@@ -6445,6 +6639,7 @@ WEB_INFO = {
     "striped_rug": lambda it: dict(model=f"Flat woven runner, {it['w'] * 12:g} x {it['l'] * 12:g} in, cream with slate blue stripes (ASSUMED)"),
     "potted_plant": lambda it: dict(model="Potted plant (decor)"),
     "wall_cabinet": wall_cabinet_info,
+    "medicine_cabinet": medicine_cabinet_info,
     "toilet": lambda it: dict(model="Two piece toilet, elongated bowl, comfort height (model ASSUMED)", specs=[["Bowl", "elongated, about 30 in from the wall to the front"], ["Seat", "about 17 in high"], ["Rough-in", "12 in (ASSUMED)"], ["Lever and hinges", "brushed nickel" if it.get("hardware") == "nickel" else "satin brass"]], notes=["Every toilet in the house has an elongated bowl (owner 11/27/2026)."]),
     "dining_table": lambda it: dict(model=f"Shaker style solid maple dining table, honey finish, {round(it.get('l', 7.0) * 12)} x {round(it.get('w', 40 / 12) * 12)} in, {round(it.get('h', 2.5) * 12)} in high (style from the owner's reference photo; maker and size ASSUMED)",
                                     specs=[["Seats", "8: three on each side and one at each end"], ["Legs", "square, tapered on the inside faces"], ["Clearance", "about 3 ft or more behind every chair pulled out"]],
@@ -6492,10 +6687,10 @@ WEB_INFO = {
 }
 # Bolted down pieces show with the cabinets and trim, not with Belongings (owner, 11/20/2026: anything bolted down is
 # not a belonging).
-BUILT_IN = {"bench", "wall_shelves", "towel_warmer", "vanity", "toilet", "wall_cabinet"}
+BUILT_IN = {"bench", "wall_shelves", "towel_warmer", "vanity", "toilet", "wall_cabinet", "medicine_cabinet"}
 WEB_NAMES = {"bench": "Hall tree bench", "bed": "Queen bed", "nightstand": "Nightstand", "table_lamp": "Table lamp", "desk_lamp": "Desk lamp", "l_desk": "L-shaped standing desk", "office_chair": "Office chair", "towel_warmer": "Towel warmer", "tv_console": "TV console", "l_couch": "L sectional couch", "recliner_set": "Reclining couch",
              "dining_table": "Dining table", "dining_chair": "Dining chair", "fruit_bowl": "Fruit bowl", "jute_rug": "Dining rug", "bar_stool": "Counter stool", "seated_person": "Seated person, 6 ft (mockup)", "vanity": "Vanity", "toilet": "Toilet", "wall_cabinet": "Cabinet over the toilet",
-             "wall_shelves": "Open shelves over the toilet", "shelf_decor": "Shelf decor", "framed_art": "Framed prints", "striped_rug": "Bath rug", "potted_plant": "Potted plant"}
+             "wall_shelves": "Open shelves over the toilet", "shelf_decor": "Shelf decor", "medicine_cabinet": "Medicine cabinet", "framed_art": "Framed prints", "striped_rug": "Bath rug", "potted_plant": "Potted plant"}
 for it in FURN:
     if it.get("moved_from"):
         ox, oy, of = it["moved_from"]
@@ -6926,6 +7121,7 @@ out = dict(
     materials=MATERIALS,
     spawns={k: dict(pos=[p[0], p[1], EYE], look=[l[0], l[1], EYE - 0.3]) for k, (p, l) in SPAWNS.items()},
     records=RECS)
+med_wall_split()
 for r in RECS:            # drop empty part lists
     if not r["parts"]:
         r.pop("parts")

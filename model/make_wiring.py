@@ -228,6 +228,9 @@ for r in HOUSE["records"]:
             OPENINGS.append((min(q[2] for q in bs), max(q[3] for q in bs), min(q[4] for q in bs), max(q[5] for q in bs), min(q[6] for q in bs), max(q[7] for q in bs)))
 # the cased openings and the barn door opening in the clerestory wall have no door leaf in them, so they are not in the records above
 OPENINGS += [(x0, x1, YC, YC2, 0.0, head) for x0, x1, head in CFG["clerestory"]["passages"]]
+# recessed medicine cabinets fill their part of the wall too (owner, 12/31/2026)
+MEDCABS = [(r["hole"][0] - 0.2, r["hole"][1] + 0.2, *r["hole"][2:]) for r in HOUSE["records"] if r.get("hole")]
+OPENINGS += MEDCABS
 ROOMS = {r["name"]: r["rect"] for r in HOUSE["meta"]["rooms"]}
 
 
@@ -278,6 +281,8 @@ def stud_leg(da, db):
         if not (r[0] - 0.6 <= cx <= r[2] + 0.6 and r[1] - 0.6 <= cy <= r[3] + 0.6):
             return None
     # straight across at the lower box's height; only when a window or the like is in the way there, low through the studs
+    if blocked(a[:2] + [min(a[2], b[2])], b[:2] + [min(a[2], b[2])], MEDCABS):
+        return None                                      # sconces either side of a medicine cabinet: each drops from above instead
     for z in (min(a[2], b[2]), Z_STUD):
         path = [a, [a[0], a[1], z]] + [[p[0], p[1], z] for p in corners] + [[b[0], b[1], z], b]
         if not any(blocked(p, q) or outside_wall(p) or outside_wall(q) for p, q in zip(path[1:-2], path[2:-1])):
