@@ -286,7 +286,7 @@ function screw(get, s, grainOf) {
 // A round tube along a path with its own radius at every point (a cabinet pull): ['t', material, [x, y, z, r, ...], [bx, by, bz], sides]
 // (plan ft). b = the unit normal of the plane the path lies in. Shaded smooth; the ends are open, so they belong against a surface.
 function tube(get, mat, flat, b, seg) {
-  const bk = get(mat), B = V(...b), C = [], R = [];
+  const bk = get(mat), B = V(...b).normalize(), C = [], R = [];   // V scales feet to metres: left at 0.3048 long, B squashed every tube to a third of its width
   for (let i = 0; i + 3 < flat.length; i += 4) { C.push(V(flat[i], flat[i + 1], flat[i + 2])); R.push(flat[i + 3] * F); }
   const n = C.length, P = [], N = [];
   for (let i = 0; i < n; i++) {
