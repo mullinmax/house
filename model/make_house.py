@@ -247,10 +247,12 @@ MATERIALS = {
     "Mug Terracotta": dict(color="#B4583A", rough=0.25), "Mug Cream": dict(color="#EFE6D2", rough=0.25),
     "Dishware": dict(color="#F2F0EA", rough=0.2),                                                 # plates and mugs in the glass door upper
     "Cabinet Pull": dict(color=PULL_FINISHES[PULL_FINISH][1], rough=0.32, metal=0.45),      # part metal: full metal read dark copper on the small pulls
-    # bathroom faucets, shower trim and toilet hardware. Part metal only: a fully metallic nickel picks up so much of a small warm
+    # shower trim and toilet hardware. Part metal only: a fully metallic nickel picks up so much of a small warm
     # room that it looked like brass (owner 12/22/2026)
     "Bath Nickel": dict(color="#C6C7C6", rough=0.36, metal=0.45),
-    # satin brass for the hall bath's faucet and mirror frame, part metal for the same reason: full metal went dark copper there
+    # Delta's Champagne Bronze, off the seller's photo: the bathroom faucets and sink drains (owner 1/1/2027)
+    "Champagne Bronze": dict(color="#D6BA8C", rough=0.34, metal=0.45),
+    # satin brass for the hall bath's mirror frame and curtain rod, part metal for the same reason: full metal went dark copper there
     "Hall Bath Brass": dict(color="#D2AE62", rough=0.34, metal=0.45),
     "Bath Brass": dict(color=K.get("brass_color", "#C9A465"), rough=0.32, metal=1.0),       # satin brass bathroom hardware (owner 12/1/2026)
     "Butcher Block": dict(color="#FFFFFF", rough=0.5, map=K.get("island_top_map", "butcher_block.jpg"), tile=0.8, grain="long"),   # island top (owner 11/20/2026)
@@ -5697,6 +5699,61 @@ VAN_IN = 1 / 12
 VAN_MM = 1 / 304.8                                # Moreno's spec sheets are in mm
 
 
+KAYRA_FIN = {"champagne_bronze": ("Champagne Bronze", "Champagne Bronze", "533LF-CZPDMPU"), "stainless": ("Bath Nickel", "Stainless", "533LF-SSPDMPU"),
+             "black": ("Black Metal", "Matte Black", "533LF-BLPDMPU")}         # config name: material, Delta's name, model number
+
+
+def kayra(P, it, u, v, zt):
+    """Delta Kayra single hole pull down faucet (owner 1/1/2027, his link) on a counter at zt, its hole at P(u, v), v out from the wall.
+    Delta's sizes: 7 13/16 in high, 5 1/2 in reach, outlet 4 5/8 in up, base 2 1/4 in round; the flare, the seams and the lever
+    (on your right) are read off the seller's photos. No deck plate: that one is for basins with three holes."""
+    I = VAN_IN
+    fin = KAYRA_FIN[it.get("faucet", "champagne_bronze")][0]
+    o, a, b = P(u, v), P(u + 1, v), P(u, v + 1)
+    al, ou = (a[0] - o[0], a[1] - o[1]), (b[0] - o[0], b[1] - o[1])            # unit vectors: to your right, and out of the wall
+
+    def tube(mat, path, d, n):                    # path: inches (along d, up, radius); n = the other horizontal direction
+        flat = []
+        for s, z, r in path:
+            flat += [round(o[0] + d[0] * s * I, 5), round(o[1] + d[1] * s * I, 5), round(zt + z * I, 5), round(r * I, 5)]
+        CUR[0].append(["t", mat, flat, [rnd(n[0]), rnd(n[1]), 0], 20])
+
+    SEAM = "Black Metal"
+    tube(fin, [(0, 0, 1.125), (0, 0.14, 1.125), (0, 0.2, 1.06), (0, 0.5, 0.96), (0, 1.0, 0.86), (0, 1.7, 0.75), (0, 2.5, 0.66), (0, 3.55, 0.6)], ou, al)
+    tube(SEAM, [(0, 3.55, 0.57), (0, 3.6, 0.57)], ou, al)
+    # the spout: straight up, round an arch of radius AR, then the pull down wand running straight, leaning out 20 degrees
+    AR, TOP_, RT = 2.71, 7.2, 0.6125
+    arc = lambda t, r: (AR * (1 - math.cos(math.radians(t))), TOP_ - AR + AR * math.sin(math.radians(t)), r)
+    tube(fin, [(0, 3.6, 0.6), (0, 4.1, 0.6)] + [arc(t, RT) for t in range(0, 121, 10)] + [arc(126, RT)], ou, al)
+    tube(SEAM, [arc(126, RT - 0.03), arc(127.5, RT - 0.03)], ou, al)
+    e, w = arc(160, 0), (math.sin(math.radians(160)), math.cos(math.radians(160)))
+    end = lambda q, r: (e[0] + w[0] * q, e[1] + w[1] * q, r)
+    tube(fin, [arc(127.5, RT), arc(135, RT + 0.01), arc(143, RT + 0.02), arc(152, RT + 0.03), end(0, RT + 0.04), end(0.68, RT + 0.05), end(0.7, RT - 0.06), end(0.66, RT - 0.12)], ou, al)
+    tube(SEAM, [end(0.5, RT - 0.1), end(0.64, RT - 0.1), end(0.65, 0.001)], ou, al)      # the spray face, just inside the rim
+    # the valve's barrel and the lever, closed (straight up)
+    zh = 2.1
+    tube(fin, [(0.3, zh, 0.54), (1.68, zh, 0.54)], al, ou)
+    tube(SEAM, [(1.68, zh, 0.51), (1.73, zh, 0.51)], al, ou)
+    tube(fin, [(1.73, zh, 0.54), (2.0, zh + 0.02, 0.53), (2.35, zh + 0.16, 0.47), (2.62, zh + 0.45, 0.38), (2.78, zh + 0.85, 0.31), (2.85, zh + 1.3, 0.27),
+               (2.87, zh + 1.9, 0.29), (2.88, zh + 2.68, 0.35), (2.88, zh + 2.75, 0.32), (2.88, zh + 2.77, 0.001)], al, ou)
+
+
+def kayra_drain(P, it, u, v, z):
+    """the matching push pop-up drain that comes with it: a flange in the basin with the button standing in it"""
+    fin, (x, y) = KAYRA_FIN[it.get("faucet", "champagne_bronze")][0], P(u, v)
+    cyl(fin, x, y, z, z + 0.08 * VAN_IN, 1.1 * VAN_IN)
+    cyl(fin, x, y, z + 0.08 * VAN_IN, z + 0.4 * VAN_IN, 0.7 * VAN_IN)
+
+
+def kayra_specs(it, n):
+    _, name, model = KAYRA_FIN[it.get("faucet", "champagne_bronze")]
+    return [["Faucets" if n > 1 else "Faucet", f"{'two Delta Kayras' if n > 1 else 'Delta Kayra'}, {model}, {name}, single hole with a pull down spout (owner 1/1/2027): 7 13/16 in high, 5 1/2 in reach"],
+            ["Faucet hole", "1 1/8 to 1 1/2 in, its centre at least 1 1/4 in off the wall or backsplash; counter up to 2 in thick there without the deck plate"]]
+
+
+KAYRA_LINK = ["Delta Kayra pull down faucet, 533LF-PDMPU", "https://www.fergusonhome.com/delta-533lf-pdmpu/s1746224?uid=4722867"]
+
+
 def web_vanity_carla(it):
     """Moreno Bath Carla 72 in White Oak (owner 11/29/2026): two Carla 36 bases side by side (36L on your left with
     its drawer stack on the outside, 36R mirrored) under one 71 in reinforced acrylic double sink top. Flat slab
@@ -5706,7 +5763,7 @@ def web_vanity_carla(it):
     284 x 514 over a 570 wide drawer. Overall 71 x 19.75 x 35.5 in (listing).
     One Kohler Verticyl K-8192 trough basin with two faucets in place of the Carla's two bowls (owner 12/31/2026), sizes
     from Kohler's spec sheet. It crosses the joint between the two bases, so the middle is one open sink bay between the
-    drawer stacks, and the acrylic double sink top becomes a white stone one. Faucets are ASSUMED."""
+    drawer stacks, and the acrylic double sink top becomes a white stone one. Faucets: kayra()."""
     I, M = VAN_IN, VAN_MM
     back, (s0, s1), fc = it["back"], it["span"], it["facing"]
     WT, DT, HT = 71.0 * I, 19.75 * I, 35.5 * I   # the top: overall size from the listing
@@ -5834,7 +5891,7 @@ def web_vanity_carla(it):
     vb(SP, h0 - t, h1 + t, bv0 - t, bv1 + t, zb - t, zb)
     dv, zd = rv0 + DRV, zs - SH
     vc(SP, m, dv, zd, zb - t, 1.3 * I)
-    vc("Stainless", m, dv, zb, zb + 0.05 * I, 0.8 * I)                          # drain
+    kayra_drain(P, it, m, dv, zb)
     vb("Black Metal", m - 0.5 * I, m + 0.5 * I, bv1 - 0.03 * I, bv1, zs - 1.6 * I, zs - 1.35 * I)   # overflow slot
     # one drain: tailpiece and P-trap in the middle, then across to the stub in the wall (y 26.63 off the build photos)
     us = m + (P(m, 0)[1] - it["drain_y"]) if "drain_y" in it else m
@@ -5850,13 +5907,7 @@ def web_vanity_carla(it):
             vb("Stainless", su - 0.35 * I, su + 0.35 * I, CT, 2.75 * I, zs_, zs_ + 0.7 * I)
             vc("Stainless", su, 2.5 * I, zs_ + 0.7 * I, zs, 0.2 * I)
             vb("Plastic Grey", su - 0.4 * I, su + 0.4 * I, 2.75 * I, 3.4 * I, zs_ - 0.1 * I, zs_ + 0.8 * I)
-        # single hole faucet, brushed nickel (owner 12/1/2026; faucets are not included, model ASSUMED)
-        fu, fv, FN = hc, 1.8 * I, "Bath Nickel"
-        vc(FN, fu, fv, ZT, ZT + 0.3 * I, 1.0 * I)
-        vc(FN, fu, fv, ZT, ZT + 11.5 * I, 0.6 * I)
-        vb(FN, fu - 0.45 * I, fu + 0.45 * I, fv, fv + 5.5 * I, ZT + 10.6 * I, ZT + 11.5 * I)
-        vb(FN, fu - 0.45 * I, fu + 0.45 * I, fv + 4.6 * I, fv + 5.5 * I, ZT + 9.6 * I, ZT + 10.6 * I)
-        vb(FN, fu + 0.6 * I, fu + 3.0 * I, fv - 0.25 * I, fv + 0.25 * I, ZT + 8.0 * I, ZT + 8.5 * I)
+        kayra(P, it, hc, 1.8 * I, ZT)
     # black framed mirror(s): one over each sink, or one wide one when centre_in is set (not included: ASSUMED)
     mr = it.get("mirror")
     if mr:
@@ -5883,7 +5934,6 @@ def web_vanity(it):
     gap = ((s1 - s0) - W) / 2                     # side splashes fill what is left of the alcove, if anything
     paintc = {"white_oak": "Cabinet Wood", "short_bread": "Kitchen Oak"}.get(it.get("finish")) or paint(it.get("color", "#2B3A55"), it.get("rough", 0.45))
     PULL, TOP = "Bath Nickel" if it.get("hardware") == "nickel" else "Cabinet Pull", "Counter"   # the same finish as every other cabinet pull
-    FAU = "Hall Bath Brass" if it.get("faucet") == "brass" else "Bath Nickel"                       # faucets brushed nickel (owner 12/1/2026)
 
     def P(u, v):                                  # u from your left as you face the vanity, v out from the wall
         if fc == 90: return back + v, s1 - gap - u
@@ -5973,13 +6023,8 @@ def web_vanity(it):
         vb("Sink Porcelain", h0, h1, bv0, bv1, zb - 0.3 * I, zb)
         vb("Sink Porcelain", h0 - 0.3 * I, h0, bv0, bv1, zb, ZC); vb("Sink Porcelain", h1, h1 + 0.3 * I, bv0, bv1, zb, ZC)
         vb("Sink Porcelain", h0, h1, bv0 - 0.3 * I, bv0, zb, ZC); vb("Sink Porcelain", h0, h1, bv1, bv1 + 0.3 * I, zb, ZC)
-        vc("Black Metal", (h0 + h1) / 2, (bv0 + bv1) / 2 + 2 * I, zb, zb + 0.05 * I, 0.75 * I)   # drain
-        fu, fv = (h0 + h1) / 2, 2.4 * I            # single hole faucet, brushed nickel: deck plate, riser, spout, lever
-        vc(FAU, fu, fv, ZT, ZT + 0.4 * I, 1.1 * I)
-        vc(FAU, fu, fv, ZT, ZT + 10.5 * I, 0.55 * I)
-        vb(FAU, fu - 0.5 * I, fu + 0.5 * I, fv - 0.5 * I, fv + 5.5 * I, ZT + 9.6 * I, ZT + 10.6 * I)
-        vb(FAU, fu - 0.5 * I, fu + 0.5 * I, fv + 4.6 * I, fv + 5.5 * I, ZT + 8.4 * I, ZT + 9.6 * I)
-        vb(FAU, fu + 0.5 * I, fu + 3.2 * I, fv - 0.3 * I, fv + 0.3 * I, ZT + 6.0 * I, ZT + 6.6 * I)
+        kayra_drain(P, it, (h0 + h1) / 2, (bv0 + bv1) / 2 + 2 * I, zb)
+        kayra(P, it, (h0 + h1) / 2, 2.4 * I, ZT)
     vb(TOP, -gap, W + gap, 0, 0.75 * I, ZT, ZT + 4 * I)
     if gap > 0.001:                                # side splashes against both walls
         for u0 in (-gap, W):
@@ -6214,7 +6259,7 @@ def vanity_info(it):
         frm_ = "brass" if (it.get("mirror") or {}).get("frame") == "brass" else "black"
         return dict(model=f"Moreno Bath Carla 72 in freestanding double vanity shape, {fin_} finish, with one Kohler Verticyl K-8192 basin and two faucets",
                     price=PRICE_PRIVATE,
-                    links=[["Kohler Verticyl 42 1/2 in basin, K-8192", "https://www.kohler.com/en/products/bathroom-sinks/shop-bathroom-sinks/verticyl-42-1-2-rectangular-undermount-bathroom-sink-8192"],
+                    links=[KAYRA_LINK, ["Kohler Verticyl 42 1/2 in basin, K-8192", "https://www.kohler.com/en/products/bathroom-sinks/shop-bathroom-sinks/verticyl-42-1-2-rectangular-undermount-bathroom-sink-8192"],
                            ["Moreno Bath Carla 72 in", "https://morenobath.com/carla-72-freestanding-bathroom-vanity-with-double-sink/"],
                            ["Carla spec sheets (Google Drive)", "https://drive.google.com/file/d/1zabO5GkgqbsYFhSRFyPyCq2aMOTR1Tgt/view"]],
                     specs=[["Size", "71 in wide, 19 3/4 in deep, 35 1/2 in to the top of the counter"],
@@ -6222,9 +6267,10 @@ def vanity_info(it):
                            ["Each half, outside in", "three drawers (320 mm wide, the bottom one double height), then two Shaker doors (284 mm wide) over a wide drawer (570 mm)" + (" level with the bottom drawer beside it" if it.get("line_up") else "")],
                            ["Fronts", f"flat slab drawers and Shaker doors, {fin_}, on a recessed toe kick plinth 120 mm high (the Carla itself has slab doors; owner 12/26/2026)"],
                            ["Basin", "one Kohler Verticyl K-8192, white vitreous china, undermount: 42 7/16 x 15 1/16 in over the rim, bowl 39 11/16 x 12 5/16 x 5 11/16 in deep, one centre drain, overflow (Kohler spec sheet)"],
-                           ["Faucets", "two, about 28 5/8 in apart, one under each mirror; the basin has no faucet holes, so they go through the counter behind it"],
+                           *kayra_specs(it, 2),
+                           ["Faucet spots", "about 28 5/8 in apart, one under each mirror; the basin has no faucet holes, so they go through the counter behind it. The basin has one drain, so one of the two pop-up drains is a spare"],
                            ["Pulls", f"Amerock Renown, {PULL_FIN}, in place of the matte black bars it ships with, 128 mm ({RENOWN[128][4]}) hole spacing, a size down (owner 12/26/2026). Any front drilled for a 256 mm (10 1/16 in) bar needs that spacing checked against the Renown sizes before ordering"],
-                           ["Not included", f"the faucets, drain and mirrors (brushed nickel single hole faucets and {frm_} framed mirrors shown, ASSUMED)"]],
+                           ["Not included", f"the faucets, drain and mirrors ({frm_} framed mirrors shown, ASSUMED)"]],
                     notes=list(it.get("notes", [])))
     secs, wid = it["sections"], it["widths_in"]
     W = sum(wid)
@@ -6237,13 +6283,14 @@ def vanity_info(it):
                        ["Fronts", "Shaker doors and slab drawer fronts covering the case, about 1/4 in gaps, like the kitchen (owner 12/26/2026)"],
                        ["Pulls", f"Amerock Renown, {RENOWN[128][4]} hole spacing, {'satin nickel' if it.get('hardware') == 'nickel' else PULL_FIN}"],
                        ["Basin", f"{sinks} undermount rectangle, 16 x 12 in" if sinks > 1 else "undermount rectangle, 16 x 12 in"],
-                       ["Faucet", "single hole, satin brass (owner 12/22/2026; model ASSUMED)" if it.get("faucet") == "brass" else "single hole, brushed nickel (owner 12/1/2026; model ASSUMED)"]],
+                       *kayra_specs(it, sinks)],
+                links=[KAYRA_LINK],
                 notes=notes)
 
 
 # ------------------------------------------------------------------ bathroom hardware and painted walls (owner 12/1/2026)
 # Brass for every piece of bathroom hardware (towel bars and rings, paper holders, robe hooks, the towel warmer, the curtain
-# rod, pulls, toilet levers); faucets and shower trim brushed nickel. The hall bath is the other way round (owner 12/22/2026): brass pulls and faucet, everything else nickel (hardware = "nickel"). Config [furnishings] bath_hardware and [room_paint].
+# rod, pulls, toilet levers); shower trim brushed nickel; faucets Champagne Bronze in every bathroom (owner 1/1/2027). The hall bath is the other way round (owner 12/22/2026): brass pulls, everything else nickel (hardware = "nickel"). Config [furnishings] bath_hardware and [room_paint].
 def _wp(wall, a, v):
     """a point on a wall: a along it, v out from its face into the room (plan ft)"""
     ax, f, sg = wall
