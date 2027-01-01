@@ -846,7 +846,7 @@ const BUILD = {
   },
   globe_pendant(s, it) {           // LUSA Lumo: the item's z is the ceiling. Brass canopy on the slope, black cord, brass rod and cap, frosted globe; the cord hangs plumb
     const g = new THREE.Group(), tilt = new THREE.Group(), R = it.globe / 2, top = -s[1] + it.globe, [cw, ct] = it.canopy;
-    const metal = mat('vintage brass', 0x9c8446, 0.42, 1), opal = mat('pendant opal', 0xf3f0ea, 0.45, 0);
+    const metal = mat('vintage brass', 0x8d7a48, 0.42, 1), opal = mat('pendant opal', 0xf3f0ea, 0.45, 0);
     tilt.rotation.x = Math.atan(-(it.slope || 0)); g.add(tilt);
     cyl(tilt, cw / 2, ct, metal, 0, 0.05 - ct / 2, 0, 'y', 40);
     cyl(g, 0.3, 0.9, metal, 0, -ct - 0.35, 0, 'y', 16);                               // cord grip

@@ -730,8 +730,8 @@ items = [
   { id = "stool_1", type = "bar_stool", web = true, x = 7.4, y = 41.75, facing = 180, seat_in = 26.0, foot_in = 9.0 },
   { id = "stool_2", type = "bar_stool", web = true, x = 9.7, y = 41.75, facing = 180, seat_in = 26.0, foot_in = 9.0 },
   { id = "stool_3", type = "bar_stool", web = true, x = 12.0, y = 41.75, facing = 180, seat_in = 26.0, foot_in = 9.0 },
-  { id = "island_pendant_w", type = "pendant", model = "modern_ceiling_lamp_01", x = 8.0, y = 44.4, z = 7.3, len = 1.05, removed = true },   # LUSA Lumo pendants instead, [pendant_lights] below (owner 1/1/2027)
-  { id = "island_pendant_e", type = "pendant", model = "modern_ceiling_lamp_01", x = 12.0, y = 44.4, z = 7.3, len = 1.05, removed = true },
+  { id = "island_pendant_w", type = "pendant", model = "modern_ceiling_lamp_01", x = 8.0, y = 44.4, z = 7.3, len = 1.05, removed = true, cull_from = 6.5, cull_old = [7.5, 43.9, 8.5, 44.9, 12.7] },   # LUSA Lumo pendants instead, [pendant_lights] below (owner 1/1/2027)
+  { id = "island_pendant_e", type = "pendant", model = "modern_ceiling_lamp_01", x = 12.0, y = 44.4, z = 7.3, len = 1.05, removed = true, cull_from = 6.5, cull_old = [11.5, 43.9, 12.5, 44.9, 12.7] },
   { id = "plant_counter", type = "model", model = "potted_plant_04", x = 13.3, y = 50.6, z = 3.0, facing = 0, len = 0.7 },
   # headboards kept inside the room faces (bed 1 east face 42.54, bed 2 west face 5.87, bed 3 east face 11.83)
   # ---- bedroom 1 (x 31.4-42.5, y 0.5-15.0): bed headboard on the east wall, centred under the high awning windows
