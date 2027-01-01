@@ -6314,18 +6314,22 @@ def web_medicine_cabinet(it):
     for k in range(n):                            # glass shelves
         z = z0 + (k + 1) * (z1 - z0) / (n + 1)
         cb("Cabinet Glass", u0 + T, u1 - T, -D + 2.5 * T, -0.25 * I, z - 0.1 * I, z + 0.1 * I)
-    left = it.get("hinge", "left") == "left"
+    nd = it.get("doors", 1)                       # the wide sizes have two doors, hinged on their outer edges
     a0, a1, o1 = P(0, 0), P(1, 0), P(0, 1)
     axv, outv = (a1[0] - a0[0], -(a1[1] - a0[1])), (o1[0] - a0[0], -(o1[1] - a0[1]))
     sgn = 1 if axv[0] * outv[1] - axv[1] * outv[0] > 0 else -1
-    hx, hy = P(0 if left else W, PR)
-    o_ = op(r, f"{r['id']}.door", "Medicine cabinet door", "swing", (hx, hy, 0), angle=(it.get("open_deg", 95) if left else -it.get("open_deg", 95)) * sgn)
-    with into(o_["parts"]):
-        VB, F = LIP + 0.05 * I, 0.6 * I           # the frame's width, as on the mirrors before
-        cb(FRM, 0, F, VB, PR, 0, H); cb(FRM, W - F, W, VB, PR, 0, H)
-        cb(FRM, F, W - F, VB, PR, 0, F); cb(FRM, F, W - F, VB, PR, H - F, H)
-        cb("Vanity Mirror", F, W - F, PR - 0.3 * I, PR - 0.08 * I, F, H - F)
-        cb(IN_, F, W - F, VB + 0.15 * I, PR - 0.3 * I, F, H - F)                        # its back, plain: a mirror in here only picks up a dark probe
+    for k in range(nd):
+        left = k == 0 if nd == 2 else it.get("hinge", "left") == "left"
+        d0 = k * W / nd + (0.04 * I if k else 0)
+        d1 = (k + 1) * W / nd - (0.04 * I if k < nd - 1 else 0)
+        hx, hy = P(d0 if left else d1, PR)
+        o_ = op(r, f"{r['id']}.door" + (str(k + 1) if k else ""), "Medicine cabinet door", "swing", (hx, hy, 0), angle=(it.get("open_deg", 95) if left else -it.get("open_deg", 95)) * sgn)
+        with into(o_["parts"]):
+            VB, F = LIP + 0.05 * I, 0.6 * I       # the frame's width, as on the mirrors before
+            cb(FRM, d0, d0 + F, VB, PR, 0, H); cb(FRM, d1 - F, d1, VB, PR, 0, H)
+            cb(FRM, d0 + F, d1 - F, VB, PR, 0, F); cb(FRM, d0 + F, d1 - F, VB, PR, H - F, H)
+            cb("Vanity Mirror", d0 + F, d1 - F, PR - 0.3 * I, PR - 0.08 * I, F, H - F)
+            cb(IN_, d0 + F, d1 - F, VB + 0.15 * I, PR - 0.3 * I, F, H - F)              # its back, plain: a mirror in here only picks up a dark probe
 
 
 def medicine_cabinet_info(it):
@@ -6334,7 +6338,7 @@ def medicine_cabinet_info(it):
                        ["Hole in the wall", f"{it['hole_w_in']:g} in wide, {it['hole_h_in']:g} in high, {it['recess_in']:g} in deep"],
                        ["Stands out", f"{it['proud_in']:g} in from the wall, door included"],
                        ["Hung at", f"bottom {it['bottom_in']:g} in, top {it['bottom_in'] + it['h_in']:g} in off the floor"],
-                       ["Hinge", f"on the {it.get('hinge', 'left')} as you face it"]],
+                       ["Doors", "two, hinged on the outer edges"] if it.get("doors", 1) == 2 else ["Hinge", f"on the {it.get('hinge', 'left')} as you face it"]],
                 notes=list(it.get("notes", [])))
 
 

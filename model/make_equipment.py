@@ -2390,9 +2390,9 @@ _ALY = ("Capital Lighting Alyssa 651721AD, 2 light vertical bath bar, aged brass
         ["Fit check when it arrives: the glass is 3 1/4 in across, an A19 bulb is 2 3/8 in, so it should drop in; confirm the opening at the glass end.",
          "Box centred at the collar height, before drywall. Mount vertically (it can also go horizontal)."])
 _ALY_LINKS = [HUE_A19, ["Capital Lighting Alyssa 651721AD (Ferguson)", "https://www.fergusonhome.com/capital-lighting-651721/s1980053"]]
-for _id, _y, _note in (("sconce_bath1_n", 23.508, "Master bath, north end of the vanity, outside the north mirror."),
+for _id, _y, _note in (("sconce_bath1_n", 23.22, "Master bath, north end of the vanity, outside the north mirror."),
                        ("sconce_bath1_m", 25.9075, "Master bath, between the two mirrors."),
-                       ("sconce_bath1_s", 28.307, "Master bath, south end of the vanity, outside the south mirror.")):
+                       ("sconce_bath1_s", 28.595, "Master bath, south end of the vanity, outside the south mirror.")):
     light(_id, "Vanity sconce", "Bath 1", "sconce", [5, 20.5, 5], [31.633, _y, 4.48], 90, _ALY[0], _ALY[1], [_note] + _ALY[2], style="alyssa",
           glow=[[round(31.633 + 0.46, 2), _y, round(4.48 + 20.5 / 24, 2)]], lm=700, price=PRICE_PRIVATE, links=_ALY_LINKS)
 
