@@ -730,8 +730,8 @@ items = [
   { id = "stool_1", type = "bar_stool", web = true, x = 7.4, y = 41.75, facing = 180, seat_in = 26.0, foot_in = 9.0 },
   { id = "stool_2", type = "bar_stool", web = true, x = 9.7, y = 41.75, facing = 180, seat_in = 26.0, foot_in = 9.0 },
   { id = "stool_3", type = "bar_stool", web = true, x = 12.0, y = 41.75, facing = 180, seat_in = 26.0, foot_in = 9.0 },
-  { id = "island_pendant_w", type = "pendant", model = "modern_ceiling_lamp_01", x = 8.0, y = 44.4, z = 7.3, len = 1.05 },
-  { id = "island_pendant_e", type = "pendant", model = "modern_ceiling_lamp_01", x = 12.0, y = 44.4, z = 7.3, len = 1.05 },
+  { id = "island_pendant_w", type = "pendant", model = "modern_ceiling_lamp_01", x = 8.0, y = 44.4, z = 7.3, len = 1.05, removed = true, cull_from = 6.5, cull_old = [7.5, 43.9, 8.5, 44.9, 12.7] },   # LUSA Lumo pendants instead, [pendant_lights] below (owner 1/1/2027)
+  { id = "island_pendant_e", type = "pendant", model = "modern_ceiling_lamp_01", x = 12.0, y = 44.4, z = 7.3, len = 1.05, removed = true, cull_from = 6.5, cull_old = [11.5, 43.9, 12.5, 44.9, 12.7] },
   { id = "plant_counter", type = "model", model = "potted_plant_04", x = 13.3, y = 50.6, z = 3.0, facing = 0, len = 0.7 },
   # headboards kept inside the room faces (bed 1 east face 42.54, bed 2 west face 5.87, bed 3 east face 11.83)
   # ---- bedroom 1 (x 31.4-42.5, y 0.5-15.0): bed headboard on the east wall, centred under the high awning windows
@@ -859,6 +859,22 @@ exterior_fixtures = [
 ]
 
 # ---------------------------------------------------------------- LIGHTING (night)
+# Globe pendants (owner, 1/1/2027): LUSA Lumo, 14 in, Vintage Brass, the finish and size in his link. Two over the island in place
+# of the old globes and one inside the front door, in place of the ceiling wafer there. The one tried in the front hall hung in
+# front of its high window; an uplight ledge does that job (cove_front_hall in make_equipment.py; owner, 1/1/2027).
+# x, y = plan feet, bottom = underside of the globe (ft above the floor), replaces = the wafer it takes the place of.
+[pendant_lights]
+globe_in = 14.0
+rod_in = 6.6            # brass rod on top of the globe
+canopy_in = [5.0, 0.4]  # across, thick
+max_drop_in = 72.0      # canopy to the top of the globe, the cord cut to suit
+lumens = 600
+items = [
+  { id = "w", name = "Island pendant, west", room = "Kitchen", x = 8.0, y = 44.4, bottom = 6.5 },       # 3 1/2 ft over the counter (was 3; owner 1/1/2027: a little higher)
+  { id = "e", name = "Island pendant, east", room = "Kitchen", x = 12.0, y = 44.4, bottom = 6.5 },
+  { id = "entry", name = "Entry pendant", room = "Entry", x = 39.5, y = 39.5, bottom = 8.25, replaces = "Light Entry 6" },          # over the top of the 8 ft door, whose swing ends right beside it
+]
+
 [framing]                       # as-built framing on its own layer (owner 11/20/2026), read off the 11/19/2026 drone photos (DJI_0276 to 0294)
 # NEEDS MEASURING: only aerial shots so far, every size and height here is estimated from them (confidence per header). Better ground photos
 # with a tape will firm them up. A header entry matches an opening by its plan point "at" (within r, default 1.6 ft).

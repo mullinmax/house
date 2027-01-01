@@ -701,6 +701,15 @@ const BUILD = {
     box(g, L, 0.75, d, wht, 0, 0.375, d / 2);                                                      // shelf
     box(g, L, h - 0.75, 0.75, wht, 0, 0.75 + (h - 0.75) / 2, d - 0.375);                           // upstand at the front edge: hides the strip from below
     box(g, L, 0.75, 0.75, wht, 0, -0.375, 0.375);                                                  // cleat under the shelf, on the wall
+    if (it.bar) {                  // lensed LED bars end to end on the shelf instead of the strip, each tipped its own way from straight up toward the room
+      const n = it.bar.tilts.length, body = mat('light bar body', 0x9fa3a6, 0.45, 0.6);
+      it.bar.tilts.forEach((tilt, i) => {
+        const b = new THREE.Group(); b.position.set((i - (n - 1) / 2) * it.bar.pitch, 1.5, it.bar.out); b.rotation.x = THREE.MathUtils.degToRad(tilt); g.add(b);
+        box(b, it.bar.len, 0.87, 0.87, body, 0, 0, 0);
+        box(b, it.bar.len - 0.3, 0.1, 0.7, led, 0, 0.46, 0);
+      });
+      return g;
+    }
     const ch = new THREE.Group(); ch.position.set(0, 0.75 + 0.3, 0.42); ch.rotation.x = Math.PI / 4; g.add(ch);
     box(ch, L - 1, 0.12, 0.6, led, 0, 0, 0);                                                       // strip in its corner channel, aimed up and out at 45 degrees
     return g;
@@ -842,6 +851,18 @@ const BUILD = {
     const lens = mat('wafer lens', 0xfbf8f1, 0.35, 0, { emissive: 0xfff3dc, emissiveIntensity: 0.35 });
     cyl(tilt, dia / 2, t, whitePlastic(), 0, 0.1 - t / 2, 0, 'y', 40);                 // flat trim ring, its top tucked 0.1 in into the drywall
     cyl(tilt, dia / 2 - 0.6, 0.12, lens, 0, 0.1 - t, 0, 'y', 40);                    // flat lens, 1/16 in proud of the trim so the faces never share a plane
+    return g;
+  },
+  globe_pendant(s, it) {           // LUSA Lumo: the item's z is the ceiling. Brass canopy on the slope, black cord, brass rod and cap, frosted globe; the cord hangs plumb
+    const g = new THREE.Group(), tilt = new THREE.Group(), R = it.globe / 2, top = -s[1] + it.globe, [cw, ct] = it.canopy;
+    const metal = mat('vintage brass', 0x8d7a48, 0.42, 1), opal = mat('pendant opal', 0xf3f0ea, 0.45, 0);
+    tilt.rotation.x = Math.atan(-(it.slope || 0)); g.add(tilt);
+    cyl(tilt, cw / 2, ct, metal, 0, 0.05 - ct / 2, 0, 'y', 40);
+    cyl(g, 0.3, 0.9, metal, 0, -ct - 0.35, 0, 'y', 16);                               // cord grip
+    cyl(g, 0.1, -ct - top - it.rod, mat('pendant cord', 0x17171a, 0.8, 0), 0, (top + it.rod - ct) / 2, 0, 'y', 8);
+    cyl(g, 0.3, it.rod, metal, 0, top + it.rod / 2, 0, 'y', 20);
+    cyl(g, 1.2, 0.55, metal, 0, top - 0.2, 0, 'y', 40, 2.45);                         // shallow cap on the glass
+    add(g, new THREE.SphereGeometry(R, 48, 32), opal, 0, top - R, 0);
     return g;
   },
   ceiling_outlet(s) {              // a surface box under the garage trusses with a duplex outlet facing down

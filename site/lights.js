@@ -566,6 +566,18 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         const c = P(x, y, it.at[2] + it.size[1] / 24).addScaledVector(fr, 0.06);
         addLight({ id: it.id, kind: 'panel', type: 'rect', pos: c, dir: fr, u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, it.size[1] / 24 * F],
           lm: /key/.test(it.id) ? 1400 : 700, color: 0xfff0e0, zone: zoneOf(Z, x, y, 5), key: k, room: k, label: `${k} lights`, set: it.light_set, setLabel: it.light_set_label });
+      } else if (it.builder === 'cove' && it.bar) {
+        // Lensed bars: each a soft edged beam at the ceiling instead of a strip's light in every direction, so the walls
+        // beside it stay quiet. reach = half angle where the beam ends. pack() takes a cone's lumens over half its angle; this
+        // beam fades all the way from its middle, so they are spread over what it really covers.
+        const a = THREE.MathUtils.degToRad(it.bar.reach), n = it.bar.tilts.length, sp = 2 * (1 - Math.cos(a / 2)) / (1 - Math.cos(a)) / n;
+        const along = new THREE.Vector3(fr.z, 0, -fr.x);
+        it.bar.tilts.forEach((tilt, i) => {
+          const t = THREE.MathUtils.degToRad(tilt);
+          addLight({ id: it.id, kind: 'cove', type: 'spot', pos: P(x, y, z + 0.16).addScaledVector(fr, it.bar.out / 12 * F).addScaledVector(along, (i - (n - 1) / 2) * it.bar.pitch / 12 * F),
+            dir: new THREE.Vector3(0, Math.cos(t), 0).addScaledVector(fr, Math.sin(t)),
+            angle: it.bar.reach, inner: 1, lm: it.lumens * sp, color: 0xffd2a6, zone: zoneOf(Z, x + fr.x * 1.5, y + fr.z * 1.5, z), key: k, room: k, label: `${k} lights`, set: it.light_set, setLabel: it.light_set_label });
+        });
       } else if (it.builder === 'cove') {
         // The strip sits in the corner of a slim ledge, aimed up and out at 45 degrees; the ledge's upstand cuts the light
         // off a little above level (the shader's cove type), so it washes the wall above and the whole sloped ceiling and
@@ -573,7 +585,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         // below its own height and little of the slope (owner, 11/30/2026: the light did not come out as expected).
         const dir = new THREE.Vector3(0, 1, 0).add(fr).normalize();
         const u = new THREE.Vector3(0, 1, 0).cross(fr).normalize();
-        addLight({ id: it.id, kind: 'cove', type: 'rect', pos: P(x, y, z + 0.1).addScaledVector(fr, 0.02), dir, u, half: [it.size[0] / 24 * F, 0.01], lm: 2200, color: 0xffd2a6,
+        addLight({ id: it.id, kind: 'cove', type: 'rect', pos: P(x, y, z + 0.1).addScaledVector(fr, 0.02), dir, u, half: [it.size[0] / 24 * F, 0.01], lm: it.lumens || 2200, color: 0xffd2a6,
           zone: zoneOf(Z, x + fr.x * 1.5, y + fr.z * 1.5, z), key: k, room: k, label: `${k} lights`, set: it.light_set, setLabel: it.light_set_label });
       } else if (it.builder === 'strip_light') {
         addLight({ id: it.id, kind: 'under cabinet', type: 'rect', pos: P(x, y, z - 0.02), dir: new THREE.Vector3(0, -1, 0), u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, 0.025],
@@ -583,6 +595,9 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         const bath = it.style === 'bath' || it.style === 'alyssa';
         const up = it.style === 'alyssa' ? it.size[1] / 24 : bath ? 0.5 : 0.45;           // the Alyssa's collar is half way up its 20 1/2 in
         addLight({ id: it.id, kind: 'sconce', type: 'point', drum: bath ? 0 : 0.3, pos: P(x, y, z + up).addScaledVector(fr, (it.style === 'alyssa' ? 0.46 : 0.4) * F), lm: it.style === 'alyssa' ? 700 : bath ? 500 : 450, zone: zoneOf(Z, x + fr.x, y + fr.z, z), key: k, room: k, label: `${k} lights`, set: it.light_set, setLabel: it.light_set_label });
+      } else if (it.builder === 'globe_pendant') {        // a frosted globe glows all round, from its middle
+        const c = z - (it.size[1] - it.globe / 2) / 12;
+        addLight({ id: it.id, kind: 'pendant', type: 'point', pos: P(x, y, c), lm: it.lumens, zone: zoneOf(Z, x, y, c), key: it.key || k, room: k, label: it.label || `${k} ceiling light`, set: it.light_set, setLabel: it.light_set_label });
       } else if (it.builder === 'closet_light') {         // the lens glows into the closet from over the door
         addLight({ id: it.id, kind: 'sconce', type: 'point', drum: 0, pos: P(x, y, z + it.size[1] / 24).addScaledVector(fr, 0.35 * F), lm: it.lumens || 1000, zone: zoneOf(Z, x + fr.x, y + fr.z, z), key: k, room: k, label: 'Closet light' });
       } else if (it.builder === 'porch_lantern') {
@@ -595,9 +610,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
       const [x, y, z] = q.p, lamp = q.room === 'lamp', zone = q.room === 'exterior' ? 'Outside' : zoneOf(Z, x, y, z);
       const id = name.replace(/ bulb$/, '');
       if (lamp) {
-        const pend = /pendant/.test(id), floor = /floor|nook/.test(id);
-        addLight({ id, kind: pend ? 'pendant' : 'lamp', type: 'point', drum: pend ? 0 : 0.35, pos: P(x, y, z), lm: pend ? 650 : floor ? 1100 : 550, zone,
-          key: pend ? (/island/.test(id) ? 'Kitchen pendants:island' : 'Dining') : `lamp:${id}`, room: zone, label: pend ? (/island/.test(id) ? 'Island pendants' : 'Dining lights') : 'Lamp', node: id });
+        addLight({ id, kind: 'lamp', type: 'point', drum: 0.35, pos: P(x, y, z), lm: /floor|nook/.test(id) ? 1100 : 550, zone, key: `lamp:${id}`, room: zone, label: 'Lamp', node: id });
       } else addLight({ id, kind: 'wall light', type: 'point', pos: P(x, y, z), lm: 500, zone: 'Outside', key: x < 2 ? 'West door light' : 'Outside lights', room: 'Outside', label: x < 2 ? 'Light outside the west door' : 'Patio lights', node: name });
     }
     // windows: sky light through each pane, from its inside face
@@ -755,13 +768,12 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     return { ops, at: (p) => ops[Math.min(n - 1, Math.max(0, Math.round(p.clone().sub(mid).dot(right) / PITCH + (n - 1) / 2)))] };
   }
   // equipment.js items (wafers, fan kits, panels, coves, sconces, lanterns, strips; wall switches; shades)
-  function adoptEquipment(equip, { clip = null } = {}) {
+  function adoptEquipment(equip) {
     const byId = equip.byId;
-    buildPendants((equip.layers && equip.layers.lighting) || equip.root, clip);
     for (const l of lights) {
       const it = l.id && byId[l.id];
       if (!it || !it.obj || l.window) continue;
-      const onI = { wafer: 6, 'fan kit': 3, panel: 3, cove: 6, 'under cabinet': 5, sconce: 1.6, lantern: 2.5 }[l.kind] || 3;
+      const onI = { wafer: 6, 'fan kit': 3, panel: 3, cove: 6, 'under cabinet': 5, sconce: 1.6, pendant: 1.6, lantern: 2.5 }[l.kind] || 3;
       it.obj.traverse((o) => { if (o.isMesh) ownGlow(o, l, onI); });
       if (l.group) { const op = lightOp(l.group); l.group.ops.push(op); it.obj.userData._op = op; }
     }
@@ -787,7 +799,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
     }
     dirty = true; touchAll(); bakeShadows();
   }
-  // glTF nodes from the furniture export: lamps and pendants, by name
+  // glTF nodes from the furniture export: lamps, by name
   let pendingNodes = [];
   function adoptNodes(nodes) {
     if (!built) { pendingNodes.push(...nodes); return; }      // parts that came in before the lights were built
@@ -802,47 +814,10 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
       }
       if (!l || !l.group) continue;
       node.traverse((o) => { o.userData._lightDone = true; });
-      if (l.kind === 'pendant') continue;             // built here (buildPendants)
       node.traverse((o) => { if (o.isMesh) ownGlow(o, l, 2.2); });
       if (!node.userData._op) { const op = lightOp(l.group); l.group.ops.push(op); node.userData._op = op; }
     }
   }
-  // Globe pendants (island and dining) are built here, not taken from the furniture export: the exported model was one
-  // metallic mesh for globe, stem and canopy, shared by every copy, sat in the Belongings layer and stopped short of
-  // the ceiling (owner, 11/30/2026: invisible when off, glowing all over when on, the west one only a wire). This one
-  // is an opal glass globe that glows when the light is on and stays white when off, a black cap, a cord and a canopy
-  // on the ceiling. The furniture export's copies are dropped by app.js.
-  const GLOBE = 0.14;              // globe radius, m (about an 11 in globe)
-  function buildPendants(parent, clip) {
-    const metal = new THREE.MeshStandardMaterial({ color: 0x1e1e1e, metalness: 0.6, roughness: 0.4, name: 'pendant metal' });
-    const globeG = new THREE.SphereGeometry(GLOBE, 32, 20), capG = new THREE.CylinderGeometry(0.03, 0.045, 0.05, 24), canG = new THREE.CylinderGeometry(0.06, 0.06, 0.025, 24);
-    const out = [];
-    for (const l of lights) {
-      if (l.kind !== 'pendant') continue;
-      const opal = new THREE.MeshStandardMaterial({ color: 0xf3f0ea, roughness: 0.45, metalness: 0, emissive: WARM, emissiveIntensity: 0, name: `pendant opal (${l.id})` });
-      glow.push([opal, l, 1.6]);
-      const g = new THREE.Group(); g.name = l.id;
-      const c = l.pos.clone();
-      const globe = new THREE.Mesh(globeG, opal); globe.position.copy(c); globe.castShadow = false;
-      const capY = c.y + GLOBE * 0.96 + 0.025;
-      const cap = new THREE.Mesh(capG, metal); cap.position.set(c.x, capY, c.z);
-      g.add(globe, cap);
-      const zone = Z[l.zoneName] && Z[l.zoneName][0];
-      if (zone) {
-        const pl = zone[1], ceil = (pl[0] + pl[2] * (c.z / F - pl[1])) * F, len = ceil - (capY + 0.025);
-        if (len > 0.02) {
-          const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, len + 0.01, 8), metal); cord.position.set(c.x, capY + 0.025 + len / 2, c.z);
-          const can = new THREE.Mesh(canG, metal); can.position.set(c.x, ceil - 0.0125, c.z);
-          g.add(cord, can);
-        }
-      }
-      g.traverse((o) => { if (!o.isMesh) return; o.userData.pass = true; o.receiveShadow = true; if (clip) for (const m of [o.material]) { m.clippingPlanes = clip; m.clipShadows = true; } });
-      if (l.group) { const op = lightOp(l.group); l.group.ops.push(op); g.userData._op = op; }
-      parent.add(g); out.push(g);
-    }
-    return out;
-  }
-
   // ---- switching
   function setGroup(key, on, user = false) {
     const g = groups.get(key); if (!g) return;

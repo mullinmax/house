@@ -6709,7 +6709,7 @@ for it in FURN:
             WEB_META.setdefault("lights_removed", []).append(f"{it['id']} bulb")
         if it.get("cull_old"):                                  # pieces merged into per material meshes go by box
             x0, y0, x1, y1, zt = it["cull_old"]
-            WEB_META["cull"].append(dict(box=[x0, y0, 0.02, x1, y1, zt], materials=FURN_MATS))
+            WEB_META["cull"].append(dict(box=[x0, y0, it.get("cull_from", 0.02), x1, y1, zt], materials=FURN_MATS))
         continue
     if not it.get("web"):
         continue

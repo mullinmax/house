@@ -372,7 +372,7 @@ const nightFixtures = [];
 
 // house.json says what of the baked export the generated house replaces: furniture now built in the browser
 // (by name, or by box for pieces merged into per material meshes), pieces that only moved, and a stray site pad.
-// the globe pendants are built by lights.js (a working glass globe, cord and canopy); the export's copies go
+// the globe pendants are equipment items now (globe_pendant in equipment.js); the export's copies go
 const RE_PENDANT = /^(island_pendant_[ew]|dining_pendant)(?! bulb)/;
 function applyHouseEdits(roots) {
   const gone = new Set(houseMeta.replace_nodes || []), moves = houseMeta.move_nodes || {};
@@ -1913,7 +1913,7 @@ function addEquipment() {
   // a ceiling fan's blades turn on E or a tap, and so does the rest of the fan (the ray usually meets the motor or light first)
   const spin = []; equip.root.traverse((o) => { if (o.userData.operable) spin.push(o); });
   for (const o of spin) { const op = makeOperable(o); operables.push(op); if (o.parent && o.parent.parent) o.parent.parent.userData._op = op; }
-  lights.adoptEquipment(equip, { clip: [upperPlane] });   // per fixture glow materials, the globe pendants, fixtures and wall switches as switches (before batching)
+  lights.adoptEquipment(equip);   // per fixture glow materials, fixtures and wall switches as switches (before batching)
   lights.setNight(night);
   for (const m of equipMaterials()) { m.clippingPlanes = [upperPlane]; m.clipShadows = true; }
   equip.root.traverse((o) => {
