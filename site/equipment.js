@@ -735,6 +735,16 @@ const BUILD = {
       }
       return g;
     }
+    if (it.style === 'bar') {
+      // light bar across the top of a wide mirror (master bath, owner 1/1/2027): a long opal glass tube with brass ends on a slim brass back plate
+      const brass = mat('aged brass', 0xb08d57, 0.38, 1.0), R = h / 2 - 0.35, ZC = d - R, YC = h / 2;
+      const opal = mat('alabaster glass', 0xf4eee2, 0.35, 0, { emissive: 0xfff0d8, emissiveIntensity: 0.45 });
+      box(g, w * 0.5, h * 0.8, 0.7, brass, 0, YC, 0.35);
+      for (const sx of [-1, 1]) cyl(g, 0.4, ZC - 0.7, brass, sx * w * 0.2, YC, 0.7 + (ZC - 0.7) / 2, 'z', 16);
+      cyl(g, R, w - 1.2, opal, 0, YC, ZC, 'x', 32);
+      for (const sx of [-1, 1]) cyl(g, R + 0.12, 0.6, brass, sx * (w / 2 - 0.3), YC, ZC, 'x', 32);
+      return g;
+    }
     if (it.style === 'bath') {
       // bathroom vanity light: satin brass (the bath hardware's brass), opal glass cylinders standing in cups on short arms.
       // The glass centre sits about 5 1/2 in up and 5 in out, where lights.js puts the sconce's light.

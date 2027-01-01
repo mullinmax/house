@@ -1791,11 +1791,14 @@ vrun("vent_main", [[VT_XE, VT_Y, vt_z(VT_XE)], [VT_XJ, VT_Y, vt_z(VT_XJ)], [VT_X
       "It hangs close under the roof over the front edge of the totes, about 3 ft 4 in over the deck, so the tall part of the attic stays clear.",
       "The kitchen sink is the one drain not on it (see Kitchen sink vent).",
       "Layout for the plumber to confirm: sizes, supports, and whether the inspector is happy with a wall outlet under the 12 in roof overhang. The code allows it only where the overhang has no soffit vents, which is how the solid roof panels are drawn."])
-VM_J = 26.1                                        # between the two medicine cabinets (owner 12/31/2026), jogged over below the outlets
-vrun("vent_master", [[31.3, 26.63, 0], [31.3, 26.63, 2.45], [31.3, VM_J, 2.98], [31.4, VM_J, 8.3], [31.4, WALL_B, 8.4], [VT_XE, WALL_B, 8.42], [VT_XE, WALL_B, 9.15]], "Master bath vent",
+MED_M = [i_ for i_ in CFG["furnishings"]["items"] if i_.get("type") == "medicine_cabinet" and i_.get("vanity") == "vanity1" and not i_.get("removed")]
+VM_REC = any(i_.get("mount") != "surface" for i_ in MED_M)      # recessed cabinets in the way (owner 12/31/2026): jog over between them below the outlets
+VM_J = 26.1
+vrun("vent_master", ([[31.3, 26.63, 0], [31.3, 26.63, 2.45], [31.3, VM_J, 2.98], [31.4, VM_J, 8.3], [31.4, WALL_B, 8.4]] if VM_REC else
+                     [[31.3, 26.63, 0], [31.3, 26.63, 8.3], [31.3, WALL_B, 8.4]]) + [[VT_XE, WALL_B, 8.42], [VT_XE, WALL_B, 9.15]], "Master bath vent",
      model="2 in PVC", in_wall=True,
      specs=[["Serves", "Both sinks, the toilet and the shower, through the sink drain"], ["Stub", VT_STUB],
-            ["Route", "Up the wall behind the vanity, over to the gap between the medicine cabinets, up, north inside the wall above door height, into the laundry's south wall, then through the truss space to the attic"]],
+            ["Route", "Up the wall behind the vanity, " + ("over to the gap between the medicine cabinets, up, " if VM_REC else "") + "north inside the wall above door height, into the laundry's south wall, then through the truss space to the attic"]],
      notes=["It cannot go straight up: a floor truss sits right on top of the vanity wall.", "The level part passes through studs near the top of the 2x6 wall: a 2 3/8 in pipe is 43 percent of the stud. Fine in a wall that carries no load; the framer should confirm or add stud shoes.",
             "ASSUMED: the toilet and shower are vented by the sink's pipe, as the drains in the gravel photo suggest. The plumber confirms."])
 VM_Y = 17.5                                        # up through the deck just south of the supply trunk and the return on it
@@ -2390,7 +2393,15 @@ _ALY = ("Capital Lighting Alyssa 651721AD, 2 light vertical bath bar, aged brass
         ["Fit check when it arrives: the glass is 3 1/4 in across, an A19 bulb is 2 3/8 in, so it should drop in; confirm the opening at the glass end.",
          "Box centred at the collar height, before drywall. Mount vertically (it can also go horizontal)."])
 _ALY_LINKS = [HUE_A19, ["Capital Lighting Alyssa 651721AD (Ferguson)", "https://www.fergusonhome.com/capital-lighting-651721/s1980053"]]
-for _id, _y, _note in (("sconce_bath1_n", 23.22, "Master bath, north end of the vanity, outside the north mirror."),
+MASTER_BAR = any(i_.get("light") == "bar" for i_ in MED_M)
+if MASTER_BAR:                                               # one light across the top of a wide cabinet instead (owner 1/1/2027)
+    _top = max(i_["bottom_in"] + i_["h_in"] for i_ in MED_M) / 12
+    light("sconce_bath1_bar", "Vanity light bar", "Bath 1", "sconce", [36, 4.5, 5], [31.633, 25.9075, round(_top + 3.5 / 12, 3)], 90,
+          "Linear vanity light bar, 36 in, aged brass with opal glass, damp rated (MOCKUP, style to pick)",
+          [["Size", "36 in wide, 4 1/2 in tall, 5 in out from the wall (ASSUMED)"], ["Height", "3 1/2 in over the medicine cabinet"], ["Light", "About 2,100 lm, 2700 to 3000 K, CRI 90, dimmable (ASSUMED)"]],
+          ["Across the top of the medicine cabinet, in place of the three sconces (owner 1/1/2027). Box centred on the vanity, before drywall."],
+          style="bar", glow=[[32.0, round(25.9075 + _d, 3), round(_top + 5.75 / 12, 3)] for _d in (-1, 0, 1)], lm=700, price=PRICE_PRIVATE)
+for _id, _y, _note in () if MASTER_BAR else (("sconce_bath1_n", 23.22, "Master bath, north end of the vanity, outside the north mirror."),
                        ("sconce_bath1_m", 25.9075, "Master bath, between the two mirrors."),
                        ("sconce_bath1_s", 28.595, "Master bath, south end of the vanity, outside the south mirror.")):
     light(_id, "Vanity sconce", "Bath 1", "sconce", [5, 20.5, 5], [31.633, _y, 4.48], 90, _ALY[0], _ALY[1], [_note] + _ALY[2], style="alyssa",
@@ -3021,7 +3032,7 @@ LIGHT_SETS = {
     "Bedroom 1 ceiling": ("Bedroom ceiling light and fan light", ["can_light_11", "fan_bed1"]),
     "Bedroom 1 sconces": ("Bedside sconces", ["sconce_bed1_n", "sconce_bed1_s"]),
     "Study panels": ("Camera light panels", ["study_panel_key", "study_panel_fill"]),
-    "Bath 1 vanity": ("Vanity sconces and bath ceiling light", ["can_light_15", "sconce_bath1_n", "sconce_bath1_m", "sconce_bath1_s"]),
+    "Bath 1 vanity": ("Vanity sconces and bath ceiling light", ["can_light_15", "sconce_bath1_bar"] if MASTER_BAR else ["can_light_15", "sconce_bath1_n", "sconce_bath1_m", "sconce_bath1_s"]),
     "Bath 1 toilet": ("Toilet room light", ["can_light_17"]),
     "Bath 1 shower": ("Shower lights", _WASH),
     "Closet 1 bedroom side": ("Closet light, bedroom side", ["can_light_23"]),

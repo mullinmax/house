@@ -1134,10 +1134,12 @@ for it_ in (FU.get("items", []) if FU.get("enabled") else []):
     if it_.get("type") == "medicine_cabinet" and not it_.get("removed"):
         if it_["facing"] not in (90, 270):
             raise SystemExit(f"{it_['id']}: medicine cabinets are only cut into walls running north to south so far")
+        MED_VANITIES.add(it_.get("vanity"))
+        if it_.get("mount") == "surface":                    # hung on the wall: nothing to cut
+            continue
         _hw, _hh = it_["hole_w_in"] / 24, it_["hole_h_in"] / 24
         _zc = (it_["bottom_in"] + it_["h_in"] / 2) / 12
         MED_CUTS.append(("x", it_["back"], 1 if it_["facing"] == 90 else -1, it_["at"] - _hw, it_["at"] + _hw, _zc - _hh, _zc + _hh, it_["recess_in"] / 12))
-        MED_VANITIES.add(it_.get("vanity"))
 
 
 def med_wall_split():
@@ -6281,7 +6283,8 @@ def web_wall_cabinet(it):
 
 
 def web_medicine_cabinet(it):
-    """Recessed in the wall `back` (the finished face), centred on `at`, w_in x h_in door from bottom_in up. Its box fills the hole
+    """Hung in (or with mount = "surface" on) the wall `back` (the finished face), centred on `at`, w_in x h_in from bottom_in up, 1 to 3 doors
+    side by side, the outside corners rounded to radius_in. Its box fills the hole
     (hole_w_in x hole_h_in, recess_in deep, MED_CUTS); the framed mirror door stands proud_in off the wall. hinge = "left" | "right" as you face it."""
     I = 1 / 12
     back, fc, W, H = it["back"], it["facing"], it["w_in"] * I, it["h_in"] * I
@@ -6289,10 +6292,14 @@ def web_medicine_cabinet(it):
     s0, s1 = it["at"] - W / 2, it["at"] + W / 2
     FRM = {"brass": "Bath Brass", "black": "Black Metal", "nickel": "Bath Nickel"}[it.get("frame", "brass")]
     IN_, r = "Bath Nickel", RECS[-1]
-    _c = next(c for c in MED_CUTS if abs(c[1] - back) < 1e-6 and abs((c[3] + c[4]) / 2 - it["at"]) < 1e-6)
-    r["hole"] = [rnd(v) for v in (*sorted((back, back - _c[2] * _c[7])), *_c[3:7])]     # plan box; make_wiring.py keeps cables out of it
+    surf = it.get("mount") == "surface"
+    SO = D + 0.02 * I if surf else 0.0            # how far the whole cabinet stands off a recessed one's place
+    if not surf:
+        _c = next(c for c in MED_CUTS if abs(c[1] - back) < 1e-6 and abs((c[3] + c[4]) / 2 - it["at"]) < 1e-6)
+        r["hole"] = [rnd(v) for v in (*sorted((back, back - _c[2] * _c[7])), *_c[3:7])]     # plan box; make_wiring.py keeps cables out of it
 
     def P(u, v):                                  # u from your left as you face it, v out from the wall
+        v += SO
         return (back + v, s1 - u) if fc == 90 else (back - v, s0 + u)
 
     def cb(mat, u0, u1, v0, v1, z0, z1):
@@ -6306,39 +6313,64 @@ def web_medicine_cabinet(it):
     cb(IN_, u0, u0 + T, -D, LIP, z0, z1); cb(IN_, u1 - T, u1, -D, LIP, z0, z1)
     cb(IN_, u0 + T, u1 - T, -D, LIP, z0, z0 + T); cb(IN_, u0 + T, u1 - T, -D, LIP, z1 - T, z1)
     cb(IN_, u0 + T, u1 - T, -D, -D + T, z0 + T, z1 - T)
-    FL = 0.4 * I                                  # flange, set in from the door's edge
+    RD = it.get("radius_in", 0) * I               # rounded outside corners
+    FL = (0.8 if RD else 0.4) * I                 # flange, set in from the door's edge (and behind its rounded corners)
     V0 = 0.12 * I                                 # clear of the paint skin
+    if surf:                                      # the box shows from the side: dark painted steel, as in the seller's picture
+        for a_, b_, c_, d_ in ((u0 - 0.1 * I, u0, z0 - 0.1 * I, z1 + 0.1 * I), (u1, u1 + 0.1 * I, z0 - 0.1 * I, z1 + 0.1 * I), (u0, u1, z0 - 0.1 * I, z0), (u0, u1, z1, z1 + 0.1 * I)):
+            cb("Black Metal", a_, b_, -D, V0, c_, d_)
     cb(FRM, FL, u0, V0, LIP, FL, H - FL); cb(FRM, u1, W - FL, V0, LIP, FL, H - FL)
     cb(FRM, u0, u1, V0, LIP, FL, z0); cb(FRM, u0, u1, V0, LIP, z1, H - FL)
     n = it.get("shelves", 3)
     for k in range(n):                            # glass shelves
         z = z0 + (k + 1) * (z1 - z0) / (n + 1)
         cb("Cabinet Glass", u0 + T, u1 - T, -D + 2.5 * T, -0.25 * I, z - 0.1 * I, z + 0.1 * I)
-    nd = it.get("doors", 1)                       # the wide sizes have two doors, hinged on their outer edges
+    nd = it.get("doors", 1)                       # the wide sizes have two or three doors: the outer ones hinge on the outer edges
+    for k in range(1, nd):                        # the post the doors meet on
+        cb(IN_, k * W / nd - 0.5 * I, k * W / nd + 0.5 * I, -0.2 * I, LIP, z0 + T, z1 - T)
     a0, a1, o1 = P(0, 0), P(1, 0), P(0, 1)
     axv, outv = (a1[0] - a0[0], -(a1[1] - a0[1])), (o1[0] - a0[0], -(o1[1] - a0[1]))
     sgn = 1 if axv[0] * outv[1] - axv[1] * outv[0] > 0 else -1
+
+    def panel(mat, d0, d1, e_, rl, rr, v0, v1):   # a door's outline set in by e_, its left and right corners rounded to rl and rr, pushed from v0 to v1
+        pts = []
+        for ue, sx, rad, sz, t0 in ((d1 - e_, 1, rr, 1, 0), (d0 + e_, -1, rl, 1, 90), (d0 + e_, -1, rl, -1, 180), (d1 - e_, 1, rr, -1, 270)):
+            rad = max(rad - e_, 0)
+            ze = H - e_ if sz > 0 else e_
+            for q in range(9 if rad else 1):
+                t = math.radians(t0 + q * 90 / 8)
+                pts.append((*P(ue - sx * rad + (rad * math.cos(t) if rad else 0), v0), B + ze - sz * rad + (rad * math.sin(t) if rad else 0)))
+        o, q_ = P(0, v0), P(0, v1)
+        prism(mat, pts if fc in (90, 180) else pts[::-1], (q_[0] - o[0], q_[1] - o[1], 0.0))
+
     for k in range(nd):
-        left = k == 0 if nd == 2 else it.get("hinge", "left") == "left"
+        left = k < nd - 1 if nd > 1 else it.get("hinge", "left") == "left"
         d0 = k * W / nd + (0.04 * I if k else 0)
         d1 = (k + 1) * W / nd - (0.04 * I if k < nd - 1 else 0)
+        rl, rr = RD if k == 0 else 0, RD if k == nd - 1 else 0
         hx, hy = P(d0 if left else d1, PR)
         o_ = op(r, f"{r['id']}.door" + (str(k + 1) if k else ""), "Medicine cabinet door", "swing", (hx, hy, 0), angle=(it.get("open_deg", 95) if left else -it.get("open_deg", 95)) * sgn)
         with into(o_["parts"]):
-            VB, F = LIP + 0.05 * I, 0.6 * I       # the frame's width, as on the mirrors before
+            VB, F = LIP + 0.05 * I, (0.35 if RD else 0.6) * I       # the frame's width
+            if RD:
+                panel(IN_, d0, d1, F, rl, rr, VB, VB + 0.1 * I)     # its back, plain: a mirror in here only picks up a dark probe
+                panel(FRM, d0, d1, 0, rl, rr, VB + 0.1 * I, PR - 0.06 * I)
+                panel("Vanity Mirror", d0, d1, F, rl, rr, PR - 0.06 * I, PR)
+                continue
             cb(FRM, d0, d0 + F, VB, PR, 0, H); cb(FRM, d1 - F, d1, VB, PR, 0, H)
             cb(FRM, d0 + F, d1 - F, VB, PR, 0, F); cb(FRM, d0 + F, d1 - F, VB, PR, H - F, H)
             cb("Vanity Mirror", d0 + F, d1 - F, PR - 0.3 * I, PR - 0.08 * I, F, H - F)
-            cb(IN_, d0 + F, d1 - F, VB + 0.15 * I, PR - 0.3 * I, F, H - F)              # its back, plain: a mirror in here only picks up a dark probe
+            cb(IN_, d0 + F, d1 - F, VB + 0.15 * I, PR - 0.3 * I, F, H - F)              # its back, plain
 
 
 def medicine_cabinet_info(it):
     return dict(model=it["model"], links=it.get("links", []),
                 specs=[["Size", f"{it['w_in']:g} in wide, {it['h_in']:g} in high, {it['recess_in'] + it['proud_in']:g} in deep overall"],
-                       ["Hole in the wall", f"{it['hole_w_in']:g} in wide, {it['hole_h_in']:g} in high, {it['recess_in']:g} in deep"],
-                       ["Stands out", f"{it['proud_in']:g} in from the wall, door included"],
+                       *([["Mounted", "On the wall, nothing to cut; screw it to studs or blocking"]] if it.get("mount") == "surface" else
+                         [["Hole in the wall", f"{it['hole_w_in']:g} in wide, {it['hole_h_in']:g} in high, {it['recess_in']:g} in deep"]]),
+                       ["Stands out", f"{it['proud_in'] + (it['recess_in'] if it.get('mount') == 'surface' else 0):g} in from the wall, door included"],
                        ["Hung at", f"bottom {it['bottom_in']:g} in, top {it['bottom_in'] + it['h_in']:g} in off the floor"],
-                       ["Doors", "two, hinged on the outer edges"] if it.get("doors", 1) == 2 else ["Hinge", f"on the {it.get('hinge', 'left')} as you face it"]],
+                       ["Doors", {2: "two", 3: "three"}[it["doors"]] + ", the outer ones hinged on the outer edges"] if it.get("doors", 1) > 1 else ["Hinge", f"on the {it.get('hinge', 'left')} as you face it"]],
                 notes=list(it.get("notes", [])))
 
 
