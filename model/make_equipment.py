@@ -2083,6 +2083,8 @@ LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 
                "Light Bed1 10": [-3.0, 0.0], "Light Study 13": [0.4, 3.4]}
 # No wafer in these rooms, the fan light is the room light (owner, 12/25/2026). They still take their can_light number, so no other light's id moves.
 LIGHT_DROP = {"Light Bed2 11", "Light Bed3 12", "Light Study 13"}       # the study's: owner, 12/28/2026
+PENDANT = CFG["pendant_lights"]
+LIGHT_DROP |= {q["replaces"] for q in PENDANT["items"] if "replaces" in q}      # a pendant hangs there instead (owner, 1/1/2027)
 # Hood box mockup (owner, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
 # centred on the hood box about 2-1/2 ft off the wall, so the deep upper shelf's edge shadows the whole box face. The ceiling there
 # slopes down to the south, so the wafer drops with it (1 ft south is 0.1667 ft lower).
@@ -2188,6 +2190,27 @@ def light(id, name, room, builder, size, at, facing, model, specs, notes, glow=N
         info=dict(model=model, price=PRICE_PRIVATE if price else None, links=links or [], specs=specs, notes=notes + [LIGHT_PLAN_NOTE], placement=f"{room}, x {at[0]:.1f} ft, y {at[1]:.1f} ft.")))
     for g in (glow or []):
         LIGHTS_ADDED.append(dict(at=g, lm=lm, room=room))
+
+# ------------------------------------------------------------------ globe pendants (owner, 1/1/2027), [pendant_lights] in config.toml
+# The item's z is the ceiling, like a fan; its box is light_box_pendant_<id>, further down.
+_ftin = lambda v: f"{int(round(v * 12, 1) // 12)} ft {round(v * 12, 1) % 12:g} in"
+_PEND_WHERE = {"Kitchen": "Over the island, 3 ft above the counter.",
+    "Hall": "In place of the ceiling wafer, on the same box and the same switch.",
+    "Entry": "In place of the ceiling wafer, on the same box and the same switches. It hangs just above the top of the 8 ft front door, because the open door ends right beside it."}
+for _p in PENDANT["items"]:
+    _cz, _cs = ceiling_at(_p["x"], _p["y"])
+    _cord = (_cz - _p["bottom"]) * 12 - PENDANT["globe_in"] - PENDANT["canopy_in"][1]      # canopy to the top of the globe
+    assert PENDANT["rod_in"] < _cord <= PENDANT["max_drop_in"], (_p["id"], _cord)
+    _ent = _p["room"] == "Entry"
+    light(f"pendant_{_p['id']}", _p["name"], _p["room"], "globe_pendant", [PENDANT["globe_in"], round((_cz - _p["bottom"]) * 12, 2)], [_p["x"], _p["y"], round(_cz, 3)], 0,
+        "LUSA Lumo Pendant, 14 in, Vintage Brass (DPLU14FWVB)",
+        [["Size", "14 in frosted white glass globe, 5 in round canopy, 4.9 lb"], ["Hangs", f"Bottom of the globe {_ftin(_p['bottom'])} above the floor"],
+         ["Cord", f"About {_cord:.0f} in from the canopy to the globe, of 72 in at most"], ["Bulb included", "8 W A19, 600 lm, 3000 K dimming to 2200 K, E26 base, not smart"],
+         ["Ceiling", f"{_ftin(_cz)}, sloped {abs(_cs) * 12:.2f}:12 (the canopy takes up to 45 degrees)"], ["Rating", "UL listed, damp rated"]],
+        ["The owner's pick (1/1/2027). He called the finish bronze; the maker sells Vintage Brass and Matte Black, and his link is the Vintage Brass one.", _PEND_WHERE[_p["room"]],
+         "The bulb it comes with dims on an ordinary wall dimmer. The lighting plan keeps the power full on and dims the bulb itself, so there it needs a smart E26 bulb instead" + (" (a color one here, where the plan wants RGB)." if _ent else ".")],
+        price=True, links=[["LUSA Lumo Pendant", "https://lusalighting.com/products/lumo-pendant?variant=52327169458492"]], slope=round(_cs, 4), globe=PENDANT["globe_in"], rod=PENDANT["rod_in"],
+        canopy=PENDANT["canopy_in"], lumens=PENDANT["lumens"], **(dict(key="Kitchen pendants:island", label="Island pendants") if _p["room"] == "Kitchen" else {}))
 
 # ------------------------------------------------------------------ master shower lights (owner, 12/11/2026)
 # Microcement has no grout lines, so the light makes the room: in both of the owner's reference photos the walls glow because
@@ -2951,15 +2974,15 @@ else:
     STARLINK = None
 
 # ------------------------------------------------------------------ boxes for lights drawn elsewhere, and the garage switch (12/22/2026)
-# The island pendants come with the furniture and the barn style wall lights with the shell, so their electrical boxes are items here:
-# that puts them on a circuit and gives each a cable.
-for _k, _p in {"w": "west", "e": "east"}.items():
-    _pd = next(i for i in CFG["furnishings"]["items"] if i["id"] == f"island_pendant_{_k}")
-    _cz, _cs = ceiling_at(_pd["x"], _pd["y"])
-    items.append(dict(id=f"light_box_pendant_{_k}", name=f"Island pendant box, {_p}", category="Electrical", system="electrical.lighting", room="Kitchen", layer="electrical",
-        builder="light_box", size=[4.0, 1.5], at=[_pd["x"], _pd["y"], round(_cz, 3)], facing=0, slope=round(_cs, 4),
-        info=dict(model="Round ceiling box for a pendant", specs=[["Feeds", f"The {_p} island pendant"], ["Switch", "With the kitchen lights, the 2 gang plate by the west door (U-11)"]],
-                  notes=["U-11 draws three pendants over the island; the model hangs two (owner's furniture plan)."])))
+# The pendants' boxes, and the boxes of the barn style wall lights that come with the shell: these put the lights on a circuit and
+# give each a cable.
+_PEND_SW = {"Kitchen": "With the kitchen lights, the 2 gang plate by the west door (U-11)", "Hall": "The front hall light switch (U-11)", "Entry": "With the great room ceiling lights (U-11)"}
+for _p in PENDANT["items"]:
+    _cz, _cs = ceiling_at(_p["x"], _p["y"])
+    items.append(dict(id=f"light_box_pendant_{_p['id']}", name=f"{_p['name']}: ceiling box", category="Electrical", system="electrical.lighting", room=_p["room"], layer="electrical",
+        builder="light_box", size=[4.0, 1.5], at=[_p["x"], _p["y"], round(_cz, 3)], facing=0, slope=round(_cs, 4),
+        info=dict(model="Round ceiling box for a pendant", specs=[["Feeds", _p["name"]], ["Switch", _PEND_SW[_p["room"]]]],
+                  notes=["U-11 draws three pendants over the island; the model hangs two (owner's furniture plan)."] if _p["room"] == "Kitchen" else [])))
 _WALLN = {"W": ("west door", lambda u: (0.0, u), 270, "One of the two switches in the 2 gang plate by the west door (U-11)"),
           "S": ("patio", lambda u: (u, _HD), 180, "The switch at the west end of the patio doors (U-11)")}
 for _k, _fx in enumerate(q for q in CFG["furnishings"]["exterior_fixtures"] if q["type"] == "light"):
@@ -3013,7 +3036,7 @@ _WASH = [f"shower_wash_{s}{n}" for s in "we" for n in (1, 2, 3)]
 LIGHT_SETS = {
     "Living ceiling": ("Living room ceiling lights", ["can_light_09", "can_light_10"]),
     "Living soft": ("Living room coves and sconces", ["cove_living_north", "cove_living_clerestory", "sconce_living_w", "sconce_living_e"]),
-    "Great room ceiling": ("Great room ceiling lights", ["can_light_03", "can_light_05", "can_light_07", "can_light_08"]),
+    "Great room ceiling": ("Great room ceiling lights", ["can_light_03", "can_light_05", "pendant_entry", "can_light_08"]),
     "Dining ceiling": ("Dining ceiling lights", ["can_light_04", "can_light_06"]),
     "Dining table": ("Light over the dining table", ["fan_family"]),
     "Bedroom 1 ceiling": ("Bedroom ceiling light and fan light", ["can_light_11", "fan_bed1"]),

@@ -101,7 +101,7 @@ c("L2", "Living room and loft lights", 15, 1, "AFCI", "keep",
   "The loft lights are here because the double switch at the foot of the loft stair works both, and both share one circuit.")
 c("L3", "Loft receptacles", 15, 1, "AFCI", "later", o(65, 66, 67, 68, 69), "loft floor truss space")
 c("L4", "Hall and laundry lights, smoke alarms", 15, 1, "AFCI", "keep",
-  L("can_light_25", "can_light_26", "can_light_27", "can_light_hall_mid", "can_light_28", "can_light_22") + s(12, 34, 22, 19, 20) + sm(1, 2, 3, 4, 5, 6, 7, 8, 9),
+  L("can_light_25", "can_light_26", "can_light_27", "can_light_hall_mid", "light_box_pendant_hall", "can_light_22") + s(12, 34, 22, 19, 20) + sm(1, 2, 3, 4, 5, 6, 7, 8, 9),
   "attic", "Only the smoke alarms leave this area: they are wired to each other so they all sound "
   "together, and they ride on a lighting circuit so a tripped breaker gets noticed.")
 c("L5", "Hall receptacles", 20, 1, "AFCI", "later", o(30, 31, 32, 76), "attic over the halls", "Front hall, bedroom hall and the hall closet, where the stick vacuum charges.")
@@ -112,7 +112,7 @@ c("G1", "Kitchen and pantry lights, range hood", 15, 1, "AFCI", "keep",
   "Wire it in directly: on a cord and plug it would need its own circuit.")
 c("G2", "Entry and family receptacles", 20, 1, "AFCI", "later", o(2, 28, 29, 82), "furring strips on the vaulted ceiling, down the east wall")
 c("G3", "Great room ceiling lights, porch and patio lights", 15, 1, "AFCI", "keep",
-  L("can_light_03", "can_light_04", "can_light_05", "can_light_06", "can_light_07", "can_light_08", "fan_family", "light_box_outside_2", "light_box_outside_3",
+  L("can_light_03", "can_light_04", "can_light_05", "can_light_06", "light_box_pendant_entry", "can_light_08", "fan_family", "light_box_outside_2", "light_box_outside_3",
     "porch_lantern", "porch_lantern_n", "can_light_34") + s(13, 23, 26, 27, 28, 33),
   "attic over the powder room, down the clerestory wall; the vaulted ceiling by the furring strips (owner)",
   "The ceiling lights over the kitchen walkway, dining and entry are one 4-way set on the utility sheet, switched from the front hall, the west door and the front door, so they share a breaker.")
@@ -143,7 +143,7 @@ for key, p in PANELS.items():
             free.remove(k)                    # fails if the panel is full
 
 def check():
-    want = {i["id"] for i in E["items"] if i.get("layer") in ("electrical", "lighting", "fans") and i.get("builder") != "roller_shade" and i["id"] not in {"breaker_panel", "garage_subpanel"} | PLUG_IN}
+    want = {i["id"] for i in E["items"] if i.get("layer") in ("electrical", "lighting", "fans") and i.get("builder") not in ("roller_shade", "globe_pendant") and i["id"] not in {"breaker_panel", "garage_subpanel"} | PLUG_IN}
     seen = {}
     for ci in C:
         for d in ci["devices"]:

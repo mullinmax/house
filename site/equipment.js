@@ -844,6 +844,18 @@ const BUILD = {
     cyl(tilt, dia / 2 - 0.6, 0.12, lens, 0, 0.1 - t, 0, 'y', 40);                    // flat lens, 1/16 in proud of the trim so the faces never share a plane
     return g;
   },
+  globe_pendant(s, it) {           // LUSA Lumo: the item's z is the ceiling. Brass canopy on the slope, black cord, brass rod and cap, frosted globe; the cord hangs plumb
+    const g = new THREE.Group(), tilt = new THREE.Group(), R = it.globe / 2, top = -s[1] + it.globe, [cw, ct] = it.canopy;
+    const metal = mat('vintage brass', 0x9c8446, 0.42, 1), opal = mat('pendant opal', 0xf3f0ea, 0.45, 0);
+    tilt.rotation.x = Math.atan(-(it.slope || 0)); g.add(tilt);
+    cyl(tilt, cw / 2, ct, metal, 0, 0.05 - ct / 2, 0, 'y', 40);
+    cyl(g, 0.3, 0.9, metal, 0, -ct - 0.35, 0, 'y', 16);                               // cord grip
+    cyl(g, 0.1, -ct - top - it.rod, mat('pendant cord', 0x17171a, 0.8, 0), 0, (top + it.rod - ct) / 2, 0, 'y', 8);
+    cyl(g, 0.3, it.rod, metal, 0, top + it.rod / 2, 0, 'y', 20);
+    cyl(g, 1.2, 0.55, metal, 0, top - 0.2, 0, 'y', 40, 2.45);                         // shallow cap on the glass
+    add(g, new THREE.SphereGeometry(R, 48, 32), opal, 0, top - R, 0);
+    return g;
+  },
   ceiling_outlet(s) {              // a surface box under the garage trusses with a duplex outlet facing down
     const [w, h, d] = s, g = new THREE.Group();
     box(g, w, h, d, greyPlastic(), 0, -h / 2, 0);
