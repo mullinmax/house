@@ -80,7 +80,7 @@ c("B2", "Hall bath", 20, 1, "GFCI + AFCI", "later", o(17) + s(11) + L("can_light
 c("B4", "Powder room", 20, 1, "GFCI + AFCI", "later", o(14) + s(14) + L("can_light_19", "sconce_powder_n", "sconce_powder_s", "erv_boost_powder"),
   "attic, down the powder room walls", BATH_NOTE)
 c("B3", "Master bath and master closet lights", 15, 1, "AFCI", "later",
-  L("can_light_15", *(["sconce_bath1_top_n", "sconce_bath1_top_s"] if "sconce_bath1_top_n" in items else ["sconce_bath1_m"]), "sconce_bath1_n", "sconce_bath1_s", "shower_niche_led", "shower_wash_e1", "shower_wash_e2", "shower_wash_e3",
+  L("can_light_15", *(["sconce_bath1_m"] if "sconce_bath1_m" in items else []), "sconce_bath1_n", "sconce_bath1_s", "shower_niche_led", "shower_wash_e1", "shower_wash_e2", "shower_wash_e3",
     "shower_wash_w1", "shower_wash_w2", "shower_wash_w3", "can_light_17", "can_light_23", "can_light_24", "erv_boost_bath1") + s(15, 16, 17, 18, 21) + o(56),
   "loft floor truss space and the attic over the master closet")
 
