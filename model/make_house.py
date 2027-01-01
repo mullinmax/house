@@ -5838,20 +5838,24 @@ def kayra_specs(it, n):
 KAYRA_LINK = ["Delta Kayra pull down faucet, 533LF-PDMPU", "https://www.fergusonhome.com/delta-533lf-pdmpu/s1746224?uid=4722867"]
 
 
+COUNTER_H = 36.0 * VAN_IN                         # top of every bathroom vanity counter (owner 1/1/2027; was 35 1/2 in master, 34 1/2 in hall and powder)
+
+
 def web_vanity_carla(it):
     """Moreno Bath Carla 72 in White Oak (owner 11/29/2026): two Carla 36 bases side by side (36L on your left with
     its drawer stack on the outside, 36R mirrored) under one 71 in reinforced acrylic double sink top. Flat slab
     fronts on a recessed toe kick plinth. Sizes from the Moreno Carla spec sheet (36L, mm): base 894 wide, 495 deep,
     850 high; plinth 120 high; fronts 730 high (the doors are Shaker here, slab on the Carla); drawer stack 320 wide with fronts 185, 176, 176, 176 high
     (here the bottom two are one double height drawer, owner 12/26/2026); two doors
-    284 x 514 over a 570 wide drawer. Overall 71 x 19.75 x 35.5 in (listing).
+    284 x 514 over a 570 wide drawer. Overall 71 x 19.75 x 35.5 in (listing); here the cabinet
+    is 1/2 in taller, for a 36 in counter (owner 1/1/2027).
     One Kohler Verticyl K-8192 trough basin with two faucets in place of the Carla's two bowls (owner 12/31/2026), sizes
     from Kohler's spec sheet. It crosses the joint between the two bases, so the middle is one open sink bay between the
     drawer stacks, and the acrylic double sink top becomes a white stone one. Faucets: kayra()."""
     I, M = VAN_IN, VAN_MM
     back, (s0, s1), fc = it["back"], it["span"], it["facing"]
-    WT, DT, HT = 71.0 * I, 19.75 * I, 35.5 * I   # the top: overall size from the listing
-    BW, BD, BH = 894 * M, 495 * M, 850 * M        # one base
+    WT, DT, HT = 71.0 * I, 19.75 * I, COUNTER_H   # the top: width and depth from the listing
+    BW, BD, BH = 894 * M, 495 * M, HT - 2.0 * I   # one base (850 mm high on the Carla), under the 2 in top
     W0 = (WT - 2 * BW) / 2                        # top overhang past each end of the pair
     gap = ((s1 - s0) - WT) / 2                    # alcove left over at each end (open, it is freestanding)
     oak = paint(it["color"], it.get("rough", 0.45)) if it.get("finish") == "paint" else "Carla White Oak"   # painted KraftMaid Evergreen (owner 12/22/2026)
@@ -5877,11 +5881,11 @@ def web_vanity_carla(it):
     FT = 0.75 * I                                 # slab front thickness
     VF = BD - FT                                  # case front; fronts lie over it
     VD = BD                                       # fronts' face
-    ZT, TT = HT, 2.0 * I                          # top, about 52 mm thick (850 base + top = 35 1/2 in)
+    ZT, TT = HT, 2.0 * I                          # top, 2 in at its edge
     ZC = ZT - TT
     COL = 320 * M                                 # drawer stack width
     stack_h = [185, 176, 352]                     # top down, mm; the bottom one is two of the Carla's drawers in one (owner 12/26/2026)
-    sc = (BH - KICK) / (sum(stack_h) * M)         # spread the reveals so they fill the 730 mm
+    sc = (BH - KICK) / (sum(stack_h) * M)         # spread the reveals so they fill the front
     zz, stack = BH, []
     for h in stack_h:
         stack.append((zz - h * M * sc, zz)); zz -= h * M * sc
@@ -6026,6 +6030,8 @@ def web_vanity(it):
         return s1 - gap - u, back - v
 
     def vb(mat, u0, u1, v0, v1, z0, z1):
+        if v0 == 0 and mat == paintc:             # the case stands a hair off the wall, so its back never lies in the paint's plane
+            v0 = 0.1 * I
         a, b = P(u0, v0), P(u1, v1)
         box(mat, a[0], b[0], a[1], b[1], z0, z1)
 
@@ -6033,7 +6039,7 @@ def web_vanity(it):
         x, y = P(u, v)
         cyl(mat, x, y, z0, z1, r)
 
-    FOOT, ZC, ZT = 4 * I, 33.25 * I, 34.5 * I     # toe kick, carcass top, counter top (34 1/2 in, like the Beckett)
+    FOOT, ZC, ZT = 4 * I, COUNTER_H - 1.25 * I, COUNTER_H     # toe kick, carcass top, counter top
     VF, VD, VO = 20.25 * I, 21.0 * I, 22.0 * I    # face frame front, fronts' face, top's front edge
     ST, TR, BR, GP = 1.5 * I, 1.5 * I, 2.5 * I, REV
     r = RECS[-1]                                  # the vanity's record: drawers and doors become its moving parts
@@ -6438,8 +6444,8 @@ def vanity_info(it):
                     links=[KAYRA_LINK, ["Kohler Verticyl 42 1/2 in basin, K-8192", "https://www.kohler.com/en/products/bathroom-sinks/shop-bathroom-sinks/verticyl-42-1-2-rectangular-undermount-bathroom-sink-8192"],
                            ["Moreno Bath Carla 72 in", "https://morenobath.com/carla-72-freestanding-bathroom-vanity-with-double-sink/"],
                            ["Carla spec sheets (Google Drive)", "https://drive.google.com/file/d/1zabO5GkgqbsYFhSRFyPyCq2aMOTR1Tgt/view"]],
-                    specs=[["Size", "71 in wide, 19 3/4 in deep, 35 1/2 in to the top of the counter"],
-                           ["Build", "one cabinet the size of two Carla 36 in bases (each 894 x 495 x 850 mm) with an open sink bay in the middle, under one white stone top (ASSUMED)"],
+                    specs=[["Size", "71 in wide, 19 3/4 in deep, 36 in to the top of the counter"],
+                           ["Build", "one cabinet the size of two Carla 36 in bases (each 894 x 495 x 850 mm), 1/2 in taller, with an open sink bay in the middle, under one white stone top (ASSUMED)"],
                            ["Each half, outside in", "three drawers (320 mm wide, the bottom one double height), then two Shaker doors (284 mm wide) over a wide drawer (570 mm)" + (" level with the bottom drawer beside it" if it.get("line_up") else "")],
                            ["Fronts", f"flat slab drawers and Shaker doors, {fin_}, on a recessed toe kick plinth 120 mm high (the Carla itself has slab doors; owner 12/26/2026)"],
                            ["Basin", "one Kohler Verticyl K-8192, white vitreous china, undermount: 42 7/16 x 15 1/16 in over the rim, bowl 39 11/16 x 12 5/16 x 5 11/16 in deep, one centre drain, overflow (Kohler spec sheet)"],
@@ -6455,7 +6461,7 @@ def vanity_info(it):
     colour = it.get("color_name", "navy")
     notes = list(it.get("notes", []))
     return dict(model=f"{W:g} in {'double' if sinks > 1 else 'single'} sink Shaker vanity, {colour}, {'brushed nickel' if it.get('hardware') == 'nickel' else PULL_FIN} pulls, white quartz top (style of the Wyndham Beckett; maker ASSUMED)",
-                specs=[["Size", f"{W:g} in wide, 22 in deep, 34 1/2 in to the counter"], ["Layout, left to right", lay],
+                specs=[["Size", f"{W:g} in wide, 22 in deep, 36 in to the top of the counter"], ["Layout, left to right", lay],
                        ["Fronts", "Shaker doors and slab drawer fronts covering the case, about 1/4 in gaps, like the kitchen (owner 12/26/2026)"],
                        ["Pulls", f"Amerock Renown, {RENOWN[128][4]} hole spacing, {'satin nickel' if it.get('hardware') == 'nickel' else PULL_FIN}"],
                        ["Basin", f"{sinks} undermount rectangle, 16 x 12 in" if sinks > 1 else "undermount rectangle, 16 x 12 in"],
