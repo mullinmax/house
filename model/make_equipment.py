@@ -2085,6 +2085,7 @@ LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 
 LIGHT_DROP = {"Light Bed2 11", "Light Bed3 12", "Light Study 13"}       # the study's: owner, 12/28/2026
 PENDANT = CFG["pendant_lights"]
 LIGHT_DROP |= {q["replaces"] for q in PENDANT["items"] if "replaces" in q}      # a pendant hangs there instead (owner, 1/1/2027)
+LIGHT_DROP.add("Light Hall 27")      # the front hall is lit off its ceiling, by cove_front_hall (owner, 1/1/2027)
 # Hood box mockup (owner, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
 # centred on the hood box about 2-1/2 ft off the wall, so the deep upper shelf's edge shadows the whole box face. The ceiling there
 # slopes down to the south, so the wafer drops with it (1 ft south is 0.1667 ft lower).
@@ -2194,8 +2195,7 @@ def light(id, name, room, builder, size, at, facing, model, specs, notes, glow=N
 # ------------------------------------------------------------------ globe pendants (owner, 1/1/2027), [pendant_lights] in config.toml
 # The item's z is the ceiling, like a fan; its box is light_box_pendant_<id>, further down.
 _ftin = lambda v: f"{int(round(v * 12, 1) // 12)} ft {round(v * 12, 1) % 12:g} in"
-_PEND_WHERE = {"Kitchen": "Over the island, 3 ft above the counter.",
-    "Hall": "In place of the ceiling wafer, on the same box and the same switch.",
+_PEND_WHERE = {"Kitchen": "Over the island, 3 ft 6 in above the counter.",
     "Entry": "In place of the ceiling wafer, on the same box and the same switches. It hangs just above the top of the 8 ft front door, because the open door ends right beside it."}
 for _p in PENDANT["items"]:
     _cz, _cs = ceiling_at(_p["x"], _p["y"])
@@ -2301,6 +2301,15 @@ light("cove_living_north", "Ceiling cove, living room north wall", "Living", "co
 light("cove_living_clerestory", "Ceiling cove, living room clerestory wall", "Living", "cove", [161, 1.5, 3.5], [23.9, 34.616, 15.208], 0,
       "Slim painted wood ledge just under the clerestory sills, CRI 95 LED strip in a corner channel aimed up and north", _cove_specs + [_cove_profile, ["Height", "Top at 15 ft 4 in, 8 in under the 16 ft window sills"]],
       ["Washes the high side of the slope back toward the north wall run."], glow=[[20.5, 34.1, 15.6], [27.3, 34.1, 15.6]], lm=1000, links=[YUJI, LM052])
+
+# Front hall: the same ledge along the west wall, level with the living room's (owner, 1/1/2027: light the ceiling and bounce the light
+# down, with nothing hanging in front of the high window). It replaces the ceiling wafer, on the same switch.
+light("cove_front_hall", "Ceiling uplight, front hall", "Hall", "cove", [140, 1.5, 3.5], [built_face(12.122, "x", 28.0), 28.74, 14.875], 90,
+      "Slim painted wood ledge, open on top, CRI 95 LED strip in a corner channel aimed up at the ceiling",
+      _cove_specs[:1] + [["Driver", "BTF-Lighting LM052 Zigbee"], ["Length", "About 11 ft 8 in, end to end on the west wall"], _cove_profile, ["Height", "Top at 15 ft, 8 in under the window sill; the ceiling is 16 to 20 ft here"],
+       ["Light", "About 1,900 lm, all of it aimed up"]],
+      ["The owner's ask (1/1/2027): wash the ceiling and let it bounce the light down, and keep the high window clear. Same ledge as the two in the living room. Product, spot and output ASSUMED.",
+       "On the wall that backs on to the attic, so the wiring and the driver can be reached from there."], glow=[[12.6, 26.0, 15.4], [12.6, 31.5, 15.4]], lm=900, links=[YUJI, LM052], lumens=1900)
 
 # kitchen task strip under the fridge wall uppers
 light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_light", [54.4, 0.5, 0.7], [9.225, 35.96, 4.56], 180,
@@ -2976,7 +2985,7 @@ else:
 # ------------------------------------------------------------------ boxes for lights drawn elsewhere, and the garage switch (12/22/2026)
 # The pendants' boxes, and the boxes of the barn style wall lights that come with the shell: these put the lights on a circuit and
 # give each a cable.
-_PEND_SW = {"Kitchen": "With the kitchen lights, the 2 gang plate by the west door (U-11)", "Hall": "The front hall light switch (U-11)", "Entry": "With the great room ceiling lights (U-11)"}
+_PEND_SW = {"Kitchen": "With the kitchen lights, the 2 gang plate by the west door (U-11)", "Entry": "With the great room ceiling lights (U-11)"}
 for _p in PENDANT["items"]:
     _cz, _cs = ceiling_at(_p["x"], _p["y"])
     items.append(dict(id=f"light_box_pendant_{_p['id']}", name=f"{_p['name']}: ceiling box", category="Electrical", system="electrical.lighting", room=_p["room"], layer="electrical",

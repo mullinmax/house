@@ -573,7 +573,7 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
         // below its own height and little of the slope (owner, 11/30/2026: the light did not come out as expected).
         const dir = new THREE.Vector3(0, 1, 0).add(fr).normalize();
         const u = new THREE.Vector3(0, 1, 0).cross(fr).normalize();
-        addLight({ id: it.id, kind: 'cove', type: 'rect', pos: P(x, y, z + 0.1).addScaledVector(fr, 0.02), dir, u, half: [it.size[0] / 24 * F, 0.01], lm: 2200, color: 0xffd2a6,
+        addLight({ id: it.id, kind: 'cove', type: 'rect', pos: P(x, y, z + 0.1).addScaledVector(fr, 0.02), dir, u, half: [it.size[0] / 24 * F, 0.01], lm: it.lumens || 2200, color: 0xffd2a6,
           zone: zoneOf(Z, x + fr.x * 1.5, y + fr.z * 1.5, z), key: k, room: k, label: `${k} lights`, set: it.light_set, setLabel: it.light_set_label });
       } else if (it.builder === 'strip_light') {
         addLight({ id: it.id, kind: 'under cabinet', type: 'rect', pos: P(x, y, z - 0.02), dir: new THREE.Vector3(0, -1, 0), u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, 0.025],

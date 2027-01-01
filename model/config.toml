@@ -850,7 +850,8 @@ exterior_fixtures = [
 
 # ---------------------------------------------------------------- LIGHTING (night)
 # Globe pendants (owner, 1/1/2027): LUSA Lumo, 14 in, Vintage Brass, the finish and size in his link. Two over the island in place
-# of the old globes, one in the front hall and one inside the front door, those two in place of the ceiling wafer at the same spot.
+# of the old globes and one inside the front door, in place of the ceiling wafer there. The one tried in the front hall hung in
+# front of its high window; an uplight ledge does that job (cove_front_hall in make_equipment.py; owner, 1/1/2027).
 # x, y = plan feet, bottom = underside of the globe (ft above the floor), replaces = the wafer it takes the place of.
 [pendant_lights]
 globe_in = 14.0
@@ -859,9 +860,8 @@ canopy_in = [5.0, 0.4]  # across, thick
 max_drop_in = 72.0      # canopy to the top of the globe, the cord cut to suit
 lumens = 600
 items = [
-  { id = "w", name = "Island pendant, west", room = "Kitchen", x = 8.0, y = 44.4, bottom = 6.0 },       # 3 ft over the counter
-  { id = "e", name = "Island pendant, east", room = "Kitchen", x = 12.0, y = 44.4, bottom = 6.0 },
-  { id = "hall", name = "Front hall pendant", room = "Hall", x = 14.2, y = 30.5, bottom = 11.583, replaces = "Light Hall 27" },       # about the full cord: the ceiling is 18.7 ft up
+  { id = "w", name = "Island pendant, west", room = "Kitchen", x = 8.0, y = 44.4, bottom = 6.5 },       # 3 1/2 ft over the counter (was 3; owner 1/1/2027: a little higher)
+  { id = "e", name = "Island pendant, east", room = "Kitchen", x = 12.0, y = 44.4, bottom = 6.5 },
   { id = "entry", name = "Entry pendant", room = "Entry", x = 39.5, y = 39.5, bottom = 8.25, replaces = "Light Entry 6" },          # over the top of the 8 ft door, whose swing ends right beside it
 ]
 
