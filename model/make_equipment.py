@@ -2307,9 +2307,9 @@ light("cove_living_clerestory", "Ceiling cove, living room clerestory wall", "Li
 light("cove_front_hall", "Ceiling uplight, front hall", "Hall", "cove", [140, 1.5, 3.5], [built_face(12.122, "x", 28.0), 28.74, 14.875], 90,
       "Slim painted wood ledge, open on top, CRI 95 LED strip in a corner channel aimed up at the ceiling",
       _cove_specs[:1] + [["Driver", "BTF-Lighting LM052 Zigbee"], ["Length", "About 11 ft 8 in, end to end on the west wall"], _cove_profile, ["Height", "Top at 15 ft, 8 in under the window sill; the ceiling is 16 to 20 ft here"],
-       ["Light", "About 1,900 lm, all of it aimed up"]],
+       ["Light", "About 3,800 lm (325 lm a foot), all of it aimed up (ASSUMED, to be checked with a lighting calculation)"]],
       ["The owner's ask (1/1/2027): wash the ceiling and let it bounce the light down, and keep the high window clear. Same ledge as the two in the living room. Product, spot and output ASSUMED.",
-       "On the wall that backs on to the attic, so the wiring and the driver can be reached from there."], glow=[[12.6, 26.0, 15.4], [12.6, 31.5, 15.4]], lm=900, links=[YUJI, LM052], lumens=1900)
+       "On the wall that backs on to the attic, so the wiring and the driver can be reached from there."], glow=[[12.6, 26.0, 15.4], [12.6, 31.5, 15.4]], lm=900, links=[YUJI, LM052], lumens=3800)
 
 # kitchen task strip under the fridge wall uppers
 light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_light", [54.4, 0.5, 0.7], [9.225, 35.96, 4.56], 180,
