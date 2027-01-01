@@ -2305,15 +2305,15 @@ light("cove_living_clerestory", "Ceiling cove, living room clerestory wall", "Li
 # Front hall: the same ledge on the short south wall, low down over the 8 ft opening to the kitchen (owner, 1/1/2027: light the
 # ceiling and bounce the light down, nothing in front of the window, on the short wall, and low so it lights the whole ceiling evenly
 # and some of the walls). Its cable comes out just over the opening's header and the 9 ft plates, which are solid. It replaces the ceiling wafer, on the same switch.
-light("cove_front_hall", "Ceiling uplight, front hall", "Hall", "cove", [49, 1.75, 5.5], [14.248, 34.616, 9.208], 0,
-      "Slim painted wood ledge over the opening to the kitchen, a short CRI 95 LED strip off the wall, tipped north at the ceiling",
-      _cove_specs[:1] + [["Driver", "BTF-Lighting LM052 Zigbee"], ["Length", "Ledge 4 ft 1 in, side to side on the south wall; the strip is the middle 2 ft of it, two rows"],
-       ["Strip position", "2 3/4 in off the wall, tipped 60 degrees from straight up toward the north"], ["Profile", "5 1/2 in deep, 1 3/4 in tall: 1x6 shelf, 1 in upstand at the front, 3/4 in cleat under it (ASSUMED build)"], ["Height", "Top at 9 ft 4 in, as low as it goes without drilling the header over the opening; the ceiling is 16 to 20 ft here, so the light spreads before it lands"],
-       ["Light", "About 1,800 lm, two rows at 450 lm a foot each, all of it aimed up (ASSUMED, to be checked with a lighting calculation)"]],
-      ["The owner's ask (1/1/2027): wash the ceiling and let it bounce the light down, and keep the high window clear. A deeper version of the ledges in the living room. Product and output ASSUMED.",
-       "The strip stops about 1 ft short of each side wall, sits off the wall and tips north because a full length one against the wall burned hot spots on the walls beside it (owner, 1/1/2027). By a simple calculation the brightest spots drop to about a tenth and the ceiling keeps about nine tenths of its light.",
-       "Glare: the front lip hides the strip from any eye below about 9 1/2 ft, so nobody walking through sees it, only the lit wall and ceiling."],
-      glow=[[14.25, 34.1, 9.6]], lm=900, links=[YUJI, LM052], lumens=1800, strip=dict(len=24, out=2.75, tilt=60, w=1.0))
+light("cove_front_hall", "Ceiling uplight, front hall", "Hall", "cove", [49, 2.5, 5.5], [14.248, 34.616, 9.208], 0,
+      "Lensed LED light bar (a linear wall grazer, about a 55 degree beam) on a painted wood ledge over the opening to the kitchen, aimed north at the ceiling",
+      [["Light", "About 1,200 lm, 2700 to 3000 K, CRI 90 (ASSUMED, product not picked)"], ["Bar", "18 in long, in the middle of the ledge, 2 1/4 in off the wall, tipped 38 degrees from straight up toward the north"],
+       ["Ledge", "4 ft 1 in, side to side on the south wall; 5 1/2 in deep, 2 1/2 in tall (ASSUMED build)"], ["Height", "Top at 9 ft 5 in, as low as it goes without drilling the header over the opening; the ceiling is 16 to 20 ft here"],
+       ["Driver", "Pick a 24 V bar, so the same Zigbee strip controller as the other ledges can dim it"]],
+      ["The owner's ask (1/1/2027): wash the ceiling and let it bounce the light down, keep the high window clear, and no hot spots on the walls beside the light.",
+       "Why a lens: a plain LED strip throws light in every direction, so it burned bright patches on the walls next to it. By a simple calculation this beam's brightest wall spot is about a thirtieth of the full length strip's, with about twice the light on the ceiling.",
+       "Glare: the front lip hides the bar's lens from any eye below about 9 1/2 ft, so nobody walking through sees it, only the lit walls and ceiling."],
+      glow=[[14.25, 34.1, 9.6]], lm=900, lumens=1200, bar=dict(len=18, out=2.25, tilt=38, reach=46))
 
 # kitchen task strip under the fridge wall uppers
 light("kitchen_undercab", "Under cabinet light, fridge wall", "Kitchen", "strip_light", [54.4, 0.5, 0.7], [9.225, 35.96, 4.56], 180,
