@@ -725,25 +725,18 @@ const BUILD = {
       // above and below it with brass caps at the ends. Two E26 sockets. The glow sits at the collar (lights.js).
       const brass = mat('aged brass', 0xb08d57, 0.38, 1.0);
       const alab = mat('alabaster glass', 0xf4eee2, 0.35, 0, { emissive: 0xfff0d8, emissiveIntensity: 0.45 });
-      const H = s[1], ZC = s[2] - 1.625, YC = H / 2, GL = (H - 1.0) / 2 - 0.25;
-      cyl(g, 2.5, 0.75, brass, 0, YC, 0.375, 'z', 32);                                        // round plate over the box
-      cyl(g, 0.4, ZC - 0.75, brass, 0, YC, 0.75 + (ZC - 0.75) / 2, 'z', 16);                   // arm out from the wall
-      cyl(g, 1.75, 1.0, brass, 0, YC, ZC, 'y', 28);                                            // collar between the two glasses
-      for (const sg of [1, -1]) {
-        cyl(g, 1.625, GL, alab, 0, YC + sg * (0.5 + GL / 2), ZC, 'y', 32);                     // alabaster glass cylinder
-        cyl(g, 1.72, 0.25, brass, 0, YC + sg * (0.5 + GL + 0.125), ZC, 'y', 32);               // brass end cap
+      const H = Math.max(s[0], s[1]), ZC = s[2] - 1.625, YC = H / 2, GL = (H - 1.0) / 2 - 0.25;
+      if (it.turned) { const t = new THREE.Group(); t.rotation.z = Math.PI / 2; t.position.set(H / 2, h / 2, 0); g.add(t); alyssa(t); return g; }   // hung sideways
+      alyssa(g); return g;
+      function alyssa(g) {
+        cyl(g, 2.5, 0.75, brass, 0, YC, 0.375, 'z', 32);                                        // round plate over the box
+        cyl(g, 0.4, ZC - 0.75, brass, 0, YC, 0.75 + (ZC - 0.75) / 2, 'z', 16);                   // arm out from the wall
+        cyl(g, 1.75, 1.0, brass, 0, YC, ZC, 'y', 28);                                            // collar between the two glasses
+        for (const sg of [1, -1]) {
+          cyl(g, 1.625, GL, alab, 0, YC + sg * (0.5 + GL / 2), ZC, 'y', 32);                     // alabaster glass cylinder
+          cyl(g, 1.72, 0.25, brass, 0, YC + sg * (0.5 + GL + 0.125), ZC, 'y', 32);               // brass end cap
+        }
       }
-      return g;
-    }
-    if (it.style === 'bar') {
-      // light bar across the top of a wide mirror (master bath, owner 1/1/2027): a long opal glass tube with brass ends on a slim brass back plate
-      const brass = mat('aged brass', 0xb08d57, 0.38, 1.0), R = h / 2 - 0.35, ZC = d - R, YC = h / 2;
-      const opal = mat('alabaster glass', 0xf4eee2, 0.35, 0, { emissive: 0xfff0d8, emissiveIntensity: 0.45 });
-      box(g, w * 0.5, h * 0.8, 0.7, brass, 0, YC, 0.35);
-      for (const sx of [-1, 1]) cyl(g, 0.4, ZC - 0.7, brass, sx * w * 0.2, YC, 0.7 + (ZC - 0.7) / 2, 'z', 16);
-      cyl(g, R, w - 1.2, opal, 0, YC, ZC, 'x', 32);
-      for (const sx of [-1, 1]) cyl(g, R + 0.12, 0.6, brass, sx * (w / 2 - 0.3), YC, ZC, 'x', 32);
-      return g;
     }
     if (it.style === 'bath') {
       // bathroom vanity light: satin brass (the bath hardware's brass), opal glass cylinders standing in cups on short arms.

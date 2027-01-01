@@ -2394,17 +2394,19 @@ _ALY = ("Capital Lighting Alyssa 651721AD, 2 light vertical bath bar, aged brass
         ["Fit check when it arrives: the glass is 3 1/4 in across, an A19 bulb is 2 3/8 in, so it should drop in; confirm the opening at the glass end.",
          "Box centred at the collar height, before drywall. Mount vertically (it can also go horizontal)."])
 _ALY_LINKS = [HUE_A19, ["Capital Lighting Alyssa 651721AD (Ferguson)", "https://www.fergusonhome.com/capital-lighting-651721/s1980053"]]
-MASTER_BAR = any(i_.get("light") == "bar" for i_ in MED_M)
-if MASTER_BAR:                                               # one light across the top of a wide cabinet, and a sconce either side of it (owner 1/1/2027)
+MASTER_TOP = any(i_.get("light") == "top" for i_ in MED_M)
+if MASTER_TOP:                                               # lights across the top of a wide cabinet, and a sconce either side of it (owner 1/1/2027)
     _so = (max(i_["w_in"] for i_ in MED_M) / 2 + 36.5) / 24      # each halfway between the cabinet and the side wall (73 in apart)
     _top = max(i_["bottom_in"] + i_["h_in"] for i_ in MED_M) / 12
-    light("sconce_bath1_bar", "Vanity light bar", "Bath 1", "sconce", [36, 4.5, 5], [31.633, 25.9075, round(_top + 3.5 / 12, 3)], 90,
-          "Linear vanity light bar, 36 in, aged brass with opal glass, damp rated (MOCKUP, style to pick)",
-          [["Size", "36 in wide, 4 1/2 in tall, 5 in out from the wall (ASSUMED)"], ["Height", "3 1/2 in over the medicine cabinet"], ["Light", "About 2,100 lm, 2700 to 3000 K, CRI 90, dimmable (ASSUMED)"]],
-          ["Across the top of the medicine cabinet, with a sconce either side (owner 1/1/2027). Box centred on the vanity, before drywall."],
-          style="bar", glow=[[32.0, round(25.9075 + _d, 3), round(_top + 5.75 / 12, 3)] for _d in (-1, 0, 1)], lm=700, price=PRICE_PRIVATE)
+    for _k, _sd in (("n", -1), ("s", 1)):                     # two more Alyssas turned sideways, end to end: 41 in over the cabinet
+        _y = round(25.9075 + _sd * 10.35 / 12, 4)
+        light(f"sconce_bath1_top_{_k}", "Vanity light, sideways", "Bath 1", "sconce", [20.5, 5, 5], [31.633, _y, round(_top + 3.5 / 12, 3)], 90, _ALY[0],
+              [["Size", "20 1/2 in wide as hung, 5 in tall, 5 in out from the wall, 5 in round back plate"], _ALY[1][1], _ALY[1][2], ["Height", "3 1/2 in over the medicine cabinet"], _ALY[1][4]],
+              ["One of a pair hung sideways, end to end, across the top of the medicine cabinet, with a sconce either side (owner 1/1/2027: a light on top as well as the side lights). Fixture is a mockup pick, to match the sconces; the seller lists it for horizontal or vertical hanging.",
+               "Each has its own box, about 20 3/4 in apart, before drywall."],
+              style="alyssa", turned=True, glow=[[round(31.633 + 0.46, 2), _y, round(_top + 6 / 12, 3)]], lm=700, price=PRICE_PRIVATE, links=_ALY_LINKS)
 for _id, _y, _note in (("sconce_bath1_n", round(25.9075 - _so, 3), "Master bath, north of the medicine cabinet."),
-                       ("sconce_bath1_s", round(25.9075 + _so, 3), "Master bath, south of the medicine cabinet.")) if MASTER_BAR else (("sconce_bath1_n", 23.22, "Master bath, north end of the vanity, outside the north mirror."),
+                       ("sconce_bath1_s", round(25.9075 + _so, 3), "Master bath, south of the medicine cabinet.")) if MASTER_TOP else (("sconce_bath1_n", 23.22, "Master bath, north end of the vanity, outside the north mirror."),
                        ("sconce_bath1_m", 25.9075, "Master bath, between the two mirrors."),
                        ("sconce_bath1_s", 28.595, "Master bath, south end of the vanity, outside the south mirror.")):
     light(_id, "Vanity sconce", "Bath 1", "sconce", [5, 20.5, 5], [31.633, _y, 4.48], 90, _ALY[0], _ALY[1], [_note] + _ALY[2], style="alyssa",
@@ -3035,7 +3037,7 @@ LIGHT_SETS = {
     "Bedroom 1 ceiling": ("Bedroom ceiling light and fan light", ["can_light_11", "fan_bed1"]),
     "Bedroom 1 sconces": ("Bedside sconces", ["sconce_bed1_n", "sconce_bed1_s"]),
     "Study panels": ("Camera light panels", ["study_panel_key", "study_panel_fill"]),
-    "Bath 1 vanity": ("Vanity sconces and bath ceiling light", ["can_light_15", "sconce_bath1_bar", "sconce_bath1_n", "sconce_bath1_s"] if MASTER_BAR else ["can_light_15", "sconce_bath1_n", "sconce_bath1_m", "sconce_bath1_s"]),
+    "Bath 1 vanity": ("Vanity sconces and bath ceiling light", ["can_light_15", "sconce_bath1_top_n", "sconce_bath1_top_s", "sconce_bath1_n", "sconce_bath1_s"] if MASTER_TOP else ["can_light_15", "sconce_bath1_n", "sconce_bath1_m", "sconce_bath1_s"]),
     "Bath 1 toilet": ("Toilet room light", ["can_light_17"]),
     "Bath 1 shower": ("Shower lights", _WASH),
     "Closet 1 bedroom side": ("Closet light, bedroom side", ["can_light_23"]),

@@ -578,9 +578,6 @@ export function createLights({ THREE, scene, camera, renderer, toast = () => {},
       } else if (it.builder === 'strip_light') {
         addLight({ id: it.id, kind: 'under cabinet', type: 'rect', pos: P(x, y, z - 0.02), dir: new THREE.Vector3(0, -1, 0), u: new THREE.Vector3(0, 1, 0).cross(fr).normalize(), half: [it.size[0] / 24 * F, 0.025],
           lm: it.lumens || 550, color: it.key ? 0xffe2c0 : 0xfff0dc, zone: zoneOf(Z, x, y, z), key: it.key || `${k} under cabinet`, room: k, label: it.label || 'Under cabinet lights' });
-      } else if (it.builder === 'sconce' && it.style === 'bar') {       // a long opal tube: two points along it (shadow maps run out past 96 lights)
-        const al = new THREE.Vector3(0, 1, 0).cross(fr).normalize();
-        for (const k_ of [-1, 1]) addLight({ id: it.id, kind: 'sconce', type: 'point', drum: 0, pos: P(x, y, z + it.size[1] / 24).addScaledVector(fr, 0.27 * F).addScaledVector(al, k_ * it.size[0] / 48 * F), lm: 1050, zone: zoneOf(Z, x + fr.x, y + fr.z, z), key: k, room: k, label: `${k} lights`, set: it.light_set, setLabel: it.light_set_label });
       } else if (it.builder === 'sconce') {
         // bathroom vanity sconces are bare opal glass, so they glow all round (no drum)
         const bath = it.style === 'bath' || it.style === 'alyssa';
