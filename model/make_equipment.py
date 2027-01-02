@@ -2549,8 +2549,8 @@ _EP["devices"].append(dict(kind="switch", x=12.174, y=20.7, z_in=44, facing=90, 
     note="Not on U-11. Added for the owner 12/28/2026: on the bedroom hall's west wall, about 1 1/2 ft from the pocket door to the front hall. A 3-way pair with the switch at the far end of this hall by the master bedroom."))
 _EP["devices"].append(dict(kind="outlet", x=31.633, y=26.41, z_in=42, facing=90, level="main", gfi=True, src="added #vanity",
     note="Not on U-11. Added for the owner 12/28/2026: the second outlet over the vanity, 6 in south of the middle sconce to match the one 6 in north of it, so each side has its own."))
-_EP["devices"].append(dict(kind="smoke", x=38.5, y=14.981, facing=0, level="main", src="added #master_smoke",
-    note="Not on U-11, which has no alarm in the master bedroom: code asks for one in every bedroom. Added 1/1/2027 high on the closet side wall, so its cable comes from the attic and no roof panel is cut. Well clear of the fan's blades. Spot ASSUMED."))
+_EP["devices"].append(dict(kind="smoke", x=33.5, y=14.981, facing=0, level="main", src="added #master_smoke",
+    note="Not on U-11, which has no alarm in the master bedroom: code asks for one in every bedroom. Added 1/1/2027 high on the closet side wall, so its cable comes from the attic and no roof panel is cut. Over 3 ft from the fan's blades and the return grille on this wall. Spot ASSUMED."))
 _tagq = []
 def _tag(n0=None, src=None):                    # every electrical item carries its sheet symbol, for the snap tool
     if _tagq:
