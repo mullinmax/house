@@ -5,6 +5,7 @@ Reads site/models/equipment.json and site/models/house.json and reports:
   - a pipe that passes through a wall below the flat ceiling,
   - two pipes that pass through each other (a tee, where one run ends on the other, is fine),
   - a pipe or duct that passes through a piece of equipment it does not connect to,
+  - a pipe, duct or piece of equipment that passes through the attic roof beam ([attic_beam] in config.toml),
   - a pipe that passes through a duct, and two ducts that pass through each other above the ceiling
     (a branch, where one duct ends on or starts from the other, is fine).
 Prints every offender and exits 1 if there is one.
@@ -158,6 +159,17 @@ for i, r1 in enumerate(RUNS):
 
 # ---- ducts against ducts and equipment, above the ceiling only (below it there are only grilles and wall stacks)
 DUCTS = [(dc, duct_boxes(dc)) for dc in D["ducts"]]
+# ---- the attic roof beam: it can't be notched, so nothing may pass through it
+AB = H["meta"].get("attic_beam")
+if AB:
+    beam = [AB[0], AB[2], AB[4], AB[1], AB[3], AB[5]]
+    for r in D["runs"]:
+        for a, b in segs(r["points"]):
+            if seg_hits_box(a, b, r["dia"] / 24, beam): bad.append(f"{r['id']}: passes through the attic roof beam near x {a[0]:.2f}"); break
+    for dc, bs in DUCTS:
+        if any(overlap(bx, beam) for bx in bs): bad.append(f"duct {dc['id']} passes through the attic roof beam")
+    for iid, bx in BOXES.items():
+        if overlap(bx, beam): bad.append(f"{iid} sticks into the attic roof beam")
 def joined(d1, d2, b2s):
     """d1 ends on d2, or starts from it: a branch, a collar into a plenum, or two pieces of one run."""
     if d1.get("system", "").startswith("plumbing") != d2.get("system", "").startswith("plumbing"):

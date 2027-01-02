@@ -1558,8 +1558,8 @@ ducts.append(dict(id="erv_wall_0", info_of="erv", type="erv", shape="round", siz
                   points=[[ERV_P4[0], ERV_P4[1], ERV_TOP], [ERV_P4[0], ERV_P4[1], SH_Z], [OA_X, ERV_P4[1] + (ERV_P4[0] - OA_X), SH_Z], [OA_X, OA_Y, SH_Z]]))
 # Stale air to outdoors: up from the south east port, west over the intake port to the wall, north along the wall,
 # down at 45 degrees once clear of the intake, then level under wall B's roof beam line (y about 22.4 to 22.9: the LVL that carries the north roof panel joint, its posts and the west wall
-# jacks and header it bears on, ASSUMED bottom about 14.3 ft) to its hood about 1 ft north of that framing (owner, 12/11/2026).
-ERV_HOOD_Z = DECK + 3.55                           # 13.6 ft: the duct top stays about 5 in under the beam
+# pocket it bears in; [attic_beam] in config.toml, bottom about 15.2 ft until it is taped) to its hood about 1 ft north of that framing (owner, 12/11/2026).
+ERV_HOOD_Z = DECK + 3.55                           # 13.6 ft: the duct top stays about 14 in under the beam
 ducts.append(dict(id="erv_wall_1", info_of="erv", type="erv", shape="round", size=8,
                   points=[[ERV_P3[0], ERV_P3[1], ERV_TOP], [ERV_P3[0], ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1] - 0.9, ERV_Z3],
                           [OA_X, ERV_P3[1] - 0.9 - (ERV_Z3 - ERV_HOOD_Z), ERV_HOOD_Z],

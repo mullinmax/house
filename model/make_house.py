@@ -350,6 +350,22 @@ def beam_pockets():
 POCKETS = beam_pockets()
 POCKET_HOLES = [(p_["u0"], p_["u1"], p_["z0"], p_["z1"]) for p_ in POCKETS]
 
+
+def attic_beam():
+    """[attic_beam]: the LVL roof beam west of the living room's north wall (S-12), as plan box x0, x1, y0, y1, z0, z1.
+    x0 is the bearing in the west SIP wall's pocket (up to its outer skin), x1 the post at the hall 1 west wall."""
+    AB = C.get("attic_beam", {})
+    if not AB.get("enabled"):
+        return None
+    w, d = AB["plies"] * AB["ply_in"] / 12, AB["depth_in"] / 12
+    y0, y1 = AB["y"] - w / 2, AB["y"] + w / 2
+    z0 = AB["bottom_in"] / 12 if AB.get("bottom_in") else north_roof_z(y0) - 0.01 - d     # square top: its low (north) edge meets the roof first
+    return [round(v, 4) for v in (E0 + OSB + 0.01, 11.995, y0, y1, z0, z0 + d)]
+
+
+ABEAM = attic_beam()
+ABEAM_HOLE = [(ABEAM[2] - 0.005, ABEAM[3] + 0.005, ABEAM[4] - 0.005, 20.0)] if ABEAM else []      # the pocket in the west wall, open up to the roof panel
+
 KIND_NAMES = {"casement": "casement window", "casement_pair": "pair of casement windows", "awning": "awning window", "awning_pair": "pair of awning windows",
               "fixed": "fixed window", "door_glass": "full lite door", "slider": "bi-parting sliding door"}
 WALL_NAMES = {"N": "north wall", "S": "south wall", "E": "east wall", "W": "west wall", "C": "clerestory wall"}
@@ -529,16 +545,18 @@ SIP = dict(model='6 1/2" structural insulated panel (Insulspan, A-12 S.I.P. note
                   "The inside face sits where the A-11 plan puts it, so the panel's outside face is 1/2\" past the slab edge. ASSUMED until the Insulspan shop drawings."])
 
 
-def sip_layers(frame, zbot, top, holes, top_in=None, u_ext=(0, 0), outer_holes=()):
+def sip_layers(frame, zbot, top, holes, top_in=None, u_ext=(0, 0), outer_holes=(), inner_holes=()):
     """siding, OSB, EPS foam, OSB and gypsum for one exterior wall; top_in is the gypsum's top (it can stop at the roof's underside).
-    outer_holes go through the siding, the outer skin and the foam only (beam pockets: the inner skin stays)"""
+    outer_holes go through the siding, the outer skin and the foam only (beam pockets: the inner skin stays),
+    inner_holes through the foam, the inner skin and the gypsum (a beam pocketed from indoors: the outer skin stays)"""
     ext = [[s_[0] + (u_ext[0] if k == 0 else 0), s_[1], s_[2] + (u_ext[1] if k == len(top) - 1 else 0), s_[3]] for k, s_ in enumerate(top)]
     oh = list(holes) + list(outer_holes)
     panel("Siding", frame, VF, E0, zbot, ext, oh)
     panel("OSB", frame, E0, E0 + OSB, zbot, top, oh)
-    panel("EPS Foam", frame, E0 + OSB, E0 + SIP_T - OSB, zbot, top, oh)
-    panel("OSB", frame, E0 + SIP_T - OSB, E0 + SIP_T, zbot, top, holes)
-    panel("Drywall", frame, T - GYP, T, zbot, clip_u(top_in or top, T, max(s_[2] for s_ in (top_in or top)) - T), holes)
+    ih = list(holes) + list(inner_holes)
+    panel("EPS Foam", frame, E0 + OSB, E0 + SIP_T - OSB, zbot, top, oh + list(inner_holes))
+    panel("OSB", frame, E0 + SIP_T - OSB, E0 + SIP_T, zbot, top, ih)
+    panel("Drywall", frame, T - GYP, T, zbot, clip_u(top_in or top, T, max(s_[2] for s_ in (top_in or top)) - T), ih)
 
 
 def clip_u(segs, ua, ub):
@@ -572,7 +590,7 @@ for wall, nm, length, top in (("N", "North exterior wall", HW, [[0, H_N, HW, H_N
         zc = H_N if wall == "N" else H_S
         sip_layers(FRAMES[wall], 0, [[E0, zc, HW - E0, zc]], holes, top_in=[[0, north_roof_z(T), HW, north_roof_z(T)]] if wall == "N" else [[0, south_roof_z(HD - T), HW, south_roof_z(HD - T)]], u_ext=(VF - E0, E0 - VF))
     else:
-        sip_layers(FRAMES[wall], 0, top, holes, u_ext=(VF, -VF), outer_holes=POCKET_HOLES if wall == "E" else ())
+        sip_layers(FRAMES[wall], 0, top, holes, u_ext=(VF, -VF), outer_holes=POCKET_HOLES if wall == "E" else (), inner_holes=ABEAM_HOLE if wall == "W" else ())
     if MM["siding_style"] == "board_and_batten":
         topf = (lambda u: H_N) if wall == "N" else (lambda u: H_S) if wall == "S" else ew_top
         battens("Siding", wall_frame(wall), 0, length, 0, topf, holes_for(wall) + (POCKET_HOLES if wall == "E" else []), v_face=VF)
@@ -1755,7 +1773,27 @@ if FR.get("enabled", True):
             run = max(range(3), key=lambda i: hi_[i] - lo_[i])              # which way the segment runs
             h_ = {0: (0, _w, _dd), 1: (_w, 0, _dd), 2: (_w, _dd, 0)}[run]
             CROSS.append(tuple(v for i in range(3) for v in (lo_[i] - h_[i] - PEN_CLR, hi_[i] + h_[i] + PEN_CLR)))
+    if ABEAM:                                             # the attic roof beam and the post under its east end, in wall B's corner square
+        bx0, bx1, by0, by1, bz0, bz1 = ABEAM
+        meas = C["attic_beam"].get("bottom_in")
+        rf = north_roof_z(by0)
+        rec("framing.attic_beam", "framing", "Attic roof beam, living room's north wall line to the west wall", "framing",
+            info=dict(model=f"({C['attic_beam']['plies']}) {C['attic_beam']['ply_in']:g} x {C['attic_beam']['depth_in']:g} in LVL (sealed S-12)",
+                      specs=[["Headroom under it", f"About {ftin(bz0 - FH - FLOOR_T)} above the attic deck" + ("" if meas else " (ASSUMED height)")],
+                             ["Bottom", f"{ftin(bz0)} above the slab"], ["Length", f"About {ftin(bx1 - bx0)}"],
+                             ["West end", "In a pocket in the west SIP wall (S-12)"], ["East end", "On a post at the main hall's west wall (S-12)"],
+                             ["Status", "Height measured by the owner" if meas else "Needs measuring: attic deck to the bottom of the beam"]],
+                      notes=["You duck under it to get from the attic to the heat pump and the ERV (owner, 1/1/2027).",
+                             "It carries the north roof panels where the living room's north wall stops, so it can't be notched, drilled or raised without the engineer or LVL maker."]
+                            + ([] if meas else ["Size and line are from the sealed set. Its height is ASSUMED: top tight under the roof panels. A plate or a packer over it would make it lower by that much."])))
+        box("LVL", bx0, bx1, by0, by0 + (by1 - by0) / 2 - 0.0015, bz0, bz1)
+        box("LVL", bx0, bx1, by0 + (by1 - by0) / 2 + 0.0015, by1, bz0, bz1)
+        _pz, _pw = _DECK + DECK_T, 5.5 * IN / 2
+        for j in range(C["attic_beam"]["post_plies"]):
+            box("Lumber", bx1 - 0.02 - (j + 1) * SW, bx1 - 0.022 - j * SW, C["attic_beam"]["y"] - _pw, C["attic_beam"]["y"] + _pw, _pz, bz0 - 0.001)
     for k, ((x0, x1, y0, y1), top, z0, sides) in enumerate(BARE):
+        if ABEAM and x0 < ABEAM[1] - 0.05 < x1 and y0 < C["attic_beam"]["y"] < y1:
+            continue                                      # the corner square the beam's post stands in, instead of studs
         # which way the wall runs: a short block with room on one side only runs along that side
         alongx = (x1 - x0) >= (y1 - y0) if max(x1 - x0, y1 - y0) > 0.7 or not sides else sides[0] in "NS"
         a, b = (x0, x1) if alongx else (y0, y1)
@@ -7113,7 +7151,7 @@ out = dict(
                     + ([dict(name="Porch", rect=list(C["porch"]["rect"]), floor=rnd(PZ), outside=True)] if C.get("porch", {}).get("enabled", True) and C.get("porch", {}).get("rect") else []),
               outline=dict(house=[0, 0, HW, HD], garage=GA["rect"] if GA.get("enabled") else None, porch=C.get("porch", {}).get("rect")),
               climbs=(LADDER_CLIMBS if LADDER_CLIMBS is not None else [dict(id="loft.ladder", rect=list(LOFT["ships_ladder"]), axis="x", z0=0.0, z1=LOFT["floor_height"])]) if LOFT.get("enabled") else [],
-              framing=FRAMING_META, deck_cuts=DECK_CUTS,
+              framing=FRAMING_META, deck_cuts=DECK_CUTS, attic_beam=ABEAM,
               grade=GRADE_GRID,
               breeze_ceiling=[rnd(ptop(0.0)), round(ptop(0.0) - ptop(1.0), 5)] if PO.get("enabled") else None,      # underside of the breezeway (and garage) roof: height at y 0, fall per ft south
               partitions=[dict(a11=[rnd(v) for v in a], built=[rnd(v) for v in b]) for a, b in zip(INT_RECTS_A11, INT_RECTS) if a != b],
