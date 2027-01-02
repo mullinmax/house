@@ -875,6 +875,15 @@ items = [
   { id = "entry", name = "Entry pendant", room = "Entry", x = 39.5, y = 39.5, bottom = 8.25, replaces = "Light Entry 6" },          # over the top of the 8 ft door, whose swing ends right beside it
 ]
 
+[attic_beam]                    # roof beam in the attic on the line of the living room's north wall (wall B), from that wall west to the west outside wall (owner 1/1/2027).
+enabled = true                  # Sealed S-12 / S-11 draw it: pocketed into the west SIP wall, a post at the hall 1 west wall. It carries the joint of the north roof panels where there is no wall under it.
+plies = 2                       # (2) 1 3/4 x 11 7/8 in LVL (S-12)
+ply_in = 1.75
+depth_in = 11.875
+y = 22.637                      # middle of wall B's studs, as S-12 draws it
+bottom_in = 0                   # top of the slab to the bottom of the beam, once the owner has taped it. 0 = not measured: the top is put tight under the roof panels (ASSUMED)
+post_plies = 2                  # 2x6s under the east end, ASSUMED (S-12 only marks a post)
+
 [framing]                       # as-built framing on its own layer (owner 11/20/2026), read off the 11/19/2026 drone photos (DJI_0276 to 0294)
 # NEEDS MEASURING: only aerial shots so far, every size and height here is estimated from them (confidence per header). Better ground photos
 # with a tape will firm them up. A header entry matches an opening by its plan point "at" (within r, default 1.6 ft).
