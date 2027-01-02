@@ -101,7 +101,7 @@ c("L2", "Living room and loft lights", 15, 1, "AFCI", "keep",
   "The loft lights are here because the double switch at the foot of the loft stair works both, and both share one circuit.")
 c("L3", "Loft receptacles", 15, 1, "AFCI", "later", o(65, 66, 67, 68, 69), "loft floor truss space")
 c("L4", "Hall and laundry lights, smoke alarms", 15, 1, "AFCI", "keep",
-  L("can_light_25", "can_light_26", "can_light_27", "can_light_hall_mid", "can_light_hall_front_n", "can_light_hall_front_s", "cove_front_hall", "can_light_22") + s(12, 34, 22, 19, 20) + sm(1, 2, 3, 4, 5, 6, 7, 8, 9),
+  L("can_light_25", "can_light_26", "can_light_27", "can_light_hall_mid", "can_light_hall_front_n", "can_light_hall_front_s", "cove_front_hall", "can_light_22") + s(12, 34, 22, 19, 20) + sm(1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
   "attic", "Only the smoke alarms leave this area: they are wired to each other so they all sound "
   "together, and they ride on a lighting circuit so a tripped breaker gets noticed.")
 c("L5", "Hall receptacles", 20, 1, "AFCI", "later", o(30, 31, 32, 76), "attic over the halls", "Front hall, bedroom hall and the hall closet, where the stick vacuum charges.")

@@ -845,6 +845,12 @@ const BUILD = {
     cyl(g, dia * 0.28, 0.2, greyPlastic(), 0, -t - 0.1, 0, 'y', 24);
     return g;
   },
+  smoke_alarm_wall(s) {            // the same alarm on a wall: the item's point is its centre on the wall face
+    const [dia, t] = s, g = new THREE.Group();
+    cyl(g, dia / 2, t, whitePlastic(), 0, 0, t / 2, 'z', 32);
+    cyl(g, dia * 0.28, 0.2, greyPlastic(), 0, 0, t + 0.1, 'z', 24);
+    return g;
+  },
   can_light(s, it = {}) {          // slim LED wafer downlight: the item's z is the ceiling; tilted to the ceiling's slope like a fan canopy
     const [dia, t] = s, g = new THREE.Group(), tilt = new THREE.Group();
     tilt.rotation.x = Math.atan(-(it.slope || 0)); g.add(tilt);
