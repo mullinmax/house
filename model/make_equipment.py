@@ -101,11 +101,11 @@ items += [
         links=[["Lowe's product page", "https://www.lowes.com/pd/Bosch-500-Series-24-in-Top-Control-Built-In-Pocket-Handle-Dishwasher-in-Stainless-Steel/5016131451"]],
         placement="South counter run, left of the sink, 1 in off the wall so its door lines up with the 24 in deep cabinets.")),
  dict(id="disposal", name="InSinkErator Septic Assist disposal", category="Kitchen appliance", system="plumbing.waste", room="Kitchen", layer="appliances",
-      builder="disposal", size=[9, 12.63], at=[9.8, 50.83, 1.15], facing=0,
+      builder="disposal", size=[9, 12.63], at=[9.8, 50.83, 1.245], facing=0,
       info=dict(model="InSinkErator Evolution Septic Assist, 3/4 HP", specs=[["Size", "About 9 in diameter x 12.63 in tall"], ["Power", "120 V"], ["Warranty", "4 years in home"],
                ["Septic", "Bio-Charge enzyme injection for septic systems"]],
         notes=["One retailer (AJ Madison) lists this model as no longer available. Worth checking stock or the current replacement before the plumbing rough-in."],
-        placement="Under the kitchen sink, inside the sink base cabinet. Use no clip or the slice slider to see it.")),
+        placement="Under the kitchen sink, inside the sink base cabinet. Open its doors to see it.")),
  dict(id="beverage", name="Hisense beverage fridge", category="Kitchen appliance", system="kitchen", room="Kitchen", layer="appliances",
       builder="beverage_center", size=[23.4, 33.9, 25.0], at=[11.81, 44.95, 0.02], facing=90,   # 1/8 in off the island back, which it was flush with
       cull=[dict(box=[13.6, 43.95, 0.2, 14.1, 45.95, 3.0], materials=["Stainless", "Black Glass", "Brushed Nickel"])],
@@ -528,7 +528,7 @@ items += [
                "The charger outlet is not on the architect's U-11: it is in the Electrical layer as an added outlet, so tell the electrician it is wanted here. U-11 shows no outlet in this closet.", APPROX],
         placement="Hall closet off hall 2, on the back (east) wall straight across from the door (owner, 11/19/2026: moved here from the utility room). It sticks out about 9 in into the 3 ft deep closet, which leaves about 2 ft 3 in in front of it.")),
  dict(id="ro_system", name="Reverse osmosis drinking water", category="Kitchen appliance", system="plumbing.well", room="Kitchen", layer="appliances",
-      builder="ro_unit", size=[5.7, 18, 17.6], at=[10.85, 51.42, 0.34], facing=0,
+      builder="ro_unit", size=[5.7, 18, 17.6], at=[10.85, 51.42, 0.395], facing=0,
       info=dict(model="Tankless under sink reverse osmosis with its own faucet (generic, Waterdrop G3 class)",
         specs=[["Size", "About 5.7 W x 18 H x 17.6 D in, stands beside the disposal"], ["Needs", "Cold line tee, a drain saddle on the sink drain, and an outlet for the pump"],
                ["Faucet", "Small RO faucet in a hole beside the main faucet"]],
@@ -1558,8 +1558,8 @@ ducts.append(dict(id="erv_wall_0", info_of="erv", type="erv", shape="round", siz
                   points=[[ERV_P4[0], ERV_P4[1], ERV_TOP], [ERV_P4[0], ERV_P4[1], SH_Z], [OA_X, ERV_P4[1] + (ERV_P4[0] - OA_X), SH_Z], [OA_X, OA_Y, SH_Z]]))
 # Stale air to outdoors: up from the south east port, west over the intake port to the wall, north along the wall,
 # down at 45 degrees once clear of the intake, then level under wall B's roof beam line (y about 22.4 to 22.9: the LVL that carries the north roof panel joint, its posts and the west wall
-# jacks and header it bears on, ASSUMED bottom about 14.3 ft) to its hood about 1 ft north of that framing (owner, 12/11/2026).
-ERV_HOOD_Z = DECK + 3.55                           # 13.6 ft: the duct top stays about 5 in under the beam
+# pocket it bears in; [attic_beam] in config.toml, bottom about 15.2 ft until it is taped) to its hood about 1 ft north of that framing (owner, 12/11/2026).
+ERV_HOOD_Z = DECK + 3.55                           # 13.6 ft: the duct top stays about 14 in under the beam
 ducts.append(dict(id="erv_wall_1", info_of="erv", type="erv", shape="round", size=8,
                   points=[[ERV_P3[0], ERV_P3[1], ERV_TOP], [ERV_P3[0], ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1], ERV_Z3], [OA_X, ERV_P3[1] - 0.9, ERV_Z3],
                           [OA_X, ERV_P3[1] - 0.9 - (ERV_Z3 - ERV_HOOD_Z), ERV_HOOD_Z],
@@ -1754,21 +1754,21 @@ for k, (nm, m, pts) in enumerate((("cold", "pex_cold", [[24.94, _wy, 0.0], [24.9
     runs.append(r)
 # ------------------------------------------------------------------ plumbing vents (owner, 12/28/2026)
 # The owner: model the plumbing ventilation, coming out with the HVAC exhaust. Every bath and the laundry vent up their own wall
-# into the attic, join one 3 in pipe there and leave through the west wall beside the ERV exhaust hood, as their own pipe
-# (never into a duct). Risers stand on the drain stubs as built, read off the overhead drone photo of the bare slab (DJI_0143,
+# into the attic, join one 3 in pipe there and leave at the west wall just above the ERV exhaust hood, as their own pipe
+# (never into a duct). The owner, 1/1/2027: the main belongs along the attic's high line, on the living room's north wall. It hugs the
+# roof there, beside wall B's LVL beam west of the hall (S-12: 11 7/8 in deep, tight under the roof), and never hangs below it. Staying
+# that high, and rising all the way out, it goes through the roof edge board (rake fascia), not under the overhang. Risers stand on the drain stubs as built, read off the overhead drone photo of the bare slab (DJI_0143,
 # 10/10/2026, squared up on the four slab corners, good to about 3 in) and checked against the drains in the gravel (DJI_0958, 9/16/2026).
 # Rules: Ohio Plumbing Code (2021 IPC) 903.1.4 wall terminals (10 ft over grade, no soffit vents over it), 903.5 (10 ft from an
 # air intake or window, or 3 ft above it), 905.2 (drains back by gravity).
-VT_Y, VT_XJ = 16.0, 8.0                            # the 3 in main's line: close under the roof, over the south edge of the totes
-VT_EX = 18.85                                      # out 2 ft 4 in north of the ERV exhaust hood, north of the fresh air riser at x 3.8
+VT_Y = 22.2                                        # the 3 in main's line: against wall B's studs on the attic side, north of the beam
 VT_D, VB_D = 3.5, 2.375                            # 3 in and 2 in PVC, outside
-VT_XE = 30.65                                      # east end: the truss bay the master bath's vent comes up in
-VT_XW = VT_XJ - (VT_EX - VT_Y)                     # end of the 45 degree jog south
-VT_OUT = 13.75                                     # centre where it leaves the house: level with the hood, clear of the rake fascia
+VT_XE = 30.65                                      # east end: the stud bay the master bath's vent comes up in
+VT_OUT = 15.6                                      # centre where it leaves the house, in the middle of the rake fascia
+VT_XF = -1.1                                       # the rake fascia's outside face
+VT_BEAM = 9.0 + 22.49 * CFG["roof"]["north_pitch"] / 12 - 11.875 / 12        # bottom of wall B's beam, if its top is tight under the roof panels (height not measured)
 WALL_B = 22.637                                    # middle of the 2x6 wall between the laundry and the living room
-VT_TRUSS = 9.52                                    # 2 in pipe through the truss space, over the cables that cross the bays there
-def vt_z(x): return 13.6 - (x - VT_XJ) / 96        # centre: 1/8 in per ft, down to the east
-def vt_on(x): return round(vt_z(x), 3)
+def vt_z(x): return 15.58 - x / 96                 # centre: 1/8 in per ft, down to the east
 def vrun(id, points, name=None, dia=VB_D, model=None, specs=(), notes=(), info_of=None, in_wall=False):
     r = dict(id=id, category="Plumbing vents", system="plumbing.vent", dia=dia, mat="pvc", points=[[round(v, 3) for v in p] for p in points])
     if in_wall: r["in_wall"] = True
@@ -1776,21 +1776,23 @@ def vrun(id, points, name=None, dia=VB_D, model=None, specs=(), notes=(), info_o
     else: r.update(name=name, info=dict(model=model, specs=[list(q) for q in specs], notes=list(notes)))
     runs.append(r)
 _rin = lambda y: CFG["roof"]["north_wall_height"] + y * CFG["roof"]["north_pitch"] / 12        # the roof panels' inside face
-assert _rin(VT_Y) - vt_z(VT_XJ) > VT_D / 24, "the vent main hits the roof"
-assert _rin(VT_EX) - 0.94 > VT_OUT + 3.5 / 12, "the vent's flange is behind the rake fascia (its bottom edge is 11 1/4 in under the roof panels)"
-VT_CLEAR = MUA_Y0 - 17 / 24 - VT_EX - VT_D / 24    # pipe edge to the fresh air hood's edge
+assert _rin(VT_Y) - vt_z(0) > VT_D / 24 + 0.05, "the vent main hits the roof"
+assert vt_z(11.9) - VT_D / 24 > VT_BEAM, "the vent main hangs below the beam over the way to the heat pump"
+assert _rin(VT_Y) - 0.94 + 3.5 / 12 < VT_OUT < _rin(VT_Y) + 0.09 - 3.5 / 12, "the vent's flange is not inside the rake fascia's 12 in face"
+VT_CLEAR = MUA_Y0 - 17 / 24 - VT_Y - VT_D / 24     # pipe edge to the fresh air hood's edge
 assert VT_CLEAR > 10, "plumbing vent within 10 ft of the fresh air hood"
 VT_STUB = "Drone photo of the bare slab, 10/10/2026, good to about 3 in"
-vrun("vent_main", [[VT_XE, VT_Y, vt_z(VT_XE)], [VT_XJ, VT_Y, vt_z(VT_XJ)], [VT_XW, VT_EX, 13.66], [-0.3, VT_EX, VT_OUT]], "Plumbing vent main", VT_D,
+vrun("vent_main", [[VT_XE, VT_Y, vt_z(VT_XE)], [0.0, VT_Y, vt_z(0)], [VT_XF - 0.02, VT_Y, VT_OUT]], "Plumbing vent main", VT_D,
      "3 in PVC, one pipe for the whole house",
-     [["Serves", "Master bath, hall bath, guest bath and laundry"], ["Way out", f"West wall, {ftin_(VT_OUT)} up, {ERV_EX_Y - VT_EX:.1f} ft north of the ERV exhaust hood and level with it"],
+     [["Serves", "Master bath, hall bath, guest bath and laundry"], ["Way out", f"Through the west roof edge board, {ftin_(VT_OUT)} up, {12 * (VT_Y - ERV_EX_Y):.0f} in south of the ERV exhaust hood and {VT_OUT - ERV_HOOD_Z:.0f} ft above it"],
       ["Slope", "About 1/8 in per ft or more, rising to the west wall, so damp drains back to the drains"],
       ["Fresh air hood", f"{VT_CLEAR:.1f} ft away edge to edge (10 ft required)"]],
      ["Owner, 12/28/2026: bring the plumbing vents out with the HVAC exhaust. It is a separate pipe beside it: a plumbing vent may never join a duct.",
       "3 in so frost cannot close the end in a cold snap, and because the run is long.",
-      "It hangs close under the roof over the front edge of the totes, about 3 ft 4 in over the deck, so the tall part of the attic stays clear.",
+      "Along the attic's high line on the living room's north wall, close under the roof (owner, 1/1/2027). West of the hall it runs beside the LVL beam and stays above the beam's bottom, so it takes no headroom on the way to the heat pump.",
       "The kitchen sink is the one drain not on it (see Kitchen sink vent).",
-      "Layout for the plumber to confirm: sizes, supports, and whether the inspector is happy with a wall outlet under the 12 in roof overhang. The code allows it only where the overhang has no soffit vents, which is how the solid roof panels are drawn."])
+      "It goes out through the roof edge board because it must keep rising to the outlet: under the board it would have to hang about 9 in lower, below the beam. About 1 ft of it crosses the open overhang between the wall and the board. That also keeps the outlet out from under the overhang.",
+      "Layout for the plumber to confirm: sizes, supports and the outlet through the edge board, which wants a sealed flange."])
 MED_M = [i_ for i_ in CFG["furnishings"]["items"] if i_.get("type") == "medicine_cabinet" and i_.get("vanity") == "vanity1" and not i_.get("removed")]
 VM_REC = any(i_.get("mount") != "surface" for i_ in MED_M)      # recessed cabinets in the way (owner 12/31/2026): jog over between them below the outlets
 VM_J = 26.1 if len(MED_M) > 1 else 28.42             # a single wide one: round its south side, in the stud bay past its header
@@ -1799,49 +1801,57 @@ vrun("vent_master", ([[31.3, 26.63, 0], [31.3, 26.63, VM_Z], [31.3, VM_J, round(
                      [[31.3, 26.63, 0], [31.3, 26.63, 8.3], [31.3, WALL_B, 8.4]]) + [[VT_XE, WALL_B, 8.42], [VT_XE, WALL_B, 9.15]], "Master bath vent",
      model="2 in PVC", in_wall=True,
      specs=[["Serves", "Both sinks, the toilet and the shower, through the sink drain"], ["Stub", VT_STUB],
-            ["Route", "Up the wall behind the vanity, " + (("over to the gap between the medicine cabinets, up, " if len(MED_M) > 1 else "round the south side of the medicine cabinet, up, ") if VM_REC else "") + "north inside the wall above door height, into the laundry's south wall, then through the truss space to the attic"]],
+            ["Route", "Up the wall behind the vanity, " + (("over to the gap between the medicine cabinets, up, " if len(MED_M) > 1 else "round the south side of the medicine cabinet, up, ") if VM_REC else "") + "north inside the wall above door height, into the laundry's south wall, then straight up that wall to the main"]],
      notes=["It cannot go straight up: a floor truss sits right on top of the vanity wall.", "The level part passes through studs near the top of the 2x6 wall: a 2 3/8 in pipe is 43 percent of the stud. Fine in a wall that carries no load; the framer should confirm or add stud shoes.",
             "ASSUMED: the toilet and shower are vented by the sink's pipe, as the drains in the gravel photo suggest. The plumber confirms."])
-VM_Y = 17.5                                        # up through the deck just south of the supply trunk and the return on it
-vrun("vent_master_up", [[VT_XE, WALL_B, 9.15], [VT_XE, WALL_B, 9.5], [VT_XE, VM_Y, VT_TRUSS], [VT_XE, VM_Y, vt_z(VT_XE) - 0.08], [VT_XE, VT_Y, vt_z(VT_XE)]], info_of="vent_master")
-VL_X, VL_Y = 22.656, 17.05                         # the laundry's truss bay, and where it comes up through the deck: just clear of the totes
+vrun("vent_master_up", [[VT_XE, WALL_B, 9.15], [VT_XE, WALL_B, vt_z(VT_XE) - 0.1], [VT_XE, VT_Y, vt_z(VT_XE)]], info_of="vent_master", in_wall=True)
+VL_X = 22.656                                      # the laundry's stud and truss bay
 vrun("vent_laundry", [[21.97, WALL_B, 0], [21.97, WALL_B, 8.35], [VL_X, WALL_B, 8.37], [VL_X, WALL_B, 9.15]], "Laundry vent", model="2 in PVC", in_wall=True,
      specs=[["Serves", "The laundry sink and the washer"], ["Stubs", VT_STUB],
-            ["Route", "Both risers go up the laundry's south wall, join over head height, then through the truss space to the attic"]],
+            ["Route", "Both risers go up the laundry's south wall, join over head height, then straight up the same wall to the main"]],
      notes=["The laundry sink's air admittance valve is gone: with a real vent in the wall it is not needed.",
             "The washer stands at its own drain stub (moved 12/28/2026). Its riser leans to the west side of the stud bay to leave room for the washer box."])
 vrun("vent_washer", [[WASHER_STUB, WALL_B, 0], [WASHER_STUB, WALL_B, 0.3], [WR_X, WALL_B, 0.81], [WR_X, WALL_B, 8.33], [VL_X, WALL_B, 8.37]], info_of="vent_laundry", in_wall=True)
-vrun("vent_laundry_up", [[VL_X, WALL_B, 9.15], [VL_X, WALL_B, 9.5], [VL_X, VL_Y, VT_TRUSS], [VL_X, VL_Y, vt_z(VL_X) - 0.08], [VL_X, VT_Y, vt_z(VL_X)]], info_of="vent_laundry")
+vrun("vent_laundry_up", [[VL_X, WALL_B, 9.15], [VL_X, WALL_B, vt_z(VL_X) - 0.1], [VL_X, VT_Y, vt_z(VL_X)]], info_of="vent_laundry", in_wall=True)
 VH_X = 22.81                                       # middle of the 2x6 wall between the hall bath and the study
-vrun("vent_hall", [[VH_X, 8.9, 0], [VH_X, 8.9, 11.3], [VH_X, 10.95, 12.12]], "Hall bath vent", model="2 in PVC", in_wall=True,
+vrun("vent_hall", [[VH_X, 8.9, 0], [VH_X, 8.9, 9.4], [VH_X, 10.6, 9.42]], "Hall bath vent", model="2 in PVC", in_wall=True,
      specs=[["Serves", "The sink, toilet and tub, through the sink drain"], ["Stub", VT_STUB],
-            ["Route", "Up the wall behind the vanity, along the top of it into the attic, then up the slope of the roof to the main"]],
+            ["Route", "Up the wall behind the vanity, south inside it just over the top plates, then along one truss bay under the attic floor to the laundry's vent in the living room's north wall"]],
      notes=["ASSUMED: the toilet and tub are vented by the sink's pipe. The tub and toilet drains were not laid yet in the gravel photo, so ask the plumber."])
-vrun("vent_hall_up", [[VH_X, 10.95, 12.12], [VH_X, 11.4, 12.42], [VH_X, VT_Y, vt_on(VH_X)]], info_of="vent_hall")
+vrun("vent_hall_up", [[VH_X, 10.6, 9.42], [VL_X, 11.1, 9.43], [VL_X, WALL_B, 9.57]], info_of="vent_hall")      # over the cables that cross the bay, and under the deck: nothing hangs over the walkway
 VP_X, VP_Y = 5.6, 29.85
 VP_YS, VP_Y = VP_Y, 29.38                          # stub; round the north side of the medicine cabinet (owner 12/31/2026), then back in line to miss the supply duct
 vrun("vent_guest", [[VP_X, VP_YS, 0], [VP_X, VP_YS, 2.9], [VP_X, VP_Y, 2.9 + VP_YS - VP_Y], [VP_X, VP_Y, 7.05], [VP_X, VP_YS, 7.05 + VP_YS - VP_Y], [VP_X, VP_YS, 9.15]], "Guest bath vent", model="2 in PVC", in_wall=True,
      specs=[["Serves", "The guest bath sink and toilet, through the sink drain"], ["Stub", VT_STUB],
-            ["Route", "Up the wall behind the vanity, about 6 in north to pass the medicine cabinet and back over it, on up into the attic, then north over the litter box exhaust and down to the main"]],
+            ["Route", "Up the wall behind the vanity, about 6 in north to pass the medicine cabinet and back over it, on up into the attic, then north beside the heat pump, over the litter box exhaust and under the beam, and up into the main"]],
      notes=["The stub is on the west wall behind the vanity, so the sink rough in already matches the vanity as drawn.",
             "The utility room floor drain is on the same branch about 3 ft away; how its trap is vented is the plumber's call."])
-VP_J = VT_Y + (VT_XJ - VP_X)                       # where it meets the jog
-vrun("vent_guest_up", [[VP_X, VP_YS, 9.15], [VP_X, VP_YS, 14.35], [VP_X, VP_J, 13.643]], info_of="vent_guest")
+VP_Z = 14.9                                        # under the beam, over the litter box exhaust
+vrun("vent_guest_up", [[VP_X, VP_YS, 9.15], [VP_X, VP_YS, 14.35], [VP_X, VT_Y, VP_Z], [VP_X, VT_Y, vt_z(VP_X)]], info_of="vent_guest")
 vrun("vent_kitchen", [[9.41, 51.33, 0], [9.41, 51.33, 1.75]], "Kitchen sink vent", model="Air admittance valve on the 2 in drain riser",
      specs=[["Where", "Inside the sink base, at the back"], ["Stub", VT_STUB]],
      notes=["The kitchen sink is on the south wall under a sloped ceiling with solid panels all round, so there is no wall or attic to take a pipe up to the main. An air admittance valve lets air in under the sink and never lets it out.",
             "Ohio's plumbing code allows one where the house also has a real vent to outdoors, which the main is. It must stay reachable. The other choice is a second pipe through the low roof. The plumber and inspector confirm."])
+# Under the kitchen sink (owner 1/1/2027: the cabinet is open inside now). The disposal's elbow points west; its trap drops beside it
+# and the arm runs back to the riser, 4 in and more under the valve. Water: a hot and a cold line up through the floor to the faucet.
+for id_, nm_, d_, m_, p_, mo_, no_ in (
+        ("ksink_trap", "Kitchen sink drain", 1.9, "pvc", [[9.158, 50.455, 1.75], [9.158, 50.455, 1.12], [9.158, 50.59, 1.02], [9.158, 50.74, 1.12], [9.158, 50.74, 1.34], [9.158, 51.2, 1.325], [9.29, 51.33, 1.32], [9.41, 51.33, 1.315]],
+         "1 1/2 in PVC P trap and trap arm", "From the disposal through a P trap to the 2 in riser at the back of the cabinet. The dishwasher and the water filter drain into this line too (hoses not drawn). ASSUMED layout, the plumber decides."),
+        ("ksink_hot", "Kitchen sink supplies", 0.625, "pex_hot", [[10.35, 51.33, 0], [10.35, 51.33, 1.9], [9.84, 51.26, 2.5], [9.84, 51.26, 2.9]],
+         "1/2 in PEX, hot (red) and cold (blue)", "Up through the cabinet floor to the faucet, hot on the left as you face the sink. ASSUMED positions: where the lines come up has not been measured."),
+        ("ksink_cold", None, 0.625, "pex_cold", [[10.13, 51.33, 0], [10.13, 51.33, 1.9], [9.76, 51.26, 2.35], [9.76, 51.26, 2.9]], None, None)):
+    dhw(id_, nm_, d_, m_, p_, mo_, [no_] if no_ else None, info_of=None if nm_ else "ksink_hot", system="plumbing.kitchen", category="Kitchen sink plumbing")
 items.append(dict(id="kitchen_aav", name="Kitchen sink air admittance valve", category="Plumbing vents", system="plumbing.vent", room="Kitchen", layer="mechanical",
      builder="aav", size=[3.1, 4, 3.1], at=[9.41, 51.33, 1.75], facing=0,
      info=dict(model="2 in air admittance valve, for example Studor or Oatey Sure-Vent (ASSUMED)", specs=[["Height", "At least 4 in above the sink's trap arm"]],
        notes=["Lets air in when the sink drains and shuts by gravity, so no sewer gas comes out."], placement="On the sink's drain riser at the back of the sink base.")))
 items.append(dict(id="vent_terminal", name="Plumbing vent outlet", category="Plumbing vents", system="plumbing.vent", room="Exterior", layer="mechanical",
-     builder="vent_terminal", size=[7, 7, 4], at=[-0.07, VT_EX, round(VT_OUT - 3.5 / 12, 3)], facing=270,
-     info=dict(model="3 in pipe end with a black wall flange and a bird and rodent screen (ASSUMED)",
-       specs=[["Height", f"Centre {ftin_(VT_OUT)} up"], ["Beside it", f"The ERV exhaust hood, {ERV_EX_Y - VT_EX:.1f} ft south, centre to centre"],
-              ["Fresh air hood", f"{VT_CLEAR:.1f} ft south, edge to edge (10 ft required)"], ["Windows", "About 5 ft 8 in above the west bedroom's windows (3 ft required)"]],
-       notes=["Owner, 12/28/2026: out with the HVAC exhaust. Beside the hood, not over it: higher up it would sit hidden behind the roof edge board, where damp air could collect. Seal the pipe to the SIP skin and flash the flange like the hoods.", "On still cold days damp air from the pipe can leave a mark on the siding above it, so let the end stand a few inches proud."],
-       placement="West wall, high, just north of the ERV exhaust hood and below the edge of the roof overhang.")))
+     builder="vent_terminal", size=[7, 7, 4], at=[VT_XF, VT_Y, round(VT_OUT - 3.5 / 12, 3)], facing=270,
+     info=dict(model="3 in pipe end with a black flange and a bird and rodent screen (ASSUMED)",
+       specs=[["Height", f"Centre {ftin_(VT_OUT)} up"], ["Below it", f"The ERV exhaust hood, {VT_OUT - ERV_HOOD_Z:.0f} ft down and {12 * (VT_Y - ERV_EX_Y):.0f} in north"],
+              ["Fresh air hood", f"{VT_CLEAR:.1f} ft south, edge to edge (10 ft required)"], ["Windows", "About 7 ft 6 in above the west bedroom's windows (3 ft required)"]],
+       notes=["Owner, 12/28/2026: out with the HVAC exhaust; 1/1/2027: the main along the attic's high line, which brings it out through the roof edge board. Seal the pipe to the SIP skin and to the board.", "On still cold days damp air from the pipe can leave a mark on the board around it, so let the end stand a few inches proud."],
+       placement="West roof edge board, just above the ERV exhaust hood.")))
 # ------------------------------------------------------------------ breaker panel (owner on site 11/30/2026)
 # Four 1 in conduits come up through the slab in the hall 2 south wall (wall C, 2x6), in the second stud bay west of the
 # master bedroom to closet pocket door's west edge (x 31.54); the panel goes above them. A-11 also labels the electrical
@@ -2090,8 +2100,12 @@ LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 
 # No wafer in these rooms, the fan light is the room light (owner, 12/25/2026). They still take their can_light number, so no other light's id moves.
 LIGHT_DROP = {"Light Bed2 11", "Light Bed3 12", "Light Study 13"}       # the study's: owner, 12/28/2026
 PENDANT = CFG["pendant_lights"]
+_isl = PENDANT["island"]; _isl_n = int(os.environ.get("ISLAND_PENDANTS") or _isl["count"])      # the variable is for side by side mockups
+_isl_ids = {2: [("w", "west"), ("e", "east")], 3: [("w", "west"), ("m", "middle"), ("e", "east")]}[_isl_n]
+PENDANT["items"] = [dict(id=i, name=f"Island pendant, {w}", room="Kitchen", x=round(CFG["kitchen"]["island"][0] + (CFG["kitchen"]["island"][2] - CFG["kitchen"]["island"][0]) * (k + 0.5) / _isl_n, 3),
+                         y=_isl["y"], bottom=_isl["bottom"]) for k, (i, w) in enumerate(_isl_ids)] + PENDANT["items"]
 LIGHT_DROP |= {q["replaces"] for q in PENDANT["items"] if "replaces" in q}      # a pendant hangs there instead (owner, 1/1/2027)
-LIGHT_DROP.add("Light Hall 27")      # the front hall is lit off its ceiling, by cove_front_hall (owner, 1/1/2027)
+LIGHT_DROP.add("Light Hall 27")      # two wafers, can_light_hall_front_*, and the uplight cove_front_hall do the front hall (owner, 1/1/2027)
 # Hood box mockup (owner, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
 # centred on the hood box about 2-1/2 ft off the wall, so the deep upper shelf's edge shadows the whole box face. The ceiling there
 # slopes down to the south, so the wafer drops with it (1 ft south is 0.1667 ft lower).
@@ -2181,6 +2195,15 @@ items.append(dict(id="can_light_hall_mid", name=_P["name"], category="Lighting",
     info=dict(model=_P["model"], price=PRICE_PRIVATE if _P.get("price") else None, links=_P.get("links", []), specs=_P["specs"] + [["Ceiling", "9.00 ft, flat"]],
         notes=_P["notes"] + [LIGHT_PLAN_NOTE, "Added 11/30/2026 (owner): the hall between the pocket door and the corner was dark. On the hall switch with the other three hall wafers. Position ASSUMED, not on U-11."],
         placement="Ceiling of the hall between the pocket door and the corner, x 14.4 ft, y 19.0 ft.")))
+# Front hall (owner, 1/1/2027): two of the same wafers along its sloped ceiling, a quarter of the way in from each end, besides the uplight.
+for _id, _y, _end in (("n", 25.8, "north"), ("s", 31.65, "south")):
+    _cz, _cs = ceiling_at(14.248, _y)
+    items.append(dict(id=f"can_light_hall_front_{_id}", name=_P["name"], category="Lighting",
+        system="electrical.lighting", room="Hall", layer="lighting", builder="can_light", size=[_P["dia"], 0.5],
+        at=[14.248, _y, round(_cz, 3)], facing=0, slope=round(_cs, 4),
+        info=dict(model=_P["model"], price=PRICE_PRIVATE if _P.get("price") else None, links=_P.get("links", []), specs=_P["specs"] + [["Ceiling", f"{_cz:.2f} ft, sloped {abs(_cs) * 12:.2f}:12"]],
+            notes=_P["notes"] + [LIGHT_PLAN_NOTE, "Added 1/1/2027 (owner): two ceiling lights along the front hall besides the uplight, on the same switch. Both need a tall ladder to reach. Positions ASSUMED."],
+            placement=f"Front hall ceiling, {_end} end, x 14.2 ft, y {_y:g} ft.")))
 
 # ------------------------------------------------------------------ lighting plan fixtures (owner, 11/29/2026)
 # Soft bounced layers, the study camera panels and the motorized shades from the plan doc. All on the Lighting layer.
@@ -2310,7 +2333,7 @@ light("cove_living_clerestory", "Ceiling cove, living room clerestory wall", "Li
 
 # Front hall: the same ledge on the short south wall, low down over the 8 ft opening to the kitchen (owner, 1/1/2027: light the
 # ceiling and bounce the light down, nothing in front of the window, on the short wall, and low so it lights the whole ceiling evenly
-# and some of the walls). Its cable comes out just over the opening's header and the 9 ft plates, which are solid. It replaces the ceiling wafer, on the same switch.
+# and some of the walls). Its cable comes out just over the opening's header and the 9 ft plates, which are solid. Two ceiling wafers share its switch.
 light("cove_front_hall", "Ceiling uplight, front hall", "Hall", "cove", [49, 2.5, 5.5], [14.248, 34.616, 9.208], 0,
       "Two lensed 24 V LED bars with a 30 degree beam on a painted wood ledge over the opening to the kitchen, aimed north at the ceiling",
       [["Light", "Design basis JESCO DL-FLEX2-BEAM-3030, 3000 K, CRI 90+, 30 x 30 degree lens on every LED; two 12 in lengths, about 1,200 lm and 12 W together (not bought yet)"], ["Aim", "Each in its own channel on adjustable brackets: one tipped 55 degrees from straight up for the far end, one 20 degrees for the near end; set the final aim by eye"],
@@ -3010,7 +3033,7 @@ for _p in PENDANT["items"]:
     items.append(dict(id=f"light_box_pendant_{_p['id']}", name=f"{_p['name']}: ceiling box", category="Electrical", system="electrical.lighting", room=_p["room"], layer="electrical",
         builder="light_box", size=[4.0, 1.5], at=[_p["x"], _p["y"], round(_cz, 3)], facing=0, slope=round(_cs, 4),
         info=dict(model="Round ceiling box for a pendant", specs=[["Feeds", _p["name"]], ["Switch", _PEND_SW[_p["room"]]]],
-                  notes=["U-11 draws three pendants over the island; the model hangs two (owner's furniture plan)."] if _p["room"] == "Kitchen" else [])))
+                  notes=["Three over the island, as U-11 draws them (owner, 1/1/2027)."] if _p["room"] == "Kitchen" else [])))
 _WALLN = {"W": ("west door", lambda u: (0.0, u), 270, "One of the two switches in the 2 gang plate by the west door (U-11)"),
           "S": ("patio", lambda u: (u, _HD), 180, "The switch at the west end of the patio doors (U-11)")}
 for _k, _fx in enumerate(q for q in CFG["furnishings"]["exterior_fixtures"] if q["type"] == "light"):

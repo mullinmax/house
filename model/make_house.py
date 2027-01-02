@@ -350,6 +350,22 @@ def beam_pockets():
 POCKETS = beam_pockets()
 POCKET_HOLES = [(p_["u0"], p_["u1"], p_["z0"], p_["z1"]) for p_ in POCKETS]
 
+
+def attic_beam():
+    """[attic_beam]: the LVL roof beam west of the living room's north wall (S-12), as plan box x0, x1, y0, y1, z0, z1.
+    x0 is the bearing in the west SIP wall's pocket (up to its outer skin), x1 the post at the hall 1 west wall."""
+    AB = C.get("attic_beam", {})
+    if not AB.get("enabled"):
+        return None
+    w, d = AB["plies"] * AB["ply_in"] / 12, AB["depth_in"] / 12
+    y0, y1 = AB["y"] - w / 2, AB["y"] + w / 2
+    z0 = AB["bottom_in"] / 12 if AB.get("bottom_in") else north_roof_z(y0) - 0.01 - d     # square top: its low (north) edge meets the roof first
+    return [round(v, 4) for v in (E0 + OSB + 0.01, 11.995, y0, y1, z0, z0 + d)]
+
+
+ABEAM = attic_beam()
+ABEAM_HOLE = [(ABEAM[2] - 0.005, ABEAM[3] + 0.005, ABEAM[4] - 0.005, 20.0)] if ABEAM else []      # the pocket in the west wall, open up to the roof panel
+
 KIND_NAMES = {"casement": "casement window", "casement_pair": "pair of casement windows", "awning": "awning window", "awning_pair": "pair of awning windows",
               "fixed": "fixed window", "door_glass": "full lite door", "slider": "bi-parting sliding door"}
 WALL_NAMES = {"N": "north wall", "S": "south wall", "E": "east wall", "W": "west wall", "C": "clerestory wall"}
@@ -529,16 +545,18 @@ SIP = dict(model='6 1/2" structural insulated panel (Insulspan, A-12 S.I.P. note
                   "The inside face sits where the A-11 plan puts it, so the panel's outside face is 1/2\" past the slab edge. ASSUMED until the Insulspan shop drawings."])
 
 
-def sip_layers(frame, zbot, top, holes, top_in=None, u_ext=(0, 0), outer_holes=()):
+def sip_layers(frame, zbot, top, holes, top_in=None, u_ext=(0, 0), outer_holes=(), inner_holes=()):
     """siding, OSB, EPS foam, OSB and gypsum for one exterior wall; top_in is the gypsum's top (it can stop at the roof's underside).
-    outer_holes go through the siding, the outer skin and the foam only (beam pockets: the inner skin stays)"""
+    outer_holes go through the siding, the outer skin and the foam only (beam pockets: the inner skin stays),
+    inner_holes through the foam, the inner skin and the gypsum (a beam pocketed from indoors: the outer skin stays)"""
     ext = [[s_[0] + (u_ext[0] if k == 0 else 0), s_[1], s_[2] + (u_ext[1] if k == len(top) - 1 else 0), s_[3]] for k, s_ in enumerate(top)]
     oh = list(holes) + list(outer_holes)
     panel("Siding", frame, VF, E0, zbot, ext, oh)
     panel("OSB", frame, E0, E0 + OSB, zbot, top, oh)
-    panel("EPS Foam", frame, E0 + OSB, E0 + SIP_T - OSB, zbot, top, oh)
-    panel("OSB", frame, E0 + SIP_T - OSB, E0 + SIP_T, zbot, top, holes)
-    panel("Drywall", frame, T - GYP, T, zbot, clip_u(top_in or top, T, max(s_[2] for s_ in (top_in or top)) - T), holes)
+    ih = list(holes) + list(inner_holes)
+    panel("EPS Foam", frame, E0 + OSB, E0 + SIP_T - OSB, zbot, top, oh + list(inner_holes))
+    panel("OSB", frame, E0 + SIP_T - OSB, E0 + SIP_T, zbot, top, ih)
+    panel("Drywall", frame, T - GYP, T, zbot, clip_u(top_in or top, T, max(s_[2] for s_ in (top_in or top)) - T), ih)
 
 
 def clip_u(segs, ua, ub):
@@ -572,7 +590,7 @@ for wall, nm, length, top in (("N", "North exterior wall", HW, [[0, H_N, HW, H_N
         zc = H_N if wall == "N" else H_S
         sip_layers(FRAMES[wall], 0, [[E0, zc, HW - E0, zc]], holes, top_in=[[0, north_roof_z(T), HW, north_roof_z(T)]] if wall == "N" else [[0, south_roof_z(HD - T), HW, south_roof_z(HD - T)]], u_ext=(VF - E0, E0 - VF))
     else:
-        sip_layers(FRAMES[wall], 0, top, holes, u_ext=(VF, -VF), outer_holes=POCKET_HOLES if wall == "E" else ())
+        sip_layers(FRAMES[wall], 0, top, holes, u_ext=(VF, -VF), outer_holes=POCKET_HOLES if wall == "E" else (), inner_holes=ABEAM_HOLE if wall == "W" else ())
     if MM["siding_style"] == "board_and_batten":
         topf = (lambda u: H_N) if wall == "N" else (lambda u: H_S) if wall == "S" else ew_top
         battens("Siding", wall_frame(wall), 0, length, 0, topf, holes_for(wall) + (POCKET_HOLES if wall == "E" else []), v_face=VF)
@@ -1755,7 +1773,27 @@ if FR.get("enabled", True):
             run = max(range(3), key=lambda i: hi_[i] - lo_[i])              # which way the segment runs
             h_ = {0: (0, _w, _dd), 1: (_w, 0, _dd), 2: (_w, _dd, 0)}[run]
             CROSS.append(tuple(v for i in range(3) for v in (lo_[i] - h_[i] - PEN_CLR, hi_[i] + h_[i] + PEN_CLR)))
+    if ABEAM:                                             # the attic roof beam and the post under its east end, in wall B's corner square
+        bx0, bx1, by0, by1, bz0, bz1 = ABEAM
+        meas = C["attic_beam"].get("bottom_in")
+        rf = north_roof_z(by0)
+        rec("framing.attic_beam", "framing", "Attic roof beam, living room's north wall line to the west wall", "framing",
+            info=dict(model=f"({C['attic_beam']['plies']}) {C['attic_beam']['ply_in']:g} x {C['attic_beam']['depth_in']:g} in LVL (sealed S-12)",
+                      specs=[["Headroom under it", f"About {ftin(bz0 - FH - FLOOR_T)} above the attic deck" + ("" if meas else " (ASSUMED height)")],
+                             ["Bottom", f"{ftin(bz0)} above the slab"], ["Length", f"About {ftin(bx1 - bx0)}"],
+                             ["West end", "In a pocket in the west SIP wall (S-12)"], ["East end", "On a post at the main hall's west wall (S-12)"],
+                             ["Status", "Height measured by the owner" if meas else "Needs measuring: attic deck to the bottom of the beam"]],
+                      notes=["You duck under it to get from the attic to the heat pump and the ERV (owner, 1/1/2027).",
+                             "It carries the north roof panels where the living room's north wall stops, so it can't be notched, drilled or raised without the engineer or LVL maker."]
+                            + ([] if meas else ["Size and line are from the sealed set. Its height is ASSUMED: top tight under the roof panels. A plate or a packer over it would make it lower by that much."])))
+        box("LVL", bx0, bx1, by0, by0 + (by1 - by0) / 2 - 0.0015, bz0, bz1)
+        box("LVL", bx0, bx1, by0 + (by1 - by0) / 2 + 0.0015, by1, bz0, bz1)
+        _pz, _pw = _DECK + DECK_T, 5.5 * IN / 2
+        for j in range(C["attic_beam"]["post_plies"]):
+            box("Lumber", bx1 - 0.02 - (j + 1) * SW, bx1 - 0.022 - j * SW, C["attic_beam"]["y"] - _pw, C["attic_beam"]["y"] + _pw, _pz, bz0 - 0.001)
     for k, ((x0, x1, y0, y1), top, z0, sides) in enumerate(BARE):
+        if ABEAM and x0 < ABEAM[1] - 0.05 < x1 and y0 < C["attic_beam"]["y"] < y1:
+            continue                                      # the corner square the beam's post stands in, instead of studs
         # which way the wall runs: a short block with room on one side only runs along that side
         alongx = (x1 - x0) >= (y1 - y0) if max(x1 - x0, y1 - y0) > 0.7 or not sides else sides[0] in "NS"
         a, b = (x0, x1) if alongx else (y0, y1)
@@ -2216,14 +2254,14 @@ def drawer_box(run, u0, u1, z0, z1, d, inside="box", top=None, chase=0.0):
                 run.box("Black Metal", b0, b1, e0, e1, bz + g, bz + h)
 
 
-def drawer_case(run, u0, u1, d, z0, z1, mat, splits=(), back=0.0):
+def drawer_case(run, u0, u1, d, z0, z1, mat, splits=(), back=0.0, bt=0.06):
     """an open case for drawers: back, sides, bottom, a front rail at the top and one between each pair of fronts (splits, heights).
-    No top: the counter covers it, and a cooktop hangs down into it."""
+    No top: the counter covers it, and a cooktop or a sink hangs down into it. bt: thickness of the back."""
     ct = 0.06
-    run.box(mat, u0, u1, back, back + ct, z0, z1)
+    run.box(mat, u0, u1, back, back + bt, z0, z1)
     for (b0, b1) in ((u0, u0 + ct), (u1 - ct, u1)):
-        run.box(mat, b0, b1, back + ct, d, z0, z1)
-    run.box(mat, u0 + ct, u1 - ct, back + ct, d, z0, z0 + ct)
+        run.box(mat, b0, b1, back + bt, d, z0, z1)
+    run.box(mat, u0 + ct, u1 - ct, back + bt, d, z0, z0 + ct)
     run.box(mat, u0 + ct, u1 - ct, d - 0.0625, d, z1 - ct, z1)
     for zz in splits:
         run.box(mat, u0 + ct, u1 - ct, d - 0.0625, d, zz - ct / 2, zz + ct / 2)
@@ -2379,6 +2417,7 @@ def tray_goods(run, rid, u, slot, dt, slots, df, z0):
             ua += t / 12 + 0.04
 
 
+SINK_D = (0.35, 1.75)                                       # the kitchen sink's rim, back and front, ft off the wall
 STACKS = {"drawers3": [1, 2, 2], "drawers2": [1, 1]}        # drawer fronts, top down, by relative height
 COOKTOP_CLEAR = CTR_Z - 0.36                                # rim of a drawer box under the cooktop
 
@@ -2485,6 +2524,8 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         r["info"]["notes"].append("Sheet pans, cutting boards and trays stand on edge between the dividers (the owner, 12/25/2026). The owner picked 5 dividers.")
         tray_goods(run, rid, u0 + ct, slot, dt, n_ + 1, d - 0.12, KK + ct)
         return
+    sink = run.run.get("sink_x") if typ == "doors2" else None
+    sink = sink if sink and u0 < sink[0] and sink[1] < u1 else None
     if typ not in ("beverage", "dishwasher"):        # an undercounter appliance stands in an open bay, floor to counter: no box or kick behind it
         dz = zt - 0.5
         # the island: its cable runs behind the case (as in the tray base) and past its east end to the drinks fridge
@@ -2496,10 +2537,19 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
                 run.box(mat, u1 - chase, u1, d - 0.0625, d, KK, zt)
         elif typ in ("drawer_door", "drawer_doors2", "pullout_drawer"):
             run.box(mat, u0, u1, 0, d, KK, dz); drawer_case(run, u0, u1, d, dz, zt, mat)
+        elif sink:
+            # the sink base: open inside, no shelf and no centre post, a 1/4 in back close behind the drain riser (owner 1/1/2027).
+            # The disposal, the water filter and the pipes in it are in equipment.json.
+            drawer_case(run, u0, u1, d, KK, zt, mat, bt=0.02)
+            r["info"]["notes"].append("Open inside like the real cabinet, with the disposal, the drinking water filter, the drain and the supplies in it (the owner, 1/1/2027).")
         else:
             run.box(mat, u0, u1, 0, d, KK, zt)
         run.box(mat, u0, u1, 0, d - 0.25, 0, KK)
-    if counter:
+    if counter and sink:                                 # the counter with the sink's cutout in it
+        c0, c1, e0, e1 = sink[0] + 0.08, sink[1] - 0.08, SINK_D[0] + 0.08, SINK_D[1] - 0.08
+        for (b0, b1, f0, f1) in ((u0, c0, 0, cd), (c1, u1, 0, cd), (c0, c1, 0, e0), (c0, c1, e1, cd)):
+            run.box("Counter", b0, b1, f0, f1, zt, CTR_Z)
+    elif counter:
         run.box("Counter", u0, u1, 0, cd, zt, CTR_Z)
     if typ == "blind":
         return
@@ -2799,8 +2849,15 @@ if _pn and _pn[0] in BYID and len(BYID[_pn[0]].get("ops", [])) > _pn[1]:
 sr = Run("south", RUNS["south"]); sx0, sx1 = RUNS["south"]["sink_x"]
 rec("kitchen.sink", "fixture", "Kitchen sink and faucet", "interior", room="Kitchen",
     info=dict(model="Stainless drop in sink, brushed nickel faucet", specs=[["Width", ftin(sx1 - sx0)]], notes=["Under the kitchen window on the sink wall. Model not picked yet."]))
-sr.box("Stainless", sx0, sx1, 0.35, 1.75, CTR_Z + 0.004, CTR_Z + 0.03)
-sr.box("Stainless", sx0 + 0.1, sx1 - 0.1, 0.45, 1.65, CTR_Z - 0.7, CTR_Z + 0.031)
+# a real bowl, open at the top: rim, four walls, floor and the drain over the disposal's flange
+_q0, _q1 = SINK_D; _b0, _b1, _e0, _e1, _g, _zf = sx0 + 0.1, sx1 - 0.1, _q0 + 0.1, _q1 - 0.1, 0.01, CTR_Z - 0.7
+for (b0, b1, f0, f1) in ((sx0, _b0, _q0, _q1), (_b1, sx1, _q0, _q1), (_b0, _b1, _q0, _e0), (_b0, _b1, _e1, _q1)):
+    sr.box("Stainless", b0, b1, f0, f1, CTR_Z + 0.004, CTR_Z + 0.03)
+for (b0, b1, f0, f1) in ((_b0 - _g, _b0, _e0 - _g, _e1 + _g), (_b1, _b1 + _g, _e0 - _g, _e1 + _g), (_b0, _b1, _e0 - _g, _e0), (_b0, _b1, _e1, _e1 + _g)):
+    sr.box("Stainless", b0, b1, f0, f1, _zf, CTR_Z + 0.004)
+sr.box("Stainless", _b0, _b1, _e0, _e1, _zf, _zf + _g)
+_dx, _dy = sr.at(9.8, 1.003)                                # the disposal's centre (make_equipment.py)
+cyl("Brushed Nickel", _dx, _dy, _zf + _g, _zf + _g + 0.008, 0.18); cyl("Black Metal", _dx, _dy, _zf + _g + 0.008, _zf + _g + 0.014, 0.13)
 sr.box("Brushed Nickel", (sx0 + sx1) / 2 - 0.05, (sx0 + sx1) / 2 + 0.05, 0.15, 0.25, CTR_Z, CTR_Z + 1.2)
 sr.box("Brushed Nickel", (sx0 + sx1) / 2 - 0.04, (sx0 + sx1) / 2 + 0.04, 0.15, 0.85, CTR_Z + 1.12, CTR_Z + 1.2)
 wr = Run("west", RUNS["west"]); cy0, cy1 = RUNS["west"]["cooktop_y"]
@@ -5854,8 +5911,8 @@ def web_vanity_carla(it):
     drawer stacks, and the acrylic double sink top becomes a white stone one. Faucets: kayra()."""
     I, M = VAN_IN, VAN_MM
     back, (s0, s1), fc = it["back"], it["span"], it["facing"]
-    WT, DT, HT = 71.0 * I, 19.75 * I, COUNTER_H   # the top: width and depth from the listing
-    BW, BD, BH = 894 * M, 495 * M, HT - 2.0 * I   # one base (850 mm high on the Carla), under the 2 in top
+    WT, DT, HT = 71.0 * I, it.get("top_depth_in", 19.75) * I, COUNTER_H   # the top: width from the listing; depths here are off the finished wall
+    BW, BD, BH = 894 * M, it.get("depth_in", 19.5) * I, HT - 2.0 * I   # one base (850 mm high on the Carla), under the 2 in top
     W0 = (WT - 2 * BW) / 2                        # top overhang past each end of the pair
     gap = ((s1 - s0) - WT) / 2                    # alcove left over at each end (open, it is freestanding)
     oak = paint(it["color"], it.get("rough", 0.45)) if it.get("finish") == "paint" else "Carla White Oak"   # painted KraftMaid Evergreen (owner 12/22/2026)
@@ -5894,7 +5951,7 @@ def web_vanity_carla(it):
     # Kohler K-8192 (spec sheet 10-5-2025): 42 7/16 x 15 1/16 over the rim, bowl 39 11/16 x 12 5/16 x 5 11/16 deep, 7 5/16
     # from the rim to the bottom of the drain, drain centred, 7 9/16 from the back of the rim, overflow in the front wall
     RW, RD, BWB, BDB, BZ, SH, DRV = 42.4375 * I, 15.0625 * I, 39.6875 * I, 12.3125 * I, 5.6875 * I, 7.3125 * I, 7.5625 * I
-    rv0 = 2.85 * I                                # back of the rim: room for the faucets behind it, just clear of the front stile
+    rv0 = it.get("basin_back_in", 2.85) * I                                # back of the rim: room for the faucets behind it, just clear of the front stile
     bv0 = rv0 + (RD - BDB) / 2
     bv1 = bv0 + BDB
     FC = 21.2 * I                                 # each faucet in from its end of the top: under the mirrors, where the two sinks were
@@ -5995,7 +6052,7 @@ def web_vanity_carla(it):
             vb("Stainless", su - 0.35 * I, su + 0.35 * I, CT, 2.75 * I, zs_, zs_ + 0.7 * I)
             vc("Stainless", su, 2.5 * I, zs_ + 0.7 * I, zs, 0.2 * I)
             vb("Plastic Grey", su - 0.4 * I, su + 0.4 * I, 2.75 * I, 3.4 * I, zs_ - 0.1 * I, zs_ + 0.8 * I)
-        kayra(P, it, hc, 1.8 * I, ZT)
+        kayra(P, it, hc, it.get("faucet_back_in", 1.8) * I, ZT)
     # black framed mirror(s): one over each sink, or one wide one when centre_in is set (not included: ASSUMED)
     mr = None if it["id"] in MED_VANITIES else it.get("mirror")       # a recessed medicine cabinet hangs there instead
     if mr:
@@ -6444,8 +6501,8 @@ def vanity_info(it):
                     links=[KAYRA_LINK, ["Kohler Verticyl 42 1/2 in basin, K-8192", "https://www.kohler.com/en/products/bathroom-sinks/shop-bathroom-sinks/verticyl-42-1-2-rectangular-undermount-bathroom-sink-8192"],
                            ["Moreno Bath Carla 72 in", "https://morenobath.com/carla-72-freestanding-bathroom-vanity-with-double-sink/"],
                            ["Carla spec sheets (Google Drive)", "https://drive.google.com/file/d/1zabO5GkgqbsYFhSRFyPyCq2aMOTR1Tgt/view"]],
-                    specs=[["Size", "71 in wide, 19 3/4 in deep, 36 in to the top of the counter"],
-                           ["Build", "one cabinet the size of two Carla 36 in bases (each 894 x 495 x 850 mm), 1/2 in taller, with an open sink bay in the middle, under one white stone top (ASSUMED)"],
+                    specs=[["Size", f"71 in wide, {it.get('top_depth_in', 19.75):g} in deep over a {it.get('depth_in', 19.5):g} in cabinet, 36 in to the top of the counter"],
+                           ["Build", "one cabinet the size of two Carla 36 in bases (each 894 mm wide), made deeper and 1/2 in taller, with an open sink bay in the middle, under one white stone top (ASSUMED)"],
                            ["Each half, outside in", "three drawers (320 mm wide, the bottom one double height), then two Shaker doors (284 mm wide) over a wide drawer (570 mm)" + (" level with the bottom drawer beside it" if it.get("line_up") else "")],
                            ["Fronts", f"flat slab drawers and Shaker doors, {fin_}, on a recessed toe kick plinth 120 mm high (the Carla itself has slab doors; owner 12/26/2026)"],
                            ["Basin", "one Kohler Verticyl K-8192, white vitreous china, undermount: 42 7/16 x 15 1/16 in over the rim, bowl 39 11/16 x 12 5/16 x 5 11/16 in deep, one centre drain, overflow (Kohler spec sheet)"],
@@ -6866,6 +6923,8 @@ def nudge():
         done = set()
         for (ax, sg, pl), a, b in pairs:
             small = a[3] if vol(a[3]) <= vol(b[3]) else b[3]
+            if ax == 2 and "Counter" in (a[3][1], b[3][1]) and a[3][1] != b[3][1]:
+                small = b[3] if a[3][1] == "Counter" else a[3]      # a counter cut in pieces round a sink stays one flat top: the sill on it moves
             if small[0] not in "bx" or (id(small), ax, sg) in done:
                 continue
             done.add((id(small), ax, sg))
@@ -7113,7 +7172,7 @@ out = dict(
                     + ([dict(name="Porch", rect=list(C["porch"]["rect"]), floor=rnd(PZ), outside=True)] if C.get("porch", {}).get("enabled", True) and C.get("porch", {}).get("rect") else []),
               outline=dict(house=[0, 0, HW, HD], garage=GA["rect"] if GA.get("enabled") else None, porch=C.get("porch", {}).get("rect")),
               climbs=(LADDER_CLIMBS if LADDER_CLIMBS is not None else [dict(id="loft.ladder", rect=list(LOFT["ships_ladder"]), axis="x", z0=0.0, z1=LOFT["floor_height"])]) if LOFT.get("enabled") else [],
-              framing=FRAMING_META, deck_cuts=DECK_CUTS,
+              framing=FRAMING_META, deck_cuts=DECK_CUTS, attic_beam=ABEAM,
               grade=GRADE_GRID,
               breeze_ceiling=[rnd(ptop(0.0)), round(ptop(0.0) - ptop(1.0), 5)] if PO.get("enabled") else None,      # underside of the breezeway (and garage) roof: height at y 0, fall per ft south
               partitions=[dict(a11=[rnd(v) for v in a], built=[rnd(v) for v in b]) for a, b in zip(INT_RECTS_A11, INT_RECTS) if a != b],
