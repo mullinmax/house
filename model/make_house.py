@@ -5892,8 +5892,8 @@ def web_vanity_carla(it):
     drawer stacks, and the acrylic double sink top becomes a white stone one. Faucets: kayra()."""
     I, M = VAN_IN, VAN_MM
     back, (s0, s1), fc = it["back"], it["span"], it["facing"]
-    WT, DT, HT = 71.0 * I, 19.75 * I, COUNTER_H   # the top: width and depth from the listing
-    BW, BD, BH = 894 * M, 495 * M, HT - 2.0 * I   # one base (850 mm high on the Carla), under the 2 in top
+    WT, DT, HT = 71.0 * I, it.get("top_depth_in", 19.75) * I, COUNTER_H   # the top: width from the listing; depths here are off the finished wall
+    BW, BD, BH = 894 * M, it.get("depth_in", 19.5) * I, HT - 2.0 * I   # one base (850 mm high on the Carla), under the 2 in top
     W0 = (WT - 2 * BW) / 2                        # top overhang past each end of the pair
     gap = ((s1 - s0) - WT) / 2                    # alcove left over at each end (open, it is freestanding)
     oak = paint(it["color"], it.get("rough", 0.45)) if it.get("finish") == "paint" else "Carla White Oak"   # painted KraftMaid Evergreen (owner 12/22/2026)
@@ -5932,7 +5932,7 @@ def web_vanity_carla(it):
     # Kohler K-8192 (spec sheet 10-5-2025): 42 7/16 x 15 1/16 over the rim, bowl 39 11/16 x 12 5/16 x 5 11/16 deep, 7 5/16
     # from the rim to the bottom of the drain, drain centred, 7 9/16 from the back of the rim, overflow in the front wall
     RW, RD, BWB, BDB, BZ, SH, DRV = 42.4375 * I, 15.0625 * I, 39.6875 * I, 12.3125 * I, 5.6875 * I, 7.3125 * I, 7.5625 * I
-    rv0 = 2.85 * I                                # back of the rim: room for the faucets behind it, just clear of the front stile
+    rv0 = it.get("basin_back_in", 2.85) * I                                # back of the rim: room for the faucets behind it, just clear of the front stile
     bv0 = rv0 + (RD - BDB) / 2
     bv1 = bv0 + BDB
     FC = 21.2 * I                                 # each faucet in from its end of the top: under the mirrors, where the two sinks were
@@ -6033,7 +6033,7 @@ def web_vanity_carla(it):
             vb("Stainless", su - 0.35 * I, su + 0.35 * I, CT, 2.75 * I, zs_, zs_ + 0.7 * I)
             vc("Stainless", su, 2.5 * I, zs_ + 0.7 * I, zs, 0.2 * I)
             vb("Plastic Grey", su - 0.4 * I, su + 0.4 * I, 2.75 * I, 3.4 * I, zs_ - 0.1 * I, zs_ + 0.8 * I)
-        kayra(P, it, hc, 1.8 * I, ZT)
+        kayra(P, it, hc, it.get("faucet_back_in", 1.8) * I, ZT)
     # black framed mirror(s): one over each sink, or one wide one when centre_in is set (not included: ASSUMED)
     mr = None if it["id"] in MED_VANITIES else it.get("mirror")       # a recessed medicine cabinet hangs there instead
     if mr:
@@ -6482,8 +6482,8 @@ def vanity_info(it):
                     links=[KAYRA_LINK, ["Kohler Verticyl 42 1/2 in basin, K-8192", "https://www.kohler.com/en/products/bathroom-sinks/shop-bathroom-sinks/verticyl-42-1-2-rectangular-undermount-bathroom-sink-8192"],
                            ["Moreno Bath Carla 72 in", "https://morenobath.com/carla-72-freestanding-bathroom-vanity-with-double-sink/"],
                            ["Carla spec sheets (Google Drive)", "https://drive.google.com/file/d/1zabO5GkgqbsYFhSRFyPyCq2aMOTR1Tgt/view"]],
-                    specs=[["Size", "71 in wide, 19 3/4 in deep, 36 in to the top of the counter"],
-                           ["Build", "one cabinet the size of two Carla 36 in bases (each 894 x 495 x 850 mm), 1/2 in taller, with an open sink bay in the middle, under one white stone top (ASSUMED)"],
+                    specs=[["Size", f"71 in wide, {it.get('top_depth_in', 19.75):g} in deep over a {it.get('depth_in', 19.5):g} in cabinet, 36 in to the top of the counter"],
+                           ["Build", "one cabinet the size of two Carla 36 in bases (each 894 mm wide), made deeper and 1/2 in taller, with an open sink bay in the middle, under one white stone top (ASSUMED)"],
                            ["Each half, outside in", "three drawers (320 mm wide, the bottom one double height), then two Shaker doors (284 mm wide) over a wide drawer (570 mm)" + (" level with the bottom drawer beside it" if it.get("line_up") else "")],
                            ["Fronts", f"flat slab drawers and Shaker doors, {fin_}, on a recessed toe kick plinth 120 mm high (the Carla itself has slab doors; owner 12/26/2026)"],
                            ["Basin", "one Kohler Verticyl K-8192, white vitreous china, undermount: 42 7/16 x 15 1/16 in over the rim, bowl 39 11/16 x 12 5/16 x 5 11/16 in deep, one centre drain, overflow (Kohler spec sheet)"],
