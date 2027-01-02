@@ -869,7 +869,7 @@ rod_in = 6.6            # brass rod on top of the globe
 canopy_in = [5.0, 0.4]  # across, thick
 max_drop_in = 72.0      # canopy to the top of the globe, the cord cut to suit
 lumens = 600
-island = { count = 3, y = 44.4, bottom = 6.5 }      # 3 (owner, 1/1/2027, as U-11 draws; or 2), spaced evenly along the island, 3 1/2 ft over the counter
+island = { count = 3, y = 44.4, bottom = 8.0 }      # 3 (owner, 1/1/2027, as U-11 draws; or 2), spaced evenly along the island. 5 ft over the counter (owner 1/1/2027: clear of the shelves and the top of the south window; a 5 ft 7 in eye anywhere on the fridge side needs 7 ft 9 in)
 items = [
   { id = "entry", name = "Entry pendant", room = "Entry", x = 39.5, y = 39.5, bottom = 8.25, replaces = "Light Entry 6" },          # over the top of the 8 ft door, whose swing ends right beside it
 ]

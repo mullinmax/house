@@ -2224,7 +2224,7 @@ def light(id, name, room, builder, size, at, facing, model, specs, notes, glow=N
 # ------------------------------------------------------------------ globe pendants (owner, 1/1/2027), [pendant_lights] in config.toml
 # The item's z is the ceiling, like a fan; its box is light_box_pendant_<id>, further down.
 _ftin = lambda v: f"{int(round(v * 12, 1) // 12)} ft {round(v * 12, 1) % 12:g} in"
-_PEND_WHERE = {"Kitchen": "Over the island, 3 ft 6 in above the counter.",
+_PEND_WHERE = {"Kitchen": "Over the island, 5 ft above the counter, high enough to see the whole south window and the open shelves under the globes.",
     "Entry": "In place of the ceiling wafer, on the same box and the same switches. It hangs just above the top of the 8 ft front door, because the open door ends right beside it."}
 for _p in PENDANT["items"]:
     _cz, _cs = ceiling_at(_p["x"], _p["y"])
