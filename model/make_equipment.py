@@ -3017,7 +3017,7 @@ for _p in PENDANT["items"]:
     items.append(dict(id=f"light_box_pendant_{_p['id']}", name=f"{_p['name']}: ceiling box", category="Electrical", system="electrical.lighting", room=_p["room"], layer="electrical",
         builder="light_box", size=[4.0, 1.5], at=[_p["x"], _p["y"], round(_cz, 3)], facing=0, slope=round(_cs, 4),
         info=dict(model="Round ceiling box for a pendant", specs=[["Feeds", _p["name"]], ["Switch", _PEND_SW[_p["room"]]]],
-                  notes=["U-11 draws three pendants over the island; two or three is set in config.toml, [pendant_lights] island."] if _p["room"] == "Kitchen" else [])))
+                  notes=["Three over the island, as U-11 draws them (owner, 1/1/2027)."] if _p["room"] == "Kitchen" else [])))
 _WALLN = {"W": ("west door", lambda u: (0.0, u), 270, "One of the two switches in the 2 gang plate by the west door (U-11)"),
           "S": ("patio", lambda u: (u, _HD), 180, "The switch at the west end of the patio doors (U-11)")}
 for _k, _fx in enumerate(q for q in CFG["furnishings"]["exterior_fixtures"] if q["type"] == "light"):
