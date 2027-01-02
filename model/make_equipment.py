@@ -2549,6 +2549,8 @@ _EP["devices"].append(dict(kind="switch", x=12.174, y=20.7, z_in=44, facing=90, 
     note="Not on U-11. Added for the owner 12/28/2026: on the bedroom hall's west wall, about 1 1/2 ft from the pocket door to the front hall. A 3-way pair with the switch at the far end of this hall by the master bedroom."))
 _EP["devices"].append(dict(kind="outlet", x=31.633, y=26.41, z_in=42, facing=90, level="main", gfi=True, src="added #vanity",
     note="Not on U-11. Added for the owner 12/28/2026: the second outlet over the vanity, 6 in south of the middle sconce to match the one 6 in north of it, so each side has its own."))
+_EP["devices"].append(dict(kind="smoke", x=38.5, y=14.981, facing=0, level="main", src="added #master_smoke",
+    note="Not on U-11, which has no alarm in the master bedroom: code asks for one in every bedroom. Added 1/1/2027 high on the closet side wall, so its cable comes from the attic and no roof panel is cut. Well clear of the fan's blades. Spot ASSUMED."))
 _tagq = []
 def _tag(n0=None, src=None):                    # every electrical item carries its sheet symbol, for the snap tool
     if _tagq:
@@ -2568,7 +2570,7 @@ for dv in _EP["devices"]:
         _ux, _uy = {0: (0, -1), 90: (1, 0), 180: (0, 1), 270: (-1, 0)}[dv["facing"]]
         x, y = round(x + _ux * _s, 3), round(y + _uy * _s, 3)
     _f = dv.get("facing")                         # look up the room just in front of a wall device, not in the wall
-    _dx, _dy = {0: (0, -0.4), 90: (0.4, 0), 180: (0, 0.4), 270: (-0.4, 0)}.get(_f, (0, 0)) if k not in ("smoke", "floor_box") else (0, 0)
+    _dx, _dy = {0: (0, -0.4), 90: (0.4, 0), 180: (0, 0.4), 270: (-0.4, 0)}.get(_f, (0, 0)) if k != "floor_box" else (0, 0)
     room = "Outside" if dv.get("wp") else _room(x + _dx, y + _dy, lvl)
     floor = 0.0 if lvl == "main" else (LOFT_FLOOR if room == "Loft" else DECK)
     sheet = "U-11 main level" if lvl == "main" else "U-12 upper level"
@@ -2576,11 +2578,15 @@ for dv in _EP["devices"]:
     wall = f"{_FACE.get(dv.get('facing'), '')} facing".strip()
     if k == "smoke":
         c = ceiling_at(x, y)[0] if lvl == "main" else _roof_under(y)
-        items.append(dict(id=_eid("smoke"), name="Smoke and CO alarm", category="Electrical", system="electrical.life_safety", room=room, layer="electrical",
-            builder="smoke_alarm", size=[5.5, 1.8, 5.5], at=[x, y, round(c, 3)], facing=0,
-            info=dict(model="120 V combination smoke and carbon monoxide alarm, battery backup, interconnected (NFPA 72)",
-                specs=[["Where", "Ceiling" if lvl == "main" or room == "Loft" else "Underside of the roof in the attic"], ["Power", "Hard wired, battery backup, interconnected"]],
-                notes=notes + ["U-11 note 7: within 12 in of the ceiling, and keep it 3 ft from supply and return grilles."])))
+        on_wall = _f is not None                  # most hang from the ceiling; on a wall the alarm's top edge sits 5 in below it (4 to 12 in allowed)
+        where = f"High on the wall, {wall}" if on_wall else "Ceiling" if lvl == "main" or room == "Loft" else "Underside of the roof in the attic"
+        items.append(dict(id=_eid("smoke"), name="Smoke alarm", category="Electrical", system="electrical.life_safety", room=room, layer="electrical",
+            builder="smoke_alarm_wall" if on_wall else "smoke_alarm", size=[5.88, 2.32, 5.88], at=[x, y, round(c - (5 + 5.88 / 2) / 12 if on_wall else c, 3)], facing=_f or 0,
+            info=dict(model="Kidde 20SA10-V hard wired smoke alarm, photoelectric, voice alerts, 10 year battery backup",
+                specs=[["Where", where], ["Power", "120 V, 10 year battery backup, all wired together so they all sound"], ["Listing", "UL 217, 10th edition"], ["Replace", "10 years after installation"]],
+                links=[["Home Depot product page", "https://www.homedepot.com/p/Kidde-Hardwired-Smoke-Detector-with-10-Year-Battery-Backup-Voice-Alerts-Interconnectable-and-LED-Warning-Lights-20SA10-V-21033154/331431432"]],
+                notes=notes + ["Smoke only (owner, 1/1/2027): nothing in the house burns fuel and the garage is across the breezeway. U-11 calls for combination smoke and CO alarms, so the inspector has to agree.",
+                               "Keep it 3 ft from supply registers, fan blades and the door of a bathroom with a tub or shower."])))
         continue
     z_in = dv["z_in"]
     if k == "floor_box":

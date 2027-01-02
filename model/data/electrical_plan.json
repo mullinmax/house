@@ -136,9 +136,10 @@
   },
   {
    "kind": "smoke",
-   "x": 19.949,
+   "x": 21.9,
    "y": 12.957,
    "level": "main",
+   "note": "Moved about 2 ft east of the sheet's spot, which was about 2 ft from the hall bath door. Code wants 3 ft from a bathroom with a tub or shower.",
    "src": "U-11 #16"
   },
   {
