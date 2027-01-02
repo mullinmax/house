@@ -2090,8 +2090,12 @@ LIGHT_SHIFT = {"Light Bath1 shower 15": [0.0, 1.3], "Light Closet 1 22": [0.15, 
 # No wafer in these rooms, the fan light is the room light (owner, 12/25/2026). They still take their can_light number, so no other light's id moves.
 LIGHT_DROP = {"Light Bed2 11", "Light Bed3 12", "Light Study 13"}       # the study's: owner, 12/28/2026
 PENDANT = CFG["pendant_lights"]
+_isl = PENDANT["island"]; _isl_n = int(os.environ.get("ISLAND_PENDANTS") or _isl["count"])      # the variable is for side by side mockups
+_isl_ids = {2: [("w", "west"), ("e", "east")], 3: [("w", "west"), ("m", "middle"), ("e", "east")]}[_isl_n]
+PENDANT["items"] = [dict(id=i, name=f"Island pendant, {w}", room="Kitchen", x=round(CFG["kitchen"]["island"][0] + (CFG["kitchen"]["island"][2] - CFG["kitchen"]["island"][0]) * (k + 0.5) / _isl_n, 3),
+                         y=_isl["y"], bottom=_isl["bottom"]) for k, (i, w) in enumerate(_isl_ids)] + PENDANT["items"]
 LIGHT_DROP |= {q["replaces"] for q in PENDANT["items"] if "replaces" in q}      # a pendant hangs there instead (owner, 1/1/2027)
-LIGHT_DROP.add("Light Hall 27")      # the front hall is lit off its ceiling, by cove_front_hall (owner, 1/1/2027)
+LIGHT_DROP.add("Light Hall 27")      # two wafers, can_light_hall_front_*, and the uplight cove_front_hall do the front hall (owner, 1/1/2027)
 # Hood box mockup (owner, 12/1/2026): HOOD_LIGHTS "can" moves the kitchen wafer nearest the cooktop (4.0, 46.0) to x 3.0, y 47.0,
 # centred on the hood box about 2-1/2 ft off the wall, so the deep upper shelf's edge shadows the whole box face. The ceiling there
 # slopes down to the south, so the wafer drops with it (1 ft south is 0.1667 ft lower).
@@ -2181,6 +2185,15 @@ items.append(dict(id="can_light_hall_mid", name=_P["name"], category="Lighting",
     info=dict(model=_P["model"], price=PRICE_PRIVATE if _P.get("price") else None, links=_P.get("links", []), specs=_P["specs"] + [["Ceiling", "9.00 ft, flat"]],
         notes=_P["notes"] + [LIGHT_PLAN_NOTE, "Added 11/30/2026 (owner): the hall between the pocket door and the corner was dark. On the hall switch with the other three hall wafers. Position ASSUMED, not on U-11."],
         placement="Ceiling of the hall between the pocket door and the corner, x 14.4 ft, y 19.0 ft.")))
+# Front hall (owner, 1/1/2027): two of the same wafers along its sloped ceiling, a quarter of the way in from each end, besides the uplight.
+for _id, _y, _end in (("n", 25.8, "north"), ("s", 31.65, "south")):
+    _cz, _cs = ceiling_at(14.248, _y)
+    items.append(dict(id=f"can_light_hall_front_{_id}", name=_P["name"], category="Lighting",
+        system="electrical.lighting", room="Hall", layer="lighting", builder="can_light", size=[_P["dia"], 0.5],
+        at=[14.248, _y, round(_cz, 3)], facing=0, slope=round(_cs, 4),
+        info=dict(model=_P["model"], price=PRICE_PRIVATE if _P.get("price") else None, links=_P.get("links", []), specs=_P["specs"] + [["Ceiling", f"{_cz:.2f} ft, sloped {abs(_cs) * 12:.2f}:12"]],
+            notes=_P["notes"] + [LIGHT_PLAN_NOTE, "Added 1/1/2027 (owner): two ceiling lights along the front hall besides the uplight, on the same switch. Both need a tall ladder to reach. Positions ASSUMED."],
+            placement=f"Front hall ceiling, {_end} end, x 14.2 ft, y {_y:g} ft.")))
 
 # ------------------------------------------------------------------ lighting plan fixtures (owner, 11/29/2026)
 # Soft bounced layers, the study camera panels and the motorized shades from the plan doc. All on the Lighting layer.
@@ -2310,7 +2323,7 @@ light("cove_living_clerestory", "Ceiling cove, living room clerestory wall", "Li
 
 # Front hall: the same ledge on the short south wall, low down over the 8 ft opening to the kitchen (owner, 1/1/2027: light the
 # ceiling and bounce the light down, nothing in front of the window, on the short wall, and low so it lights the whole ceiling evenly
-# and some of the walls). Its cable comes out just over the opening's header and the 9 ft plates, which are solid. It replaces the ceiling wafer, on the same switch.
+# and some of the walls). Its cable comes out just over the opening's header and the 9 ft plates, which are solid. Two ceiling wafers share its switch.
 light("cove_front_hall", "Ceiling uplight, front hall", "Hall", "cove", [49, 2.5, 5.5], [14.248, 34.616, 9.208], 0,
       "Two lensed 24 V LED bars with a 30 degree beam on a painted wood ledge over the opening to the kitchen, aimed north at the ceiling",
       [["Light", "Design basis JESCO DL-FLEX2-BEAM-3030, 3000 K, CRI 90+, 30 x 30 degree lens on every LED; two 12 in lengths, about 1,200 lm and 12 W together (not bought yet)"], ["Aim", "Each in its own channel on adjustable brackets: one tipped 55 degrees from straight up for the far end, one 20 degrees for the near end; set the final aim by eye"],
@@ -3004,7 +3017,7 @@ for _p in PENDANT["items"]:
     items.append(dict(id=f"light_box_pendant_{_p['id']}", name=f"{_p['name']}: ceiling box", category="Electrical", system="electrical.lighting", room=_p["room"], layer="electrical",
         builder="light_box", size=[4.0, 1.5], at=[_p["x"], _p["y"], round(_cz, 3)], facing=0, slope=round(_cs, 4),
         info=dict(model="Round ceiling box for a pendant", specs=[["Feeds", _p["name"]], ["Switch", _PEND_SW[_p["room"]]]],
-                  notes=["U-11 draws three pendants over the island; the model hangs two (owner's furniture plan)."] if _p["room"] == "Kitchen" else [])))
+                  notes=["U-11 draws three pendants over the island; two or three is set in config.toml, [pendant_lights] island."] if _p["room"] == "Kitchen" else [])))
 _WALLN = {"W": ("west door", lambda u: (0.0, u), 270, "One of the two switches in the 2 gang plate by the west door (U-11)"),
           "S": ("patio", lambda u: (u, _HD), 180, "The switch at the west end of the patio doors (U-11)")}
 for _k, _fx in enumerate(q for q in CFG["furnishings"]["exterior_fixtures"] if q["type"] == "light"):
