@@ -2216,14 +2216,14 @@ def drawer_box(run, u0, u1, z0, z1, d, inside="box", top=None, chase=0.0):
                 run.box("Black Metal", b0, b1, e0, e1, bz + g, bz + h)
 
 
-def drawer_case(run, u0, u1, d, z0, z1, mat, splits=(), back=0.0):
+def drawer_case(run, u0, u1, d, z0, z1, mat, splits=(), back=0.0, bt=0.06):
     """an open case for drawers: back, sides, bottom, a front rail at the top and one between each pair of fronts (splits, heights).
-    No top: the counter covers it, and a cooktop hangs down into it."""
+    No top: the counter covers it, and a cooktop or a sink hangs down into it. bt: thickness of the back."""
     ct = 0.06
-    run.box(mat, u0, u1, back, back + ct, z0, z1)
+    run.box(mat, u0, u1, back, back + bt, z0, z1)
     for (b0, b1) in ((u0, u0 + ct), (u1 - ct, u1)):
-        run.box(mat, b0, b1, back + ct, d, z0, z1)
-    run.box(mat, u0 + ct, u1 - ct, back + ct, d, z0, z0 + ct)
+        run.box(mat, b0, b1, back + bt, d, z0, z1)
+    run.box(mat, u0 + ct, u1 - ct, back + bt, d, z0, z0 + ct)
     run.box(mat, u0 + ct, u1 - ct, d - 0.0625, d, z1 - ct, z1)
     for zz in splits:
         run.box(mat, u0 + ct, u1 - ct, d - 0.0625, d, zz - ct / 2, zz + ct / 2)
@@ -2379,6 +2379,7 @@ def tray_goods(run, rid, u, slot, dt, slots, df, z0):
             ua += t / 12 + 0.04
 
 
+SINK_D = (0.35, 1.75)                                       # the kitchen sink's rim, back and front, ft off the wall
 STACKS = {"drawers3": [1, 2, 2], "drawers2": [1, 1]}        # drawer fronts, top down, by relative height
 COOKTOP_CLEAR = CTR_Z - 0.36                                # rim of a drawer box under the cooktop
 
@@ -2485,6 +2486,8 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
         r["info"]["notes"].append("Sheet pans, cutting boards and trays stand on edge between the dividers (the owner, 12/25/2026). The owner picked 5 dividers.")
         tray_goods(run, rid, u0 + ct, slot, dt, n_ + 1, d - 0.12, KK + ct)
         return
+    sink = run.run.get("sink_x") if typ == "doors2" else None
+    sink = sink if sink and u0 < sink[0] and sink[1] < u1 else None
     if typ not in ("beverage", "dishwasher"):        # an undercounter appliance stands in an open bay, floor to counter: no box or kick behind it
         dz = zt - 0.5
         # the island: its cable runs behind the case (as in the tray base) and past its east end to the drinks fridge
@@ -2496,10 +2499,19 @@ def base_unit(run, rn, k, u0, u1, typ, mat, depth=BASE_D, counter=True):
                 run.box(mat, u1 - chase, u1, d - 0.0625, d, KK, zt)
         elif typ in ("drawer_door", "drawer_doors2", "pullout_drawer"):
             run.box(mat, u0, u1, 0, d, KK, dz); drawer_case(run, u0, u1, d, dz, zt, mat)
+        elif sink:
+            # the sink base: open inside, no shelf and no centre post, a 1/4 in back close behind the drain riser (owner 1/1/2027).
+            # The disposal, the water filter and the pipes in it are in equipment.json.
+            drawer_case(run, u0, u1, d, KK, zt, mat, bt=0.02)
+            r["info"]["notes"].append("Open inside like the real cabinet, with the disposal, the drinking water filter, the drain and the supplies in it (the owner, 1/1/2027).")
         else:
             run.box(mat, u0, u1, 0, d, KK, zt)
         run.box(mat, u0, u1, 0, d - 0.25, 0, KK)
-    if counter:
+    if counter and sink:                                 # the counter with the sink's cutout in it
+        c0, c1, e0, e1 = sink[0] + 0.08, sink[1] - 0.08, SINK_D[0] + 0.08, SINK_D[1] - 0.08
+        for (b0, b1, f0, f1) in ((u0, c0, 0, cd), (c1, u1, 0, cd), (c0, c1, 0, e0), (c0, c1, e1, cd)):
+            run.box("Counter", b0, b1, f0, f1, zt, CTR_Z)
+    elif counter:
         run.box("Counter", u0, u1, 0, cd, zt, CTR_Z)
     if typ == "blind":
         return
@@ -2799,8 +2811,15 @@ if _pn and _pn[0] in BYID and len(BYID[_pn[0]].get("ops", [])) > _pn[1]:
 sr = Run("south", RUNS["south"]); sx0, sx1 = RUNS["south"]["sink_x"]
 rec("kitchen.sink", "fixture", "Kitchen sink and faucet", "interior", room="Kitchen",
     info=dict(model="Stainless drop in sink, brushed nickel faucet", specs=[["Width", ftin(sx1 - sx0)]], notes=["Under the kitchen window on the sink wall. Model not picked yet."]))
-sr.box("Stainless", sx0, sx1, 0.35, 1.75, CTR_Z + 0.004, CTR_Z + 0.03)
-sr.box("Stainless", sx0 + 0.1, sx1 - 0.1, 0.45, 1.65, CTR_Z - 0.7, CTR_Z + 0.031)
+# a real bowl, open at the top: rim, four walls, floor and the drain over the disposal's flange
+_q0, _q1 = SINK_D; _b0, _b1, _e0, _e1, _g, _zf = sx0 + 0.1, sx1 - 0.1, _q0 + 0.1, _q1 - 0.1, 0.01, CTR_Z - 0.7
+for (b0, b1, f0, f1) in ((sx0, _b0, _q0, _q1), (_b1, sx1, _q0, _q1), (_b0, _b1, _q0, _e0), (_b0, _b1, _e1, _q1)):
+    sr.box("Stainless", b0, b1, f0, f1, CTR_Z + 0.004, CTR_Z + 0.03)
+for (b0, b1, f0, f1) in ((_b0 - _g, _b0, _e0 - _g, _e1 + _g), (_b1, _b1 + _g, _e0 - _g, _e1 + _g), (_b0, _b1, _e0 - _g, _e0), (_b0, _b1, _e1, _e1 + _g)):
+    sr.box("Stainless", b0, b1, f0, f1, _zf, CTR_Z + 0.004)
+sr.box("Stainless", _b0, _b1, _e0, _e1, _zf, _zf + _g)
+_dx, _dy = sr.at(9.8, 1.003)                                # the disposal's centre (make_equipment.py)
+cyl("Brushed Nickel", _dx, _dy, _zf + _g, _zf + _g + 0.008, 0.18); cyl("Black Metal", _dx, _dy, _zf + _g + 0.008, _zf + _g + 0.014, 0.13)
 sr.box("Brushed Nickel", (sx0 + sx1) / 2 - 0.05, (sx0 + sx1) / 2 + 0.05, 0.15, 0.25, CTR_Z, CTR_Z + 1.2)
 sr.box("Brushed Nickel", (sx0 + sx1) / 2 - 0.04, (sx0 + sx1) / 2 + 0.04, 0.15, 0.85, CTR_Z + 1.12, CTR_Z + 1.2)
 wr = Run("west", RUNS["west"]); cy0, cy1 = RUNS["west"]["cooktop_y"]
@@ -6866,6 +6885,8 @@ def nudge():
         done = set()
         for (ax, sg, pl), a, b in pairs:
             small = a[3] if vol(a[3]) <= vol(b[3]) else b[3]
+            if ax == 2 and "Counter" in (a[3][1], b[3][1]) and a[3][1] != b[3][1]:
+                small = b[3] if a[3][1] == "Counter" else a[3]      # a counter cut in pieces round a sink stays one flat top: the sill on it moves
             if small[0] not in "bx" or (id(small), ax, sg) in done:
                 continue
             done.add((id(small), ax, sg))

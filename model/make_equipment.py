@@ -101,11 +101,11 @@ items += [
         links=[["Lowe's product page", "https://www.lowes.com/pd/Bosch-500-Series-24-in-Top-Control-Built-In-Pocket-Handle-Dishwasher-in-Stainless-Steel/5016131451"]],
         placement="South counter run, left of the sink, 1 in off the wall so its door lines up with the 24 in deep cabinets.")),
  dict(id="disposal", name="InSinkErator Septic Assist disposal", category="Kitchen appliance", system="plumbing.waste", room="Kitchen", layer="appliances",
-      builder="disposal", size=[9, 12.63], at=[9.8, 50.83, 1.15], facing=0,
+      builder="disposal", size=[9, 12.63], at=[9.8, 50.83, 1.245], facing=0,
       info=dict(model="InSinkErator Evolution Septic Assist, 3/4 HP", specs=[["Size", "About 9 in diameter x 12.63 in tall"], ["Power", "120 V"], ["Warranty", "4 years in home"],
                ["Septic", "Bio-Charge enzyme injection for septic systems"]],
         notes=["One retailer (AJ Madison) lists this model as no longer available. Worth checking stock or the current replacement before the plumbing rough-in."],
-        placement="Under the kitchen sink, inside the sink base cabinet. Use no clip or the slice slider to see it.")),
+        placement="Under the kitchen sink, inside the sink base cabinet. Open its doors to see it.")),
  dict(id="beverage", name="Hisense beverage fridge", category="Kitchen appliance", system="kitchen", room="Kitchen", layer="appliances",
       builder="beverage_center", size=[23.4, 33.9, 25.0], at=[11.81, 44.95, 0.02], facing=90,   # 1/8 in off the island back, which it was flush with
       cull=[dict(box=[13.6, 43.95, 0.2, 14.1, 45.95, 3.0], materials=["Stainless", "Black Glass", "Brushed Nickel"])],
@@ -528,7 +528,7 @@ items += [
                "The charger outlet is not on the architect's U-11: it is in the Electrical layer as an added outlet, so tell the electrician it is wanted here. U-11 shows no outlet in this closet.", APPROX],
         placement="Hall closet off hall 2, on the back (east) wall straight across from the door (owner, 11/19/2026: moved here from the utility room). It sticks out about 9 in into the 3 ft deep closet, which leaves about 2 ft 3 in in front of it.")),
  dict(id="ro_system", name="Reverse osmosis drinking water", category="Kitchen appliance", system="plumbing.well", room="Kitchen", layer="appliances",
-      builder="ro_unit", size=[5.7, 18, 17.6], at=[10.85, 51.42, 0.34], facing=0,
+      builder="ro_unit", size=[5.7, 18, 17.6], at=[10.85, 51.42, 0.395], facing=0,
       info=dict(model="Tankless under sink reverse osmosis with its own faucet (generic, Waterdrop G3 class)",
         specs=[["Size", "About 5.7 W x 18 H x 17.6 D in, stands beside the disposal"], ["Needs", "Cold line tee, a drain saddle on the sink drain, and an outlet for the pump"],
                ["Faucet", "Small RO faucet in a hole beside the main faucet"]],
@@ -1831,6 +1831,15 @@ vrun("vent_kitchen", [[9.41, 51.33, 0], [9.41, 51.33, 1.75]], "Kitchen sink vent
      specs=[["Where", "Inside the sink base, at the back"], ["Stub", VT_STUB]],
      notes=["The kitchen sink is on the south wall under a sloped ceiling with solid panels all round, so there is no wall or attic to take a pipe up to the main. An air admittance valve lets air in under the sink and never lets it out.",
             "Ohio's plumbing code allows one where the house also has a real vent to outdoors, which the main is. It must stay reachable. The other choice is a second pipe through the low roof. The plumber and inspector confirm."])
+# Under the kitchen sink (owner 1/1/2027: the cabinet is open inside now). The disposal's elbow points west; its trap drops beside it
+# and the arm runs back to the riser, 4 in and more under the valve. Water: a hot and a cold line up through the floor to the faucet.
+for id_, nm_, d_, m_, p_, mo_, no_ in (
+        ("ksink_trap", "Kitchen sink drain", 1.9, "pvc", [[9.158, 50.455, 1.75], [9.158, 50.455, 1.12], [9.158, 50.59, 1.02], [9.158, 50.74, 1.12], [9.158, 50.74, 1.34], [9.158, 51.2, 1.325], [9.29, 51.33, 1.32], [9.41, 51.33, 1.315]],
+         "1 1/2 in PVC P trap and trap arm", "From the disposal through a P trap to the 2 in riser at the back of the cabinet. The dishwasher and the water filter drain into this line too (hoses not drawn). ASSUMED layout, the plumber decides."),
+        ("ksink_hot", "Kitchen sink supplies", 0.625, "pex_hot", [[10.35, 51.33, 0], [10.35, 51.33, 1.9], [9.84, 51.26, 2.5], [9.84, 51.26, 2.9]],
+         "1/2 in PEX, hot (red) and cold (blue)", "Up through the cabinet floor to the faucet, hot on the left as you face the sink. ASSUMED positions: where the lines come up has not been measured."),
+        ("ksink_cold", None, 0.625, "pex_cold", [[10.13, 51.33, 0], [10.13, 51.33, 1.9], [9.76, 51.26, 2.35], [9.76, 51.26, 2.9]], None, None)):
+    dhw(id_, nm_, d_, m_, p_, mo_, [no_] if no_ else None, info_of=None if nm_ else "ksink_hot", system="plumbing.kitchen", category="Kitchen sink plumbing")
 items.append(dict(id="kitchen_aav", name="Kitchen sink air admittance valve", category="Plumbing vents", system="plumbing.vent", room="Kitchen", layer="mechanical",
      builder="aav", size=[3.1, 4, 3.1], at=[9.41, 51.33, 1.75], facing=0,
      info=dict(model="2 in air admittance valve, for example Studor or Oatey Sure-Vent (ASSUMED)", specs=[["Height", "At least 4 in above the sink's trap arm"]],
